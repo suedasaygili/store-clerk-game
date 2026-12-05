@@ -1,5 +1,6 @@
 // Ekranlar arasında taşınan tek durum nesnesi. Hiçbir fonksiyon eski durumu değiştirmez.
 import { BASLANGIC_ACISI } from '../aletler/sabitle/sabitleKurallari.js';
+import { yeniParlat } from '../aletler/parlat/parlatKurallari.js';
 
 export function yeniOyunDurumu(esya) {
   return {
@@ -8,6 +9,7 @@ export function yeniOyunDurumu(esya) {
     bulunanlar: [],
     sabitle: { aci: BASLANGIC_ACISI, pedler: false, sikildi: false },
     onar: { eriyenler: {}, parcaTakili: false },
+    parlat: yeniParlat(),
     hasarlar: [],
   };
 }
@@ -24,7 +26,12 @@ export function onarGuncelle(durum, degisiklik) {
   return { ...durum, onar: { ...durum.onar, ...degisiklik } };
 }
 
+export function parlatGuncelle(durum, degisiklik) {
+  return { ...durum, parlat: { ...durum.parlat, ...degisiklik } };
+}
+
 // hasar: 'catlak-buyudu' (fazla sıkma) ya da { tur: 'asiri-isi', boylam, enlem } (Onar'da aşırı ısı)
+// ya da { tur: 'cizik', boylam, enlem } (Parlat'ta fazla ovma)
 export function hasarEkle(durum, hasar) {
   return { ...durum, hasarlar: [...durum.hasarlar, hasar] };
 }

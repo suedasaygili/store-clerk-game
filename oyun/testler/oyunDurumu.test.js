@@ -1,5 +1,6 @@
 import { test, expect } from 'vitest';
-import { yeniOyunDurumu, adimaGec, sabitleGuncelle, hasarEkle, onarGuncelle } from '../src/durum/oyunDurumu.js';
+import { yeniOyunDurumu, adimaGec, sabitleGuncelle, hasarEkle, onarGuncelle, parlatGuncelle } from '../src/durum/oyunDurumu.js';
+import { yeniParlat, PARLAT } from '../src/aletler/parlat/parlatKurallari.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
 import { kusurKonumu } from '../src/mekanik/dondurme.js';
 
@@ -9,6 +10,7 @@ test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık baş
     esya: KRISTAL_KURE, adim: 2, bulunanlar: [],
     sabitle: { aci: 95, pedler: false, sikildi: false },
     onar: { eriyenler: {}, parcaTakili: false },
+    parlat: yeniParlat(),
     hasarlar: [],
   });
 });
@@ -94,4 +96,26 @@ test('onarGuncelle yalnız verilen alanı değiştirir, eski durumu değiştirme
   expect(sonra.onar).toEqual({ eriyenler: {}, parcaTakili: true });
   expect(d.onar.parcaTakili).toBe(false);
   expect(sonra.sabitle).toBe(d.sabitle);
+});
+
+test('yeni oyunda parlat: 72 bölge berraklık 0,20, mühür 0', () => {
+  const d = yeniOyunDurumu(KRISTAL_KURE);
+  expect(d.parlat.muhur).toBe(0);
+  expect(Object.keys(d.parlat.berraklik).length).toBe(72);
+  expect(Object.values(d.parlat.berraklik).every((v) => v === PARLAT.baslangic)).toBe(true);
+});
+
+test('parlatGuncelle yalnız verilen alanı değiştirir, eski durumu bozmaz', () => {
+  const d = yeniOyunDurumu(KRISTAL_KURE);
+  const yeni = parlatGuncelle(d, { muhur: 0.5 });
+  expect(yeni.parlat.muhur).toBe(0.5);
+  expect(yeni.parlat.berraklik).toEqual(d.parlat.berraklik);
+  expect(yeni.parlat.toz).toEqual(d.parlat.toz);
+  expect(d.parlat.muhur).toBe(0);
+  expect(yeni.onar).toBe(d.onar);
+});
+
+test('adım değişince parlat ilerlemesi korunur', () => {
+  const d = parlatGuncelle(yeniOyunDurumu(KRISTAL_KURE), { muhur: 0.7 });
+  expect(adimaGec(adimaGec(d, 4), 5).parlat.muhur).toBe(0.7);
 });
