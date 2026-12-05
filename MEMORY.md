@@ -135,6 +135,7 @@ Dil: Türkçe.
 | 2026-12-05 | Sueda'nın Onar denemesi: "ısıtıcıyı elimden bırakamıyorum", "basılı tutmak daha mantıklı", "gevşetirken elimde ateş var", "parça al koy çalışmadı" | Önce 5 kırmızı tarayıcı testi (basılı değilken alev yok/ısı artmaz; basılıyken ısınır, bırakınca söner; gevşekken küre dışına basınca alev yok; maşada parça varken gevşek küre çevrilir; maşadaki parça fareyle gelir ve tepsiye geri konur), sonra kod. Hata nedeni: maşada parça varken küreye basmak her zaman "parçayı bırak" sayılıyordu, küre dönmüyordu. 3 bilerek bozma yakalandı (biri ilk denemede eşdeğerdi: alev noktası zaten yalnızca basılıyken tutuluyordu, daha güçlü bozma ile yakalandı) | ✅ Playwright 82/82, Vitest 138/138 | Bir aleti "fareyle hep elde" yapma; araç seçimi çakışır. Basılı tutma = kullan, bırakma = elin boş |
 | 2026-12-05 | Sueda: "çevirirken bulduğum diğer çatlak gözükmüyordu" (Onar, sürüklerken) | Her 10°'de piksel rengi ve sürükleme sırasında 6 kare (`kontroller/onar-surukleme-kareleri.png`): çatlak çiziliyordu ama küçük ve açık camda neredeyse beyaz, seçilmiyordu. Sueda kartta "her ekranda kalın, koyu çatlak" seçti. Önce kırmızı test (çatlağın üstünde ve solunda koyu kenar pikseli), sonra çizim | ✅ Playwright 83/83; yeni görüntü `kontroller/onar-surukleme-kalin-catlak.png` | "Görünmüyor" bildirimi çizim hatası olmayabilir; önce kare kare görüntü al, sonra karşıtlığa (kontrast) bak |
 | 2026-12-05 | Sueda: "çatlak onarıldıktan sonra belli etsin" → kartta "ikisi birden": kapanınca kısa parlama + kapanan çatlak tamamen amber dikiş (çevirirken de) | 3 tarayıcı testi önce yazıldı, kırmızı (dikiş pikseli beyazdı, parlama yoktu); sonra kod. İlk parlama testi yanlıştı: alevin 20 px'lik çemberi son parçayı birkaç hareket önce eritiyordu, 600 ms'lik parlama test bakana kadar sönüyordu → test eksik son parçaya doğrudan basacak şekilde düzeltildi. 2 bilerek bozma yakalandı | ✅ Vitest 138/138, Playwright 85/85; görüntü `kontroller/onar-parlama-dikis.png` | Kısa süreli görsel olayı test ederken olayı tam tetikleyen tek hareketi yap; uzun bir gezinti olayın ne zaman olduğunu belirsizleştirir |
+| 2026-12-05 | Parlat Görev 1 · bölge, toz, ovma, sürtünme, mühür ve bitiş kuralları (`parlatKurallari.js`) | Vitest; 21 test önce yazıldı, "modül yok" ile kırmızı, sonra yeşil. 4 bilerek bozma (önde kontrolü yok, toz kontrolü yok, önceki konum yok sayılıyor, mühürde toz kontrolü yok) dördü de yakalandı; geri alınca tüm Vitest | ✅ Vitest 159/159. Playwright çalıştırılmadı: yalnızca yeni dosya, ekran kodu değişmedi | Ortalama berraklık 72 sayının toplamı: kayan nokta yüzünden tam 0,9 çıkmayabilir, eşikte küçük pay (1e-9) bırak |
 
 ## Öğrenilen mekanikler
 
@@ -233,6 +234,12 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Test: Vitest 138/138, Playwright 85/85. Durum: ✅ Sueda onayladı ("tamam devam et").
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
+### Parlat kuralları — `src/aletler/parlat/parlatKurallari.js` (Görev 1)
+- Küre yüzeyi 30°×30° ızgarayla 72 bölge (`BOLGELER`, id `b{boylam}e{enlem}`, merkezler ±15, ±45…); `bolgeBul(boylam, enlem)` bir noktanın bölgesi. Bölge başına berraklık (başta 0,20) ve toz; sızıntı için tek `muhur` (0–1).
+- `tozSerp`: tıklanan noktaya 60 px içindeki **önde** bölgeler toz = 1. `ov`: bezin önceki→şimdiki yoluna 40 px içinde değen, önde ve tozlu bölgelerde berraklık +0,004/px, toz −0,004/px, sürtünme +0,003/px; tozsuzsa değişmez ve `tozsuzDokundu` (ileti için). Mühür, yol sızıntıya değerken sızıntının bölgesinde toz varsa artar (toz azalmadan önce bakılır).
+- Sürtünme durumda değil, sahnede: `surtunmeSogut` saniyede −0,5; `uyarilar` ≥ 0,6; `cizilenler` > 1. Bitti: ortalama berraklık ≥ 0,9 ve mühür 1.
+- Test: Vitest 159/159. Durum: 🧪 (ekran henüz yok)
+
 ## Verimlilik önerileri (Sueda için)
 
 - Her istekte tek bir mekanik iste ("müşteri gelsin ve sıraya girsin" gibi); küçük adımlar hızlı test ve net karar demek.
@@ -329,5 +336,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Bulgu: ayaktaki kılcal çatlak hiçbir ekranda onarılmıyor; not olarak belgeye yazıldı.
 - Sueda **A. Bütün küre** seçti ✅: bez eldeyken sürüklemek ovar, bez masadayken sürüklemek küreyi çevirir; berraklık tüm yüzeyden. (B yalnızca ön yüz seçilmedi.) Belgeye yazıldı.
 - Koordinatör belgedeki kararları onayladı. Uygulama planı yazıldı: `docs/superpowers/plans/2026-12-05-parlat.md` (5 görev: 1 bölge/toz/ovma/sürtünme kuralları, 2 durum, 3 çizim, 4 etkileşim, 5 deneme bağlantısı). Sayılar: 72 bölge (30°×30°), başlangıç berraklık 0,20, bez 40 px, ovma 0,004/px, sürtünme 0,003/px, soğuma 0,5/sn, uyarı 0,6, çizik > 1.
-- Sıradaki adım: plan onayı → Görev 1 (önce test).
+- Plan onaylandı (koordinatör). Görev 1 yapıldı: bölge/toz/ovma/sürtünme/mühür kuralları; Vitest 159/159, 4 bilerek bozma yakalandı.
+- Sıradaki adım: Görev 2 (durumda `parlat` alanı, önce test).
 
