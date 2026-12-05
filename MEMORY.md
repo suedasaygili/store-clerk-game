@@ -58,6 +58,13 @@ Dil: Türkçe.
 | Tarih | Ne test edildi | Nasıl | Sonuç | Ders |
 |---|---|---|---|---|
 | 2026-12-05 | Yeni depoya erişim (clone/push) | git clone | ❌ 403: Claude GitHub App bu depoya yüklü değil → Sueda izni verdi, ✅ push çalıştı | Yeni depo açınca Claude GitHub App ayarlarından o depoya erişim ver |
+| 2026-12-05 | Sabitle ekranı kalıba uyuyor mu | Canvas'ı yerel görüntüleyicide açıp ekran görüntüsü (artifact-emulator) | ✅ Adım çubuğu, fiş, Hazırlık, sıkma çubuğu, Geri/Onar düğmeleri İncele ile aynı yerde | Yüklenen resimler bu kontrolde görünmez; resmi ayrıca PNG olarak kontrol et |
+| 2026-12-05 | Sabitle piksel resmi | PNG'ye baktım | ⚠️ İnce sarı ok 32 renge indirgenince kahverengiye döndü | Düzeltme: önemli işaretleri piksellemeden SONRA doğrudan pikselle çiz → ✅ net sarı |
+| 2026-12-05 | Onar piksel resmi | PNG'ye baktım | ⚠️ Yarı saydam ısı parıltısı griye döndü, ince alev kayboldu | Piksellemede yarı saydam gradyan kullanma; düz renkli şekil + 96 renk |
+| 2026-12-05 | Onar ekranı kalıba uyuyor mu | Görüntüleyicide ekran görüntüsü | ✅ Adım çubuğu 4. adımda, İlerleme, ısı çubuğu, Geri/Parlat düğmeleri kalıpla aynı | — |
+| 2026-12-05 | Superdesign CLI (bulut oturumu) | `npx @superdesign/cli` login, `--no-browser` | ❌ 403: bulut oturumunun ağı api.superdesign.dev'i engelliyor; hesap açmak çözmüyor | CLI bu ortamda çalışmaz |
+| 2026-12-05 | Superdesign web uygulaması (Sueda'nın Claude tarayıcısı) | Sueda giriş yaptı, Claude tarayıcı panelinden baktı | ✅ Giriş açık, 100 ücretsiz kredi | Web arayüzü üzerinden kullanılabilir; her üretim kredi harcar, önce Sueda'ya sor |
+| 2026-12-05 | MEMORY.md'ye aynı anda iki oturumun yazması | Değiştir-bul ile güncelleme | ❌ Diğer oturum metni değiştirince eşleşme bulunamadı, satırlar sessizce eklenmedi | Yazmadan önce `git pull`, yazdıktan sonra `git diff` ile eklenen satırları kontrol et |
 
 ## Öğrenilen mekanikler
 
