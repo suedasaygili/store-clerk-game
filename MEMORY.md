@@ -49,6 +49,7 @@ Dil: Türkçe.
 | 2026-12-05 | Adım 1 sürüm 1: aletleri tezgâha serpiştirmek | ❌ KÖTÜ | Sueda: "tezgâh dağınık duruyor". Aletleri rastgele yerleştirme |
 | 2026-12-05 | Adım 1 sürüm 2: aletler iş akışı sırasıyla tek hatta (gelen tepsi → incele → sabitle → onar → parlat → hazır tepsi), malzemeler kullanıldığı aletin arkasında | ✅ İYİ (kabul) | Sueda: hâlâ dar ama sorun değil, çünkü her alet kendi yakın plan ekranında kullanılacak |
 | 2026-12-05 | Her alete tıklayınca o alete özel yakın plan ekranı açılması | ✅ İYİ / KULLANILACAK | Sueda'nın fikri. Tezgâh = genel bakış, iş yakın planda yapılır |
+| 2026-12-05 | İncele ekranı oynanabilir (Phaser 4, büyüteç + maske + küreyi küre üstünden tutup çevirme) | ✅ İYİ / KULLANILACAK | Sueda: "evet böyle iyi" |
 | 2026-12-05 | Küreyi çevirme: sürükleyerek döndürme (seçenekler: ön/arka düğmesi, 4 yüz) | ✅ İYİ / KULLANILACAK | Sueda: "küreyi çevirip arkasına bakamıyoruz" → sürükleyerek döndürmeyi seçti. Sabitle'de de aynı mekanik kullanılacak |
 | 2026-12-05 | Bulunan kusur mercek uzaklaşınca gizlensin mi | ❌ KULLANILMAYACAK | Sueda: bulunan kusurlar hep görünür "kalsın" |
 | 2026-12-05 | Yakın plan 1 · İncele (büyüteç): mercek gezdirince çatlak/sızıntı bulguları listeye eklenir; ortak kalıp: üstte adım çubuğu, solda çalışma alanı, sağda müşteri fişi + bulgular + Geri/İleri | ✅ İYİ / KULLANILACAK | Sueda: "çok iyi olmuş" |
@@ -139,7 +140,7 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Fare: `pointermove`/`pointerdown` → nokta çalışma alanındaysa mercek görünür ve `mercegiUygula` çağrılır; dışındaysa (ya da `gameout`) mercek gizlenir ve önceki konum sıfırlanır.
 - Phaser'ın kendi belgeleri `node_modules/phaser/skills/` altında (ör. `filters-and-postfx/SKILL.md`); Phaser 4 sorusunda önce oraya bak.
 - **Bulunan kusurlar hep görünür** (Sueda'nın kararı ✅): maskeli katman tüm kusurları gösterir; ayrıca maskesiz `bulunanKatmani` yalnızca bulunanları çizer (`kusurCiz` tek kusuru çizen ortak fonksiyon).
-- Test: Playwright 25/25, Vitest 34/34. Görüntüler: `kontroller/gorev4-incele-mercek.png`, `kontroller/gorev4-incele-bitti.png`. Durum: 🧪 Sueda'nın oynayıp denemesi bekleniyor.
+- Test: Playwright 25/25, Vitest 34/34. Görüntüler: `kontroller/gorev4-incele-mercek.png`, `kontroller/gorev4-incele-bitti.png`. Durum: ✅ Sueda oynadı, onayladı.
 ### Küreyi sürükleyerek döndürme — `src/mekanik/dondurme.js`
 - Ne işe yarar: oyuncu fareye basılı tutup sağa-sola çekince küre döner; arkadaki kusurlar öne gelir. Sabitle ekranında da kullanılacak.
 - Nasıl: küredeki kusur `{boylam, enlem}` (derece) ile tanımlanır. Açı `aci` iken ekrandaki yer: `x = cx + r·cos(enlem)·sin(boylam+aci)`, `y = cy − r·sin(enlem)`; derinlik `cos(enlem)·cos(boylam+aci)` 0,2'den büyükse önde (görünür). Sürükleme: 1 px = 0,8 derece. Ayaktaki kusur `{x, y}` ile tanımlanır, dönmez. Işık parlaması dönmez; kürenin içindeki yıldız tozu döner (dönüşü gözle görmek için).
@@ -147,7 +148,7 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - **Çevirme yalnızca kürenin üstünde** (Sueda): sürükleme yalnızca küreden tutunca başlar (`kureUstundeMi`); fare küreden çıkınca sürükleme biter, basılı tutup geri gelmek döndürmez. ❌ KÖTÜ: fare ekranın her yerinde (sağ panelde de) çevirebiliyordu. ❌ KÖTÜ: tüm sol alanda (keçede de) çevirebilmek, Sueda yalnızca küreyi istedi.
 - **Çevirirken arama yok** (Sueda'nın geri bildirimi): basılı tutunca büyüteç gizlenir, kusur bulunmaz; bırakınca büyüteç bırakılan yerden aramaya yeniden başlar. ❌ KÖTÜ: çevirirken büyütecin açık kalması (kusurlar kendiliğinden merceğin altından geçip bulunuyordu, "aramış olmuyor").
 - **Çatlak kürenin yüzeyinde** (`catlakSekli.js`): kolların uç noktaları da küre üzerinde yansıtılır; kenara yaklaşınca daralır, kürenin dışına taşmaz. Sızıntı damlaları da yatayda daralır. ❌ KÖTÜ: çatlağı her açıda aynı düz şekilde çizmek (kenarda küreden taşıyordu).
-- Test: Vitest 56/56, Playwright 36/36. Durum: 🧪 Sueda'nın denemesi bekleniyor.
+- Test: Vitest 56/56, Playwright 36/36. Durum: ✅ Sueda: "evet böyle iyi".
 
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
@@ -207,4 +208,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda denedi: "genel olarak iyi hissettiriyor" ama küre çevrilip arkasına bakılamıyordu. Seçenekler kartla soruldu; Sueda **sürükleyerek döndürmeyi** seçti. Önce test, sonra kod; dal çatlak kürenin arkasına taşındı. Deneme bağlantısı güncellendi.
 - Sueda döndürmeyi denedi: çatlaklar kenarda garipti, çevirirken büyüteç kendiliğinden buluyordu → ikisi de önce testle, sonra kodla düzeltildi; deneme bağlantısı güncellendi.
 - Sueda: çevirme tüm ekranda yapılabiliyordu → önce çalışma alanıyla, sonra Sueda'nın isteğiyle yalnızca küreyle sınırlandı (önce test).
-- Sıradaki adım: Sueda yeniden denesin. Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla + aynı döndürme, ya da kürenin gerçek piksel resmi.
+- Sueda: "evet böyle iyi" ✅. İncele ekranı ve altyapı tamam; Sueda proje sohbetinden devam edecek.
+- Sıradaki adım: Sueda/koordinatör seçecek (öneri: Sabitle (kıskaç) ekranı `AletEkrani` + `dondurme.js` ile, ya da kürenin gerçek piksel resmi). Kod `claude/project-thread-xobcvk` dalında; main'e birleştirilmesi için PR açıldı. Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla + aynı döndürme, ya da kürenin gerçek piksel resmi.
