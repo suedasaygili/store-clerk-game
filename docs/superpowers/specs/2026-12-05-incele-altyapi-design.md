@@ -8,7 +8,7 @@ Bu ekran, Sabitle / Onar / Parlat / Teslim ekranlarının **ortak altyapısı** 
 Tasarım kaynağı: https://claude.ai/artifact/BW9zNV2dksVHWhUqzrk2Sk#artboard-YakinIncele
 
 ## Hedefler
-- Oyuncu mercek ile eşyanın (fener) üzerinde gezinir; mercek bir kusurun üstüne gelince kusur bulunur ve sağdaki "Bulgular" listesine eklenir.
+- Oyuncu mercek ile eşyanın (tasarımdaki gibi **kristal küre**) üzerinde gezinir; mercek bir kusurun üstüne gelince kusur bulunur ve sağdaki "Bulgular" listesine eklenir.
 - Tüm kusurlar bulununca "İleri" düğmesi açılır.
 - Ekranın iskeleti (adım çubuğu, fiş paneli, Geri/İleri) yeniden kullanılabilir `AletEkrani` kalıbında durur.
 
@@ -35,7 +35,7 @@ Tasarım kaynağı: https://claude.ai/artifact/BW9zNV2dksVHWhUqzrk2Sk#artboard-Y
 
 ## Kararlar
 - **Motor:** Phaser 4 (kararlı sürüm), düz JavaScript (TypeScript değil, öğrenmesi daha kolay), Vite geliştirme sunucusu. — *Sueda seçti (motor); JS ve Vite Claude'un kararı.*
-- **Çözünürlük:** 480×270 temel, tam sayı katıyla (4×) büyütülür, `pixelArt: true`. — *Claude'un kararı.*
+- **Çözünürlük:** oyun alanı 1320×640, `Phaser.Scale.FIT` ile ekrana sığar, `pixelArt: true`. Tasarımdaki ölçüler korunur: adım çubuğu üstte (64 px), çalışma alanı 800×560 solda, sağ panel 512 px. Piksel resimler 200×140 çizilip 4× büyütülür; yazılar tam çözünürlükte. — *Claude'un kararı (ilk taslaktaki 480×270, tasarımdaki 800×560 çalışma alanına uymadığı için değişti).*
 - **Klasör yapısı** (*Claude'un kararı*):
   ```
   oyun/
@@ -45,12 +45,13 @@ Tasarım kaynağı: https://claude.ai/artifact/BW9zNV2dksVHWhUqzrk2Sk#artboard-Y
     src/aletler/incele/InceleSahnesi.js   çizim + fare
     src/aletler/incele/inceleKurallari.js saf kurallar (Phaser yok)
     src/durum/oyunDurumu.js     eşya, bulgular, adım
-    src/veri/esyalar.js         fener: kusurlar ve konumları
+    src/veri/esyalar.js         kristal küre: kusurlar ve konumları
     public/resimler/, public/yazitipleri/
     testler/  (Vitest)   testler/e2e/ (Playwright)
   ```
 - **Ortak kalıp `AletEkrani`:** adım çubuğu (6 adım, etkin olanı vurgulu), sağ panel (müşteri fişi + bilgi alanı + Geri/İleri), sol çalışma alanı çerçevesi. Her alet sahnesi yalnızca `calismaAlaniniKur()` ve `bittiMi()` yazar; `bittiMi()` doğru olunca İleri açılır. Ekranlar arası veri tek `oyunDurumu` nesnesiyle taşınır.
-- **İncele kuralı:** kusurlar eşya üzerinde daire alanlardır; mercek merkezi bir kusurun alanına girince o kusur "bulundu" olur (bir kez). Bütün kusurlar bulununca biter.
+- **İncele kuralı:** kusurlar eşya üzerinde daire alanlardır; mercek merkezi bir kusurun alanına girince (ya da hızlı harekette iki fare konumu arasındaki çizgi alandan geçince) o kusur "bulundu" olur (bir kez). Kusurlar normalde görünmez, yalnızca mercek altında görünür. Bütün kusurlar bulununca biter.
+- **Kristal kürenin 4 kusuru** (tasarımdan): büyük çatlak (üstte), dal çatlak (sağa), büyü sızıntısı (mor) ve tasarımda "? Bulunmadı" olan 4.'sü için *Claude'un kararı:* ayağa yakın kılcal çatlak. Konumlar yer tutucu çizime göre, sonra resme göre ayarlanır.
 
 ## Test
 1. **Vitest** (önce test, sonra kod): mercek kusurun içinde/dışında, aynı kusur iki kez sayılmıyor, hepsi bulununca `bittiMi()` doğru.
@@ -58,5 +59,5 @@ Tasarım kaynağı: https://claude.ai/artifact/BW9zNV2dksVHWhUqzrk2Sk#artboard-Y
 3. **Sueda oynar** ve yorum yapar.
 
 ## Uygulayıcıya kalanlar
-- Kusur sayısı ve konumları (tasarımdaki fenerden alınacak), yer tutucu çizimlerin biçimi, düğme görünümleri.
+- Yer tutucu çizimlerin biçimi, düğme görünümleri.
 - Sueda'nın oyunu nasıl açacağı (yerel sunucu ya da ileride GitHub Pages) plan aşamasında netleşir.

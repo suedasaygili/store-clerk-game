@@ -134,4 +134,6 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Sueda: "büyüteci oynanabilir yapmakla devam edelim, diğerleri için altyapı olsun". İlk adım: brainstorming ile teknik altyapı önerisi (kod yok).
 - Öneri: Phaser 4 (kararlı sürüm 2026'da çıktı) + düz JavaScript + Vite. Ortak kalıp `AletEkrani`: adım çubuğu, sağ panel (fiş, bilgi, Geri/İleri) kalıpta; her alet yalnızca çalışma alanını ve "bitti mi" kuralını yazar. Kurallar Phaser'dan ayrı saf JS dosyalarında, Vitest ile test; ekran Playwright ile ekran görüntüsü + fare hareketi testi.
 - Sueda **Phaser 4**'ü seçti ✅. Kısa tasarım belgesi yazıldı: `docs/superpowers/specs/2026-12-05-incele-altyapi-design.md`.
-- Sıradaki adım: Sueda tasarım belgesini onaylayınca uygulama planı (writing-plans); sonra iskelet kurulumu.
+- Tasarımdaki İncele ekranının eşyası **kristal küre** (fener değil); 4 kusur. Çözünürlük 480×270 yerine 1320×640 oldu (tasarımdaki 800×560 çalışma alanına uysun diye). Belge güncellendi.
+- Uygulama planı yazıldı (writing-plans): `docs/superpowers/plans/2026-12-05-incele-altyapi.md`, 5 görev: 1 iskelet, 2 kurallar (TDD), 3 `AletEkrani` kalıbı, 4 büyüteç sahnesi (kusurlar maske ile yalnızca mercek altında görünür), 5 uçtan uca test + Sueda'nın denemesi.
+- Sıradaki adım: Sueda planı onaylayınca Görev 1 (iskelet); her görevden sonra dur ve raporla.
