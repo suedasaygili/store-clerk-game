@@ -57,7 +57,7 @@ Toz miktarı/para, müşteri tepkisi (Teslim'de), ayaktaki kılcal çatlak (bkz.
 
 ## Not: ayaktaki kılcal çatlak
 İncele'de bulunan 4. kusur (ayakta) hâlâ hiçbir ekranda onarılmıyor (Sabitle/Onar'da ayak yok). Bu ekranda ayak görünecek;
-şimdilik dokunulmaz, panelde gösterilmez. İleride hangi adımda onarılacağına Sueda karar verecek.
+şimdilik dokunulmaz, panelde gösterilmez. Sueda'nın kararı (2026-12-05): Parlat ekranı bittikten sonra ayrı iş olarak ele alınacak.
 
 ## Karar (Sueda, 2026-12-05): küreyi çevirmek gerekecek mi? → **A. Bütün küre** ✅
 Ayağındaki küreyi İncele'deki gibi küre üstünden sürükleyerek çeviriyoruz; ama burada bez de küre üstünde sürüklenerek ovuyor. İki yol:

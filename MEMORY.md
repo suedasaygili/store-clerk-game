@@ -137,6 +137,7 @@ Dil: Türkçe.
 | 2026-12-05 | Sueda: "çatlak onarıldıktan sonra belli etsin" → kartta "ikisi birden": kapanınca kısa parlama + kapanan çatlak tamamen amber dikiş (çevirirken de) | 3 tarayıcı testi önce yazıldı, kırmızı (dikiş pikseli beyazdı, parlama yoktu); sonra kod. İlk parlama testi yanlıştı: alevin 20 px'lik çemberi son parçayı birkaç hareket önce eritiyordu, 600 ms'lik parlama test bakana kadar sönüyordu → test eksik son parçaya doğrudan basacak şekilde düzeltildi. 2 bilerek bozma yakalandı | ✅ Vitest 138/138, Playwright 85/85; görüntü `kontroller/onar-parlama-dikis.png` | Kısa süreli görsel olayı test ederken olayı tam tetikleyen tek hareketi yap; uzun bir gezinti olayın ne zaman olduğunu belirsizleştirir |
 | 2026-12-05 | Parlat Görev 1 · bölge, toz, ovma, sürtünme, mühür ve bitiş kuralları (`parlatKurallari.js`) | Vitest; 21 test önce yazıldı, "modül yok" ile kırmızı, sonra yeşil. 4 bilerek bozma (önde kontrolü yok, toz kontrolü yok, önceki konum yok sayılıyor, mühürde toz kontrolü yok) dördü de yakalandı; geri alınca tüm Vitest | ✅ Vitest 159/159. Playwright çalıştırılmadı: yalnızca yeni dosya, ekran kodu değişmedi | Ortalama berraklık 72 sayının toplamı: kayan nokta yüzünden tam 0,9 çıkmayabilir, eşikte küçük pay (1e-9) bırak |
 | 2026-12-05 | Parlat Görev 2 · durumda `parlat` alanı (`yeniParlat()`), `parlatGuncelle`, hasar türü `{tur:'cizik'}` | Vitest; 3 yeni test + "yeni oyun" testine `parlat` eklendi → 4'ü kırmızı ("muhur of undefined"), sonra yeşil. "Çizik büyük çatlağı büyütmez" testi baştan yeşildi (`buyumusKusurlar` zaten yalnız `'catlak-buyudu'` sayıyor), koruma testi olarak kaldı. 2 bilerek bozma (üzerine yazma; her hasar büyütür) ikisi de yakalandı; tüm Playwright | ✅ Vitest 163/163, Playwright 85/85 (eski ekranlar etkilenmedi) | Baştan yeşil test yeni davranışı kanıtlamaz ama mevcut doğru davranışı korur; bunu bilerek ekle ve bozma denemesiyle yakaladığını gör |
+| 2026-12-05 | Parlat Görev 3 · ekran çizimi (`parlatCiz.js`, `ParlatSahnesi.js`: kavanoz, bez, ayaklı küre, bulanık perde, toz, panel; Teslim yer tutucusu; sızıntı mühürle seyrelir) | Playwright 11 test önce yazıldı, 9'u kırmızı (Geri ‹ Onar ve "taşma yok" yer tutucuda da geçiyordu). Ekran görüntüsü tasarımla karşılaştırıldı (`kontroller/parlat-cizim.png`): perde dama tahtası gibi sert, bez pil gibi kutu, "hedef:%90" bitişik → üçü düzeltildi. 3 bilerek bozma (perde yok, ayak yok, dikiş beyaz) üçü de yakalandı; geri alınca tüm testler | ✅ Vitest 163/163, Playwright 96/96 | Bayer titremesinde iki rengi (x+y)%2 ile sıralamak dama tahtası yapar; koyu rengi yalnızca eşiğin alt kısmına ver. Sayı içeren panel satırını 3 parçaya böl (yazı / `%90` Press Start 2P / yazı) |
 
 ## Öğrenilen mekanikler
 
@@ -242,6 +243,11 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Test: Vitest 159/159. Durum: 🧪 (ekran henüz yok)
 - Durum (Görev 2): `durum.parlat = { berraklik, toz, muhur }` (`yeniParlat()`), `parlatGuncelle(durum, degisiklik)` yeni nesne; çizik `hasarEkle(durum, {tur:'cizik', boylam, enlem})`, büyük çatlağı büyütmez. Vitest 163/163, Playwright 85/85.
 
+### Parlat ekranı çizimi — `src/aletler/parlat/` (Görev 3)
+- `parlatCiz(sahne, alan, kure)`: aletler tek tuvalde (kavanoz sağ üst, bez sol alt, derinlik 2); `perdeyiCiz(parlat, aci)` kürenin her sanat pikseli için `ekrandanKureye` → `bolgeBul` → Bayer eşiği `(1 − berraklık)·0,75` ile gri-mor perde, tozlu bölgede `bayer < 0,25·toz` turkuaz nokta. Sıra: alan (ayaklı) → küre → perde → kusurlar (dikişler perdenin üstünde görünür).
+- `ParlatSahnesi`: açı `parlat.aci ?? sabitle.aci` (Parlat'ta küre kendi açısında döner). Kapanan çatlak amber dikiş, sızıntıya `muhur` verilir (`sizintiCiz` `bayer < muhur` pikselleri atlar → mühürlendikçe seyrelir). Panel: SON KONTROL (karışık satır: yazı Pixelify, `%90` Press Start 2P), BERRAKLIK çubuğu + yüzde, ileti. `main.js`: Parlat gerçek sahne, `Teslim` yer tutucu (adım 6).
+- Test: Vitest 163/163, Playwright 96/96. Görüntü: `kontroller/parlat-cizim.png`. Durum: 🧪 (etkileşim Görev 4'te)
+
 ## Verimlilik önerileri (Sueda için)
 
 - Her istekte tek bir mekanik iste ("müşteri gelsin ve sıraya girsin" gibi); küçük adımlar hızlı test ve net karar demek.
@@ -340,5 +346,7 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Koordinatör belgedeki kararları onayladı. Uygulama planı yazıldı: `docs/superpowers/plans/2026-12-05-parlat.md` (5 görev: 1 bölge/toz/ovma/sürtünme kuralları, 2 durum, 3 çizim, 4 etkileşim, 5 deneme bağlantısı). Sayılar: 72 bölge (30°×30°), başlangıç berraklık 0,20, bez 40 px, ovma 0,004/px, sürtünme 0,003/px, soğuma 0,5/sn, uyarı 0,6, çizik > 1.
 - Plan onaylandı (koordinatör). Görev 1 yapıldı: bölge/toz/ovma/sürtünme/mühür kuralları; Vitest 159/159, 4 bilerek bozma yakalandı.
 - Görev 2 yapıldı: durumda `parlat` + `parlatGuncelle`; Vitest 163/163, Playwright 85/85.
-- Sıradaki adım: Görev 3 (Parlat ekranının çizimi, önce test).
+- Görev 3 yapıldı: Parlat ekranı çizildi, tasarımla karşılaştırıldı (`kontroller/parlat-cizim.png`); Vitest 163/163, Playwright 96/96.
+- Sueda onayladı: ayaktaki kılcal çatlak **Parlat bittikten sonra** ele alınacak (sonraki iş).
+- Sıradaki adım: Görev 4 (Parlat etkileşimi, önce test). Parlat bitince: ayaktaki kılcal çatlak.
 

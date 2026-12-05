@@ -162,7 +162,9 @@ function sizintiCiz(ctx, k, aci, kure, sp) {
     for (let y = -Math.ceil(d.r); y <= Math.ceil(d.r); y++) {
       for (let x = -Math.ceil(rx); x <= Math.ceil(rx); x++) {
         const u = (x / (rx + 0.3)) ** 2 + (y / (d.r + 0.3)) ** 2;
-        if (u <= 1) nokta(ctx, u > 0.55 ? SIZINTI_KOYU : RENK.sizinti, p.x + x, p.y + y);
+        if (u > 1) continue;
+        if (k.muhur && bayer(p.x + x, p.y + y) < k.muhur) continue; // Parlat: mühürlendikçe seyrelir
+        nokta(ctx, u > 0.55 ? SIZINTI_KOYU : RENK.sizinti, p.x + x, p.y + y);
       }
     }
   }

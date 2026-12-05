@@ -4,6 +4,7 @@ import { YerTutucuSahne } from './sahneler/YerTutucuSahne.js';
 import { InceleSahnesi } from './aletler/incele/InceleSahnesi.js';
 import { SabitleSahnesi } from './aletler/sabitle/SabitleSahnesi.js';
 import { OnarSahnesi } from './aletler/onar/OnarSahnesi.js';
+import { ParlatSahnesi } from './aletler/parlat/ParlatSahnesi.js';
 import { yeniOyunDurumu } from './durum/oyunDurumu.js';
 import { KRISTAL_KURE } from './veri/esyalar.js';
 
@@ -15,13 +16,14 @@ async function yaziTipleriniBekle() {
   ]);
 }
 
-// Gelen (tezgâh) ve Parlat henüz yapılmadı; şimdilik yer tutucu.
+// Gelen (tezgâh) ve Teslim henüz yapılmadı; şimdilik yer tutucu.
 const sahneler = [
   new YerTutucuSahne({ key: 'Tezgah', adim: 1, ad: 'Tezgâh', gecilebilir: true, geri: null, ileri: { etiket: 'İncele ›', sahne: 'Incele' } }),
   new InceleSahnesi(),
   new SabitleSahnesi(),
   new OnarSahnesi(),
-  new YerTutucuSahne({ key: 'Parlat', adim: 5, ad: 'Parlat', geri: { etiket: '‹ Onar', sahne: 'Onar' }, ileri: null }),
+  new ParlatSahnesi(),
+  new YerTutucuSahne({ key: 'Teslim', adim: 6, ad: 'Teslim', geri: { etiket: '‹ Parlat', sahne: 'Parlat' }, ileri: null }),
 ];
 
 await yaziTipleriniBekle();
