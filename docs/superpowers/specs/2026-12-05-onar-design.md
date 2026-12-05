@@ -1,6 +1,6 @@
 # Tasarım: Onar (büyülü alev) ekranı
 
-Tarih: 2026-12-05 · Aşama: KURAL 8 → 1. tasarım · Durum: 🧪 Sueda'nın onayı ve 1 kararı bekleniyor
+Tarih: 2026-12-05 · Aşama: KURAL 8 → 1. tasarım · Durum: 🧪 karar verildi (A), belge onayı bekleniyor
 Görsel kaynak: https://claude.ai/artifact/BW9zNV2dksVHWhUqzrk2Sk#artboard-YakinOnar
 
 ## Amaç ve neden
@@ -20,11 +20,11 @@ Oyuncu **el kontrolü ve sabır** öğrenir: alevi çatlağın üstünde gezdiri
    - Hazırlık eksikse ceza yok: parça takılmadan alev dal çatlağı eritmez, iletide "Önce eksik parçayı maşayla tak" yazar (yönlendirme ilkesi).
 4. Büyük çatlak ve dal çatlak kapanınca "Parlat ›" açılır. Büyü sızıntısı burada yapılmaz (panelde "○ Parlat adımında" yazar).
 
-## Açık karar (Sueda'ya soruldu): arkadaki çatlağa nasıl ulaşılır?
+## Karar (Sueda, 2026-12-05): arkadaki çatlağa nasıl ulaşılır? → **A. Gevşet, çevir, yeniden sık** ✅
 Küre kıskaçta sıkılı ve Sabitle'de "sıkılınca dönmez" kuralı var. Hesap: çenelerden uzak bir açıda büyük çatlak (−5°) ile dal çatlak (160°)
 **aynı anda önde olamaz** (aralarında 165° var, önde görünen pencere en çok ~156°). Yani bir çatlak mutlaka arkada kalır.
-- **A. Gevşet, çevir, yeniden sık** (Claude'un önerisi): panelde "Kıskacı gevşet" düğmesi; küre serbest kalır, çevrilir, kol yeniden yeşil alanda bırakılır (pedler takılı kalır). Sabitle'nin test edilmiş kuralları aynen kullanılır; fazla sıkma yine kalıcı hasar verir.
-- **B. Döner tabla:** kıskaç bir döner tablanın üstünde; küre kıskaçla birlikte çevrilir, gevşetmeye gerek yok. Daha sakin, ama çenelerin öne/arkaya dönerken çizilmesi yeni ve pahalı bir çizim işi.
+- **A. Gevşet, çevir, yeniden sık** ✅ (Sueda seçti): panelde "Kıskacı gevşet" düğmesi; küre serbest kalır, çevrilir, kol yeniden yeşil alanda bırakılır (pedler takılı kalır). Sabitle'nin test edilmiş kuralları aynen kullanılır; fazla sıkma yine kalıcı hasar verir.
+- B. Döner tabla (seçilmedi): kıskaç bir döner tablanın üstünde; küre kıskaçla birlikte çevrilir, gevşetmeye gerek yok. Daha sakin, ama çenelerin öne/arkaya dönerken çizilmesi yeni ve pahalı bir çizim işi.
 
 ## Ekran (AletEkrani kalıbı, adım 4)
 - Sol çalışma alanı: kıskaçtaki piksel küre (Sabitle çizimi), sağ altta üfleç ve alev, solda maşa ve cam parçası tepsisi. Alt köşede ipucu: "Fare: alevi gezdir · Tepsiye tıkla, sonra boşluğa: parça tak".
@@ -33,6 +33,7 @@ Küre kıskaçta sıkılı ve Sabitle'de "sıkılınca dönmez" kuralı var. Hes
 - Sayılar Press Start 2P. Piksel sanat, 4× büyütme. Alev düz renkli şekillerle (yarı saydam gradyan yok: test dersine göre).
 
 ## Durum (oyunDurumu)
+`sabitle.sikildi` gevşetince false olur (açı ve pedler korunur); yeniden sıkma Sabitle kurallarıyla (`sikmaSonucu`, `kolCekilebilirMi`).
 `onar: { parcalar: { 'buyuk-catlak': [true,false,...], 'dal-catlak': [...] }, parcaTakili: false }` ve `hasarlar`a `asiri-isi` eklenebilir.
 Isı durumda saklanmaz (ekrandan çıkınca soğur). Geri dönünce eriyen parçalar ve takılan parça korunur.
 

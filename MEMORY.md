@@ -259,4 +259,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Dal: `claude/project-thread-r34exc` (PR 1'in dalı `claude/project-thread-xobcvk` üzerinden).
 - Tasarım belgesi yazıldı: `docs/superpowers/specs/2026-12-05-onar-design.md`. Alevi çatlak boyunca gezdir, ısıyı turuncuda tut; çatlaklar parçalara bölünür; aşırı ısı = kalıcı yeni çatlak (beceri hatası istisnası); dal çatlakta önce maşayla parça (eksikse kilitle + yönlendir); Sabitle'de büyümüş çatlak daha uzun sürer.
 - Bulunan sorun: kıskaçta sıkılı küre dönmüyor ve büyük çatlak ile dal çatlak (165° ara) aynı anda önde olamaz. Sueda'ya soruldu: A gevşet-çevir-yeniden sık (öneri) / B döner tabla.
-- Sıradaki adım: Sueda'nın kararı ve tasarım onayı → uygulama planı (writing-plans).
+- Sueda **A. Gevşet, çevir, yeniden sık** seçti ✅ (B döner tabla seçilmedi). Belgeye yazıldı.
+- Sıradaki adım: Sueda tasarım belgesini onaylarsa uygulama planı (writing-plans).
