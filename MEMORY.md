@@ -69,7 +69,7 @@ Dil: Türkçe.
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
 | 2026-12-05 | Motor: Phaser 4 + düz JavaScript + Vite; kurallar saf JS dosyalarında (Vitest), ekran testi Playwright; ortak `AletEkrani` kalıbı | ✅ İYİ / KULLANILACAK (motor) | Sueda Phaser 4'ü seçti. Alternatifler: düz HTML/CSS+Canvas, KAPLAY. Elenenler: Godot web (ağır, kurulum ister), PixiJS (yalnızca çizim) |
 
-| 2026-12-05 | Sabitle ekranı (oynanabilir): küreyi çevirip kusurları çenelerden uzaklaştır, keçe pedleri tak, kolu aşağı çekip yeşil alanda bırak; gevşek → küre 40° kayar, fazla → büyük çatlak kalıcı uzar (İncele'de de); kol kilitliyse ileti nedenini söyler; çekmeden bırakmak hiçbir şey yapmaz | 🧪 DENENİYOR | Sueda'nın denemesi bekleniyor (deneme bağlantısı güncellendi) |
+| 2026-12-05 | Sabitle ekranı (oynanabilir): küreyi çevirip kusurları çenelerden uzaklaştır, keçe pedleri tak, kolu aşağı çekip yeşil alanda bırak; gevşek → küre 40° kayar, fazla → büyük çatlak kalıcı uzar (İncele'de de); kol kilitliyse ileti nedenini söyler; çekmeden bırakmak hiçbir şey yapmaz | ✅ İYİ / KULLANILACAK | Sueda: "gayet iyi devam et" |
 ## Test sonuçları
 
 | Tarih | Ne test edildi | Nasıl | Sonuç | Ders |
@@ -180,7 +180,7 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Etkileşim (Görev 4): küre üstünden çekmek çevirir (İncele kuralları; sıkılınca dönmez); ped tepsisine tıklamak pedleri takar; kol topuzundan basıp aşağı çekmek güç = çekilen px / 200. Bırakınca (ya da fare çalışma alanından çıkınca) `sikmaSonucu`: doğru → sıkıldı, gevşek → açı +40°, fazla → `hasarEkle('catlak-buyudu')`. Güç 0'da bırakmak hiçbir şey yapmaz (Claude'un kararı: yanlışlıkla tıklama küreyi kaydırmasın).
 - `buyumusKusurlar(kusurlar, hasarlar)`: her hasar büyük çatlağı %25 uzatır, en çok 2 kat; İncele ve Sabitle ikisi de bunu kullanır, büyüme kalıcı görünür.
 - İleti: son olayın iletisi; yoksa sıradaki adımı söyler (`kolCekilebilirMi.neden`).
-- Durum: ✅ testler yeşil; Sueda'nın denemesi bekleniyor.
+- Durum: ✅ Sueda: "gayet iyi devam et".
 
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
@@ -252,4 +252,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda kartta "Kalıcı büyüme kalsın" seçti: fazla sıkınca çatlak kalıcı büyür. Tasarım ilkesine istisna olarak yazıldı.
 - Sabitle Görev 3 (kıskaç ve panel çizimi) yapıldı: Playwright 44/44, Vitest 96/96; ekran görüntüsü taslakla karşılaştırıldı. Yer tutucu `Onar` ekranı eklendi.
 - Sabitle Görev 4 (etkileşim) yapıldı: Vitest 100/100, Playwright 54/54; deneme bağlantısı güncellendi (sürüm "Sabitle ekranı").
-- Sıradaki adım: Sueda Sabitle ekranını deneme bağlantısında dener (KURAL 8: deneme aşaması); geri bildirimleri önce hatayı yakalayan testle düzelt. Sonra sıradaki ekran: Onar (büyülü alev), aynı sırayla (tasarım → plan → görevler).
+- Sueda Sabitle'yi denedi ve onayladı ("gayet iyi devam et"). ✅
+- Sıradaki adım: Onar (büyülü alev) ekranı, yeni konuda, aynı sırayla (tasarım → plan → görevler, önce test → Sueda'nın denemesi).
