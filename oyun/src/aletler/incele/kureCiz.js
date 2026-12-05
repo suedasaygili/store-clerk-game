@@ -139,12 +139,11 @@ export function kusurTuvali(sahne, alan, anahtar) {
 
 function catlakCiz(ctx, k, aci, kure, sp) {
   const cizgiler = catlakCizgileri(k, aci, kure).map(([a, b]) => pikselCizgisi(sp(a), sp(b)));
-  const m = sp(catlakCizgileri(k, aci, kure)[0][0]);
-  // Önce koyu kenar (her yanda bir piksel), sonra çatlağın kendisi: açık camda da seçilir (Sueda: "kalın, koyu").
-  for (const c of cizgiler) for (const p of c) nokta(ctx, CATLAK_GOLGE, p.x - 1, p.y - 1, 3, 3);
-  nokta(ctx, CATLAK_GOLGE, m.x - 2, m.y - 2, 4, 4);
+  // Önce gölge (bir piksel sağ alt), sonra çatlağın kendisi: derinlik hissi
+  for (const c of cizgiler) for (const p of c) nokta(ctx, CATLAK_GOLGE, p.x + 1, p.y + 1);
   for (const c of cizgiler) for (const p of c) nokta(ctx, CATLAK_RENGI, p.x, p.y);
   // Darbe noktası: çatlağın çıktığı yer 2×2 piksel (kolların birleştiği düğüm)
+  const m = sp(catlakCizgileri(k, aci, kure)[0][0]);
   nokta(ctx, CATLAK_RENGI, m.x - 1, m.y - 1, 2, 2);
   nokta(ctx, CATLAK_RENGI, m.x, m.y);
 }

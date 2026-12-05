@@ -66,7 +66,7 @@ Dil: Türkçe.
 | 2026-12-05 | Yakın plan 4 · Parlat (kristal tozu): toz serp, bezle dairesel ov; toz mor büyü sızıntısını mühürler; berraklık çubuğu %90'a gelince biter, aynı yeri çok ovalarsan yüzey çizilir | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | 🧪 DENENİYOR | Oynanabilir sürüm yapıldı (Oturum 4); Sueda'nın denemesi bekleniyor |
 | 2026-12-05 | Onar: alevin fareyi hep izlemesi (üzerine gelince yanar) | ❌ KÖTÜ / KULLANILMAYACAK | Sueda: "ısıtıcıyı elimden bırakamıyorum"; maşayı alamıyordu, gevşetirken elde ateş vardı. Yerine: **basılı tutunca ısıt** ✅ |
-| 2026-12-05 | Çatlak çizimi: ince açık çizgi + sağ altta tek piksel gölge | ❌ KÖTÜ | Açık camda seçilmiyordu. Yerine: her yanda 1 piksel koyu kenar (kalın, koyu) ✅ Sueda seçti, her ekranda |
+| 2026-12-05 | Çatlakları her ekranda kalın ve koyu kenarlı çizmek | ❌ KULLANILMAYACAK | Yanlış anlaşılmaydı: Sueda "çatlak onarıldıktan sonra belli etsin" demişti; "eski ekranlar iyiydi". Geri alındı, eski ince çatlak ✅ kalıyor |
 | 2026-12-05 | Onar: eriyen yer amber "kaynak izi" | ✅ İYİ | Sueda: "kapandığı anlaşılıyor" |
 | 2026-12-05 | Onar: arkadaki çatlak için "gevşet, çevir, yeniden sık" (B: döner tabla seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
@@ -313,4 +313,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Görev 5 yapıldı: Onar oynanabilir (eritme, parça, gevşet-çevir-sık, aşırı ısı); Vitest 138/138, Playwright 77/77.
 - Görev 6: deneme bağlantısı güncellendi (sürüm "Onar ekranı", 22/22 özet aynı). PR 2 açıldı: https://github.com/suedasaygili/store-clerk-game/pull/2 (taban PR 1'in dalı).
 - Sueda Onar'ı denedi: alev hep elde ❌ → basılı tutunca ısıt; gevşekken alev yok; maşadaki parça fareyle gelir; parça maşadayken küre dönmüyordu (hata) düzeltildi; çatlaklar her ekranda kalın ve koyu kenarlı (Sueda kartta seçti). Hepsi önce kırmızı testle. Deneme bağlantısı güncellendi (sürüm "Onar düzeltmeleri").
-- Sıradaki adım: Sueda düzeltmeleri denesin; onaylarsa Parlat ekranı, aynı sırayla.
+- Sueda: kalın çatlak istemiyordu, "çatlak onarıldıktan sonra belli etsin" demişti → kalın çatlak geri alındı (Playwright 82/82). Onarılan çatlağın nasıl görüneceği kartla soruldu.
+- Ders: Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et ve seçenekleri onun sözüne bağla; yanlış soruya verilen cevap yanlış işe götürür.
+- Sıradaki adım: Sueda'nın cevabına göre onarılan çatlak görünüşü (önce test); sonra Sueda denesin; onaylarsa Parlat.
