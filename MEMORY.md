@@ -44,7 +44,8 @@ Dil: Türkçe.
 | 2026-12-05 | Mağaza görünümü B (kesit kule) ve C (izometrik oda) | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil; B ileride dükkânı katlarla büyütmek için fikir olabilir |
 | 2026-12-05 | Çizim tarzı: piksel sanat | ✅ İYİ / KULLANILACAK | Sueda seçti |
 | 2026-12-05 | Tezgâhı 4 tamir köşesine bölmek (cam, rün, kâğıt/kumaş, mekanik), sırayla açmak | ✅ İYİ / KULLANILACAK | Sueda onayladı |
-| 2026-12-05 | Adım 1: cam ve kristal köşesi piksel taslağı | 🧪 DENENİYOR | Geri bildirim bekleniyor |
+| 2026-12-05 | Adım 1 sürüm 1: aletleri tezgâha serpiştirmek | ❌ KÖTÜ | Sueda: "tezgâh dağınık duruyor". Aletleri rastgele yerleştirme |
+| 2026-12-05 | Adım 1 sürüm 2: aletler iş akışı sırasıyla tek hatta (gelen tepsi → incele → sabitle → onar → parlat → hazır tepsi), malzemeler kullanıldığı aletin arkasında | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
 
@@ -87,4 +88,5 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Sueda onayladı (✅): eşyaları "arıza türüne" göre 4 tamir köşesine ayırmak: cam/kristal, büyü/rün, kâğıt/kumaş, mekanik. İlk oyunda tek köşe ve 3-5 eşya.
 - Sueda: "sırayla git" → köşeler 1-2-3-4 sırasıyla açılacak.
 - Adım 1 taslağı: tezgâhta **cam ve kristal köşesi** (büyülü alev, kıskaç, büyüteç, kristal tozu, cam parçaları kutusu, maşa) + sol rafta bekleyen 3 eşya (fener, iksir şişesi, kristal küre); diğer 3 köşe kilitli. 🧪 Sueda'nın yorumu bekleniyor.
-- Sıradaki adım: cam köşesine geri bildirim; sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+- Sueda sürüm 1'i dağınık buldu ❌; sürüm 2 iş akışına göre düzenlendi. **Kural: her köşe aynı düzeni izler: soldan sağa iş sırası, malzeme aletin arkasında, gelen/hazır tepsileri pencerenin iki yanında.**
+- Sıradaki adım: sürüm 2'ye geri bildirim; sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
