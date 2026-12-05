@@ -1,72 +1,160 @@
-// Yer tutucu kristal küre çizimi (düz renkli şekiller, gradyan yok).
-// Gerçek piksel resim gelince bu dosya resimle değişecek; kusur konumları esyalar.js'de.
-import Phaser from 'phaser';
+// İncele ekranının piksel sanat çizimi. Her şey 4 kat küçük "sanat pikseli" tuvallerine çizilir
+// ve 4× büyütülerek gösterilir (pixelArt: true sayesinde kenarlar keskin kalır).
 import { RENK } from '../../ayarlar.js';
 import { kusurKonumu } from '../../mekanik/dondurme.js';
 import { catlakCizgileri } from './catlakSekli.js';
+import { PALET, kureyiBoya, pikselCizgisi, bayer } from './pikselSanat.js';
 
+export const PIKSEL = 4;
 export const CATLAK_RENGI = '#e8f4ff';
-const sayi = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
+const CATLAK_GOLGE = '#1f3560';
+const SIZINTI_KOYU = '#8c5fc0';
 
-/** Keçe, ayak ve kürenin gövdesini çizer (dönmeyen parçalar). */
-export function kureyiCiz(sahne, alan, kure) {
-  const g = sahne.add.graphics();
-  const ox = alan.x;
-  const oy = alan.y;
-  const cx = ox + kure.x;
-  const cy = oy + kure.y;
-  g.fillStyle(0x2e5238).fillRect(ox, oy, alan.w, alan.h); // yeşil keçe
-  g.fillStyle(0x264530).fillRect(ox, oy + 480, alan.w, alan.h - 480); // keçenin gölgeli alt kenarı
-  // Ahşap ayak
-  g.fillStyle(0x6b4423).fillRect(ox + 320, oy + 410, 200, 64);
-  g.fillStyle(0x8a5a2e).fillRect(ox + 332, oy + 410, 176, 16);
-  g.fillStyle(0x4f3019).fillRect(ox + 300, oy + 470, 240, 20);
-  // Küre: koyu kenar ve gövde
-  g.fillStyle(0x3d6e86).fillCircle(cx, cy, kure.r + 8);
-  g.fillStyle(0x7fb0c8).fillCircle(cx, cy, kure.r);
-  return g;
+/** Varsa eski tuvali kullanır (sahneye geri dönülünce), yoksa yenisini açar. */
+function tuval(sahne, anahtar, w, h) {
+  if (sahne.textures.exists(anahtar)) sahne.textures.remove(anahtar);
+  return sahne.textures.createCanvas(anahtar, w, h);
 }
 
-/** Işık yansıması: ışık sabit olduğu için küreyle dönmez; en üstte çizilir. */
-export function parlamayiCiz(sahne, alan, kure) {
-  const g = sahne.add.graphics();
-  const cx = alan.x + kure.x;
-  const cy = alan.y + kure.y;
-  g.fillStyle(0xa8d0e0).fillCircle(cx - 80, cy - 80, 34);
-  g.fillStyle(0xd4ecf4).fillCircle(cx - 94, cy - 92, 12);
-  return g;
-}
+const nokta = (ctx, renk, x, y, w = 1, h = 1) => { ctx.fillStyle = renk; ctx.fillRect(x, y, w, h); };
 
-/** Kürenin içindeki yıldız tozu: küreyle birlikte döner, dönüşü gözle görmeyi sağlar. */
-export const YILDIZ_TOZU = Array.from({ length: 18 }, (_, i) => ({
-  boylam: i * 47 % 360,
-  enlem: ((i * 37) % 120) - 60,
-}));
+/** Keçe, masa kenarı, ayak ve gölge: dönmeyen her şey. Bir kez çizilir. */
+export function alaniCiz(sahne, alan, kure) {
+  const w = alan.w / PIKSEL;
+  const h = alan.h / PIKSEL;
+  const t = tuval(sahne, 'incele-alan', w, h);
+  const ctx = t.context;
 
-export function yildizTozunuCiz(g, alan, noktalar) {
-  g.clear();
-  for (const n of noktalar) {
-    g.fillStyle(0xd4ecf4).fillRect(alan.x + n.x - 2, alan.y + n.y - 2, 4, 4);
-  }
-}
-
-/** Tek bir kusurun izini verilen Graphics'e çizer. Küredeki kusur kürenin yüzeyine yapışık çizilir. */
-export function kusurCiz(g, alan, k, aci, kure) {
-  if (k.renk === 'sizinti') {
-    // Mor damlalar: merkezleri küre üzerinde yansıtılır, kenara yaklaştıkça yatayda daralır.
-    const derecePiksel = 180 / (Math.PI * kure.r);
-    const derinlik = Math.max(0.2, Math.cos(((k.boylam + aci) * Math.PI) / 180) * Math.cos((k.enlem * Math.PI) / 180));
-    g.fillStyle(sayi(RENK.sizinti));
-    for (const d of [{ dx: 0, dy: 0, r: 10 }, { dx: 14, dy: 8, r: 6 }, { dx: -12, dy: 12, r: 5 }, { dx: 4, dy: 22, r: 4 }]) {
-      const p = kusurKonumu({ boylam: k.boylam + d.dx * derecePiksel, enlem: k.enlem - d.dy * derecePiksel }, aci, kure);
-      g.fillEllipse(alan.x + p.x, alan.y + p.y, 2 * d.r * derinlik, 2 * d.r);
+  // Keçe: koyu yeşil, titreme ile hafif doku
+  nokta(ctx, '#2e5238', 0, 0, w, h);
+  for (let y = 0; y < 120; y++) {
+    for (let x = 0; x < w; x++) {
+      const tohum = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+      const r = (tohum % 97) / 97;
+      if (r < 0.06) nokta(ctx, '#294a32', x, y);
+      else if (r > 0.96) nokta(ctx, '#34593f', x, y);
     }
-    return;
+    // Üstten aşağı hafif kararma (mum ışığı masanın ortasına düşer)
+    if (y < 14) for (let x = 0; x < w; x++) if (bayer(x, y) * 14 > y) nokta(ctx, '#264530', x, y);
   }
-  const catlak = sayi(CATLAK_RENGI);
-  const cizgiler = catlakCizgileri(k, aci, kure);
-  g.lineStyle(4, catlak);
-  for (const [bas, son] of cizgiler) g.lineBetween(alan.x + bas.x, alan.y + bas.y, alan.x + son.x, alan.y + son.y);
-  const [[merkez]] = cizgiler;
-  g.fillStyle(catlak).fillRect(alan.x + merkez.x - 3, alan.y + merkez.y - 3, 6, 6);
+  // Masa kenarı (ahşap)
+  nokta(ctx, '#4a2e1a', 0, 120, w, h - 120);
+  nokta(ctx, '#5f3b22', 0, 120, w, 1);
+  for (let x = 0; x < w; x += 23) nokta(ctx, '#3b2416', x, 121, 1, h - 121);
+
+  // Ayağın keçedeki gölgesi
+  const cx = Math.round(kure.x / PIKSEL);
+  for (let y = 117; y < 121; y++) {
+    const yari = 34 - (y - 117) * 2;
+    for (let x = cx - yari; x < cx + yari; x++) if (bayer(x, y) < 0.75) nokta(ctx, '#1f3a27', x, y);
+  }
+
+  // Ayak: pirinç beşik + oymalı ahşap gövde + taban
+  const ust = Math.round((kure.y + kure.r) / PIKSEL) - 3; // kürenin oturduğu yer
+  nokta(ctx, '#2a180e', cx - 27, ust - 1, 54, 1);
+  nokta(ctx, '#b08a4a', cx - 26, ust, 52, 3);
+  nokta(ctx, '#e0c080', cx - 26, ust, 52, 1);
+  nokta(ctx, '#7a5a2a', cx - 26, ust + 2, 52, 1);
+  const govdeUst = ust + 3;
+  const govdeAlt = 116;
+  for (let y = govdeUst; y < govdeAlt; y++) {
+    const daralma = Math.round(4 * Math.sin(((y - govdeUst) / (govdeAlt - govdeUst)) * Math.PI));
+    const sol = cx - 24 + daralma;
+    const sag = cx + 24 - daralma;
+    nokta(ctx, '#2a180e', sol - 1, y, sag - sol + 2, 1);
+    nokta(ctx, '#5a3820', sol, y, sag - sol, 1);
+    nokta(ctx, '#7a4e2c', sol, y, 3, 1); // ışık alan sol kenar
+    nokta(ctx, '#3b2416', sag - 3, y, 3, 1); // gölgede sağ kenar
+  }
+  // Oyma çizgisi ve iki küçük rün
+  const oyma = Math.round((govdeUst + govdeAlt) / 2);
+  nokta(ctx, '#2a180e', cx - 18, oyma, 36, 1);
+  nokta(ctx, '#7a4e2c', cx - 18, oyma + 1, 36, 1);
+  for (const rx of [cx - 12, cx + 10]) {
+    nokta(ctx, '#e0c080', rx, oyma - 4, 1, 3);
+    nokta(ctx, '#e0c080', rx - 1, oyma - 3, 3, 1);
+  }
+  // Taban
+  nokta(ctx, '#2a180e', cx - 31, govdeAlt, 62, 5);
+  nokta(ctx, '#4a2e1a', cx - 30, govdeAlt + 1, 60, 3);
+  nokta(ctx, '#6b4423', cx - 30, govdeAlt + 1, 60, 1);
+  t.refresh();
+  return sahne.add.image(alan.x, alan.y, 'incele-alan').setOrigin(0).setScale(PIKSEL);
+}
+
+/** Küre görüntüsü: her dönüşte yeniden boyanır. */
+export function kureSanati(sahne, alan, kure) {
+  const R = kure.r / PIKSEL;
+  const boyut = 2 * R + 3;
+  const t = tuval(sahne, 'incele-kure', boyut, boyut);
+  const resim = sahne.add.image(
+    alan.x + kure.x - (R + 1) * PIKSEL,
+    alan.y + kure.y - (R + 1) * PIKSEL,
+    'incele-kure',
+  ).setOrigin(0).setScale(PIKSEL);
+  const veri = t.context.createImageData(boyut, boyut);
+  return {
+    resim,
+    ciz(aci) {
+      const d = kureyiBoya(R, aci);
+      for (let i = 0; i < d.length; i++) {
+        const [r, g, b] = PALET[d[i]];
+        veri.data[i * 4] = r;
+        veri.data[i * 4 + 1] = g;
+        veri.data[i * 4 + 2] = b;
+        veri.data[i * 4 + 3] = d[i] === 0 ? 0 : 255;
+      }
+      t.context.putImageData(veri, 0, 0);
+      t.refresh();
+    },
+  };
+}
+
+/** Kusur izleri için piksel tuvali (gizli katman ya da bulunanlar katmanı). */
+export function kusurTuvali(sahne, alan, anahtar) {
+  const w = alan.w / PIKSEL;
+  const h = alan.h / PIKSEL;
+  const t = tuval(sahne, anahtar, w, h);
+  const resim = sahne.add.image(alan.x, alan.y, anahtar).setOrigin(0).setScale(PIKSEL);
+  const ctx = t.context;
+  const sp = (p) => ({ x: Math.floor(p.x / PIKSEL), y: Math.floor(p.y / PIKSEL) });
+  return {
+    resim,
+    /** kusurlar: çizilecekler (önde olanlar), konumlar çalışma alanına göre */
+    ciz(kusurlar, aci, kure) {
+      ctx.clearRect(0, 0, w, h);
+      for (const k of kusurlar) {
+        if (k.renk === 'sizinti') sizintiCiz(ctx, k, aci, kure, sp);
+        else catlakCiz(ctx, k, aci, kure, sp);
+      }
+      t.refresh();
+    },
+  };
+}
+
+function catlakCiz(ctx, k, aci, kure, sp) {
+  const cizgiler = catlakCizgileri(k, aci, kure).map(([a, b]) => pikselCizgisi(sp(a), sp(b)));
+  // Önce gölge (bir piksel sağ alt), sonra çatlağın kendisi: derinlik hissi
+  for (const c of cizgiler) for (const p of c) nokta(ctx, CATLAK_GOLGE, p.x + 1, p.y + 1);
+  for (const c of cizgiler) for (const p of c) nokta(ctx, CATLAK_RENGI, p.x, p.y);
+  // Darbe noktası: çatlağın çıktığı yer 2×2 piksel (kolların birleştiği düğüm)
+  const m = sp(catlakCizgileri(k, aci, kure)[0][0]);
+  nokta(ctx, CATLAK_RENGI, m.x - 1, m.y - 1, 2, 2);
+  nokta(ctx, CATLAK_RENGI, m.x, m.y);
+}
+
+function sizintiCiz(ctx, k, aci, kure, sp) {
+  // Mor damlalar küre üstünde; kenara yaklaştıkça yatayda daralır
+  const derecePiksel = 180 / (Math.PI * kure.r);
+  const derinlik = Math.max(0.3, Math.cos(((k.boylam + aci) * Math.PI) / 180) * Math.cos((k.enlem * Math.PI) / 180));
+  for (const d of [{ dx: 0, dy: 0, r: 3 }, { dx: 14, dy: 8, r: 2 }, { dx: -12, dy: 12, r: 1.5 }, { dx: 4, dy: 22, r: 1 }]) {
+    const p = sp(kusurKonumu({ boylam: k.boylam + d.dx * derecePiksel, enlem: k.enlem - d.dy * derecePiksel }, aci, kure));
+    const rx = Math.max(0.5, d.r * derinlik);
+    for (let y = -Math.ceil(d.r); y <= Math.ceil(d.r); y++) {
+      for (let x = -Math.ceil(rx); x <= Math.ceil(rx); x++) {
+        const u = (x / (rx + 0.3)) ** 2 + (y / (d.r + 0.3)) ** 2;
+        if (u <= 1) nokta(ctx, u > 0.55 ? SIZINTI_KOYU : RENK.sizinti, p.x + x, p.y + y);
+      }
+    }
+  }
 }

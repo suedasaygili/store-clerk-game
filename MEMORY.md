@@ -11,6 +11,8 @@
 
 7. **Superdesign kredisini kesin ihtiyaç olmadan kullanma.** Önce canvas'ta çiz; Superdesign'a ancak gerçekten gerekirse ve Sueda'ya sorduktan sonra başvur.
 
+8. **Çalışma şekli (Sueda, 2026-12-05):** her aşama şu sırayla ilerler: **tasarım → plan → tek tek görevler (her görevde önce test, sonra kod) → Sueda'nın denemesi (deneme bağlantısı) → düzeltmeler (her düzeltmede önce hatayı yakalayan test)**. Claude bu adımları kendisi yürütür; her aşama sonunda durup raporlar.
+
 Dil: Türkçe.
 
 ---
@@ -102,6 +104,8 @@ Dil: Türkçe.
 | 2026-12-05 | Sueda: "çatlaklar biraz garip duruyor" (kenarda kürenin dışına taşıyordu, hep aynı düz şekil) | Vitest: çatlak çizgileri her açıda kürenin içinde mi; kenara yaklaşınca yatayda yarıdan fazla daralıyor mu | ✅ 53/53; kenardaki görüntü `kontroller/catlak-kenarda.png` | Küre üstündeki şekli düz çizme; uç noktalarını da küre üzerinde yansıt |
 | 2026-12-05 | Sueda: "çevirme işini tüm ekran boyunca yapabildim" | Önce tarayıcı testi: alanda basıp sağ panele sürükle, sonra basılıyken geri gel → kırmızı (panelde de dönüyordu). Ayrıca "panelde çevirme başlatılamaz" testi (zaten geçiyordu) | ✅ Düzeltmeden sonra 35/35 | Bir sürükleme mekaniğinde "fare alandan çıkınca ne olur?" sorusunu baştan test et |
 | 2026-12-05 | Sueda: "kürenin üstünden çevirilsin sadece" | Önce Vitest (`kureUstundeMi`, 3 test) ve 2 tarayıcı testi (keçeden tutunca dönmez; küreden çıkınca durur, basılı geri gelince dönmez) yazıldı, kırmızı görüldü; sonra kod | ✅ Vitest 56/56, Playwright 36/36 | Bir test kırılınca önce nedenine bak: "çevirirken bulunmaz" testi, bırakılan noktada gerçekten kusur olduğu için kırıldı; kod doğruydu, test bırakmadan önce bakacak şekilde düzeltildi |
+| 2026-12-05 | Küre piksel çizimi · saf fonksiyonlar | Vitest önce yazıldı ("modül yok" ile kırmızı): piksel çizgisi (uçlar, kesintisiz), Bayer titreme, küre boyama (dışı saydam, kontur, ışık sol üstte, parlama dönmez, sis döner, aynı açı aynı görüntü, ≤16 renk) | ✅ 67/67 | Görüntüyü önce Node'da PNG'ye çevirip baktım; sis ilk sürümde fazla kalın ("gezegen gibi") → ince tutam yapıldı |
+| 2026-12-05 | Küre piksel çizimi · sahnede | Tüm tarayıcı testleri (36) | ⚠️ 1 test kırıldı: çatlak merkezindeki piksel rengi. Neden: test açıyı 200 kabul ediyordu, fare adımları yuvarlanınca gerçek açı 199,65 → 1 px kayma; 4 px'lik sanat pikselinin sınırına düştü. Test sahnedeki gerçek açıyı kullanacak şekilde düzeltildi; çatlağın darbe noktası 2×2 piksel yapıldı → ✅ 36/36 | Piksel sanatına geçince "tam şu noktadaki renk" testleri sınırlara duyarlı olur; konumu oyunun gerçek durumundan hesapla |
 
 ## Öğrenilen mekanikler
 
@@ -149,6 +153,12 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - **Çevirirken arama yok** (Sueda'nın geri bildirimi): basılı tutunca büyüteç gizlenir, kusur bulunmaz; bırakınca büyüteç bırakılan yerden aramaya yeniden başlar. ❌ KÖTÜ: çevirirken büyütecin açık kalması (kusurlar kendiliğinden merceğin altından geçip bulunuyordu, "aramış olmuyor").
 - **Çatlak kürenin yüzeyinde** (`catlakSekli.js`): kolların uç noktaları da küre üzerinde yansıtılır; kenara yaklaşınca daralır, kürenin dışına taşmaz. Sızıntı damlaları da yatayda daralır. ❌ KÖTÜ: çatlağı her açıda aynı düz şekilde çizmek (kenarda küreden taşıyordu).
 - Test: Vitest 56/56, Playwright 36/36. Durum: ✅ Sueda: "evet böyle iyi".
+
+### Kristal kürenin piksel çizimi — `pikselSanat.js`, `kureCiz.js`
+- Ne işe yarar: yer tutucu küre yerine büyülü dükkân tarzı piksel sanat küre; her dönüş açısında doğru görünür.
+- Nasıl: her şey 4 kat küçük "sanat pikseli" tuvaline (Phaser `textures.createCanvas`) çizilip 4× büyütülür. Küre her dönüşte **piksel piksel hesaplanır** (`kureyiBoya`): kontur, ışığa göre 5 cam tonu + Bayer 4×4 titreme, ışık tarafında cam kenarı, içte küreyle dönen camgöbeği sis ve yıldızlar, en üstte dönmeyen parlama. 13 renklik palet. Keçe (dokulu), masa kenarı, pirinç beşikli oymalı ayak bir kez çizilir. Çatlaklar Bresenham ile 1 sanat pikseli kalınlığında + sağ altta koyu gölge pikseli + 2×2 darbe noktası.
+- Yaklaşım seçimi: kare kare hazır resim (sprite sheet) yerine kodla boyama, çünkü çatlaklar her açıda yüzeye otursun.
+- Görüntü: `kontroller/kure-piksel.png`. Test: Vitest 67/67, Playwright 36/36. Durum: 🧪 Sueda'nın denemesi bekleniyor.
 
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
@@ -209,4 +219,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda döndürmeyi denedi: çatlaklar kenarda garipti, çevirirken büyüteç kendiliğinden buluyordu → ikisi de önce testle, sonra kodla düzeltildi; deneme bağlantısı güncellendi.
 - Sueda: çevirme tüm ekranda yapılabiliyordu → önce çalışma alanıyla, sonra Sueda'nın isteğiyle yalnızca küreyle sınırlandı (önce test).
 - Sueda: "evet böyle iyi" ✅. İncele ekranı ve altyapı tamam; Sueda proje sohbetinden devam edecek.
-- Sıradaki adım: Sueda/koordinatör seçecek (öneri: Sabitle (kıskaç) ekranı `AletEkrani` + `dondurme.js` ile, ya da kürenin gerçek piksel resmi). Kod `claude/project-thread-xobcvk` dalında; main'e birleştirilmesi için PR açıldı. Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla + aynı döndürme, ya da kürenin gerçek piksel resmi.
+- Kod `claude/project-thread-xobcvk` dalında; main'e birleştirilmesi için PR 1 açıldı.
+- Sueda: "kürenin gerçek piksel çizimini yapalım; sonra diğer her şeyde bu adımlarla sen ilerleteceksin" → KURAL 8 (çalışma şekli) eklendi. Tasarım: `docs/superpowers/specs/2026-12-05-kure-piksel-design.md`, plan: `docs/superpowers/plans/2026-12-05-kure-piksel.md`. Kodla boyanan piksel küre yapıldı, deneme bağlantısı güncellendi.
+- Sıradaki adım: Sueda piksel küreyi denesin; düzeltmeler (önce test). Sonra Sabitle (kıskaç) ekranı, aynı adımlarla (KURAL 8). Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla + aynı döndürme, ya da kürenin gerçek piksel resmi.

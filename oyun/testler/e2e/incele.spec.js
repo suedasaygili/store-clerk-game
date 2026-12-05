@@ -182,10 +182,12 @@ test('fare basılı değilken gezdirmek küreyi döndürmez', async ({ page }) =
 test('çevirince arkadaki kusur öne gelir ve mercekle görünür', async ({ page }) => {
   await inceleyeGit(page);
   await kureyiCevir(page, DAL_ONDE);
-  await fareyiGotur(page, ekranda(K[1], DAL_ONDE));
+  // Fare adımları yuvarlandığı için gerçek açı 200'den biraz sapabilir: sahnedeki açıyı kullan.
+  const merkez = ekranda(K[1], await sahne(page, 'aci'));
+  await fareyiGotur(page, merkez);
   await page.waitForTimeout(150);
   expect((await durum(page)).bulunanlar).toContain('dal-catlak');
-  expect(await piksel(page, ekranda(K[1], DAL_ONDE))).toEqual([0xe8, 0xf4, 0xff]);
+  expect(await piksel(page, merkez)).toEqual([0xe8, 0xf4, 0xff]);
 });
 
 test('bulunan kusur küre çevrilip arkaya geçince görünmez', async ({ page }) => {

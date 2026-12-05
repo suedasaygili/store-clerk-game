@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { alanIcindeMi, mercegiUygula, bittiMi } from './inceleKurallari.js';
-import { kureyiCiz, parlamayiCiz, kusurCiz, yildizTozunuCiz, YILDIZ_TOZU } from './kureCiz.js';
+import { alaniCiz, kureSanati, kusurTuvali } from './kureCiz.js';
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 
 const MERCEK_YARICAP = 60;
@@ -26,19 +26,20 @@ export class InceleSahnesi extends AletEkrani {
     this.surukleniyor = false;
     this.kure = this.durum.esya.kure;
 
-    kureyiCiz(this, alan, this.kure);
-    this.yildizKatmani = this.add.graphics();
+    // Piksel sanat: keçe + ayak (dönmez), küre (her dönüşte yeniden boyanır).
+    alaniCiz(this, alan, this.kure);
+    this.kureResmi = kureSanati(this, alan, this.kure);
 
     // Kusurlar yalnızca mercek dairesinin içinde görünsün: daire şeklinde maske (Phaser 4: filtre).
-    this.kusurKatmani = this.add.graphics();
+    this.gizliKusurlar = kusurTuvali(this, alan, 'incele-gizli-kusurlar');
+    this.kusurKatmani = this.gizliKusurlar.resim;
     this.maskeDairesi = new Phaser.GameObjects.Arc(this, 0, 0, MERCEK_YARICAP, 0, 360, false, 0xffffff);
     this.kusurKatmani.enableFilters();
     this.kusurKatmani.filters.external.addMask(this.maskeDairesi);
     this.kusurKatmani.setVisible(false);
 
     // Bulunan kusurlar maskesiz ayrı katmanda: mercek uzaklaşınca da görünür kalır (Sueda'nın kararı).
-    this.bulunanKatmani = this.add.graphics();
-    parlamayiCiz(this, alan, this.kure);
+    this.bulunanKusurlar = kusurTuvali(this, alan, 'incele-bulunan-kusurlar');
     this.kureyiYenidenCiz();
 
     this.mercek = this.mercegiCiz().setVisible(false);
@@ -86,12 +87,11 @@ export class InceleSahnesi extends AletEkrani {
     this.kureyiYenidenCiz();
   }
 
-  /** Küreyle dönen her şeyi bu açıya göre yeniden çizer: yıldız tozu, gizli kusurlar, bulunanlar. */
+  /** Küreyle dönen her şeyi bu açıya göre yeniden çizer: küre (sis, yıldızlar), gizli kusurlar, bulunanlar. */
   kureyiYenidenCiz() {
-    yildizTozunuCiz(this.yildizKatmani, ALAN, gorunenKusurlar(YILDIZ_TOZU, this.aci, this.kure));
+    this.kureResmi.ciz(this.aci);
     const gorunen = this.gorunenler();
-    this.kusurKatmani.clear();
-    for (const k of gorunen) kusurCiz(this.kusurKatmani, ALAN, k, this.aci, this.kure);
+    this.gizliKusurlar.ciz(gorunen, this.aci, this.kure);
     this.bulunanlariCiz(gorunen);
   }
 
@@ -133,10 +133,8 @@ export class InceleSahnesi extends AletEkrani {
   }
 
   bulunanlariCiz(gorunen) {
-    this.bulunanKatmani.clear();
-    for (const k of gorunen) {
-      if (this.durum.bulunanlar.includes(k.id)) kusurCiz(this.bulunanKatmani, ALAN, k, this.aci, this.kure);
-    }
+    const bulunanlar = gorunen.filter((k) => this.durum.bulunanlar.includes(k.id));
+    this.bulunanKusurlar.ciz(bulunanlar, this.aci, this.kure);
   }
 
   bilgiPaneliniKur(bolge) {
