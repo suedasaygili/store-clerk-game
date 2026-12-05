@@ -1,11 +1,42 @@
 import { test, expect } from 'vitest';
-import { yeniOyunDurumu, adimaGec } from '../src/durum/oyunDurumu.js';
+import { yeniOyunDurumu, adimaGec, sabitleGuncelle, hasarEkle } from '../src/durum/oyunDurumu.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
 import { kusurKonumu } from '../src/mekanik/dondurme.js';
 
-test('yeni oyun İncele adımında, bulgu olmadan başlar', () => {
+test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık başlar', () => {
   const d = yeniOyunDurumu(KRISTAL_KURE);
-  expect(d).toEqual({ esya: KRISTAL_KURE, adim: 2, bulunanlar: [] });
+  expect(d).toEqual({
+    esya: KRISTAL_KURE, adim: 2, bulunanlar: [],
+    sabitle: { aci: 95, pedler: false, sikildi: false },
+    hasarlar: [],
+  });
+});
+
+test('sabitleGuncelle yalnız verilen alanı değiştirir, diğerlerini korur', () => {
+  const d = yeniOyunDurumu(KRISTAL_KURE);
+  const sonra = sabitleGuncelle(d, { pedler: true });
+  expect(sonra.sabitle).toEqual({ aci: 95, pedler: true, sikildi: false });
+  expect(sonra.bulunanlar).toBe(d.bulunanlar);
+});
+
+test('sabitleGuncelle eski durumu değiştirmez', () => {
+  const d = yeniOyunDurumu(KRISTAL_KURE);
+  sabitleGuncelle(d, { aci: 180, sikildi: true });
+  expect(d.sabitle).toEqual({ aci: 95, pedler: false, sikildi: false });
+});
+
+test('hasarEkle aynı hasarı tekrar ekleyebilir ve eski durumu değiştirmez', () => {
+  const d = yeniOyunDurumu(KRISTAL_KURE);
+  const sonra = hasarEkle(hasarEkle(d, 'catlak-buyudu'), 'catlak-buyudu');
+  expect(sonra.hasarlar).toEqual(['catlak-buyudu', 'catlak-buyudu']);
+  expect(d.hasarlar).toEqual([]);
+});
+
+test('adım değişince sabitle bilgisi ve hasarlar korunur', () => {
+  const d = hasarEkle(sabitleGuncelle(yeniOyunDurumu(KRISTAL_KURE), { aci: 180, pedler: true }), 'catlak-buyudu');
+  const sonra = adimaGec(d, 4);
+  expect(sonra.sabitle).toEqual({ aci: 180, pedler: true, sikildi: false });
+  expect(sonra.hasarlar).toEqual(['catlak-buyudu']);
 });
 
 test('adım değişince bulunanlar korunur', () => {

@@ -13,6 +13,9 @@
 
 8. **Çalışma şekli (Sueda, 2026-12-05):** her aşama şu sırayla ilerler: **tasarım → plan → tek tek görevler (her görevde önce test, sonra kod) → Sueda'nın denemesi (deneme bağlantısı) → düzeltmeler (her düzeltmede önce hatayı yakalayan test)**. Claude bu adımları kendisi yürütür; her aşama sonunda durup raporlar.
 
+### Tasarım ilkesi: ceza yok, yönlendirme var (Sueda, 2026-12-05)
+Oyuncu yanlış bir hamle yapmaya kalktığında oyun onu cezalandırmaz; hamleyi kilitler ve ne yapması gerektiğini söyler (ör. Sabitle'de kol, kusurlar çenelerden uzaklaşmadan ve pedler takılmadan çekilemez, ipucu nedenini yazar). Sueda: "ceza istemem iyi yapmışsın". ❌ Yanlış hamleye ceza (hasar, puan kesme) olarak tepki vermek KULLANILMAYACAK; her yeni ekranda bu ilke geçerli.
+
 Dil: Türkçe.
 
 ---
@@ -110,6 +113,7 @@ Dil: Türkçe.
 | 2026-12-05 | Küre piksel çizimi · sahnede | Tüm tarayıcı testleri (36) | ⚠️ 1 test kırıldı: çatlak merkezindeki piksel rengi. Neden: test açıyı 200 kabul ediyordu, fare adımları yuvarlanınca gerçek açı 199,65 → 1 px kayma; 4 px'lik sanat pikselinin sınırına düştü. Test sahnedeki gerçek açıyı kullanacak şekilde düzeltildi; çatlağın darbe noktası 2×2 piksel yapıldı → ✅ 36/36 | Piksel sanatına geçince "tam şu noktadaki renk" testleri sınırlara duyarlı olur; konumu oyunun gerçek durumundan hesapla |
 | 2026-12-05 | Sabitle Görev 1 · kurallar (çene açıları, sıkma gücü, yeşil alan, kol kilidi) | Vitest; 25 test önce yazıldı, "modül yok" ile kırmızı, sonra yeşil | ✅ 92/92 (25 yeni). İlk çalıştırmada 1 test kırıldı: plan "başlangıçta yalnızca büyük çatlak çenenin altında" diyordu, ama 95°'de dal çatlak da (160+95=255°) sol çeneye 15° yakın. Kod doğruydu, plan yanlıştı; test iki çatlağı bekleyecek şekilde düzeltildi | Planlarken sayıları elle hesaplama, testin söylediğine bak |
 | 2026-12-05 | Sabitle kural testleri hata yakalıyor mu | 5 bilerek bozma: sınır hariç, en kısa yay yok, sıkılmış kontrolü yok, güç kırpılmıyor, ayak süzgeci yok | ✅ 4'ü yakalandı. Ayak süzgecini kaldırmak hiçbir testi kırmadı: ayaktaki kusurun boylamı yok, hesap NaN olup zaten "altında değil" çıkıyor; davranış aynı, süzgeç yalnızca okunurluk için duruyor | Kırılmayan bozma her zaman eksik test demek değildir; önce davranışın gerçekten değişip değişmediğine bak |
+| 2026-12-05 | Sabitle Görev 2 · oyun durumuna `sabitle` (aci 95, pedler, sikildi) ve `hasarlar` | Vitest; 5 test önce yazıldı, kırmızı (fonksiyonlar yok), sonra yeşil; Playwright ile İncele hâlâ çalışıyor mu | ✅ Vitest 96/96, Playwright 36/36. 2 bilerek bozma (birleştirme yerine üzerine yazma, hasarı listeye eklemek yerine değiştirme) ikisi de yakalandı | Durum fonksiyonları her zaman yeni nesne döndürmeli; "eski durum değişmedi" testi bunu korur |
 
 ## Öğrenilen mekanikler
 
@@ -229,4 +233,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sabitle (kıskaç) tasarımı yazıldı: `docs/superpowers/specs/2026-12-05-sabitle-design.md`. Sueda dönme hedefini seçti: çeneler kusurlara basmasın.
 - Sabitle uygulama planı yazıldı: `docs/superpowers/plans/2026-12-05-sabitle.md` (4 görev: kurallar, durum, kıskaç çizimi + panel, etkileşim). Claude'un kararı: kol, açı güvenli ve pedler takılı olmadan çekilemez (tasarımdaki "ped takmazsan cam çizilir" cezası yerine, nedeni panelde yazar).
 - Sabitle Görev 1 (kurallar) yapıldı: `src/aletler/sabitle/sabitleKurallari.js`, Vitest 92/92.
-- Sıradaki adım: Sabitle Görev 2 (oyun durumuna Sabitle bilgisi ve hasarlar). Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla + aynı döndürme, ya da kürenin gerçek piksel resmi.
+- Sabitle Görev 2 (durum) yapıldı: `oyunDurumu.js`'e `sabitle`, `hasarlar`, `sabitleGuncelle`, `hasarEkle`. Vitest 96/96, Playwright 36/36.
+- Sueda yönlendirme kararını onayladı ("ceza istemem"); KURALLAR altına tasarım ilkesi olarak eklendi.
+- Sıradaki adım: Sabitle Görev 3 (kıskaç ve sahnenin piksel çizimi, bilgi paneli).
