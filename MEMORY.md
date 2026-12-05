@@ -76,6 +76,10 @@ Dil: Türkçe.
 | 2026-12-05 | Pixelify Sans ile rakamlar | Teslim ekranında ödeme tutarlarına baktım | ⚠️ "15" ve "12" küçük boyutta "1S" / "1Z" gibi okunuyor | Para ve sayılarda daha okunaklı bir piksel yazı tipi ya da daha büyük boyut düşün |
 | 2026-12-05 | Rakam okunurluğu düzeltmesi | Teslim ekranında ödeme rakamlarına "Press Start 2P" yazı tipi uyguladım, ödeme alanını yakından ekran görüntüsüyle kontrol ettim | ✅ "12", "+3", "15" net okunuyor | Kural: sayılarda Pixelify Sans kullanma (bkz. Öğrenilen mekanikler) |
 | 2026-12-05 | Sayı kuralını tüm ekranlara uygulama | İncele, Sabitle, Onar, Parlat, Teslim: adım çubuğu rakamları (1-6), "Bulgular (3/4)", Parlat'taki iki "%90", ödeme rakamları → Press Start 2P; Parlat ve İncele görüntülenip kontrol edildi | ✅ Tüm rakamlar net. Press Start 2P satırda ~1-2 px yukarıda duruyordu → `position:relative; top:1px` ile hizalandı | Yeni ekranda her rakamı `class="sayi"` ile sar; adım çubuğu gibi küçük yerlerde 12 px kullan |
+| 2026-12-05 | Görev 1 · Phaser 4 iskeleti: ayarlar (ölçü, renk, yazı tipi) | Vitest, önce test yazıldı ve "modül yok" ile kırmızı görüldü, sonra yeşil | ✅ 5/5 | — |
+| 2026-12-05 | Görev 1 · Oyun tarayıcıda açılıyor mu | Playwright: konsol hatası yok, 1320×640 + piksel ayarı, yazı tipleri yüklü, 1024×600 pencerede oran korunuyor | ✅ 4/4 (ilk denemede 1 hata: favicon.ico 404 → `<link rel="icon" href="data:,">` ile çözüldü) | Tarayıcı kendiliğinden favicon ister; boş favicon koy yoksa "konsol temiz" testi kırılır |
+| 2026-12-05 | Yazı tipi testi gerçekten yakalıyor mu | `await yaziTipleriniBekle()` geçici kapatılıp test çalıştırıldı | ✅ Test kırmızıya döndü, geri açınca yeşil | ❌ YANLIŞ: `document.fonts.check()` tanımsız yazı tipinde de `true` döner, test olarak kullanma. Yüklenmiş yüzlere bak: `[...document.fonts].some(f => f.family === ... && f.status === 'loaded')` |
+| 2026-12-05 | Playwright bu bulut ortamında | `npm run e2e` | ⚠️ İlk çalıştırma: "Executable doesn't exist (headless_shell-1255)" | Bulut ortamında `PW_CHROMIUM=/opt/pw-browsers/chromium npm run e2e` ile çalıştır. Sueda kendi bilgisayarında bir kez `npx playwright install chromium` yapmalı |
 
 ## Öğrenilen mekanikler
 
@@ -87,7 +91,11 @@ Dil: Türkçe.
 
 Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi test geçti, durum.
 
-_(Henüz yok. İlk adım: mağaza tasarımı.)_
+### Oyun iskeleti (Phaser 4) — Görev 1
+- Ne işe yarar: oyunun tarayıcıda açılan boş tuvali; tüm ekranlar bunun içine çizilecek.
+- Nasıl: `oyun/` klasörü. `src/ayarlar.js` ölçü/renk/yazı tipi sabitleri; `src/main.js` önce yazı tiplerini bekler (`document.fonts.load`), sonra `new Phaser.Game({width:1320,height:640,pixelArt:true,scale:FIT})`. Oyun `window.__oyun` olarak testlere açık.
+- Komutlar (`oyun/` içinde): `npm install` (bir kez), `npm run dev` (oyunu aç), `npm test` (kurallar), `npm run e2e` (tarayıcı testi).
+- Test: Vitest 5/5, Playwright 4/4. Durum: ✅
 
 ## Verimlilik önerileri (Sueda için)
 
@@ -136,4 +144,5 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Sueda **Phaser 4**'ü seçti ✅. Kısa tasarım belgesi yazıldı: `docs/superpowers/specs/2026-12-05-incele-altyapi-design.md`.
 - Tasarımdaki İncele ekranının eşyası **kristal küre** (fener değil); 4 kusur. Çözünürlük 480×270 yerine 1320×640 oldu (tasarımdaki 800×560 çalışma alanına uysun diye). Belge güncellendi.
 - Uygulama planı yazıldı (writing-plans): `docs/superpowers/plans/2026-12-05-incele-altyapi.md`, 5 görev: 1 iskelet, 2 kurallar (TDD), 3 `AletEkrani` kalıbı, 4 büyüteç sahnesi (kusurlar maske ile yalnızca mercek altında görünür), 5 uçtan uca test + Sueda'nın denemesi.
-- Sıradaki adım: Sueda planı onaylayınca Görev 1 (iskelet); her görevden sonra dur ve raporla.
+- Görev 1 (Phaser 4 iskeleti) yapıldı, testler yeşil (bkz. Test sonuçları ve Öğrenilen mekanikler). Phaser 4.2.1, Vite 8, Vitest 5, Playwright 1.65.
+- Sıradaki adım: Görev 2 (mercek kuralları + oyun durumu + kristal küre verisi, TDD). Her görevden sonra dur ve raporla.
