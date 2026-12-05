@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI } from './ayarlar.js';
+import { YerTutucuSahne } from './sahneler/YerTutucuSahne.js';
+import { yeniOyunDurumu } from './durum/oyunDurumu.js';
+import { KRISTAL_KURE } from './veri/esyalar.js';
 
 // Yazı tipleri yüklenmeden çizersek Phaser yedek yazı tipini kullanır; önce bekle.
 async function yaziTipleriniBekle() {
@@ -9,9 +12,12 @@ async function yaziTipleriniBekle() {
   ]);
 }
 
-class BosSahne extends Phaser.Scene {
-  constructor() { super('Bos'); }
-}
+// Gelen (tezgâh) ve Sabitle henüz yapılmadı. İncele de Görev 4'te gerçek sahnesiyle değişecek.
+const sahneler = [
+  new YerTutucuSahne({ key: 'Tezgah', adim: 1, ad: 'Tezgâh', gecilebilir: true, geri: null, ileri: { etiket: 'İncele ›', sahne: 'Incele' } }),
+  new YerTutucuSahne({ key: 'Incele', adim: 2, ad: 'İncele', geri: { etiket: '‹ Tezgâha dön', sahne: 'Tezgah' }, ileri: { etiket: 'Sabitle ›', sahne: 'Sabitle' } }),
+  new YerTutucuSahne({ key: 'Sabitle', adim: 3, ad: 'Sabitle', geri: { etiket: '‹ İncele', sahne: 'Incele' }, ileri: null }),
+];
 
 await yaziTipleriniBekle();
 
@@ -23,7 +29,8 @@ const oyun = new Phaser.Game({
   backgroundColor: RENK.zemin,
   pixelArt: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BosSahne],
+  scene: sahneler,
+  callbacks: { preBoot: (o) => o.registry.set('durum', yeniOyunDurumu(KRISTAL_KURE)) },
 });
 
 // Testlerin oyunun içine bakabilmesi için.

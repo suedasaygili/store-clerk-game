@@ -82,6 +82,9 @@ Dil: Türkçe.
 | 2026-12-05 | Playwright bu bulut ortamında | `npm run e2e` | ⚠️ İlk çalıştırma: "Executable doesn't exist (headless_shell-1255)" | Bulut ortamında `PW_CHROMIUM=/opt/pw-browsers/chromium npm run e2e` ile çalıştır. Sueda kendi bilgisayarında bir kez `npx playwright install chromium` yapmalı |
 | 2026-12-05 | Görev 2 · Mercek kuralları, oyun durumu, kristal küre verisi | Vitest; testler önce yazıldı, "modül yok" ile kırmızı görüldü, sonra yeşil | ✅ 27/27 (22 yeni) | — |
 | 2026-12-05 | Görev 2 · Testler gerçekten hata yakalıyor mu | Koda bilerek 5 hata koydum: hızlı hareket kontrolü yok, kenar hariç, çift sayım, sağ panel alana dahil, parça kırpması yok | ✅ Her biri tam 1 testi kırdı; geri alınca 27/27 | Yeni kural yazınca testi böyle "bilerek boz" denemesiyle kontrol et |
+| 2026-12-05 | Görev 3 · Adım çubuğu durumları + düğme yerleşimi | Vitest, önce kırmızı ("modül yok"), sonra yeşil | ✅ 34/34 (7 yeni) | — |
+| 2026-12-05 | Görev 3 · `AletEkrani` kalıbı tarayıcıda | Playwright: Tezgâh'ta açılır, adım çubuğu, fiş yazıları, İleri açık/kapalı, Geri + bulunanlar korunur, düğmesiz taraf; önce 8'i kırmızı görüldü | ✅ 13/13 (iskelet dahil) | — |
+| 2026-12-05 | Görev 3 · Ekran görüntüsü tasarımla karşılaştırma | Ekran görüntüsüne baktım (`kontroller/gorev3-kalip.png`) | ⚠️ Müşteri fişinin kâğıt zemini görünmüyordu (yazılar panelde soluk kaldı). Neden: zemini `setDepth(-1)` ile arkaya attım, panelin de arkasına düştü. Önce piksel rengini okuyan test yazıldı (kırmızı), sonra zemin yazılardan önce eklenerek düzeltildi → ✅ | Phaser'da `setDepth(-1)` ile "arkaya at" ❌ YANLIŞ: her şeyin arkasına düşer. Arkada kalacak şeyi önce ekle. Görsel hatalar için `renderer.snapshotPixel(x,y)` ile renk testi yaz |
 
 ## Öğrenilen mekanikler
 
@@ -105,6 +108,13 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Veri: `src/veri/esyalar.js` → `KRISTAL_KURE`, 4 kusur (büyük çatlak, dal çatlak, büyü sızıntısı, kılcal çatlak). Konumlar yer tutucu.
 - Durum: `src/durum/oyunDurumu.js` → `{esya, adim, bulunanlar}`; adım değişince bulunanlar korunur.
 - Test: Vitest 27/27. Durum: ✅
+
+### Ortak ekran kalıbı `AletEkrani` — Görev 3
+- Ne işe yarar: her alet ekranında aynı olan parçalar tek yerde: adım çubuğu (bitti yeşil, etkin turuncu, bekleyen çerçeveli), müşteri fişi, Geri/İleri düğmeleri.
+- Nasıl: `src/kalip/AletEkrani.js` (Phaser sahnesi). Yeni alet `AletEkrani`'den türer ve yalnızca `calismaAlaniniKur(alan)`, `bilgiPaneliniKur(bolge)`, `bittiMi()` yazar; durum değişince `ileriyiGuncelle()` çağırır. `bittiMi()` false iken İleri sönük ve tıklanmaz. Düğme `null` ise çizilmez. Sahne açılınca `durum.adim` o sahnenin adımına güncellenir; bulunanlar korunur.
+- Saf parçalar: `kalip/adimCubugu.js` (`ADIMLAR`, `adimDurumlari`), `kalip/duzen.js` (`PANEL_IC`, `dugmeKutulari`: 48 px düğmeler, 10 px ara).
+- Geçici `sahneler/YerTutucuSahne.js`: Tezgâh, İncele, Sabitle şimdilik "yakında" yazan yer tutucu. İncele Görev 4'te gerçeğiyle değişecek.
+- Test: Vitest 34/34, Playwright 13/13. Durum: ✅
 
 ## Verimlilik önerileri (Sueda için)
 
@@ -155,4 +165,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Uygulama planı yazıldı (writing-plans): `docs/superpowers/plans/2026-12-05-incele-altyapi.md`, 5 görev: 1 iskelet, 2 kurallar (TDD), 3 `AletEkrani` kalıbı, 4 büyüteç sahnesi (kusurlar maske ile yalnızca mercek altında görünür), 5 uçtan uca test + Sueda'nın denemesi.
 - Görev 1 (Phaser 4 iskeleti) yapıldı, testler yeşil (bkz. Test sonuçları ve Öğrenilen mekanikler). Phaser 4.2.1, Vite 8, Vitest 5, Playwright 1.65.
 - Görev 2 (mercek kuralları + oyun durumu + kristal küre verisi) yapıldı; Vitest 27/27, 5 bilerek-bozma denemesinin hepsi yakalandı.
-- Sıradaki adım: Görev 3 (ortak `AletEkrani` kalıbı: adım çubuğu, fiş, Geri/İleri). Her görevden sonra dur ve raporla.
+- Görev 3 (ortak `AletEkrani` kalıbı) yapıldı; Vitest 34/34, Playwright 13/13; ekran görüntüsü tasarımla karşılaştırıldı, fiş zemini hatası bulundu ve düzeltildi.
+- Sıradaki adım: Görev 4 (İncele sahnesi: yer tutucu kristal küre, mercek, kusurların yalnızca mercek altında görünmesi, Bulgular listesi). Her görevden sonra dur ve raporla.
