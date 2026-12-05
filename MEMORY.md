@@ -11,6 +11,12 @@
 
 7. **Superdesign kredisini kesin ihtiyaç olmadan kullanma.** Önce canvas'ta çiz; Superdesign'a ancak gerçekten gerekirse ve Sueda'ya sorduktan sonra başvur.
 
+8. **Çalışma şekli (Sueda, 2026-12-05):** her aşama şu sırayla ilerler: **tasarım → plan → tek tek görevler (her görevde önce test, sonra kod) → Sueda'nın denemesi (deneme bağlantısı) → düzeltmeler (her düzeltmede önce hatayı yakalayan test)**. Claude bu adımları kendisi yürütür; her aşama sonunda durup raporlar.
+
+### Tasarım ilkesi: ceza yok, yönlendirme var (Sueda, 2026-12-05)
+Oyuncu **hazırlığı eksikken** bir hamle yapmaya kalktığında oyun onu cezalandırmaz; hamleyi kilitler ve ne yapması gerektiğini söyler (ör. Sabitle'de kol, kusurlar çenelerden uzaklaşmadan ve pedler takılmadan çekilemez, ileti nedenini yazar). Sueda: "ceza istemem iyi yapmışsın". ❌ Eksik hazırlığa ceza (hasar, puan kesme) KULLANILMAYACAK.
+**İstisna, beceri hatası (Sueda'nın kararı, 2026-12-05):** oyuncu hamleyi yapıp kötü yaparsa sonucu kalıcı olabilir. Sabitle'de fazla sıkınca çatlak kalıcı büyür ve ileride kalite yıldızını düşürür ("Kalıcı büyüme kalsın" seçildi; "sadece uyarı" seçilmedi). Kısaca: hazırlık eksikse kilitle ve yönlendir, beceri hatasıysa sonuç gerçek olsun.
+
 Dil: Türkçe.
 
 ---
@@ -49,6 +55,11 @@ Dil: Türkçe.
 | 2026-12-05 | Adım 1 sürüm 1: aletleri tezgâha serpiştirmek | ❌ KÖTÜ | Sueda: "tezgâh dağınık duruyor". Aletleri rastgele yerleştirme |
 | 2026-12-05 | Adım 1 sürüm 2: aletler iş akışı sırasıyla tek hatta (gelen tepsi → incele → sabitle → onar → parlat → hazır tepsi), malzemeler kullanıldığı aletin arkasında | ✅ İYİ (kabul) | Sueda: hâlâ dar ama sorun değil, çünkü her alet kendi yakın plan ekranında kullanılacak |
 | 2026-12-05 | Her alete tıklayınca o alete özel yakın plan ekranı açılması | ✅ İYİ / KULLANILACAK | Sueda'nın fikri. Tezgâh = genel bakış, iş yakın planda yapılır |
+| 2026-12-05 | Sabitle'de döndürme hedefi: çeneler hiçbir kusura basmasın (B: büyük çatlak öne baksın seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti. Taslaktaki "çatlağı yukarı getir" yalnızca yatay dönen kürede yapılamıyordu |
+| 2026-12-05 | Kristal kürenin piksel çizimi (kodla boyanan, dönen sis, sabit ışık, oymalı ayak) | ✅ İYİ / KULLANILACAK | Sueda: "çok güzel olmuş". Diğer eşyalar da aynı yöntemle çizilebilir |
+| 2026-12-05 | İncele ekranı oynanabilir (Phaser 4, büyüteç + maske + küreyi küre üstünden tutup çevirme) | ✅ İYİ / KULLANILACAK | Sueda: "evet böyle iyi" |
+| 2026-12-05 | Küreyi çevirme: sürükleyerek döndürme (seçenekler: ön/arka düğmesi, 4 yüz) | ✅ İYİ / KULLANILACAK | Sueda: "küreyi çevirip arkasına bakamıyoruz" → sürükleyerek döndürmeyi seçti. Sabitle'de de aynı mekanik kullanılacak |
+| 2026-12-05 | Bulunan kusur mercek uzaklaşınca gizlensin mi | ❌ KULLANILMAYACAK | Sueda: bulunan kusurlar hep görünür "kalsın" |
 | 2026-12-05 | Yakın plan 1 · İncele (büyüteç): mercek gezdirince çatlak/sızıntı bulguları listeye eklenir; ortak kalıp: üstte adım çubuğu, solda çalışma alanı, sağda müşteri fişi + bulgular + Geri/İleri | ✅ İYİ / KULLANILACAK | Sueda: "çok iyi olmuş" |
 | 2026-12-05 | Yakın plan 2 · Sabitle (kıskaç): eşyayı döndürüp çatlağı yukarı getir, kolla sık; sıkma gücü çubuğunda yeşil alanda kal (gevşek = kayar, fazla = çatlak büyür) | 🧪 DENENİYOR | Sarı ok rengi düzeltildi |
 | 2026-12-05 | Teslim et (pencere): eşya hazır tepsiden uzatılır; müşteri tepkisi (gülümseme, kalp, söz), tamir kalitesi yıldızı (5 üzerinden), ödeme = ücret + memnuniyet bahşişi; "Sıradaki müşteri" düğmesi | 🧪 DENENİYOR | Geri bildirim bekleniyor |
@@ -56,7 +67,9 @@ Dil: Türkçe.
 | 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
+| 2026-12-05 | Motor: Phaser 4 + düz JavaScript + Vite; kurallar saf JS dosyalarında (Vitest), ekran testi Playwright; ortak `AletEkrani` kalıbı | ✅ İYİ / KULLANILACAK (motor) | Sueda Phaser 4'ü seçti. Alternatifler: düz HTML/CSS+Canvas, KAPLAY. Elenenler: Godot web (ağır, kurulum ister), PixiJS (yalnızca çizim) |
 
+| 2026-12-05 | Sabitle ekranı (oynanabilir): küreyi çevirip kusurları çenelerden uzaklaştır, keçe pedleri tak, kolu aşağı çekip yeşil alanda bırak; gevşek → küre 40° kayar, fazla → büyük çatlak kalıcı uzar (İncele'de de); kol kilitliyse ileti nedenini söyler; çekmeden bırakmak hiçbir şey yapmaz | ✅ İYİ / KULLANILACAK | Sueda: "gayet iyi devam et" |
 ## Test sonuçları
 
 | Tarih | Ne test edildi | Nasıl | Sonuç | Ders |
@@ -75,6 +88,36 @@ Dil: Türkçe.
 | 2026-12-05 | Pixelify Sans ile rakamlar | Teslim ekranında ödeme tutarlarına baktım | ⚠️ "15" ve "12" küçük boyutta "1S" / "1Z" gibi okunuyor | Para ve sayılarda daha okunaklı bir piksel yazı tipi ya da daha büyük boyut düşün |
 | 2026-12-05 | Rakam okunurluğu düzeltmesi | Teslim ekranında ödeme rakamlarına "Press Start 2P" yazı tipi uyguladım, ödeme alanını yakından ekran görüntüsüyle kontrol ettim | ✅ "12", "+3", "15" net okunuyor | Kural: sayılarda Pixelify Sans kullanma (bkz. Öğrenilen mekanikler) |
 | 2026-12-05 | Sayı kuralını tüm ekranlara uygulama | İncele, Sabitle, Onar, Parlat, Teslim: adım çubuğu rakamları (1-6), "Bulgular (3/4)", Parlat'taki iki "%90", ödeme rakamları → Press Start 2P; Parlat ve İncele görüntülenip kontrol edildi | ✅ Tüm rakamlar net. Press Start 2P satırda ~1-2 px yukarıda duruyordu → `position:relative; top:1px` ile hizalandı | Yeni ekranda her rakamı `class="sayi"` ile sar; adım çubuğu gibi küçük yerlerde 12 px kullan |
+| 2026-12-05 | Görev 1 · Phaser 4 iskeleti: ayarlar (ölçü, renk, yazı tipi) | Vitest, önce test yazıldı ve "modül yok" ile kırmızı görüldü, sonra yeşil | ✅ 5/5 | — |
+| 2026-12-05 | Görev 1 · Oyun tarayıcıda açılıyor mu | Playwright: konsol hatası yok, 1320×640 + piksel ayarı, yazı tipleri yüklü, 1024×600 pencerede oran korunuyor | ✅ 4/4 (ilk denemede 1 hata: favicon.ico 404 → `<link rel="icon" href="data:,">` ile çözüldü) | Tarayıcı kendiliğinden favicon ister; boş favicon koy yoksa "konsol temiz" testi kırılır |
+| 2026-12-05 | Yazı tipi testi gerçekten yakalıyor mu | `await yaziTipleriniBekle()` geçici kapatılıp test çalıştırıldı | ✅ Test kırmızıya döndü, geri açınca yeşil | ❌ YANLIŞ: `document.fonts.check()` tanımsız yazı tipinde de `true` döner, test olarak kullanma. Yüklenmiş yüzlere bak: `[...document.fonts].some(f => f.family === ... && f.status === 'loaded')` |
+| 2026-12-05 | Playwright bu bulut ortamında | `npm run e2e` | ⚠️ İlk çalıştırma: "Executable doesn't exist (headless_shell-1255)" | Bulut ortamında `PW_CHROMIUM=/opt/pw-browsers/chromium npm run e2e` ile çalıştır. Sueda kendi bilgisayarında bir kez `npx playwright install chromium` yapmalı |
+| 2026-12-05 | Görev 2 · Mercek kuralları, oyun durumu, kristal küre verisi | Vitest; testler önce yazıldı, "modül yok" ile kırmızı görüldü, sonra yeşil | ✅ 27/27 (22 yeni) | — |
+| 2026-12-05 | Görev 2 · Testler gerçekten hata yakalıyor mu | Koda bilerek 5 hata koydum: hızlı hareket kontrolü yok, kenar hariç, çift sayım, sağ panel alana dahil, parça kırpması yok | ✅ Her biri tam 1 testi kırdı; geri alınca 27/27 | Yeni kural yazınca testi böyle "bilerek boz" denemesiyle kontrol et |
+| 2026-12-05 | Görev 3 · Adım çubuğu durumları + düğme yerleşimi | Vitest, önce kırmızı ("modül yok"), sonra yeşil | ✅ 34/34 (7 yeni) | — |
+| 2026-12-05 | Görev 3 · `AletEkrani` kalıbı tarayıcıda | Playwright: Tezgâh'ta açılır, adım çubuğu, fiş yazıları, İleri açık/kapalı, Geri + bulunanlar korunur, düğmesiz taraf; önce 8'i kırmızı görüldü | ✅ 13/13 (iskelet dahil) | — |
+| 2026-12-05 | Görev 3 · Ekran görüntüsü tasarımla karşılaştırma | Ekran görüntüsüne baktım (`kontroller/gorev3-kalip.png`) | ⚠️ Müşteri fişinin kâğıt zemini görünmüyordu (yazılar panelde soluk kaldı). Neden: zemini `setDepth(-1)` ile arkaya attım, panelin de arkasına düştü. Önce piksel rengini okuyan test yazıldı (kırmızı), sonra zemin yazılardan önce eklenerek düzeltildi → ✅ | Phaser'da `setDepth(-1)` ile "arkaya at" ❌ YANLIŞ: her şeyin arkasına düşer. Arkada kalacak şeyi önce ekle. Görsel hatalar için `renderer.snapshotPixel(x,y)` ile renk testi yaz |
+| 2026-12-05 | Görev 4 · İncele sahnesi (büyüteç) tarayıcıda | Playwright 10 senaryo: başta liste "? Bulunmadı" + İleri kapalı; kusur yalnızca mercek altında görünür (ekrandaki piksel rengi); uzaktaki kusur görünmez; 4 kusur bulunur → İleri → Sabitle; hızlı geçiş; sağ panelde mercek gizli; alandan çıkıp girince aradaki yol sayılmaz; Tezgâh'a gidip dönünce bulgular korunur; 1024×600 pencere. Önce 7'si kırmızı görüldü | ✅ 23/23 tarayıcı, 34/34 Vitest | — |
+| 2026-12-05 | Görev 4 · Testler hata yakalıyor mu | 3 bilerek bozma: maske yok, alandan çıkınca önceki konum sıfırlanmıyor, sağ panelde mercek gizlenmiyor | ✅ Her biri en az 1 testi kırdı | — |
+| 2026-12-05 | Görev 4 · Sıralı test varsayımı | "Bulunanlar şu sırada olmalı" testi kırıldı | ⚠️ Kod doğruydu: fare 1. kusura giderken yolda 2.'nin üstünden geçiyordu | Fare yolu sırayı değiştirir; bulunanları sıralamadan değil küme olarak karşılaştır |
+| 2026-12-05 | Görev 4 · "Maske çalışmıyor" alarmı | Ekran görüntüsünde kusurlar mercek dışında da görünüyordu; tekrar üretmeye çalıştım | ❌ YANLIŞ alarm: baktığım görüntüler, maskeyi bilerek kaldırdığım bozma denemesinden kalmıştı | Bilerek bozma denemesinden sonra kodu geri al ve **tüm testleri yeniden çalıştır**, yoksa eski ekran görüntülerine bakarsın |
+| 2026-12-05 | Bulunan kusurlar görünür kalsın (Sueda: "kalsın") | Önce 2 tarayıcı testi yazıldı (mercek uzaklaşınca + Tezgâh'a gidip dönünce kusur görünüyor mu, ekrandaki piksel rengi) ve kırmızı görüldü; sonra kod | ✅ Playwright 25/25, Vitest 34/34; ekran görüntüsünde bulunan 3 kusur görünüyor, bulunmayan gizli | — |
+| 2026-12-05 | Oyunu tek tıkla açılan bağlantı olarak yayınlama | Vite'sız klasör (index.html + src/, Phaser import map ile jsDelivr'den) yerelde Phaser'ın kendi kopyasıyla açıldı: sahne Tezgâh, konsol hatası yok | ✅ Yerelde çalışıyor. ⚠️ Bulut oturumu jsDelivr'e erişemediği için gerçek bağlantıyı buradan açıp deneyemedim | Paketlenmiş 1,3 MB'lık dosyayı (içinde Phaser var) yayınlama; kendi dosyalarını yayınla, Phaser'ı CDN'den al |
+| 2026-12-05 | Küreyi sürükleyerek döndürme · kurallar | Vitest: önce 11 döndürme testi + 4 veri testi (arkada kusur var, her kusur bir açıda görünür) yazıldı, kırmızı görüldü, sonra kod | ✅ 48/48 | — |
+| 2026-12-05 | Küreyi sürükleyerek döndürme · tarayıcıda | Playwright: arkadaki kusur çevirmeden bulunmaz; sürükleyince açı değişir; basılı değilken gezdirmek döndürmez; çevirince arkadaki kusur öne gelir ve görünür; bulunan kusur arkaya geçince gizlenir; 4 kusur ancak çevirerek bulunur. Önce kırmızı görüldü | ✅ 31/31 | — |
+| 2026-12-05 | Döndürme testleri hata yakalıyor mu | 2 bilerek bozma: fare basılı olmadan da döndürme; arkadaki kusurları da görünür sayma | ✅ İkisi de yakalandı; geri alınca tüm testler yeniden çalıştırıldı (önceki dersin uygulaması) | — |
+| 2026-12-05 | Eski testlerdeki sabit kusur konumları | Kusurlar boylam/enlem'e geçince `K[0].x` kullanan testler kırıldı | ⚠️ Testler konumu kendisi hesaplıyordu | Testlerde konumu elle yazma; oyunun kendi fonksiyonundan (`kusurKonumu`) hesapla |
+| 2026-12-05 | Sueda: "çevirirken büyüteç durduğu için çatlağı direkt buluyor" | Önce hatayı yeniden üreten tarayıcı testi: küreyi sağdan tutup 250 px sola çek, dal çatlak farenin altından geçer → test kırmızı (dal-catlak bulundu). İlk denediğim test hatayı yakalamadı (yol kusurdan geçmiyordu), yolu hesaplayıp yeniden yazdım | ✅ Düzeltmeden sonra yeşil | Hata bildirimini önce **kırmızı yanan** bir testle yeniden üret; yeşil başlayan test hatayı kanıtlamaz |
+| 2026-12-05 | Sueda: "çatlaklar biraz garip duruyor" (kenarda kürenin dışına taşıyordu, hep aynı düz şekil) | Vitest: çatlak çizgileri her açıda kürenin içinde mi; kenara yaklaşınca yatayda yarıdan fazla daralıyor mu | ✅ 53/53; kenardaki görüntü `kontroller/catlak-kenarda.png` | Küre üstündeki şekli düz çizme; uç noktalarını da küre üzerinde yansıt |
+| 2026-12-05 | Sueda: "çevirme işini tüm ekran boyunca yapabildim" | Önce tarayıcı testi: alanda basıp sağ panele sürükle, sonra basılıyken geri gel → kırmızı (panelde de dönüyordu). Ayrıca "panelde çevirme başlatılamaz" testi (zaten geçiyordu) | ✅ Düzeltmeden sonra 35/35 | Bir sürükleme mekaniğinde "fare alandan çıkınca ne olur?" sorusunu baştan test et |
+| 2026-12-05 | Sueda: "kürenin üstünden çevirilsin sadece" | Önce Vitest (`kureUstundeMi`, 3 test) ve 2 tarayıcı testi (keçeden tutunca dönmez; küreden çıkınca durur, basılı geri gelince dönmez) yazıldı, kırmızı görüldü; sonra kod | ✅ Vitest 56/56, Playwright 36/36 | Bir test kırılınca önce nedenine bak: "çevirirken bulunmaz" testi, bırakılan noktada gerçekten kusur olduğu için kırıldı; kod doğruydu, test bırakmadan önce bakacak şekilde düzeltildi |
+| 2026-12-05 | Küre piksel çizimi · saf fonksiyonlar | Vitest önce yazıldı ("modül yok" ile kırmızı): piksel çizgisi (uçlar, kesintisiz), Bayer titreme, küre boyama (dışı saydam, kontur, ışık sol üstte, parlama dönmez, sis döner, aynı açı aynı görüntü, ≤16 renk) | ✅ 67/67 | Görüntüyü önce Node'da PNG'ye çevirip baktım; sis ilk sürümde fazla kalın ("gezegen gibi") → ince tutam yapıldı |
+| 2026-12-05 | Küre piksel çizimi · sahnede | Tüm tarayıcı testleri (36) | ⚠️ 1 test kırıldı: çatlak merkezindeki piksel rengi. Neden: test açıyı 200 kabul ediyordu, fare adımları yuvarlanınca gerçek açı 199,65 → 1 px kayma; 4 px'lik sanat pikselinin sınırına düştü. Test sahnedeki gerçek açıyı kullanacak şekilde düzeltildi; çatlağın darbe noktası 2×2 piksel yapıldı → ✅ 36/36 | Piksel sanatına geçince "tam şu noktadaki renk" testleri sınırlara duyarlı olur; konumu oyunun gerçek durumundan hesapla |
+| 2026-12-05 | Sabitle Görev 1 · kurallar (çene açıları, sıkma gücü, yeşil alan, kol kilidi) | Vitest; 25 test önce yazıldı, "modül yok" ile kırmızı, sonra yeşil | ✅ 92/92 (25 yeni). İlk çalıştırmada 1 test kırıldı: plan "başlangıçta yalnızca büyük çatlak çenenin altında" diyordu, ama 95°'de dal çatlak da (160+95=255°) sol çeneye 15° yakın. Kod doğruydu, plan yanlıştı; test iki çatlağı bekleyecek şekilde düzeltildi | Planlarken sayıları elle hesaplama, testin söylediğine bak |
+| 2026-12-05 | Sabitle kural testleri hata yakalıyor mu | 5 bilerek bozma: sınır hariç, en kısa yay yok, sıkılmış kontrolü yok, güç kırpılmıyor, ayak süzgeci yok | ✅ 4'ü yakalandı. Ayak süzgecini kaldırmak hiçbir testi kırmadı: ayaktaki kusurun boylamı yok, hesap NaN olup zaten "altında değil" çıkıyor; davranış aynı, süzgeç yalnızca okunurluk için duruyor | Kırılmayan bozma her zaman eksik test demek değildir; önce davranışın gerçekten değişip değişmediğine bak |
+| 2026-12-05 | Sabitle Görev 2 · oyun durumuna `sabitle` (aci 95, pedler, sikildi) ve `hasarlar` | Vitest; 5 test önce yazıldı, kırmızı (fonksiyonlar yok), sonra yeşil; Playwright ile İncele hâlâ çalışıyor mu | ✅ Vitest 96/96, Playwright 36/36. 2 bilerek bozma (birleştirme yerine üzerine yazma, hasarı listeye eklemek yerine değiştirme) ikisi de yakalandı | Durum fonksiyonları her zaman yeni nesne döndürmeli; "eski durum değişmedi" testi bunu korur |
+| 2026-12-05 | Sabitle Görev 3 · kıskaç ve panelin piksel çizimi (`kiskacCiz.js`, `SabitleSahnesi.js`) | Playwright; 7 test önce yazıldı (6'sı kırmızı: yer tutucu sahnede alanlar yok), sonra yeşil; +1 piksel testi (ayak çizilmiyor). Ekran görüntüsü tasarım taslağıyla karşılaştırıldı | ✅ Playwright 44/44, Vitest 96/96. 3 bilerek bozma (ayak hep çizilsin, uyarı hep yeşil, ileti nedeni yazmasın) üçü de yakalandı. Görüntü: metal kıskaç, ahşap çeneler, sağda kol, solda keçe ped tepsisi, çene üstlerinde kırmızı "!" ; panel taslaktaki renklerle | Çizim doğruluğunu "ekranda gerçekten görünen renk" testiyle yakala; işaretlerin test edilecek pikselini kod dışarı versin (`kiskac.isaretler`) |
+| 2026-12-05 | Sabitle Görev 4 · etkileşim (çevirme, ped, kol; gevşek/doğru/fazla; alandan çıkınca bırakma; sıkılınca dönmez; geri dönünce korunur) + `buyumusKusurlar` | Vitest 4 yeni birim testi, Playwright 11 yeni senaryo; önce kırmızı (birim 4/4, e2e 7/11; 4'ü "hiçbir şey olmuyor" durumunu test ettiği için zaten yeşildi) | ✅ Vitest 100/100, Playwright 54/54. 3 bilerek bozma (kol kilidi yok, sıkılınca dönebiliyor, alandan çıkınca bırakmıyor) üçü de yakalandı. Deneme sürümü yerelde konsol hatasız açıldı; yayınlanan dosyaların özetleri (sha256) yerelle aynı | Uzun e2e komutlarını 120 sn'yi aşmayacak şekilde böl ya da `timeout` ver; arka plana düşen mutasyon denemesi bitmeden dosyayı geri alma |
 
 ## Öğrenilen mekanikler
 
@@ -86,7 +129,60 @@ Dil: Türkçe.
 
 Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi test geçti, durum.
 
-_(Henüz yok. İlk adım: mağaza tasarımı.)_
+### Oyun iskeleti (Phaser 4) — Görev 1
+- Ne işe yarar: oyunun tarayıcıda açılan boş tuvali; tüm ekranlar bunun içine çizilecek.
+- Nasıl: `oyun/` klasörü. `src/ayarlar.js` ölçü/renk/yazı tipi sabitleri; `src/main.js` önce yazı tiplerini bekler (`document.fonts.load`), sonra `new Phaser.Game({width:1320,height:640,pixelArt:true,scale:FIT})`. Oyun `window.__oyun` olarak testlere açık.
+- Komutlar (`oyun/` içinde): `npm install` (bir kez), `npm run dev` (oyunu aç), `npm test` (kurallar), `npm run e2e` (tarayıcı testi).
+- Test: Vitest 5/5, Playwright 4/4. Durum: ✅
+
+### Büyüteç kuralları — Görev 2
+- Ne işe yarar: mercek bir kusurun üstünden geçince kusur "bulundu" olur; hepsi bulununca iş biter.
+- Nasıl: `src/aletler/incele/inceleKurallari.js` (Phaser yok). Kusur = daire `{x, y, r}`. Mercek yalnızca bulunduğu noktaya değil, **önceki fare konumundan şimdikine çizilen doğru parçasına** bakar; böylece fare hızlı geçince olaylar arasında atlanan kusur da bulunur (parçada merkeze en yakın nokta, `t` 0–1 arasına kırpılır). Kenar dahil (`<= r`). Aynı kusur iki kez sayılmaz. Fonksiyonlar diziyi değiştirmez, yenisini döner.
+- Veri: `src/veri/esyalar.js` → `KRISTAL_KURE`, 4 kusur (büyük çatlak, dal çatlak, büyü sızıntısı, kılcal çatlak). Konumlar yer tutucu.
+- Durum: `src/durum/oyunDurumu.js` → `{esya, adim, bulunanlar}`; adım değişince bulunanlar korunur.
+- Test: Vitest 27/27. Durum: ✅
+
+### Ortak ekran kalıbı `AletEkrani` — Görev 3
+- Ne işe yarar: her alet ekranında aynı olan parçalar tek yerde: adım çubuğu (bitti yeşil, etkin turuncu, bekleyen çerçeveli), müşteri fişi, Geri/İleri düğmeleri.
+- Nasıl: `src/kalip/AletEkrani.js` (Phaser sahnesi). Yeni alet `AletEkrani`'den türer ve yalnızca `calismaAlaniniKur(alan)`, `bilgiPaneliniKur(bolge)`, `bittiMi()` yazar; durum değişince `ileriyiGuncelle()` çağırır. `bittiMi()` false iken İleri sönük ve tıklanmaz. Düğme `null` ise çizilmez. Sahne açılınca `durum.adim` o sahnenin adımına güncellenir; bulunanlar korunur.
+- Saf parçalar: `kalip/adimCubugu.js` (`ADIMLAR`, `adimDurumlari`), `kalip/duzen.js` (`PANEL_IC`, `dugmeKutulari`: 48 px düğmeler, 10 px ara).
+- Geçici `sahneler/YerTutucuSahne.js`: Tezgâh, İncele, Sabitle şimdilik "yakında" yazan yer tutucu. İncele Görev 4'te gerçeğiyle değişecek.
+- Test: Vitest 34/34, Playwright 13/13. Durum: ✅
+
+### Büyüteç sahnesi `InceleSahnesi` — Görev 4
+- Ne işe yarar: oyuncu büyüteci kristal kürenin üstünde gezdirir; kusurlar yalnızca mercek altında görünür; bulunan kusur sağdaki listeye ✓ ile eklenir; 4/4 olunca "Sabitle ›" açılır.
+- Nasıl: `src/aletler/incele/InceleSahnesi.js` (`AletEkrani`'den türer) + `kureCiz.js` (yer tutucu küre ve kusur izleri, düz renkler).
+- **Maske (Phaser 4):** Phaser 3'teki `GeometryMask` Phaser 4'te yalnızca Canvas'ta çalışır. WebGL'de maske bir **filtre**: `katman.enableFilters(); katman.filters.external.addMask(daire)`. Daire sahneye eklenmeden (`new Phaser.GameObjects.Arc(...)`) oluşturulur, mercekle birlikte taşınır.
+- Fare: `pointermove`/`pointerdown` → nokta çalışma alanındaysa mercek görünür ve `mercegiUygula` çağrılır; dışındaysa (ya da `gameout`) mercek gizlenir ve önceki konum sıfırlanır.
+- Phaser'ın kendi belgeleri `node_modules/phaser/skills/` altında (ör. `filters-and-postfx/SKILL.md`); Phaser 4 sorusunda önce oraya bak.
+- **Bulunan kusurlar hep görünür** (Sueda'nın kararı ✅): maskeli katman tüm kusurları gösterir; ayrıca maskesiz `bulunanKatmani` yalnızca bulunanları çizer (`kusurCiz` tek kusuru çizen ortak fonksiyon).
+- Test: Playwright 25/25, Vitest 34/34. Görüntüler: `kontroller/gorev4-incele-mercek.png`, `kontroller/gorev4-incele-bitti.png`. Durum: ✅ Sueda oynadı, onayladı.
+### Küreyi sürükleyerek döndürme — `src/mekanik/dondurme.js`
+- Ne işe yarar: oyuncu fareye basılı tutup sağa-sola çekince küre döner; arkadaki kusurlar öne gelir. Sabitle ekranında da kullanılacak.
+- Nasıl: küredeki kusur `{boylam, enlem}` (derece) ile tanımlanır. Açı `aci` iken ekrandaki yer: `x = cx + r·cos(enlem)·sin(boylam+aci)`, `y = cy − r·sin(enlem)`; derinlik `cos(enlem)·cos(boylam+aci)` 0,2'den büyükse önde (görünür). Sürükleme: 1 px = 0,8 derece. Ayaktaki kusur `{x, y}` ile tanımlanır, dönmez. Işık parlaması dönmez; kürenin içindeki yıldız tozu döner (dönüşü gözle görmek için).
+- Mercek yalnızca **önde** olan kusurları bulabilir (`gorunenKusurlar`). Bulunan kusur arkaya dönünce gizlenir, öne gelince yine görünür.
+- **Çevirme yalnızca kürenin üstünde** (Sueda): sürükleme yalnızca küreden tutunca başlar (`kureUstundeMi`); fare küreden çıkınca sürükleme biter, basılı tutup geri gelmek döndürmez. ❌ KÖTÜ: fare ekranın her yerinde (sağ panelde de) çevirebiliyordu. ❌ KÖTÜ: tüm sol alanda (keçede de) çevirebilmek, Sueda yalnızca küreyi istedi.
+- **Çevirirken arama yok** (Sueda'nın geri bildirimi): basılı tutunca büyüteç gizlenir, kusur bulunmaz; bırakınca büyüteç bırakılan yerden aramaya yeniden başlar. ❌ KÖTÜ: çevirirken büyütecin açık kalması (kusurlar kendiliğinden merceğin altından geçip bulunuyordu, "aramış olmuyor").
+- **Çatlak kürenin yüzeyinde** (`catlakSekli.js`): kolların uç noktaları da küre üzerinde yansıtılır; kenara yaklaşınca daralır, kürenin dışına taşmaz. Sızıntı damlaları da yatayda daralır. ❌ KÖTÜ: çatlağı her açıda aynı düz şekilde çizmek (kenarda küreden taşıyordu).
+- Test: Vitest 56/56, Playwright 36/36. Durum: ✅ Sueda: "evet böyle iyi".
+
+### Kristal kürenin piksel çizimi — `pikselSanat.js`, `kureCiz.js`
+- Ne işe yarar: yer tutucu küre yerine büyülü dükkân tarzı piksel sanat küre; her dönüş açısında doğru görünür.
+- Nasıl: her şey 4 kat küçük "sanat pikseli" tuvaline (Phaser `textures.createCanvas`) çizilip 4× büyütülür. Küre her dönüşte **piksel piksel hesaplanır** (`kureyiBoya`): kontur, ışığa göre 5 cam tonu + Bayer 4×4 titreme, ışık tarafında cam kenarı, içte küreyle dönen camgöbeği sis ve yıldızlar, en üstte dönmeyen parlama. 13 renklik palet. Keçe (dokulu), masa kenarı, pirinç beşikli oymalı ayak bir kez çizilir. Çatlaklar Bresenham ile 1 sanat pikseli kalınlığında + sağ altta koyu gölge pikseli + 2×2 darbe noktası.
+- Yaklaşım seçimi: kare kare hazır resim (sprite sheet) yerine kodla boyama, çünkü çatlaklar her açıda yüzeye otursun.
+- Görüntü: `kontroller/kure-piksel.png`. Test: Vitest 67/67, Playwright 36/36. Durum: ✅ Sueda: "çok güzel olmuş".
+
+### Sabitle ekranı çizimi — `src/aletler/sabitle/` (Görev 3)
+- `kiskacCiz(sahne, alan, kure)`: 3 piksel tuvali. Gövde (taban, direkler, vida mili, ped tepsisi) bir kez; üst katman (ahşap çeneler, takılınca keçe pedler, çene üstünde ✓/! işareti) ve kol (mil + topuz, güç 0'da yukarı, 1'de aşağı) değişince yeniden çizilir; ikisi `setDepth(2)` ile kürenin önünde.
+- Dışarı verdikleri: `pedKutusu`, `kol.kutu` (≥44 px, dokunmatik), `isaretler` (testin renk okuyacağı piksel), `pedleriGoster`, `ceneUyarisi`, `kol.ciz(guc)`.
+- `alaniCiz(..., { ayak: false })`: kıskaçta İncele'nin ayağı yok. Ayaktaki kusur (boylamı yok) Sabitle'de çizilmez.
+- Panel: HAZIRLIK (3 madde ✓/?), SIKMA GÜCÜ çubuğu (yeşil %38–64, işaretçi), gevşek/doğru/fazla, ileti satırı. İleti kol kilitliyse nedenini yazar (yönlendirme ilkesi).
+- Etkileşim (Görev 4): küre üstünden çekmek çevirir (İncele kuralları; sıkılınca dönmez); ped tepsisine tıklamak pedleri takar; kol topuzundan basıp aşağı çekmek güç = çekilen px / 200. Bırakınca (ya da fare çalışma alanından çıkınca) `sikmaSonucu`: doğru → sıkıldı, gevşek → açı +40°, fazla → `hasarEkle('catlak-buyudu')`. Güç 0'da bırakmak hiçbir şey yapmaz (Claude'un kararı: yanlışlıkla tıklama küreyi kaydırmasın).
+- `buyumusKusurlar(kusurlar, hasarlar)`: her hasar büyük çatlağı %25 uzatır, en çok 2 kat; İncele ve Sabitle ikisi de bunu kullanır, büyüme kalıcı görünür.
+- İleti: son olayın iletisi; yoksa sıradaki adımı söyler (`kolCekilebilirMi.neden`).
+- Durum: ✅ Sueda: "gayet iyi devam et".
+
+- Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
 ## Verimlilik önerileri (Sueda için)
 
@@ -127,4 +223,34 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Teslim et (pencere) ekranı çizildi ve kontrol edildi. Cam köşesinin iş akışının 6 adımı da artık ekranlı (Gelen = tezgâh sahnesi).
 - Rakam okunurluğu çözüldü: sayılar Press Start 2P ile (kural, Öğrenilen mekanikler altında).
 - Sayı kuralı bütün ekranlara uygulandı (adım çubuğu, bulgular, yüzdeler, ödeme).
-- Sıradaki adım: Sueda/koordinatör sıradaki adımı verecek (öneri: 2. köşe büyü ve rün); sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+- (Oturum 2 sonu) Sıradaki adım: Sueda/koordinatör sıradaki adımı verecek (öneri: 2. köşe büyü ve rün); sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+
+### 2026-12-05 — Oturum 3: Büyüteci oynanabilir yapma (altyapı önerisi)
+- Sueda: "büyüteci oynanabilir yapmakla devam edelim, diğerleri için altyapı olsun". İlk adım: brainstorming ile teknik altyapı önerisi (kod yok).
+- Öneri: Phaser 4 (kararlı sürüm 2026'da çıktı) + düz JavaScript + Vite. Ortak kalıp `AletEkrani`: adım çubuğu, sağ panel (fiş, bilgi, Geri/İleri) kalıpta; her alet yalnızca çalışma alanını ve "bitti mi" kuralını yazar. Kurallar Phaser'dan ayrı saf JS dosyalarında, Vitest ile test; ekran Playwright ile ekran görüntüsü + fare hareketi testi.
+- Sueda **Phaser 4**'ü seçti ✅. Kısa tasarım belgesi yazıldı: `docs/superpowers/specs/2026-12-05-incele-altyapi-design.md`.
+- Tasarımdaki İncele ekranının eşyası **kristal küre** (fener değil); 4 kusur. Çözünürlük 480×270 yerine 1320×640 oldu (tasarımdaki 800×560 çalışma alanına uysun diye). Belge güncellendi.
+- Uygulama planı yazıldı (writing-plans): `docs/superpowers/plans/2026-12-05-incele-altyapi.md`, 5 görev: 1 iskelet, 2 kurallar (TDD), 3 `AletEkrani` kalıbı, 4 büyüteç sahnesi (kusurlar maske ile yalnızca mercek altında görünür), 5 uçtan uca test + Sueda'nın denemesi.
+- Görev 1 (Phaser 4 iskeleti) yapıldı, testler yeşil (bkz. Test sonuçları ve Öğrenilen mekanikler). Phaser 4.2.1, Vite 8, Vitest 5, Playwright 1.65.
+- Görev 2 (mercek kuralları + oyun durumu + kristal küre verisi) yapıldı; Vitest 27/27, 5 bilerek-bozma denemesinin hepsi yakalandı.
+- Görev 3 (ortak `AletEkrani` kalıbı) yapıldı; Vitest 34/34, Playwright 13/13; ekran görüntüsü tasarımla karşılaştırıldı, fiş zemini hatası bulundu ve düzeltildi.
+- Görev 4 (İncele sahnesi) yapıldı; Playwright 23/23, Vitest 34/34. Bir "maske çalışmıyor" yanlış alarmı çıktı (eski ekran görüntüsü), ders yazıldı.
+- Sueda: bulunan kusurlar "kalsın" → hep görünür yapıldı (önce test).
+- Görev 5: plandaki uçtan uca senaryoların hepsi (hızlı geçiş, sağ panel, geri dönme, küçük pencere, yazı tipi) testlerde; tümü yeşil. Oyun tek tıkla açılan bağlantı olarak yayınlandı; `oyun/README.md`'ye nasıl açılacağı yazıldı.
+- Sueda denedi: "genel olarak iyi hissettiriyor" ama küre çevrilip arkasına bakılamıyordu. Seçenekler kartla soruldu; Sueda **sürükleyerek döndürmeyi** seçti. Önce test, sonra kod; dal çatlak kürenin arkasına taşındı. Deneme bağlantısı güncellendi.
+- Sueda döndürmeyi denedi: çatlaklar kenarda garipti, çevirirken büyüteç kendiliğinden buluyordu → ikisi de önce testle, sonra kodla düzeltildi; deneme bağlantısı güncellendi.
+- Sueda: çevirme tüm ekranda yapılabiliyordu → önce çalışma alanıyla, sonra Sueda'nın isteğiyle yalnızca küreyle sınırlandı (önce test).
+- Sueda: "evet böyle iyi" ✅. İncele ekranı ve altyapı tamam; Sueda proje sohbetinden devam edecek.
+- Kod `claude/project-thread-xobcvk` dalında; main'e birleştirilmesi için PR 1 açıldı.
+- Sueda: "kürenin gerçek piksel çizimini yapalım; sonra diğer her şeyde bu adımlarla sen ilerleteceksin" → KURAL 8 (çalışma şekli) eklendi. Tasarım: `docs/superpowers/specs/2026-12-05-kure-piksel-design.md`, plan: `docs/superpowers/plans/2026-12-05-kure-piksel.md`. Kodla boyanan piksel küre yapıldı, deneme bağlantısı güncellendi.
+- Sueda piksel küreyi onayladı ✅ ("çok güzel olmuş") ve "bu adımları artık her ekran için sen uygulat" dedi.
+- Sabitle (kıskaç) tasarımı yazıldı: `docs/superpowers/specs/2026-12-05-sabitle-design.md`. Sueda dönme hedefini seçti: çeneler kusurlara basmasın.
+- Sabitle uygulama planı yazıldı: `docs/superpowers/plans/2026-12-05-sabitle.md` (4 görev: kurallar, durum, kıskaç çizimi + panel, etkileşim). Claude'un kararı: kol, açı güvenli ve pedler takılı olmadan çekilemez (tasarımdaki "ped takmazsan cam çizilir" cezası yerine, nedeni panelde yazar).
+- Sabitle Görev 1 (kurallar) yapıldı: `src/aletler/sabitle/sabitleKurallari.js`, Vitest 92/92.
+- Sabitle Görev 2 (durum) yapıldı: `oyunDurumu.js`'e `sabitle`, `hasarlar`, `sabitleGuncelle`, `hasarEkle`. Vitest 96/96, Playwright 36/36.
+- Sueda yönlendirme kararını onayladı ("ceza istemem"); KURALLAR altına tasarım ilkesi olarak eklendi.
+- Sueda kartta "Kalıcı büyüme kalsın" seçti: fazla sıkınca çatlak kalıcı büyür. Tasarım ilkesine istisna olarak yazıldı.
+- Sabitle Görev 3 (kıskaç ve panel çizimi) yapıldı: Playwright 44/44, Vitest 96/96; ekran görüntüsü taslakla karşılaştırıldı. Yer tutucu `Onar` ekranı eklendi.
+- Sabitle Görev 4 (etkileşim) yapıldı: Vitest 100/100, Playwright 54/54; deneme bağlantısı güncellendi (sürüm "Sabitle ekranı").
+- Sueda Sabitle'yi denedi ve onayladı ("gayet iyi devam et"). ✅
+- Sıradaki adım: Onar (büyülü alev) ekranı, yeni konuda, aynı sırayla (tasarım → plan → görevler, önce test → Sueda'nın denemesi).

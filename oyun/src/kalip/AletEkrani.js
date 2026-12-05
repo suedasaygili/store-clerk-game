@@ -1,0 +1,138 @@
+// Bütün alet ekranlarının ortak kalıbı:
+// üstte adım çubuğu, solda çalışma alanı, sağda müşteri fişi + aletin bilgisi + Geri/İleri.
+// Alt sınıf yalnızca calismaAlaniniKur(), bilgiPaneliniKur() ve bittiMi() yazar.
+import Phaser from 'phaser';
+import { GENISLIK, ALAN, PANEL, RENK, YAZI, SAYI } from '../ayarlar.js';
+import { ADIMLAR, adimDurumlari } from './adimCubugu.js';
+import { PANEL_IC, dugmeKutulari } from './duzen.js';
+import { adimaGec } from '../durum/oyunDurumu.js';
+
+const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
+
+export class AletEkrani extends Phaser.Scene {
+  /**
+   * @param {{key:string, adim:number, geri:{etiket:string,sahne:string}|null, ileri:{etiket:string,sahne:string}|null}} ayar
+   */
+  constructor({ key, adim, geri, ileri }) {
+    super(key);
+    this.adim = adim;
+    this.geriAyar = geri;
+    this.ileriAyar = ileri;
+  }
+
+  // --- Alt sınıfın dolduracağı yerler ---
+  calismaAlaniniKur(_alan) {}
+  bilgiPaneliniKur(_bolge) {}
+  bittiMi() { return false; }
+
+  // --- Ortak kurulum ---
+  create() {
+    this.registry.set('durum', adimaGec(this.durum, this.adim));
+
+    this.zeminCiz();
+    this.adimCubugunuCiz();
+    const fisAlti = this.fisiCiz();
+    this.dugmeler = { geri: this.dugmeYap('geri', this.geriAyar), ileri: this.dugmeYap('ileri', this.ileriAyar) };
+
+    this.calismaAlaniniKur(ALAN);
+    this.bilgiPaneliniKur({ x: PANEL_IC.x, y: fisAlti + 18, w: PANEL_IC.w });
+    this.ileriyiGuncelle();
+  }
+
+  get durum() { return this.registry.get('durum'); }
+
+  zeminCiz() {
+    const g = this.add.graphics();
+    g.fillStyle(sayiRenk(RENK.panel)).fillRect(0, 0, GENISLIK, 640);
+    g.fillStyle(sayiRenk(RENK.zemin)).fillRect(ALAN.x, ALAN.y, ALAN.w, ALAN.h);
+    g.fillStyle(sayiRenk(RENK.cizgi));
+    g.fillRect(0, 64, GENISLIK, 4); // adım çubuğunun alt çizgisi
+    g.fillRect(PANEL.x - 6, ALAN.y, 4, ALAN.h); // alan ile panel arası
+  }
+
+  adimCubugunuCiz() {
+    this.adimDurumlari = adimDurumlari(this.adim);
+    const renkler = {
+      bitti: { zemin: RENK.bittiZemin, kenar: RENK.bittiZemin, yazi: RENK.bittiYazi },
+      etkin: { zemin: RENK.vurgu, kenar: RENK.vurgu, yazi: RENK.zemin },
+      bekliyor: { zemin: null, kenar: RENK.cizgi, yazi: RENK.bekleyenYazi },
+    };
+    let x = 16;
+    const y = 15;
+    const h = 34;
+    ADIMLAR.forEach((ad, i) => {
+      const r = renkler[this.adimDurumlari[i]];
+      const no = this.add.text(0, 0, String(i + 1), { fontFamily: SAYI, fontSize: '12px', color: r.yazi });
+      const yazi = this.add.text(0, 0, ` · ${ad}`, { fontFamily: YAZI, fontSize: '15px', color: r.yazi });
+      const w = 12 + no.width + yazi.width + 12;
+      const g = this.add.graphics();
+      if (r.zemin) g.fillStyle(sayiRenk(r.zemin)).fillRoundedRect(x, y, w, h, 4);
+      g.lineStyle(2, sayiRenk(r.kenar)).strokeRoundedRect(x, y, w, h, 4);
+      no.setPosition(x + 12, y + h / 2 - no.height / 2 + 1).setDepth(1);
+      yazi.setPosition(no.x + no.width, y + h / 2 - yazi.height / 2).setDepth(1);
+      x += w;
+      if (i < ADIMLAR.length - 1) {
+        const ok = this.add.text(x + 8, y + h / 2, '›', { fontFamily: YAZI, fontSize: '15px', color: '#4a4460' }).setOrigin(0, 0.5);
+        x = ok.x + ok.width + 8;
+      }
+    });
+  }
+
+  /** Müşteri fişini çizer, fişin alt kenarının y'sini döner. */
+  fisiCiz() {
+    const { esya } = this.durum;
+    const ic = { x: PANEL_IC.x + 16, w: PANEL_IC.w - 32 };
+    // Zemin, yazılardan ÖNCE eklenir ki arkada kalsın; boyutu yazılar ölçülünce çizilir.
+    const zemin = this.add.graphics();
+    let y = PANEL_IC.y + 14;
+    const baslik = this.add.text(ic.x, y, 'MÜŞTERİ FİŞİ', { fontFamily: YAZI, fontSize: '14px', color: RENK.fisBaslik }).setLetterSpacing(1);
+    y += baslik.height + 6;
+    const ad = this.add.text(ic.x, y, esya.ad, { fontFamily: YAZI, fontSize: '22px', fontStyle: 'bold', color: RENK.fisYazi });
+    y += ad.height + 6;
+    const soz = this.add.text(ic.x, y, esya.musteriSozu, {
+      fontFamily: YAZI, fontSize: '17px', color: RENK.fisYazi, wordWrap: { width: ic.w }, lineSpacing: 4,
+    });
+    const alt = y + soz.height + 14;
+    zemin.fillStyle(sayiRenk(RENK.fisZemin)).fillRoundedRect(PANEL_IC.x, PANEL_IC.y, PANEL_IC.w, alt - PANEL_IC.y, 4);
+    this.fisYazilari = [baslik.text, ad.text, soz.text];
+    return alt;
+  }
+
+  dugmeYap(hangisi, ayar) {
+    if (!ayar) return null;
+    const kutu = dugmeKutulari()[hangisi];
+    const g = this.add.graphics();
+    const yazi = this.add.text(kutu.x + kutu.w / 2, kutu.y + kutu.h / 2, ayar.etiket, {
+      fontFamily: YAZI, fontSize: '17px', color: RENK.yazi,
+    }).setOrigin(0.5);
+    const alan = this.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true });
+    alan.on('pointerup', () => {
+      if (hangisi === 'ileri' && !this.ileriAcik) return;
+      this.scene.start(ayar.sahne);
+    });
+    return { kutu, g, yazi, alan };
+  }
+
+  /** İleri düğmesini bittiMi()'ye göre açar ya da söndürür. Alt sınıf durum değişince çağırır. */
+  ileriyiGuncelle() {
+    this.ileriAcik = this.bittiMi();
+    const { geri, ileri } = this.dugmeler;
+    if (geri) {
+      geri.g.clear().lineStyle(3, sayiRenk(RENK.cizgi)).strokeRoundedRect(geri.kutu.x, geri.kutu.y, geri.kutu.w, geri.kutu.h, 4);
+      geri.yazi.setColor('#cfc6dc');
+    }
+    if (ileri) {
+      const k = ileri.kutu;
+      ileri.g.clear();
+      if (this.ileriAcik) {
+        ileri.g.fillStyle(sayiRenk(RENK.vurgu)).fillRoundedRect(k.x, k.y, k.w, k.h, 4);
+        ileri.yazi.setColor(RENK.zemin).setFontStyle('bold');
+        ileri.alan.input.cursor = 'pointer';
+      } else {
+        ileri.g.lineStyle(3, sayiRenk(RENK.cizgi)).strokeRoundedRect(k.x, k.y, k.w, k.h, 4);
+        ileri.yazi.setColor(RENK.bekleyenYazi).setFontStyle('normal');
+        ileri.alan.input.cursor = 'default';
+      }
+    }
+  }
+}
