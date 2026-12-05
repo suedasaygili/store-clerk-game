@@ -56,6 +56,7 @@ Dil: Türkçe.
 | 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
+| 2026-12-05 | Teknik altyapı önerisi: Phaser 4 + düz JavaScript + Vite; kurallar saf JS dosyalarında (Vitest), ekran testi Playwright; ortak `AletEkrani` kalıbı | 🧪 DENENİYOR | Sueda'nın motor onayı bekleniyor. Alternatifler: düz HTML/CSS+Canvas, KAPLAY. Elenenler: Godot web (ağır, kurulum ister), PixiJS (yalnızca çizim) |
 
 ## Test sonuçları
 
@@ -127,4 +128,9 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Teslim et (pencere) ekranı çizildi ve kontrol edildi. Cam köşesinin iş akışının 6 adımı da artık ekranlı (Gelen = tezgâh sahnesi).
 - Rakam okunurluğu çözüldü: sayılar Press Start 2P ile (kural, Öğrenilen mekanikler altında).
 - Sayı kuralı bütün ekranlara uygulandı (adım çubuğu, bulgular, yüzdeler, ödeme).
-- Sıradaki adım: Sueda/koordinatör sıradaki adımı verecek (öneri: 2. köşe büyü ve rün); sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+- (Oturum 2 sonu) Sıradaki adım: Sueda/koordinatör sıradaki adımı verecek (öneri: 2. köşe büyü ve rün); sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+
+### 2026-12-05 — Oturum 3: Büyüteci oynanabilir yapma (altyapı önerisi)
+- Sueda: "büyüteci oynanabilir yapmakla devam edelim, diğerleri için altyapı olsun". İlk adım: brainstorming ile teknik altyapı önerisi (kod yok).
+- Öneri: Phaser 4 (kararlı sürüm 2026'da çıktı) + düz JavaScript + Vite. Ortak kalıp `AletEkrani`: adım çubuğu, sağ panel (fiş, bilgi, Geri/İleri) kalıpta; her alet yalnızca çalışma alanını ve "bitti mi" kuralını yazar. Kurallar Phaser'dan ayrı saf JS dosyalarında, Vitest ile test; ekran Playwright ile ekran görüntüsü + fare hareketi testi.
+- Sıradaki adım: Sueda motoru onaylayınca kısa tasarım belgesi (`docs/superpowers/specs/`) ve plan; sonra iskelet kurulumu.
