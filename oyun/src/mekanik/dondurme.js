@@ -36,3 +36,8 @@ export function gorunenKusurlar(kusurlar, aci, kure) {
 export function surukle(aci, dx) {
   return (((aci + dx * DERECE_PIKSEL) % 360) + 360) % 360;
 }
+
+/** Nokta kürenin dairesinin üstünde mi? (kenar dahil; nokta ve küre aynı koordinatta) */
+export function kureUstundeMi(nokta, kure) {
+  return Math.hypot(nokta.x - kure.x, nokta.y - kure.y) <= kure.r;
+}

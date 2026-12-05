@@ -71,3 +71,11 @@ describe('surukle', () => {
     expect(surukle(10, -20 / DERECE_PIKSEL)).toBeCloseTo(350);
   });
 });
+
+import { kureUstundeMi } from '../src/mekanik/dondurme.js';
+
+describe('kureUstundeMi', () => {
+  test('merkez kürenin üstünde', () => expect(kureUstundeMi({ x: 420, y: 250 }, KURE)).toBe(true));
+  test('kenar dahil', () => expect(kureUstundeMi({ x: 420 + 164, y: 250 }, KURE)).toBe(true));
+  test('kenarın 1 px dışı değil', () => expect(kureUstundeMi({ x: 420 + 165, y: 250 }, KURE)).toBe(false));
+});

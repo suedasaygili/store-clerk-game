@@ -23,10 +23,11 @@ async function fareyiGotur(page, nokta, steps = 8) {
   await page.mouse.move(p.x, p.y, { steps });
 }
 
-/** Küreyi sağa doğru 'derece' kadar sürükleyerek çevirir (sol kenardan başlar). */
+/** Küreyi sağa doğru 'derece' kadar sürükleyerek çevirir (kürenin sol tarafından tutar; en fazla ~200 derece). */
 async function kureyiCevir(page, derece) {
-  const bas = await oyunNoktasi(page, { x: ALAN.x + 120, y: ALAN.y + 300 });
-  const son = await oyunNoktasi(page, { x: ALAN.x + 120 + derece / DERECE_PIKSEL, y: ALAN.y + 300 });
+  const { kure } = KRISTAL_KURE;
+  const bas = await oyunNoktasi(page, { x: ALAN.x + kure.x - 130, y: ALAN.y + kure.y });
+  const son = await oyunNoktasi(page, { x: ALAN.x + kure.x - 130 + derece / DERECE_PIKSEL, y: ALAN.y + kure.y });
   await page.mouse.move(bas.x, bas.y, { steps: 4 });
   await page.mouse.down();
   await page.mouse.move(son.x, son.y, { steps: 12 });
@@ -207,21 +208,22 @@ test('ekran görüntüsü: küre çevrilmiş, arkadaki çatlak mercek altında',
 
 test('küre çevrilirken hiçbir kusur kendiliğinden bulunmaz (Sueda: "aramış olmuyor")', async ({ page }) => {
   await inceleyeGit(page);
-  // Kürenin sağından tutup 250 px sola çek: dal çatlak arkadan dönüp tam farenin altından geçer.
+  // Kürenin sağından tutup 250 px sola çek: dal çatlak arkadan dönüp farenin altından geçer.
   const y = ekranda(K[1], DAL_ONDE).y;
-  const bas = await oyunNoktasi(page, { x: ALAN.x + 620, y });
-  const son = await oyunNoktasi(page, { x: ALAN.x + 620 - 250, y });
+  const bas = await oyunNoktasi(page, { x: ALAN.x + 560, y });
+  const son = await oyunNoktasi(page, { x: ALAN.x + 560 - 250, y });
   await page.mouse.move(bas.x, bas.y, { steps: 4 });
   await page.mouse.down();
   await page.mouse.move(son.x, son.y, { steps: 25 });
-  await page.mouse.up();
+  // Bırakmadan önce bak: bırakınca büyüteç o noktada aramaya başlar (orada kusur varsa bulması doğru).
   expect(await sahne(page, 'aci')).toBeCloseTo(160, 0);
   expect((await durum(page)).bulunanlar).toEqual([]);
+  await page.mouse.up();
 });
 
 test('sürüklerken büyüteç gizlenir, bırakınca yeniden çıkar ve arar', async ({ page }) => {
   await inceleyeGit(page);
-  const bas = await oyunNoktasi(page, { x: ALAN.x + 120, y: ALAN.y + 300 });
+  const bas = await oyunNoktasi(page, { x: ALAN.x + 300, y: ALAN.y + 250 });
   await page.mouse.move(bas.x, bas.y);
   await page.mouse.down();
   await page.mouse.move(bas.x + 30, bas.y, { steps: 5 }); // az çevir: büyük çatlak önde kalsın
@@ -232,21 +234,32 @@ test('sürüklerken büyüteç gizlenir, bırakınca yeniden çıkar ve arar', a
   expect((await durum(page)).bulunanlar).toContain('buyuk-catlak');
 });
 
-test('çevirme yalnızca çalışma alanında: sağ panele çıkınca durur (Sueda)', async ({ page }) => {
+test('çevirme yalnızca kürenin üstünde: küreden çıkınca durur (Sueda)', async ({ page }) => {
   await inceleyeGit(page);
-  const bas = await oyunNoktasi(page, { x: ALAN.x + 600, y: ALAN.y + 300 });
-  const panel = await oyunNoktasi(page, { x: 1150, y: ALAN.y + 300 });
+  const { kure } = KRISTAL_KURE;
+  const bas = await oyunNoktasi(page, { x: ALAN.x + kure.x + 40, y: ALAN.y + kure.y });
+  const disari = await oyunNoktasi(page, { x: 1150, y: ALAN.y + kure.y });
   await page.mouse.move(bas.x, bas.y);
   await page.mouse.down();
-  await page.mouse.move(panel.x, panel.y, { steps: 30 });
-  const panelde = await sahne(page, 'aci');
-  // Alanın kenarına kadar en fazla 200 px → 160 derece; panelde dönmeye devam etmemeli.
-  expect(panelde).toBeGreaterThan(0);
-  expect(panelde).toBeLessThanOrEqual(161);
-  // Basılı tutarak geri gelince de dönmez: sürükleme alan dışına çıkınca bitti.
+  await page.mouse.move(disari.x, disari.y, { steps: 40 });
+  const cikinca = await sahne(page, 'aci');
+  // Kürenin kenarına kadar en fazla 124 px → ~99 derece; keçede ve panelde dönmeye devam etmemeli.
+  expect(cikinca).toBeGreaterThan(0);
+  expect(cikinca).toBeLessThanOrEqual(100);
+  // Basılı tutarak küreye geri gelince de dönmez: sürükleme küreden çıkınca bitti.
   await page.mouse.move(bas.x, bas.y, { steps: 10 });
-  expect(await sahne(page, 'aci')).toBe(panelde);
+  expect(await sahne(page, 'aci')).toBe(cikinca);
   await page.mouse.up();
+});
+
+test('kürenin dışından (keçeden) tutup çekince küre dönmez (Sueda)', async ({ page }) => {
+  await inceleyeGit(page);
+  const bas = await oyunNoktasi(page, { x: ALAN.x + 100, y: ALAN.y + 250 });
+  await page.mouse.move(bas.x, bas.y);
+  await page.mouse.down();
+  await page.mouse.move(bas.x + 400, bas.y, { steps: 20 });
+  await page.mouse.up();
+  expect(await sahne(page, 'aci')).toBe(0);
 });
 
 test('çevirme sağ panelde başlatılamaz', async ({ page }) => {

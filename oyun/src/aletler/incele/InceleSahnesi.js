@@ -4,7 +4,7 @@ import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { alanIcindeMi, mercegiUygula, bittiMi } from './inceleKurallari.js';
 import { kureyiCiz, parlamayiCiz, kusurCiz, yildizTozunuCiz, YILDIZ_TOZU } from './kureCiz.js';
-import { gorunenKusurlar, surukle } from '../../mekanik/dondurme.js';
+import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 
 const MERCEK_YARICAP = 60;
 
@@ -43,14 +43,14 @@ export class InceleSahnesi extends AletEkrani {
 
     this.mercek = this.mercegiCiz().setVisible(false);
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Büyüteci gezdir · Küreyi sürükleyerek çevir', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Büyüteci gezdir · Küreyi tutup çekerek çevir', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1);
 
-    // Basılı tutup çekmek küreyi çevirir. Çevirirken büyüteç kenara konur ve arama yapmaz:
+    // Kürenin üstünden basılı tutup çekmek küreyi çevirir. Çevirirken büyüteç kenara konur ve arama yapmaz:
     // yoksa kusurlar dönerken kendiliğinden merceğin altından geçip bulunuyordu (Sueda: "aramış olmuyor").
     this.input.on('pointerdown', (p) => {
-      if (alanIcindeMi({ x: p.x, y: p.y }, ALAN)) {
+      if (this.kureUstunde(p)) {
         this.surukleniyor = true;
         this.sonX = p.x;
         this.mercegiGizle();
@@ -62,14 +62,19 @@ export class InceleSahnesi extends AletEkrani {
       this.mercegiOynat(p); // büyüteç bırakılan yerden aramaya yeniden başlar
     };
     this.input.on('pointermove', (p) => {
-      // Çevirme yalnızca çalışma alanında: fare alandan çıkınca sürükleme biter (Sueda).
-      if (this.surukleniyor && !alanIcindeMi({ x: p.x, y: p.y }, ALAN)) birak(p);
+      // Çevirme yalnızca kürenin üstünde: fare küreden çıkınca sürükleme biter (Sueda).
+      if (this.surukleniyor && !this.kureUstunde(p)) birak(p);
       else if (this.surukleniyor && p.isDown) this.kureyiDondur(p.x);
       else this.mercegiOynat(p);
     });
     this.input.on('pointerup', birak);
     this.input.on('pointerupoutside', birak);
     this.input.on('gameout', () => this.mercegiGizle());
+  }
+
+  /** Fare (oyun koordinatı) kürenin üstünde mi? */
+  kureUstunde(p) {
+    return kureUstundeMi({ x: p.x - ALAN.x, y: p.y - ALAN.y }, this.kure);
   }
 
   /** Şu açıda önde olan kusurlar, çalışma alanı koordinatlarıyla. */
