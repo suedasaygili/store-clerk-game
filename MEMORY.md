@@ -80,6 +80,8 @@ Dil: Türkçe.
 | 2026-12-05 | Görev 1 · Oyun tarayıcıda açılıyor mu | Playwright: konsol hatası yok, 1320×640 + piksel ayarı, yazı tipleri yüklü, 1024×600 pencerede oran korunuyor | ✅ 4/4 (ilk denemede 1 hata: favicon.ico 404 → `<link rel="icon" href="data:,">` ile çözüldü) | Tarayıcı kendiliğinden favicon ister; boş favicon koy yoksa "konsol temiz" testi kırılır |
 | 2026-12-05 | Yazı tipi testi gerçekten yakalıyor mu | `await yaziTipleriniBekle()` geçici kapatılıp test çalıştırıldı | ✅ Test kırmızıya döndü, geri açınca yeşil | ❌ YANLIŞ: `document.fonts.check()` tanımsız yazı tipinde de `true` döner, test olarak kullanma. Yüklenmiş yüzlere bak: `[...document.fonts].some(f => f.family === ... && f.status === 'loaded')` |
 | 2026-12-05 | Playwright bu bulut ortamında | `npm run e2e` | ⚠️ İlk çalıştırma: "Executable doesn't exist (headless_shell-1255)" | Bulut ortamında `PW_CHROMIUM=/opt/pw-browsers/chromium npm run e2e` ile çalıştır. Sueda kendi bilgisayarında bir kez `npx playwright install chromium` yapmalı |
+| 2026-12-05 | Görev 2 · Mercek kuralları, oyun durumu, kristal küre verisi | Vitest; testler önce yazıldı, "modül yok" ile kırmızı görüldü, sonra yeşil | ✅ 27/27 (22 yeni) | — |
+| 2026-12-05 | Görev 2 · Testler gerçekten hata yakalıyor mu | Koda bilerek 5 hata koydum: hızlı hareket kontrolü yok, kenar hariç, çift sayım, sağ panel alana dahil, parça kırpması yok | ✅ Her biri tam 1 testi kırdı; geri alınca 27/27 | Yeni kural yazınca testi böyle "bilerek boz" denemesiyle kontrol et |
 
 ## Öğrenilen mekanikler
 
@@ -96,6 +98,13 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Nasıl: `oyun/` klasörü. `src/ayarlar.js` ölçü/renk/yazı tipi sabitleri; `src/main.js` önce yazı tiplerini bekler (`document.fonts.load`), sonra `new Phaser.Game({width:1320,height:640,pixelArt:true,scale:FIT})`. Oyun `window.__oyun` olarak testlere açık.
 - Komutlar (`oyun/` içinde): `npm install` (bir kez), `npm run dev` (oyunu aç), `npm test` (kurallar), `npm run e2e` (tarayıcı testi).
 - Test: Vitest 5/5, Playwright 4/4. Durum: ✅
+
+### Büyüteç kuralları — Görev 2
+- Ne işe yarar: mercek bir kusurun üstünden geçince kusur "bulundu" olur; hepsi bulununca iş biter.
+- Nasıl: `src/aletler/incele/inceleKurallari.js` (Phaser yok). Kusur = daire `{x, y, r}`. Mercek yalnızca bulunduğu noktaya değil, **önceki fare konumundan şimdikine çizilen doğru parçasına** bakar; böylece fare hızlı geçince olaylar arasında atlanan kusur da bulunur (parçada merkeze en yakın nokta, `t` 0–1 arasına kırpılır). Kenar dahil (`<= r`). Aynı kusur iki kez sayılmaz. Fonksiyonlar diziyi değiştirmez, yenisini döner.
+- Veri: `src/veri/esyalar.js` → `KRISTAL_KURE`, 4 kusur (büyük çatlak, dal çatlak, büyü sızıntısı, kılcal çatlak). Konumlar yer tutucu.
+- Durum: `src/durum/oyunDurumu.js` → `{esya, adim, bulunanlar}`; adım değişince bulunanlar korunur.
+- Test: Vitest 27/27. Durum: ✅
 
 ## Verimlilik önerileri (Sueda için)
 
@@ -145,4 +154,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Tasarımdaki İncele ekranının eşyası **kristal küre** (fener değil); 4 kusur. Çözünürlük 480×270 yerine 1320×640 oldu (tasarımdaki 800×560 çalışma alanına uysun diye). Belge güncellendi.
 - Uygulama planı yazıldı (writing-plans): `docs/superpowers/plans/2026-12-05-incele-altyapi.md`, 5 görev: 1 iskelet, 2 kurallar (TDD), 3 `AletEkrani` kalıbı, 4 büyüteç sahnesi (kusurlar maske ile yalnızca mercek altında görünür), 5 uçtan uca test + Sueda'nın denemesi.
 - Görev 1 (Phaser 4 iskeleti) yapıldı, testler yeşil (bkz. Test sonuçları ve Öğrenilen mekanikler). Phaser 4.2.1, Vite 8, Vitest 5, Playwright 1.65.
-- Sıradaki adım: Görev 2 (mercek kuralları + oyun durumu + kristal küre verisi, TDD). Her görevden sonra dur ve raporla.
+- Görev 2 (mercek kuralları + oyun durumu + kristal küre verisi) yapıldı; Vitest 27/27, 5 bilerek-bozma denemesinin hepsi yakalandı.
+- Sıradaki adım: Görev 3 (ortak `AletEkrani` kalıbı: adım çubuğu, fiş, Geri/İleri). Her görevden sonra dur ve raporla.
