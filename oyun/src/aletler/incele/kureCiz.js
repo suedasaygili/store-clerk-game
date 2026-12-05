@@ -8,6 +8,9 @@ import { PALET, kureyiBoya, pikselCizgisi, bayer } from './pikselSanat.js';
 export const PIKSEL = 4;
 export const CATLAK_RENGI = '#e8f4ff';
 const CATLAK_GOLGE = '#1f3560';
+// Onar'da kapanan çatlak: amber dikiş (Sueda: "onarıldıktan sonra belli etsin")
+export const DIKIS_RENGI = '#ffd28a';
+const DIKIS_GOLGE = '#7a4a1a';
 const SIZINTI_KOYU = '#8c5fc0';
 
 /** Varsa eski tuvali kullanır (sahneye geri dönülünce), yoksa yenisini açar. */
@@ -130,6 +133,7 @@ export function kusurTuvali(sahne, alan, anahtar) {
       ctx.clearRect(0, 0, w, h);
       for (const k of kusurlar) {
         if (k.renk === 'sizinti') sizintiCiz(ctx, k, aci, kure, sp);
+        else if (k.renk === 'onarildi') catlakCiz(ctx, k, aci, kure, sp, DIKIS_RENGI, DIKIS_GOLGE);
         else catlakCiz(ctx, k, aci, kure, sp);
       }
       t.refresh();
@@ -137,15 +141,15 @@ export function kusurTuvali(sahne, alan, anahtar) {
   };
 }
 
-function catlakCiz(ctx, k, aci, kure, sp) {
+function catlakCiz(ctx, k, aci, kure, sp, renk = CATLAK_RENGI, golge = CATLAK_GOLGE) {
   const cizgiler = catlakCizgileri(k, aci, kure).map(([a, b]) => pikselCizgisi(sp(a), sp(b)));
   // Önce gölge (bir piksel sağ alt), sonra çatlağın kendisi: derinlik hissi
-  for (const c of cizgiler) for (const p of c) nokta(ctx, CATLAK_GOLGE, p.x + 1, p.y + 1);
-  for (const c of cizgiler) for (const p of c) nokta(ctx, CATLAK_RENGI, p.x, p.y);
+  for (const c of cizgiler) for (const p of c) nokta(ctx, golge, p.x + 1, p.y + 1);
+  for (const c of cizgiler) for (const p of c) nokta(ctx, renk, p.x, p.y);
   // Darbe noktası: çatlağın çıktığı yer 2×2 piksel (kolların birleştiği düğüm)
   const m = sp(catlakCizgileri(k, aci, kure)[0][0]);
-  nokta(ctx, CATLAK_RENGI, m.x - 1, m.y - 1, 2, 2);
-  nokta(ctx, CATLAK_RENGI, m.x, m.y);
+  nokta(ctx, renk, m.x - 1, m.y - 1, 2, 2);
+  nokta(ctx, renk, m.x, m.y);
 }
 
 function sizintiCiz(ctx, k, aci, kure, sp) {

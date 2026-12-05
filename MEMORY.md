@@ -64,7 +64,13 @@ Dil: Türkçe.
 | 2026-12-05 | Yakın plan 2 · Sabitle (kıskaç): eşyayı döndürüp çatlağı yukarı getir, kolla sık; sıkma gücü çubuğunda yeşil alanda kal (gevşek = kayar, fazla = çatlak büyür) | 🧪 DENENİYOR | Sarı ok rengi düzeltildi |
 | 2026-12-05 | Teslim et (pencere): eşya hazır tepsiden uzatılır; müşteri tepkisi (gülümseme, kalp, söz), tamir kalitesi yıldızı (5 üzerinden), ödeme = ücret + memnuniyet bahşişi; "Sıradaki müşteri" düğmesi | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Yakın plan 4 · Parlat (kristal tozu): toz serp, bezle dairesel ov; toz mor büyü sızıntısını mühürler; berraklık çubuğu %90'a gelince biter, aynı yeri çok ovalarsan yüzey çizilir | 🧪 DENENİYOR | Geri bildirim bekleniyor |
-| 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | 🧪 DENENİYOR | Geri bildirim bekleniyor |
+| 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | ✅ İYİ / KULLANILACAK | Oynanabilir sürüm (Oturum 4); düzeltmelerden sonra Sueda: "tamam devam et" |
+| 2026-12-05 | Onar: basılı tutunca ısıt, gevşekken alev yok, maşadaki parça fareyle gelir | ✅ İYİ / KULLANILACAK | Sueda onayladı |
+| 2026-12-05 | Onar: alevin fareyi hep izlemesi (üzerine gelince yanar) | ❌ KÖTÜ / KULLANILMAYACAK | Sueda: "ısıtıcıyı elimden bırakamıyorum"; maşayı alamıyordu, gevşetirken elde ateş vardı. Yerine: **basılı tutunca ısıt** ✅ |
+| 2026-12-05 | Çatlakları her ekranda kalın ve koyu kenarlı çizmek | ❌ KULLANILMAYACAK | Yanlış anlaşılmaydı: Sueda "çatlak onarıldıktan sonra belli etsin" demişti; "eski ekranlar iyiydi". Geri alındı, eski ince çatlak ✅ kalıyor |
+| 2026-12-05 | Onar: eriyen yer amber "kaynak izi" | ✅ İYİ | Sueda: "kapandığı anlaşılıyor" |
+| 2026-12-05 | Onar: kapanan çatlak kısa parlar, sonra tamamen amber dikiş olur | ✅ İYİ / KULLANILACAK | Sueda seçti ("ikisi birden") ve onayladı |
+| 2026-12-05 | Onar: arkadaki çatlak için "gevşet, çevir, yeniden sık" (B: döner tabla seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
 | 2026-12-05 | Motor: Phaser 4 + düz JavaScript + Vite; kurallar saf JS dosyalarında (Vitest), ekran testi Playwright; ortak `AletEkrani` kalıbı | ✅ İYİ / KULLANILACAK (motor) | Sueda Phaser 4'ü seçti. Alternatifler: düz HTML/CSS+Canvas, KAPLAY. Elenenler: Godot web (ağır, kurulum ister), PixiJS (yalnızca çizim) |
@@ -118,6 +124,16 @@ Dil: Türkçe.
 | 2026-12-05 | Sabitle Görev 2 · oyun durumuna `sabitle` (aci 95, pedler, sikildi) ve `hasarlar` | Vitest; 5 test önce yazıldı, kırmızı (fonksiyonlar yok), sonra yeşil; Playwright ile İncele hâlâ çalışıyor mu | ✅ Vitest 96/96, Playwright 36/36. 2 bilerek bozma (birleştirme yerine üzerine yazma, hasarı listeye eklemek yerine değiştirme) ikisi de yakalandı | Durum fonksiyonları her zaman yeni nesne döndürmeli; "eski durum değişmedi" testi bunu korur |
 | 2026-12-05 | Sabitle Görev 3 · kıskaç ve panelin piksel çizimi (`kiskacCiz.js`, `SabitleSahnesi.js`) | Playwright; 7 test önce yazıldı (6'sı kırmızı: yer tutucu sahnede alanlar yok), sonra yeşil; +1 piksel testi (ayak çizilmiyor). Ekran görüntüsü tasarım taslağıyla karşılaştırıldı | ✅ Playwright 44/44, Vitest 96/96. 3 bilerek bozma (ayak hep çizilsin, uyarı hep yeşil, ileti nedeni yazmasın) üçü de yakalandı. Görüntü: metal kıskaç, ahşap çeneler, sağda kol, solda keçe ped tepsisi, çene üstlerinde kırmızı "!" ; panel taslaktaki renklerle | Çizim doğruluğunu "ekranda gerçekten görünen renk" testiyle yakala; işaretlerin test edilecek pikselini kod dışarı versin (`kiskac.isaretler`) |
 | 2026-12-05 | Sabitle Görev 4 · etkileşim (çevirme, ped, kol; gevşek/doğru/fazla; alandan çıkınca bırakma; sıkılınca dönmez; geri dönünce korunur) + `buyumusKusurlar` | Vitest 4 yeni birim testi, Playwright 11 yeni senaryo; önce kırmızı (birim 4/4, e2e 7/11; 4'ü "hiçbir şey olmuyor" durumunu test ettiği için zaten yeşildi) | ✅ Vitest 100/100, Playwright 54/54. 3 bilerek bozma (kol kilidi yok, sıkılınca dönebiliyor, alandan çıkınca bırakmıyor) üçü de yakalandı. Deneme sürümü yerelde konsol hatasız açıldı; yayınlanan dosyaların özetleri (sha256) yerelle aynı | Uzun e2e komutlarını 120 sn'yi aşmayacak şekilde böl ya da `timeout` ver; arka plana düşen mutasyon denemesi bitmeden dosyayı geri alma |
+| 2026-12-05 | Onar Görev 1 · çatlak parçaları (`catlakParcalari`) ve ekrandan küreye çevirme (`ekrandanKureye`) | Vitest; 10 test önce yazıldı, kırmızı ("modül yok", "ekrandanKureye is not a function"), sonra yeşil. 3 bilerek bozma (kol ucu dahil değil, büyüme yok sayılıyor, boylam −180..180'e indirilmiyor) üçü de yakalandı; geri alınca tüm testler | ✅ Vitest 110/110, Playwright 54/54 | Parça aralığını kolun gerçek boyuna göre hesapla (kollar farklı uzunlukta; tek adım sayısı en uzun kolda aralığı 12,5 px'e çıkarıyordu) |
+| 2026-12-05 | Onar Görev 2 · ısı, alev ve parça takma kuralları (`isiGuncelle`, `isiBolgesi`, `alevUygula`, `parcaHedefteMi`, `kapandiMi`, `onarBittiMi`) | Vitest; 18 test önce yazıldı, kırmızı ("… is not a function"), sonra yeşil. 4 bilerek bozma (arkadaki parça da eriyor, önceki konum yok sayılıyor, parça kontrolü yok, gevşek kontrolü yok) dördü de yakalandı; geri alınca tüm Vitest | ✅ Vitest 128/128. Playwright çalıştırılmadı: yalnızca yeni dosyaya kod eklendi, ekrandaki kod değişmedi (Görev 1 sonunda 54/54) | Alev, büyüteçteki gibi önceki konumdan şimdikine çizilen doğru parçasına bakar; aynı yardımcı (`parcaKusurdanGeciyorMu`) yeniden kullanıldı |
+| 2026-12-05 | Onar Görev 3 · durumda `onar` alanı + `onarGuncelle`; Sabitle'deki sıkma sonucu ortak `sabitle/sikma.js`'e (`sikmayiUygula`, `KAYMA`, `SIKMA_ILETILERI`) taşındı | Vitest; 7 test önce yazıldı, kırmızı ("modül yok", "onarGuncelle is not a function", yeni durumda `onar` yok), sonra yeşil. Taşımadan sonra tüm Playwright. 2 bilerek bozma (`onarGuncelle` üzerine yazıyor, gevşekte açı değişmiyor) ikisi de yakalandı; geri alınca tüm Vitest | ✅ Vitest 135/135, Playwright 54/54 (Sabitle davranışı aynı) | Kodu iki ekrana ortak yapmadan önce eski ekranın tarayıcı testleri yeşil olmalı; taşıma sonrası hepsini yeniden çalıştır |
+| 2026-12-05 | Onar Görev 4 · ekran çizimi (`onarCiz.js`, `OnarSahnesi.js`; üfleç, alev, maşa, cam parçası tepsisi, eriyen parçalar, İlerleme, ısı çubuğu, "Kıskacı gevşet"; Parlat yer tutucusu) | Playwright 9 test önce yazıldı (7'si kırmızı; 1'i "konsol hatası yok" yer tutucuda da geçiyordu), Vitest 3 test (`ilerlemeSatirlari`). Ekran görüntüsü tasarımla karşılaştırıldı (`kontroller/onar-cizim.png`): eriyen parçalar çizilmiyordu → önce kırmızı test, sonra çizim. 3 bilerek bozma (alev rengi bölgeye bakmıyor, ayak çiziliyor, eriyenler çizilmiyor) üçü de yakalandı; geri alınca tüm testler | ✅ Vitest 138/138, Playwright 63/63 | Ekran görüntüsü almak için kendi Vite sunucunu açarsan testten önce kapat: Playwright aynı projede ikinci Vite'ı başlatamıyor ("Found another Vite dev process"). Kendi betiğinde `chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })` |
+| 2026-12-05 | Onar Görev 5 · etkileşim (alev eritme, ısı her kare, aşırı ısı izi, maşa + parça, gevşet → çevir → yeniden sık, bitince Parlat) | Playwright 14 test önce yazıldı, 10'u kırmızı (4'ü "hiçbir şey olmaz" durumlarını test ettiği için zaten yeşildi). 3 bilerek bozma (gevşekken ısınıyor, aşırı ısıda ısı sıfırlanmıyor, alandan çıkınca kol bırakılmıyor) üçü de yakalandı; geri alınca tüm testler | ✅ Vitest 138/138, Playwright 77/77. Bitmiş ekran: `kontroller/onar-bitti.png` | Sınıfta aynı adla iki yöntem kalırsa sonraki öncekini sessizce ezer (eski `alevGuncelle` yenisini ezdi, 7 test kırıldı). Yeni yöntemi eklerken eskisini sil |
+| 2026-12-05 | Isının zamanla yükselmesi (tarayıcı testi) | `waitForTimeout(600)` sonra ısı > 0,1 bekleniyordu | ⚠️ İlk sürüm 0,09 verdi: Phaser'ın `delta`sı yumuşatılmış, yavaş karelerde gerçek zamanın gerisinde. `game.loop.rawDelta` (en çok 100 ms) ile düzeldi. Sonra paralel çalışmada bir kez daha kırıldı (kare hızı yük altında düşüyor) → testler sabit süre beklemek yerine `expect.poll` ile değişimi bekliyor | Zamana bağlı mekaniklerde gerçek süreyi kullan; testte "şu kadar bekle" yerine "şu olana kadar bekle" (`expect.poll`). Isıya bakmayan testlerde ısıyı dondur (`isiDonduruldu`) |
+| 2026-12-05 | Onar Görev 6 · deneme bağlantısını yeniden yayınlama (sürüm "Onar ekranı") | Vite'sız klasör (index.html + src/) yerelde Phaser'ın kendi kopyasıyla açıldı, Onar sahnesine geçildi; yayından sonra 22 dosyanın sha256 özeti yerelle karşılaştırıldı | ✅ Konsol hatası yok, 22/22 özet aynı | — |
+| 2026-12-05 | Sueda'nın Onar denemesi: "ısıtıcıyı elimden bırakamıyorum", "basılı tutmak daha mantıklı", "gevşetirken elimde ateş var", "parça al koy çalışmadı" | Önce 5 kırmızı tarayıcı testi (basılı değilken alev yok/ısı artmaz; basılıyken ısınır, bırakınca söner; gevşekken küre dışına basınca alev yok; maşada parça varken gevşek küre çevrilir; maşadaki parça fareyle gelir ve tepsiye geri konur), sonra kod. Hata nedeni: maşada parça varken küreye basmak her zaman "parçayı bırak" sayılıyordu, küre dönmüyordu. 3 bilerek bozma yakalandı (biri ilk denemede eşdeğerdi: alev noktası zaten yalnızca basılıyken tutuluyordu, daha güçlü bozma ile yakalandı) | ✅ Playwright 82/82, Vitest 138/138 | Bir aleti "fareyle hep elde" yapma; araç seçimi çakışır. Basılı tutma = kullan, bırakma = elin boş |
+| 2026-12-05 | Sueda: "çevirirken bulduğum diğer çatlak gözükmüyordu" (Onar, sürüklerken) | Her 10°'de piksel rengi ve sürükleme sırasında 6 kare (`kontroller/onar-surukleme-kareleri.png`): çatlak çiziliyordu ama küçük ve açık camda neredeyse beyaz, seçilmiyordu. Sueda kartta "her ekranda kalın, koyu çatlak" seçti. Önce kırmızı test (çatlağın üstünde ve solunda koyu kenar pikseli), sonra çizim | ✅ Playwright 83/83; yeni görüntü `kontroller/onar-surukleme-kalin-catlak.png` | "Görünmüyor" bildirimi çizim hatası olmayabilir; önce kare kare görüntü al, sonra karşıtlığa (kontrast) bak |
+| 2026-12-05 | Sueda: "çatlak onarıldıktan sonra belli etsin" → kartta "ikisi birden": kapanınca kısa parlama + kapanan çatlak tamamen amber dikiş (çevirirken de) | 3 tarayıcı testi önce yazıldı, kırmızı (dikiş pikseli beyazdı, parlama yoktu); sonra kod. İlk parlama testi yanlıştı: alevin 20 px'lik çemberi son parçayı birkaç hareket önce eritiyordu, 600 ms'lik parlama test bakana kadar sönüyordu → test eksik son parçaya doğrudan basacak şekilde düzeltildi. 2 bilerek bozma yakalandı | ✅ Vitest 138/138, Playwright 85/85; görüntü `kontroller/onar-parlama-dikis.png` | Kısa süreli görsel olayı test ederken olayı tam tetikleyen tek hareketi yap; uzun bir gezinti olayın ne zaman olduğunu belirsizleştirir |
 
 ## Öğrenilen mekanikler
 
@@ -182,6 +198,38 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - İleti: son olayın iletisi; yoksa sıradaki adımı söyler (`kolCekilebilirMi.neden`).
 - Durum: ✅ Sueda: "gayet iyi devam et".
 
+
+### Onar: çatlak parçaları — `src/aletler/onar/onarKurallari.js` (Görev 1)
+- Ne işe yarar: alevle eritilecek çatlağı küçük parçalara böler; her parça ayrı erir, büyük (büyümüş) çatlak daha çok parça = daha uzun iş.
+- Nasıl: `catlakParcalari(kusur, kure)` → merkez + 3 kolun (`catlakSekli.js`'deki `KOLLAR`, `BOY`, artık dışa açık) her biri boyunca 12 px'de bir `{boylam, enlem}` (uç dahil). Parçalar küre koordinatında, küreyle döner.
+- `ekrandanKureye(nokta, aci, kure)` (`dondurme.js`): `kusurKonumu`'nun tersi; aşırı ısıyla açılan çatlağın küredeki yerini bulmak için. Kürenin dışı → null.
+- Test: Vitest 110/110. Durum: 🧪 (ekran henüz yok)
+
+### Onar: ısı ve alev kuralları — `onarKurallari.js` (Görev 2)
+- Isı 0–1: alev camdayken saniyede +0,35, değilken −0,25. Soğuk < 0,40 ≤ erime ≤ 0,70 < aşırı.
+- `alevUygula`: alevin önceki→şimdiki yoluna 20 px içinde değen, **önde görünen** parçalar erir; yalnızca kıskaç sıkılı ve ısı erimedeyken. Dal çatlak parça takılmadan erimez. Büyü sızıntısı ve ayak eritilmez.
+- İleti sırası (yönlendirme, ceza yok): "Önce kıskacı sık" → "Biraz daha ısıt" → "Önce eksik parçayı maşayla tak". Alev küre dışındaysa ileti yok.
+- `parcaHedefteMi`: maşadaki parça yalnızca önde ve dal çatlağın yarıçapı içine bırakılırsa oturur. `onarBittiMi`: büyük + dal çatlağın tüm parçaları eridi (büyümüş çatlak daha çok parça ister).
+- Test: Vitest 128/128. Durum: 🧪 (ekran henüz yok)
+
+### Onar: durum ve ortak sıkma (Görev 3)
+- Durum: `onar: { eriyenler: { [kusurId]: sıra[] }, parcaTakili }`; `onarGuncelle(durum, degisiklik)` yeni nesne döner. Isı durumda tutulmaz.
+- `hasarlar` artık iki tür içerir: `'catlak-buyudu'` (fazla sıkma) ve `{ tur: 'asiri-isi', boylam, enlem }` (Onar'da aşırı ısı izi). `buyumusKusurlar` yalnızca ilkini sayar.
+- `sikmayiUygula(durum, guc) -> { durum, sonuc }` (`sabitle/sikma.js`): güç 0 → değişmez; doğru → sıkıldı; gevşek → +40°; fazla → çatlak büyür. Sabitle kullanıyor, Onar'daki yeniden sıkma da kullanacak.
+- Test: Vitest 135/135, Playwright 54/54. Durum: 🧪
+
+### Onar ekranı çizimi — `src/aletler/onar/` (Görev 4)
+- `onarCiz(sahne, alan)`: aletler tek tuvalde (üfleç sağ altta masada, cam parçası tepsisi + maşa sol üstte); eriyen parçalar ayrı tuvalde amber 2×2 sanat pikseli (derinlik 1); alev 7×11 sanat pikseli damla, fareyle gelir, renk ısı bölgesine göre (soğuk `#5aa0e6`, erime `#f0a040`, aşırı `#e04a3a`), derinlik 3. Dışarı verdikleri: `alev.goster/gorunur/renkNoktasi`, `tepsiKutusu`, `eriyenleriCiz`, `isaretler` (üfleç, tepsi, maşa: testlerin renk okuduğu pikseller).
+- `OnarSahnesi`: kıskaç ve küre Sabitle'deki çizimlerle (`kiskacCiz`, `kureSanati`, `alaniCiz` ayaksız); büyümüş çatlak ve aşırı ısı izleri kusur gibi çizilir. Panel: İLERLEME (`ilerlemeSatirlari`), ISI çubuğu (0,40 / 0,70), ileti. "Kıskacı gevşet" düğmesi çalışma alanının sağ üstünde (panel doluydu). Ekran her açılışta ısı 0.
+- Etkileşim (alev eritme, parça takma, gevşet-çevir-sık, aşırı ısı) Görev 5'te.
+- Test: Vitest 138/138, Playwright 63/63. Görüntü: `kontroller/onar-cizim.png`. Durum: 🧪
+
+### Onar etkileşimi — `OnarSahnesi.js` (Görev 5)
+- Her kare (`update`): alev camdayken ve kıskaç sıkılıyken ısı yükselir, değilken düşer; gerçek süre `game.loop.rawDelta` (en çok 100 ms). Aşırı ısı → alevin altındaki yere `{tur:'asiri-isi', boylam, enlem}` hasarı (`ekrandanKureye`), ısı 0, ileti "Fazla ısındı: yeni bir çatlak açıldı"; iz küçük çatlak olarak hep görünür.
+- Fare hareketi: alev önceki→şimdiki yolda `alevUygula` çağırır; değişen eriyenler durumda saklanır, panel/İleri güncellenir.
+- Tepsiye tıkla → maşa dolu; küreye tıkla → `parcaHedefteMi` ise parça takılır (dal çatlakta açık mavi parça görünür), değilse ileti ("Parçayı dal çatlağın üstüne bırak" / "Dal çatlak önde değil: kıskacı gevşet ve çevir"), parça maşada kalır.
+- "Kıskacı gevşet" → `sikildi:false`, kol 0; küre (yalnızca üstünden) çevrilir; kol Sabitle kurallarıyla (`kolCekilebilirMi`, ortak `sikmayiUygula`). Gevşekken alev ısıtmaz, ileti "Önce kıskacı sık".
+- Test: Vitest 138/138, Playwright 85/85. Durum: ✅ Sueda onayladı ("tamam devam et").
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
 ## Verimlilik önerileri (Sueda için)
@@ -254,3 +302,22 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sabitle Görev 4 (etkileşim) yapıldı: Vitest 100/100, Playwright 54/54; deneme bağlantısı güncellendi (sürüm "Sabitle ekranı").
 - Sueda Sabitle'yi denedi ve onayladı ("gayet iyi devam et"). ✅
 - Sıradaki adım: Onar (büyülü alev) ekranı, yeni konuda, aynı sırayla (tasarım → plan → görevler, önce test → Sueda'nın denemesi).
+
+### 2026-12-05 — Oturum 4: Onar (büyülü alev) ekranı
+- Dal: `claude/project-thread-r34exc` (PR 1'in dalı `claude/project-thread-xobcvk` üzerinden).
+- Tasarım belgesi yazıldı: `docs/superpowers/specs/2026-12-05-onar-design.md`. Alevi çatlak boyunca gezdir, ısıyı turuncuda tut; çatlaklar parçalara bölünür; aşırı ısı = kalıcı yeni çatlak (beceri hatası istisnası); dal çatlakta önce maşayla parça (eksikse kilitle + yönlendir); Sabitle'de büyümüş çatlak daha uzun sürer.
+- Bulunan sorun: kıskaçta sıkılı küre dönmüyor ve büyük çatlak ile dal çatlak (165° ara) aynı anda önde olamaz. Sueda'ya soruldu: A gevşet-çevir-yeniden sık (öneri) / B döner tabla.
+- Sueda **A. Gevşet, çevir, yeniden sık** seçti ✅ (B döner tabla seçilmedi). Belgeye yazıldı.
+- Koordinatör aracılığıyla belgedeki küçük kararlar onaylandı. Uygulama planı yazıldı: `docs/superpowers/plans/2026-12-05-onar.md` (6 görev: 1 çatlak parçaları, 2 ısı/alev/parça kuralları, 3 durum + ortak `sikma.js`, 4 çizim, 5 etkileşim, 6 deneme bağlantısı).
+- Plan onaylandı (koordinatör). Görev 1 yapıldı: çatlak parçaları + `ekrandanKureye`; Vitest 110/110, Playwright 54/54.
+- Görev 2 yapıldı: ısı, alev ve parça takma kuralları; Vitest 128/128.
+- Görev 3 yapıldı: durum + ortak `sikma.js` (Sabitle taşındı); Vitest 135/135, Playwright 54/54.
+- Görev 4 yapıldı: Onar ekranı çizildi, tasarımla karşılaştırıldı (`kontroller/onar-cizim.png`); Vitest 138/138, Playwright 63/63.
+- Görev 5 yapıldı: Onar oynanabilir (eritme, parça, gevşet-çevir-sık, aşırı ısı); Vitest 138/138, Playwright 77/77.
+- Görev 6: deneme bağlantısı güncellendi (sürüm "Onar ekranı", 22/22 özet aynı). PR 2 açıldı: https://github.com/suedasaygili/store-clerk-game/pull/2 (taban PR 1'in dalı).
+- Sueda Onar'ı denedi: alev hep elde ❌ → basılı tutunca ısıt; gevşekken alev yok; maşadaki parça fareyle gelir; parça maşadayken küre dönmüyordu (hata) düzeltildi; çatlaklar her ekranda kalın ve koyu kenarlı (Sueda kartta seçti). Hepsi önce kırmızı testle. Deneme bağlantısı güncellendi (sürüm "Onar düzeltmeleri").
+- Sueda: kalın çatlak istemiyordu, "çatlak onarıldıktan sonra belli etsin" demişti → kalın çatlak geri alındı (Playwright 82/82). Onarılan çatlağın nasıl görüneceği kartla soruldu.
+- Ders: Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et ve seçenekleri onun sözüne bağla; yanlış soruya verilen cevap yanlış işe götürür.
+- Sueda "ikisi birden" seçti: kapanınca parlama + amber dikiş yapıldı (önce test). Deneme bağlantısı güncellendi (sürüm "Onarılan çatlak parlar").
+- Sueda Onar'ı onayladı ✅ ("tamam devam et"). Kod PR 2'de (taban PR 1'in dalı).
+- Sıradaki adım: Parlat ekranı (kristal tozu), yeni konuda, aynı sırayla (tasarım → plan → görevler, önce test → Sueda'nın denemesi).

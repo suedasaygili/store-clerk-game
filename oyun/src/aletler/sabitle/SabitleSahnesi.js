@@ -3,15 +3,15 @@
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, ALAN } from '../../ayarlar.js';
-import { sabitleGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
+import { sabitleGuncelle } from '../../durum/oyunDurumu.js';
+import { sikmayiUygula, SIKMA_ILETILERI } from './sikma.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { alaniCiz, kureSanati, kusurTuvali } from '../incele/kureCiz.js';
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { kiskacCiz } from './kiskacCiz.js';
-import { guvenliMi, kolCekilebilirMi, bittiMi, kolGucu, sikmaSonucu, buyumusKusurlar, YESIL } from './sabitleKurallari.js';
+import { guvenliMi, kolCekilebilirMi, bittiMi, kolGucu, buyumusKusurlar, YESIL } from './sabitleKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
-const KAYMA = 40; // gevşek bırakınca küre bu kadar derece kayar
 const kutuIcinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 const CUBUK = { zemin: '#2a2440', yesil: '#3a7a58', isaretci: '#f6ead2', h: 28 };
 
@@ -117,20 +117,11 @@ export class SabitleSahnesi extends AletEkrani {
 
   koluBirak() {
     this.kolTutuluyor = false;
-    if (this.guc === 0) return; // çekmeden bıraktı: hiçbir şey olmadı
-    const sonuc = sikmaSonucu(this.guc);
-    if (sonuc === 'dogru') {
-      this.sabitleyiYaz({ sikildi: true });
-      this.ileti = 'Sağlam tutuyor';
-    } else if (sonuc === 'gevsek') {
-      this.sabitleyiYaz({ aci: (this.sabitle.aci + KAYMA) % 360 });
-      this.guc = 0;
-      this.ileti = 'Gevşek: küre kaydı';
-    } else {
-      this.registry.set('durum', hasarEkle(this.durum, 'catlak-buyudu'));
-      this.guc = 0;
-      this.ileti = 'Fazla sıktın: çatlak büyüdü';
-    }
+    const { durum, sonuc } = sikmayiUygula(this.durum, this.guc);
+    if (sonuc === null) return; // çekmeden bıraktı: hiçbir şey olmadı
+    this.registry.set('durum', durum);
+    if (sonuc !== 'dogru') this.guc = 0;
+    this.ileti = SIKMA_ILETILERI[sonuc];
     this.kiskac.kol.ciz(this.guc);
     this.yenile();
   }
