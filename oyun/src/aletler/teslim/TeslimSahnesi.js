@@ -63,7 +63,7 @@ export class TeslimSahnesi extends AletEkrani {
   }
 
   balonuKur(alan) {
-    const tepki = musteriTepkisi(this.durum.hasarlar);
+    const tepki = musteriTepkisi(this.durum.hasarlar, this.durum.esya);
     this.ruh = tepki.ruh;
     this.balonYazisi = tepki.sozler.join(' ');
     const kutu = { x: alan.x + 16, y: alan.y + 12, w: alan.w - 32, h: 0 };
@@ -102,7 +102,7 @@ export class TeslimSahnesi extends AletEkrani {
   }
 
   bilgiPaneliniKur(bolge) {
-    const { adimlar, izSayisi } = teslimSatirlari(this.durum.hasarlar);
+    const { adimlar, izSayisi } = teslimSatirlari(this.durum.hasarlar, this.durum.esya);
     let y = bolge.y;
     const baslik = this.add.text(bolge.x, y, 'TESLİM', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
     y += 28;

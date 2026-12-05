@@ -62,7 +62,7 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   paneliGuncelle() {
-    this.iletiYazisi.setText(this.ileti ?? tezgahIletisi(this.alindi, this.durum.esya.ad));
+    this.iletiYazisi.setText(this.ileti ?? tezgahIletisi(this.alindi, this.durum.esya.ad, this.durum.esya.akis[1].ad));
   }
 
   bittiMi() { return this.alindi; }
