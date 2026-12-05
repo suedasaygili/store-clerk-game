@@ -56,7 +56,7 @@ Dil: Türkçe.
 | 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
-| 2026-12-05 | Teknik altyapı önerisi: Phaser 4 + düz JavaScript + Vite; kurallar saf JS dosyalarında (Vitest), ekran testi Playwright; ortak `AletEkrani` kalıbı | 🧪 DENENİYOR | Sueda'nın motor onayı bekleniyor. Alternatifler: düz HTML/CSS+Canvas, KAPLAY. Elenenler: Godot web (ağır, kurulum ister), PixiJS (yalnızca çizim) |
+| 2026-12-05 | Motor: Phaser 4 + düz JavaScript + Vite; kurallar saf JS dosyalarında (Vitest), ekran testi Playwright; ortak `AletEkrani` kalıbı | ✅ İYİ / KULLANILACAK (motor) | Sueda Phaser 4'ü seçti. Alternatifler: düz HTML/CSS+Canvas, KAPLAY. Elenenler: Godot web (ağır, kurulum ister), PixiJS (yalnızca çizim) |
 
 ## Test sonuçları
 
@@ -133,4 +133,5 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 ### 2026-12-05 — Oturum 3: Büyüteci oynanabilir yapma (altyapı önerisi)
 - Sueda: "büyüteci oynanabilir yapmakla devam edelim, diğerleri için altyapı olsun". İlk adım: brainstorming ile teknik altyapı önerisi (kod yok).
 - Öneri: Phaser 4 (kararlı sürüm 2026'da çıktı) + düz JavaScript + Vite. Ortak kalıp `AletEkrani`: adım çubuğu, sağ panel (fiş, bilgi, Geri/İleri) kalıpta; her alet yalnızca çalışma alanını ve "bitti mi" kuralını yazar. Kurallar Phaser'dan ayrı saf JS dosyalarında, Vitest ile test; ekran Playwright ile ekran görüntüsü + fare hareketi testi.
-- Sıradaki adım: Sueda motoru onaylayınca kısa tasarım belgesi (`docs/superpowers/specs/`) ve plan; sonra iskelet kurulumu.
+- Sueda **Phaser 4**'ü seçti ✅. Kısa tasarım belgesi yazıldı: `docs/superpowers/specs/2026-12-05-incele-altyapi-design.md`.
+- Sıradaki adım: Sueda tasarım belgesini onaylayınca uygulama planı (writing-plans); sonra iskelet kurulumu.
