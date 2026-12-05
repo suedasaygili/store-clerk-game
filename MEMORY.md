@@ -328,5 +328,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Tasarım belgesi yazıldı: `docs/superpowers/specs/2026-12-05-parlat-design.md`. Kavanoza tıkla → toz serp; bezle **basılı tutup** ov (Onar dersi); küre bölgelere ayrılır, tozlu bölge ovulunca berraklaşır; tozsuz ovma etkisiz + yönlendirme iletisi; sızıntı tozla mühürlenir; aynı yeri fazla ovmak önce sarı uyarı, sonra kalıcı çizik (beceri hatası istisnası); dikişler ve eski hasarlar silinmez; daire çizmek zorunlu değil (Claude'un kararı).
 - Bulgu: ayaktaki kılcal çatlak hiçbir ekranda onarılmıyor; not olarak belgeye yazıldı.
 - Sueda **A. Bütün küre** seçti ✅: bez eldeyken sürüklemek ovar, bez masadayken sürüklemek küreyi çevirir; berraklık tüm yüzeyden. (B yalnızca ön yüz seçilmedi.) Belgeye yazıldı.
-- Sıradaki adım: uygulama planı (writing-plans), `docs/superpowers/plans/2026-12-05-parlat.md`.
+- Koordinatör belgedeki kararları onayladı. Uygulama planı yazıldı: `docs/superpowers/plans/2026-12-05-parlat.md` (5 görev: 1 bölge/toz/ovma/sürtünme kuralları, 2 durum, 3 çizim, 4 etkileşim, 5 deneme bağlantısı). Sayılar: 72 bölge (30°×30°), başlangıç berraklık 0,20, bez 40 px, ovma 0,004/px, sürtünme 0,003/px, soğuma 0,5/sn, uyarı 0,6, çizik > 1.
+- Sıradaki adım: plan onayı → Görev 1 (önce test).
 
