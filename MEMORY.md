@@ -1,0 +1,74 @@
+# MEMORY.md — Store Clerk Game (geçici ad)
+
+## KURALLAR (Sueda) — her oturumda önce bunları oku
+
+1. Her oturum sonunda öğrenilenleri bu MEMORY.md dosyasına kaydet; her oturuma başlamadan önce bu dosyayı oku. Denenip beğenilmeyen her şeyi **KÖTÜ / YANLIŞ / KULLANILMAYACAK** olarak işaretle.
+2. Adım adım ilerle: büyük bir oyun yapma, her mekaniği tek tek öğren ve uygula.
+3. Her adımda test yap; test sonuçlarını bu dosyaya yaz ki aynı sorun tekrarlanmasın.
+4. Sueda'nın Claude'u maksimum verimle kullanması için öneriler sun.
+5. Mevcut skill'leri sorulmadan etkin kullan; eksik bir eklenti/skill gerekirse Sueda'ya öner.
+6. Bu kurallar MEMORY.md'nin en başında yer alır (ve CLAUDE.md'de de anılır).
+
+Dil: Türkçe.
+
+---
+
+## İşaret sözlüğü
+
+- ✅ **İYİ / KULLANILACAK**: denendi, beğenildi.
+- 🧪 **DENENİYOR**: henüz karar verilmedi.
+- ❌ **KÖTÜ**: denendi, beğenilmedi.
+- ❌ **YANLIŞ**: hatalı çalıştı ya da yanlış yaklaşımdı.
+- ❌ **KULLANILMAYACAK**: bir daha önerme.
+
+---
+
+## Oyun fikri (Sueda, 2026-12-05)
+
+- Oyuncunun **kendine ait bir mağazası** var.
+- Müşteriler mağazaya **içeri girmiyor**; bir **açıklıktan** (pencere/tezgâh boşluğu) **düzeltilmesini istedikleri bir şeyi** uzatıyorlar.
+- Oyuncu bu eşyaları düzeltip geri veriyor (tamir dükkânı mantığı).
+- ⚠️ Kasiyer oyunu DEĞİL.
+- Sıra: önce **mağaza tasarımı**, oyun kodu sonra. Direkt oyunu yapma.
+
+---
+
+
+## Denenenler ve durumları
+
+| Tarih | Ne denendi | Durum | Neden / not |
+|---|---|---|---|
+| 2026-12-05 | Depo içinde MEMORY.md + CLAUDE.md ile hafıza tutma | 🧪 DENENİYOR | İlk kurulum |
+| 2026-12-05 | "Store clerk" = kasiyer oyunu yorumu | ❌ YANLIŞ | Sueda kasiyer oyunu kastetmedi; oyuncunun kendi mağazası var, müşteriler bir açıklıktan tamir edilecek eşya veriyor (bkz. Oyun fikri) |
+| 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
+
+## Test sonuçları
+
+| Tarih | Ne test edildi | Nasıl | Sonuç | Ders |
+|---|---|---|---|---|
+| 2026-12-05 | Yeni depoya erişim (clone/push) | git clone | ❌ 403: Claude GitHub App bu depoya yüklü değil → Sueda izni verdi, ✅ push çalıştı | Yeni depo açınca Claude GitHub App ayarlarından o depoya erişim ver |
+
+## Öğrenilen mekanikler
+
+Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi test geçti, durum.
+
+_(Henüz yok. İlk adım: mağaza tasarımı.)_
+
+## Verimlilik önerileri (Sueda için)
+
+- Her istekte tek bir mekanik iste ("müşteri gelsin ve sıraya girsin" gibi); küçük adımlar hızlı test ve net karar demek.
+- Beğenmediğin bir şeyi açıkça söyle ("bunu beğenmedim, çünkü..."); buraya ❌ olarak yazılır ve bir daha önerilmez.
+- Görsel bir şey yapılınca ekran görüntüsü ya da kısa yorum bırak; somut geri bildirim en hızlı ilerletir.
+
+## Oturum günlüğü
+
+### 2026-12-05 — Oturum 1: Kurulum
+- Kurallar belirlendi ve bu dosyanın başına yazıldı.
+- MEMORY.md ve CLAUDE.md hazırlandı.
+- Claude depoyu kendisi oluşturamadı (erişim kısıtı); Sueda depoyu açtı ve Claude GitHub App'e erişim verdi; dosyalar depoya gönderildi.
+- Oyun fikri netleşti: kendi mağazan, müşteriler açıklıktan tamir edilecek eşya veriyor. "Kasiyer oyunu" yorumu ❌ YANLIŞ.
+- Sıradaki adım: mağaza tasarımı (oyun kodu henüz yok).
+
+### 2026-12-05 — Oturum 2: Mağaza tasarımı (başladı)
+- Brainstorming skill'i ile mağaza tasarımına başlandı; Sueda'ya mağazanın hissi/ne tamir edildiği soruldu.
+- Sıradaki adım: Sueda'nın cevabına göre görsel taslaklar (oyun kodu yok).
