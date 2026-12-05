@@ -51,6 +51,7 @@ Dil: Türkçe.
 | 2026-12-05 | Adım 1 sürüm 1: aletleri tezgâha serpiştirmek | ❌ KÖTÜ | Sueda: "tezgâh dağınık duruyor". Aletleri rastgele yerleştirme |
 | 2026-12-05 | Adım 1 sürüm 2: aletler iş akışı sırasıyla tek hatta (gelen tepsi → incele → sabitle → onar → parlat → hazır tepsi), malzemeler kullanıldığı aletin arkasında | ✅ İYİ (kabul) | Sueda: hâlâ dar ama sorun değil, çünkü her alet kendi yakın plan ekranında kullanılacak |
 | 2026-12-05 | Her alete tıklayınca o alete özel yakın plan ekranı açılması | ✅ İYİ / KULLANILACAK | Sueda'nın fikri. Tezgâh = genel bakış, iş yakın planda yapılır |
+| 2026-12-05 | Kristal kürenin piksel çizimi (kodla boyanan, dönen sis, sabit ışık, oymalı ayak) | ✅ İYİ / KULLANILACAK | Sueda: "çok güzel olmuş". Diğer eşyalar da aynı yöntemle çizilebilir |
 | 2026-12-05 | İncele ekranı oynanabilir (Phaser 4, büyüteç + maske + küreyi küre üstünden tutup çevirme) | ✅ İYİ / KULLANILACAK | Sueda: "evet böyle iyi" |
 | 2026-12-05 | Küreyi çevirme: sürükleyerek döndürme (seçenekler: ön/arka düğmesi, 4 yüz) | ✅ İYİ / KULLANILACAK | Sueda: "küreyi çevirip arkasına bakamıyoruz" → sürükleyerek döndürmeyi seçti. Sabitle'de de aynı mekanik kullanılacak |
 | 2026-12-05 | Bulunan kusur mercek uzaklaşınca gizlensin mi | ❌ KULLANILMAYACAK | Sueda: bulunan kusurlar hep görünür "kalsın" |
@@ -158,7 +159,7 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Ne işe yarar: yer tutucu küre yerine büyülü dükkân tarzı piksel sanat küre; her dönüş açısında doğru görünür.
 - Nasıl: her şey 4 kat küçük "sanat pikseli" tuvaline (Phaser `textures.createCanvas`) çizilip 4× büyütülür. Küre her dönüşte **piksel piksel hesaplanır** (`kureyiBoya`): kontur, ışığa göre 5 cam tonu + Bayer 4×4 titreme, ışık tarafında cam kenarı, içte küreyle dönen camgöbeği sis ve yıldızlar, en üstte dönmeyen parlama. 13 renklik palet. Keçe (dokulu), masa kenarı, pirinç beşikli oymalı ayak bir kez çizilir. Çatlaklar Bresenham ile 1 sanat pikseli kalınlığında + sağ altta koyu gölge pikseli + 2×2 darbe noktası.
 - Yaklaşım seçimi: kare kare hazır resim (sprite sheet) yerine kodla boyama, çünkü çatlaklar her açıda yüzeye otursun.
-- Görüntü: `kontroller/kure-piksel.png`. Test: Vitest 67/67, Playwright 36/36. Durum: 🧪 Sueda'nın denemesi bekleniyor.
+- Görüntü: `kontroller/kure-piksel.png`. Test: Vitest 67/67, Playwright 36/36. Durum: ✅ Sueda: "çok güzel olmuş".
 
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
