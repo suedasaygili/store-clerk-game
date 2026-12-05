@@ -47,7 +47,8 @@ Dil: Türkçe.
 | 2026-12-05 | Adım 1 sürüm 1: aletleri tezgâha serpiştirmek | ❌ KÖTÜ | Sueda: "tezgâh dağınık duruyor". Aletleri rastgele yerleştirme |
 | 2026-12-05 | Adım 1 sürüm 2: aletler iş akışı sırasıyla tek hatta (gelen tepsi → incele → sabitle → onar → parlat → hazır tepsi), malzemeler kullanıldığı aletin arkasında | ✅ İYİ (kabul) | Sueda: hâlâ dar ama sorun değil, çünkü her alet kendi yakın plan ekranında kullanılacak |
 | 2026-12-05 | Her alete tıklayınca o alete özel yakın plan ekranı açılması | ✅ İYİ / KULLANILACAK | Sueda'nın fikri. Tezgâh = genel bakış, iş yakın planda yapılır |
-| 2026-12-05 | Yakın plan 1 · İncele (büyüteç): mercek gezdirince çatlak/sızıntı bulguları listeye eklenir; ortak kalıp: üstte adım çubuğu, solda çalışma alanı, sağda müşteri fişi + bulgular + Geri/İleri | 🧪 DENENİYOR | Geri bildirim bekleniyor |
+| 2026-12-05 | Yakın plan 1 · İncele (büyüteç): mercek gezdirince çatlak/sızıntı bulguları listeye eklenir; ortak kalıp: üstte adım çubuğu, solda çalışma alanı, sağda müşteri fişi + bulgular + Geri/İleri | ✅ İYİ / KULLANILACAK | Sueda: "çok iyi olmuş" |
+| 2026-12-05 | Yakın plan 2 · Sabitle (kıskaç): eşyayı döndürüp çatlağı yukarı getir, kolla sık; sıkma gücü çubuğunda yeşil alanda kal (gevşek = kayar, fazla = çatlak büyür) | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
 
@@ -93,4 +94,6 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Sueda sürüm 1'i dağınık buldu ❌; sürüm 2 iş akışına göre düzenlendi. **Kural: her köşe aynı düzeni izler: soldan sağa iş sırası, malzeme aletin arkasında, gelen/hazır tepsileri pencerenin iki yanında.**
 - Sueda sürüm 2'yi kabul etti; dar görünüşünü her alet için ayrı **yakın plan ekranı** ile çözme fikrini getirdi ✅.
 - Sueda "önce yakın plan ekranları" seçti. İlk ekran: İncele (büyüteç). Arayüz yazı tipi: Pixelify Sans.
-- Sıradaki adım: İncele ekranına geri bildirim; sonra Sabitle → Onar → Parlat yakın planları; sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+- İncele ✅ onaylandı. Sabitle (kıskaç) ekranı aynı kalıpla çizildi ve görüntülenerek kontrol edildi.
+- Çalışma şekli (Sueda): her adım tek tek verilecek; bir adım bitince dur, sonrakini bekle.
+- Sıradaki adım: Sabitle'ye geri bildirim; sonra (verilirse) Onar → Parlat yakın planları; sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
