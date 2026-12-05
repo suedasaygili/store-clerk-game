@@ -12,6 +12,7 @@ export function yeniOyunDurumu(esya) {
     onar: { eriyenler: {}, parcaTakili: false },
     parlat: yeniParlat(),
     ayak: { dolanlar: [] },
+    run: { dolanlar: [] }, // Rün: sırayla yanan rün parçaları (koruyucu tılsım)
     hasarlar: [],
   };
 }
@@ -38,6 +39,10 @@ export function parlatGuncelle(durum, degisiklik) {
 
 export function ayakGuncelle(durum, degisiklik) {
   return { ...durum, ayak: { ...durum.ayak, ...degisiklik } };
+}
+
+export function runGuncelle(durum, degisiklik) {
+  return { ...durum, run: { ...durum.run, ...degisiklik } };
 }
 
 // hasar: 'catlak-buyudu' (fazla sıkma) ya da { tur: 'asiri-isi', boylam, enlem } (Onar'da aşırı ısı)

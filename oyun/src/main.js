@@ -8,7 +8,7 @@ import { ParlatSahnesi } from './aletler/parlat/ParlatSahnesi.js';
 import { AyakSahnesi } from './aletler/ayak/AyakSahnesi.js';
 import { TeslimSahnesi } from './aletler/teslim/TeslimSahnesi.js';
 import { yeniOyunDurumu } from './durum/oyunDurumu.js';
-import { EKRANLAR, hazirDurum, adrestenEkran } from './durum/hazirDurumlar.js';
+import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi } from './durum/hazirDurumlar.js';
 import { KRISTAL_KURE } from './veri/esyalar.js';
 
 // Yazı tipleri yüklenmeden çizersek Phaser yedek yazı tipini kullanır; önce bekle.
@@ -43,7 +43,7 @@ const oyun = new Phaser.Game({
   pixelArt: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: sahneler,
-  callbacks: { preBoot: (o) => o.registry.set('durum', ekran ? hazirDurum(ekran, KRISTAL_KURE) : yeniOyunDurumu(KRISTAL_KURE)) },
+  callbacks: { preBoot: (o) => o.registry.set('durum', ekran ? hazirDurum(ekran, ekranEsyasi(ekran)) : yeniOyunDurumu(KRISTAL_KURE)) },
 });
 
 if (ekran) {

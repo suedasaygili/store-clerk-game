@@ -12,6 +12,7 @@ test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık baş
     onar: { eriyenler: {}, parcaTakili: false },
     parlat: yeniParlat(),
     ayak: { dolanlar: [] },
+    run: { dolanlar: [] },
     hasarlar: [],
   });
 });
