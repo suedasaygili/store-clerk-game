@@ -1,18 +1,26 @@
 // Parlat (kristal tozu + bez) ekranı: ayağındaki küre bulanık; toz serpilip bezle ovulunca berraklaşır,
-// mor sızıntı mühürlenir. Bu dosya şimdilik çizimi kurar; etkileşim Görev 4'te.
+// mor sızıntı mühürlenir. Elde: boş (sürükle = çevir), kavanoz (tıkla = serp), bez (basılı tut = ov).
+// Alet fareyi kendiliğinden işletmez (Onar dersi); keçeye tıklamak eldekini masaya bırakır.
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
-import { RENK, YAZI, SAYI } from '../../ayarlar.js';
+import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
+import { parlatGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
+import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { alaniCiz, kureSanati, kusurTuvali } from '../incele/kureCiz.js';
-import { gorunenKusurlar } from '../../mekanik/dondurme.js';
+import { gorunenKusurlar, kusurKonumu, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { kapandiMi } from '../onar/onarKurallari.js';
 import { parlatCiz, PARLAT_RENK } from './parlatCiz.js';
-import { PARLAT, ortalamaBerraklik, parlatBittiMi, sonKontrolSatirlari } from './parlatKurallari.js';
+import {
+  PARLAT, BOLGELER, ortalamaBerraklik, parlatBittiMi, sonKontrolSatirlari,
+  tozSerp, ov, surtunmeSogut, uyarilar, cizilenler,
+} from './parlatKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { zemin: '#2a2440', hedef: '#f6ead2', h: 28 };
 const IZ_YARICAP = 14; // Onar'daki aşırı ısı izi
+const kutuIcinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
+const alanda = (p) => ({ x: p.x - ALAN.x, y: p.y - ALAN.y });
 const yuzde = (v) => `%${Math.floor(v * 100 + 1e-9)}`;
 
 export class ParlatSahnesi extends AletEkrani {
@@ -29,15 +37,23 @@ export class ParlatSahnesi extends AletEkrani {
   /** Parlat'ta küre kendi açısında döner; ilk açılışta Onar'daki açıyla başlar. */
   get aci() { return this.parlatDurumu.aci ?? this.durum.sabitle.aci; }
   get kusurlar() { return buyumusKusurlar(this.durum.esya.kusurlar, this.durum.hasarlar); }
+  /** Önceki kalıcı hasarlar: Onar'daki aşırı ısı izi (küçük çatlak) ve Parlat'taki çizikler. */
   get izler() {
     return this.durum.hasarlar
-      .filter((h) => typeof h === 'object' && h.tur === 'asiri-isi')
-      .map((h, i) => ({ id: `iz-${i}`, boylam: h.boylam, enlem: h.enlem, r: IZ_YARICAP }));
+      .filter((h) => typeof h === 'object' && (h.tur === 'asiri-isi' || h.tur === 'cizik'))
+      .map((h, i) => ({ id: `iz-${i}`, boylam: h.boylam, enlem: h.enlem, r: IZ_YARICAP, ...(h.tur === 'cizik' ? { renk: 'cizik' } : {}) }));
   }
 
   calismaAlaniniKur(alan) {
     this.kure = this.durum.esya.kure;
     this.ileti = null;
+    this.eldeki = 'bos';
+    this.ovuyor = false; // bez yalnızca fare basılıyken ovar
+    this.onceki = null; // bezin son yeri (çalışma alanına göre)
+    this.surukleniyor = false;
+    this.sonX = 0;
+    this.surtunme = {}; // durumda tutulmaz: ekran her açılışta 0
+    this.surtunmeDonduruldu = false; // yalnızca testler için
     alaniCiz(this, alan, this.kure); // ayaklı
     this.kureResmi = kureSanati(this, alan, this.kure);
     this.parlat = parlatCiz(this, alan, this.kure);
@@ -47,6 +63,115 @@ export class ParlatSahnesi extends AletEkrani {
     this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Kavanoz: tıkla, serp · Bez: basılı tut, ov', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
+
+    this.input.on('pointerdown', (p) => this.bas(p));
+    this.input.on('pointermove', (p) => this.hareket(p));
+    this.input.on('pointerup', () => this.birak());
+    this.input.on('pointerupoutside', () => this.birak());
+    this.input.on('gameout', () => { this.birak(); this.parlat.eldekiniGoster(this.eldeki, null); });
+  }
+
+  /** Her kare: sürtünme soğur; 1'i aşan bölgede kalıcı çizik (beceri hatası); ≥ 0,6 olanlar sarı parlar. */
+  update() {
+    if (!this.surtunmeDonduruldu) {
+      const dt = Math.min(100, this.game.loop.rawDelta) / 1000;
+      this.surtunme = surtunmeSogut(this.surtunme, dt);
+    }
+    const cizilen = cizilenler(this.surtunme);
+    if (cizilen.length > 0) {
+      let d = this.durum;
+      for (const id of cizilen) {
+        const b = BOLGELER.find((x) => x.id === id);
+        d = hasarEkle(d, { tur: 'cizik', boylam: b.boylam, enlem: b.enlem });
+      }
+      this.registry.set('durum', d);
+      this.surtunme = { ...this.surtunme, ...Object.fromEntries(cizilen.map((id) => [id, 0])) };
+      this.ileti = 'Fazla ovdun: yüzey çizildi';
+      this.kureyiCiz();
+      this.paneliGuncelle();
+    }
+    const uyarili = uyarilar(this.surtunme);
+    this.parlat.uyarilariCiz(BOLGELER
+      .filter((b) => uyarili.includes(b.id))
+      .map((b) => kusurKonumu(b, this.aci, this.kure))
+      .filter((k) => k.gorunur));
+  }
+
+  bas(p) {
+    if (!alanIcindeMi(p, ALAN)) return;
+    for (const tur of ['kavanoz', 'bez']) {
+      if (kutuIcinde(p, this.parlat[`${tur}Kutusu`])) {
+        this.eldekiDegistir(this.eldeki === tur ? 'bos' : tur, p);
+        return;
+      }
+    }
+    const a = alanda(p);
+    const kureUstunde = kureUstundeMi(a, this.kure);
+    if (this.eldeki !== 'bos' && !kureUstunde) { this.eldekiDegistir('bos', p); return; } // keçeye tıkla: masaya bırak
+    if (this.eldeki === 'kavanoz') {
+      this.parlatiKaydet(tozSerp(this.parlatDurumu, a, this.aci, this.kure));
+      this.ileti = null;
+      this.paneliGuncelle();
+    } else if (this.eldeki === 'bez') {
+      this.ovuyor = true;
+      this.onceki = a;
+    } else if (kureUstunde) {
+      this.surukleniyor = true;
+      this.sonX = p.x;
+    }
+  }
+
+  hareket(p) {
+    if (!alanIcindeMi(p, ALAN)) {
+      this.birak(); // alandan çıkınca ovma ve çevirme biter; basılı geri gelmek yeniden başlatmaz
+      this.parlat.eldekiniGoster(this.eldeki, null);
+      return;
+    }
+    this.parlat.eldekiniGoster(this.eldeki, p);
+    const a = alanda(p);
+    if (this.ovuyor) {
+      const s = ov({
+        parlat: this.parlatDurumu, surtunme: this.surtunme, kusurlar: this.kuredekiKusurlar(),
+        aci: this.aci, kure: this.kure, onceki: this.onceki, simdiki: a,
+      });
+      this.onceki = a;
+      this.surtunme = s.surtunme;
+      if (s.parlat !== this.parlatDurumu) this.parlatiKaydet(s.parlat);
+      if (s.tozsuzDokundu) this.ileti = 'Önce bu yere toz serp';
+      else if (this.ileti === 'Önce bu yere toz serp') this.ileti = null;
+      this.paneliGuncelle();
+    } else if (this.surukleniyor) {
+      if (!kureUstundeMi(a, this.kure)) { this.surukleniyor = false; return; } // yalnızca küre üstünden çevrilir
+      this.durumuYaz(parlatGuncelle(this.durum, { aci: surukle(this.aci, p.x - this.sonX) }));
+      this.sonX = p.x;
+      this.kureyiCiz();
+    }
+  }
+
+  birak() {
+    this.ovuyor = false;
+    this.onceki = null;
+    this.surukleniyor = false;
+  }
+
+  eldekiDegistir(tur, p) {
+    this.birak();
+    this.eldeki = tur;
+    this.parlat.eldekiniGoster(tur, p);
+    this.paneliGuncelle();
+  }
+
+  durumuYaz(d) { this.registry.set('durum', d); }
+
+  parlatiKaydet(parlat) {
+    this.durumuYaz(parlatGuncelle(this.durum, parlat));
+    this.kureyiCiz();
+    this.ileriyiGuncelle();
+  }
+
+  /** Mühür için: bulunmuş kusurlar (sızıntı dahil), Parlat'taki büyüklükleriyle. */
+  kuredekiKusurlar() {
+    return this.kusurlar.filter((k) => k.boylam !== undefined && this.durum.bulunanlar.includes(k.id));
   }
 
   kureyiCiz() {
@@ -125,7 +250,10 @@ export class ParlatSahnesi extends AletEkrani {
     this.yuzdeYazisi.setText(yuzde(ort));
     this.dolgu.width = this.cubuk.w * ort;
     const varsayilan = this.bittiMi() ? 'Küre pırıl pırıl: Teslim et'
-      : 'Kavanoza tıkla, sonra küreye: toz serp';
+      : ort >= PARLAT.hedef ? 'Mor sızıntı hâlâ açık: tozla ov'
+      : this.eldeki === 'kavanoz' ? 'Küreye tıkla: toz serp'
+      : this.eldeki === 'bez' ? 'Basılı tut: tozlu yeri ov · Keçeye tıkla: bezi bırak'
+      : 'Kavanoza tıkla, sonra küreye: toz serp · Küreyi sürükle: çevir';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }
 

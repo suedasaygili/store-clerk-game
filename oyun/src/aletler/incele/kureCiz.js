@@ -133,6 +133,7 @@ export function kusurTuvali(sahne, alan, anahtar) {
       ctx.clearRect(0, 0, w, h);
       for (const k of kusurlar) {
         if (k.renk === 'sizinti') sizintiCiz(ctx, k, aci, kure, sp);
+        else if (k.renk === 'cizik') cizikCiz(ctx, k, aci, kure, sp);
         else if (k.renk === 'onarildi') catlakCiz(ctx, k, aci, kure, sp, DIKIS_RENGI, DIKIS_GOLGE);
         else catlakCiz(ctx, k, aci, kure, sp);
       }
@@ -150,6 +151,15 @@ function catlakCiz(ctx, k, aci, kure, sp, renk = CATLAK_RENGI, golge = CATLAK_GO
   const m = sp(catlakCizgileri(k, aci, kure)[0][0]);
   nokta(ctx, renk, m.x - 1, m.y - 1, 2, 2);
   nokta(ctx, renk, m.x, m.y);
+}
+
+/** Parlat'ta fazla ovmanın bıraktığı kalıcı ince çizik: kısa eğik çizgi, altında koyu gölge. */
+export const CIZIK_RENGI = '#f6f0ff';
+function cizikCiz(ctx, k, aci, kure, sp) {
+  const m = sp(kusurKonumu(k, aci, kure));
+  const cizgi = pikselCizgisi({ x: m.x - 3, y: m.y + 1 }, { x: m.x + 3, y: m.y - 1 });
+  for (const p of cizgi) nokta(ctx, '#4a4060', p.x, p.y + 1);
+  for (const p of cizgi) nokta(ctx, CIZIK_RENGI, p.x, p.y);
 }
 
 function sizintiCiz(ctx, k, aci, kure, sp) {

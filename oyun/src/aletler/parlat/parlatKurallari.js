@@ -8,8 +8,8 @@ export const PARLAT = {
   bolgeAdimi: 30, // derece
   baslangic: 0.2, // her bölgenin başlangıç berraklığı
   serpYaricap: 60, // px: bir avuç tozun düştüğü çember
-  bezYaricap: 40, // px
-  ovma: 0.004, // her px ovma: berraklık +, toz −, mühür +
+  bezYaricap: 60, // px: bölge merkezleri önde ~82 px aralıklı; 60 px köşegen boşluğu (≈ 58 px) da kapatır
+  ovma: 0.004, // her px ovma: berraklık + (toz kadar), mühür +
   surtunmeArtis: 0.003, // her px ovma
   soguma: 0.5, // saniyede sürtünme düşüşü
   uyari: 0.6, // bu sürtünmede bölge sarı parlar
@@ -84,8 +84,10 @@ export function ov({ parlat, surtunme, kusurlar, aci, kure, onceki, simdiki }) {
     degdi = true;
     if (!(toz[b.id] > 0)) continue;
     tozluDegdi = true;
-    berraklik[b.id] = sinirla(berraklik[b.id] + u * PARLAT.ovma);
-    toz[b.id] = sinirla(toz[b.id] - u * PARLAT.ovma);
+    // Toz yalnızca kazanılan berraklık kadar harcanır: temiz yeri ovmak tozu bitirmez, sürtünmeyi artırır (fazla ovma çizer).
+    const kazanc = Math.min(u * PARLAT.ovma, 1 - berraklik[b.id], toz[b.id]);
+    berraklik[b.id] = sinirla(berraklik[b.id] + kazanc);
+    toz[b.id] = sinirla(toz[b.id] - kazanc);
     yeniSurtunme[b.id] = (yeniSurtunme[b.id] ?? 0) + u * PARLAT.surtunmeArtis;
   }
 

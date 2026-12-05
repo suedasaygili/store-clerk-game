@@ -91,6 +91,14 @@ describe('ov', () => {
     expect(p.berraklik['b-15e15']).toBe(0.2); // girdi değişmedi
   });
 
+  test('bez yüzeyde boşluk bırakmaz: küre merkezinden ve bölge köşelerinden geçen yol da tozlu bölgeye değer', () => {
+    const p = { ...yeniParlat(), toz: Object.fromEntries(BOLGELER.map((b) => [b.id, 1])) };
+    for (const y of [K.y, K.y - 30]) {
+      const s = ovFn(p, { x: K.x - 20, y }, { x: K.x + 20, y });
+      expect(ortalamaBerraklik(s.parlat)).toBeGreaterThan(0.2);
+    }
+  });
+
   test('hızlı hareket: iki olay arasında kalan bölge de ovulur', () => {
     const y = yer('b-15e15', 0);
     const s = ovFn(tozlu(['b-15e15']), { x: y.x - 80, y: y.y }, { x: y.x + 80, y: y.y });
@@ -112,11 +120,21 @@ describe('ov', () => {
     expect(s.tozsuzDokundu).toBe(false);
   });
 
-  test('berraklık 1\'i, toz 0\'ı geçmez', () => {
+  test('berraklık 1\'i geçmez; toz yalnızca kazanılan berraklık kadar harcanır', () => {
     const y = yer('b-15e15', 0);
     const s = ovFn(tozlu(['b-15e15']), { x: y.x - 250, y: y.y }, { x: y.x + 250, y: y.y });
     expect(s.parlat.berraklik['b-15e15']).toBe(1);
-    expect(s.parlat.toz['b-15e15']).toBe(0);
+    expect(s.parlat.toz['b-15e15']).toBeCloseTo(0.2, 6); // 0,2 → 1 için 0,8 toz
+    expect(s.surtunme['b-15e15']).toBeCloseTo(1.5, 6);
+  });
+
+  test('temiz (berraklık 1) ve tozlu yeri ovmak toz harcamaz ama sürtünmeyi artırır: fazla ovma çizer', () => {
+    const y = yer('b-15e15', 0);
+    const p = tozlu(['b-15e15']);
+    const temiz = { ...p, berraklik: { ...p.berraklik, 'b-15e15': 1 } };
+    const s = ovFn(temiz, { x: y.x - 50, y: y.y }, { x: y.x + 50, y: y.y });
+    expect(s.parlat.toz['b-15e15']).toBe(1);
+    expect(s.surtunme['b-15e15']).toBeCloseTo(0.3, 6);
   });
 
   test('sızıntı tozluyken üstünden ovulunca mühürlenir', () => {

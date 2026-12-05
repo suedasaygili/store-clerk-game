@@ -152,3 +152,199 @@ test('panel yazıları düğmelerin üstünde kalır (taşma yok)', async ({ pag
   });
   expect(alt).toBeLessThanOrEqual(dugmeUst - 8);
 });
+
+// ---------- Görev 4: etkileşim ----------
+const merkez = { x: ALAN.x + KURE.x, y: ALAN.y + KURE.y };
+const bolgeYeri = (id, aci) => {
+  const p = kusurKonumu(BOLGELER.find((b) => b.id === id), aci, KURE);
+  return { x: ALAN.x + p.x, y: ALAN.y + p.y };
+};
+async function git(page, nokta, steps = 2) {
+  const p = await oyunNoktasi(page, nokta);
+  await page.mouse.move(p.x, p.y, { steps });
+}
+async function tikla(page, nokta) {
+  await git(page, nokta);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(50);
+}
+const kutuOrtasi = (k) => ({ x: k.x + k.w / 2, y: k.y + k.h / 2 });
+async function aletAl(page, ad) { await tikla(page, kutuOrtasi(await ciz(page, `${ad}Kutusu`))); }
+const parlatD = async (page) => (await durum(page)).parlat;
+/** Basılı tutup noktalar boyunca gider, sonunda bırakır. */
+async function basiliYol(page, noktalar, { birak = true, steps = 4 } = {}) {
+  await git(page, noktalar[0]);
+  await page.mouse.down();
+  for (const n of noktalar.slice(1)) await git(page, n, steps);
+  if (birak) await page.mouse.up();
+  await page.waitForTimeout(50);
+}
+const ileti = (page) => page.evaluate(() => window.__oyun.scene.getScene('Parlat').iletiYazisi.text);
+
+test('eli boşken küreden sürüklemek çevirir; kavanoz ya da bez eldeyken çevirmez', async ({ page }) => {
+  await parlataGit(page);
+  await basiliYol(page, [{ x: merkez.x - 60, y: merkez.y }, { x: merkez.x + 40, y: merkez.y }]);
+  const aci1 = (await parlatD(page)).aci;
+  expect(aci1).toBeGreaterThan(50);
+  for (const ad of ['kavanoz', 'bez']) {
+    await aletAl(page, ad);
+    expect(await sahne(page, 'eldeki')).toBe(ad);
+    await basiliYol(page, [{ x: merkez.x - 60, y: merkez.y }, { x: merkez.x + 40, y: merkez.y }]);
+    expect((await parlatD(page)).aci).toBe(aci1);
+    await aletAl(page, ad); // aynı alete tıklamak geri koyar
+    expect(await sahne(page, 'eldeki')).toBe('bos');
+  }
+});
+
+test('elde alet varken keçeye tıklamak onu masaya bırakır (kolay bırakma)', async ({ page }) => {
+  await parlataGit(page);
+  for (const ad of ['kavanoz', 'bez']) {
+    await aletAl(page, ad);
+    await tikla(page, { x: ALAN.x + 250, y: ALAN.y + 40 });
+    expect(await sahne(page, 'eldeki')).toBe('bos');
+  }
+});
+
+test('elde alet fareyle gelir ve masadaki yeri boşalır; panelde gizlenir', async ({ page }) => {
+  await parlataGit(page);
+  const is = await ciz(page, 'isaretler');
+  await aletAl(page, 'kavanoz');
+  await git(page, { x: ALAN.x + 300, y: ALAN.y + 40 });
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Parlat').parlat.el.visible)).toBe(true);
+  expect(await gorunenRenk(page, is.kavanoz)).not.toEqual(renk('#4fd1c5'));
+  await git(page, { x: PANEL.x + 100, y: 300 });
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Parlat').parlat.el.visible)).toBe(false);
+});
+
+test('kavanozla küreye tıklamak o yere toz serper, kavanoz elde kalır', async ({ page }) => {
+  await parlataGit(page);
+  await aletAl(page, 'kavanoz');
+  await tikla(page, merkez);
+  expect((await parlatD(page)).toz['b-15e15']).toBe(1);
+  expect(await sahne(page, 'eldeki')).toBe('kavanoz');
+});
+
+test('bez basılı değilken küre üstünde gezdirmek ovmaz', async ({ page }) => {
+  await parlataGit(page, { parlat: { toz: hepsi(1) } });
+  await aletAl(page, 'bez');
+  for (const dx of [-80, 80, -80, 80]) await git(page, { x: merkez.x + dx, y: merkez.y }, 4);
+  expect((await parlatD(page)).berraklik['b-15e15']).toBe(0.2);
+});
+
+test('bezle basılı tutup tozlu yeri ovmak berraklığı ve paneldeki yüzdeyi artırır', async ({ page }) => {
+  await parlataGit(page, { parlat: { toz: hepsi(1) } });
+  await aletAl(page, 'bez');
+  await basiliYol(page, [{ x: merkez.x - 80, y: merkez.y }, { x: merkez.x + 80, y: merkez.y }]);
+  expect((await parlatD(page)).berraklik['b-15e15']).toBeGreaterThan(0.5);
+  await expect.poll(() => page.evaluate(() => window.__oyun.scene.getScene('Parlat').yuzdeYazisi.text)).not.toBe('%20');
+});
+
+test('tozsuz yeri ovmak değiştirmez ve yönlendirir', async ({ page }) => {
+  await parlataGit(page);
+  await aletAl(page, 'bez');
+  await basiliYol(page, [{ x: merkez.x - 80, y: merkez.y }, { x: merkez.x + 80, y: merkez.y }]);
+  expect((await parlatD(page)).berraklik['b-15e15']).toBe(0.2);
+  expect(await ileti(page)).toBe('Önce bu yere toz serp');
+});
+
+test('bez basılıyken alandan çıkınca ovma biter; basılı geri gelmek ovmaz', async ({ page }) => {
+  await parlataGit(page, { parlat: { toz: hepsi(1) } });
+  await aletAl(page, 'bez');
+  const sol = { x: ALAN.x + 300, y: ALAN.y + 248 };
+  await basiliYol(page, [sol, { x: sol.x, y: ALAN.y - 10 }, { x: ALAN.x + 540, y: ALAN.y - 10 },
+    { x: ALAN.x + 540, y: merkez.y }, { x: merkez.x - 80, y: merkez.y }], { steps: 6 });
+  expect((await parlatD(page)).berraklik['b-15e15']).toBe(0.2);
+  expect((await parlatD(page)).berraklik['b15e15']).toBe(0.2);
+});
+
+test('sürtünme ≥ 0,6 olan bölge sarı uyarıyla parlar', async ({ page }) => {
+  await parlataGit(page);
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Parlat');
+    s.surtunmeDonduruldu = true;
+    s.surtunme = { 'b-15e15': 0.7 };
+  });
+  await page.waitForTimeout(100);
+  const y = bolgeYeri('b-15e15', 0);
+  const sp = sanat(Math.floor((y.x - ALAN.x) / PIKSEL), Math.floor((y.y - ALAN.y) / PIKSEL));
+  expect(await gorunenRenk(page, sp)).toEqual(renk('#ffe066'));
+});
+
+test('sürtünme 1\'i aşınca kalıcı çizik: hasar, ileti, ekranda çizik; Onar’a gidip gelince de görünür', async ({ page }) => {
+  await parlataGit(page);
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Parlat');
+    s.surtunmeDonduruldu = true;
+    s.surtunme = { 'b-15e15': 1.01 };
+  });
+  await expect.poll(async () => (await durum(page)).hasarlar).toEqual([{ tur: 'cizik', boylam: -15, enlem: 15 }]);
+  expect(await ileti(page)).toBe('Fazla ovdun: yüzey çizildi');
+  expect(await sahne(page, 'surtunme')).toEqual({ 'b-15e15': 0 });
+  const y = bolgeYeri('b-15e15', 0);
+  const sp = sanat(Math.floor((y.x - ALAN.x) / PIKSEL), Math.floor((y.y - ALAN.y) / PIKSEL));
+  expect(await gorunenRenk(page, sp)).toEqual(renk('#f6f0ff'));
+  await dugmeyeTikla(page, 'geri');
+  await sahneyeGec(page, 'Onar');
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Parlat');
+  await page.waitForTimeout(100);
+  expect(await gorunenRenk(page, sp)).toEqual(renk('#f6f0ff'));
+});
+
+test('aynı yeri uzun uzun ovmak gerçekten çizer (temizlenen yerde ovma sürtünmeyi artırmaya devam eder)', async ({ page }) => {
+  await parlataGit(page, { parlat: { toz: hepsi(1) } });
+  // Soğuma gerçek zamana bağlı (test makinesinin hızına göre değişir); burada yalnızca ovmanın birikimini sınarız.
+  await page.evaluate(() => { window.__oyun.scene.getScene('Parlat').surtunmeDonduruldu = true; });
+  await aletAl(page, 'bez');
+  const yol = [];
+  for (let i = 0; i < 8; i++) yol.push({ x: merkez.x + (i % 2 ? 70 : -70), y: merkez.y });
+  await basiliYol(page, yol, { steps: 3 });
+  await expect.poll(async () => (await durum(page)).hasarlar.some((h) => h.tur === 'cizik')).toBe(true);
+});
+
+test('bezi bırakıp çevirince arka yüz öne gelir ve orası da ovulur', async ({ page }) => {
+  await parlataGit(page);
+  await basiliYol(page, [{ x: merkez.x - 112, y: merkez.y }, { x: merkez.x + 113, y: merkez.y }], { steps: 10 });
+  const aci = (await parlatD(page)).aci;
+  expect(aci).toBeGreaterThan(150);
+  expect(aci).toBeLessThan(210);
+  await aletAl(page, 'kavanoz');
+  await tikla(page, merkez);
+  await aletAl(page, 'bez');
+  await basiliYol(page, [{ x: merkez.x - 80, y: merkez.y }, { x: merkez.x + 80, y: merkez.y }]);
+  const p = await parlatD(page);
+  expect(p.berraklik['b165e15']).toBeGreaterThan(0.2); // arkadaki bölge artık önde
+  expect(p.berraklik['b-15e15']).toBe(0.2);
+});
+
+test('Onar’a gidip gelince berraklık, toz ve açı korunur; sürtünme sıfırdan başlar', async ({ page }) => {
+  await parlataGit(page, { parlat: { toz: hepsi(1) } });
+  await aletAl(page, 'bez');
+  await basiliYol(page, [{ x: merkez.x - 80, y: merkez.y }, { x: merkez.x + 80, y: merkez.y }]);
+  const once = await parlatD(page);
+  await dugmeyeTikla(page, 'geri');
+  await sahneyeGec(page, 'Onar');
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Parlat');
+  expect(await parlatD(page)).toEqual(once);
+  expect(await sahne(page, 'surtunme')).toEqual({});
+  expect(await sahne(page, 'eldeki')).toBe('bos');
+});
+
+test('berraklık tamken sızıntı mühürlenince Teslim et açılır ve Teslim’e geçer', async ({ page }) => {
+  await parlataGit(page, { parlat: { berraklik: hepsi(0.95), aci: 30 } });
+  expect(await sahne(page, 'ileriAcik')).toBe(false);
+  expect(await ileti(page)).toBe('Mor sızıntı hâlâ açık: tozla ov');
+  const yer = kusurKonumu(SIZINTI, 30, KURE);
+  const sz = { x: ALAN.x + yer.x, y: ALAN.y + yer.y };
+  await aletAl(page, 'kavanoz');
+  await tikla(page, sz);
+  await aletAl(page, 'bez');
+  await basiliYol(page, [{ x: sz.x - 70, y: sz.y }, { x: sz.x + 70, y: sz.y }, { x: sz.x - 70, y: sz.y }]);
+  expect((await parlatD(page)).muhur).toBe(1);
+  expect(await sahne(page, 'sonKontrolYazilari')).toContain('✓ Büyü sızıntısı mühürlendi');
+  expect(await sahne(page, 'ileriAcik')).toBe(true);
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Teslim');
+});
