@@ -42,7 +42,8 @@ Dil: Türkçe.
 | 2026-12-05 | "Store clerk" = kasiyer oyunu yorumu | ❌ YANLIŞ | Sueda kasiyer oyunu kastetmedi; oyuncunun kendi mağazası var, müşteriler bir açıklıktan tamir edilecek eşya veriyor (bkz. Oyun fikri) |
 | 2026-12-05 | Mağaza görünümü A: tezgâh arkasından (sabit sahne, pencere ortada) | ✅ İYİ / KULLANILACAK | Sueda seçti; adım adım öğrenmeye en uygun |
 | 2026-12-05 | Mağaza görünümü B (kesit kule) ve C (izometrik oda) | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil; B ileride dükkânı katlarla büyütmek için fikir olabilir |
-| 2026-12-05 | Çizim tarzı: piksel sanat vs çizim/boyama | 🧪 DENENİYOR | Aynı A sahnesi iki tarzda gösterildi, seçim bekleniyor |
+| 2026-12-05 | Çizim tarzı: piksel sanat | ✅ İYİ / KULLANILACAK | Sueda seçti |
+| 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
 
 ## Test sonuçları
@@ -79,4 +80,5 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Sueda **A · Tezgâh arkasından** görünümünü seçti.
 - A sahnesinin piksel ve çizim sürümleri yan yana gösterildi (aynı canvas, "Çizim tarzı" bölümü).
 - Teknik not: SVG taslağı PNG'ye çevirmek için `pip install cairosvg` gerekti (ImageMagick'te rsvg yok). Piksel sürüm: 209x118'e küçült + 32 renk + en yakın komşu ile 4x büyüt. Artifact yüklemesi /tmp'den kabul edilmiyor, dosyayı /home/user altına kopyala.
-- Sıradaki adım: çizim tarzını seçmek; sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+- Sueda **piksel sanat** tarzını seçti.
+- Sıradaki adım: müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
