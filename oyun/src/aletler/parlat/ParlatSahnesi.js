@@ -1,6 +1,6 @@
 // Parlat (kristal tozu + bez) ekranı: ayağındaki küre bulanık; toz serpilip bezle ovulunca berraklaşır,
 // mor sızıntı mühürlenir. Elde: boş (sürükle = çevir), kavanoz (tıkla = serp), bez (basılı tut = ov).
-// Alet fareyi kendiliğinden işletmez (Onar dersi); keçeye tıklamak eldekini masaya bırakır.
+// Alet fareyi kendiliğinden işletmez (Onar dersi); keçeye tıklamak eldekini tıklanan yere bırakır.
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
@@ -19,6 +19,7 @@ import {
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { zemin: '#2a2440', hedef: '#f6ead2', h: 28 };
 const IZ_YARICAP = 14; // Onar'daki aşırı ısı izi
+const KENAR_PAYI = 30; // px: kürenin hemen dışına basmak da aleti kullanır (kenarı ovarken bez düşmesin)
 const kutuIcinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 const alanda = (p) => ({ x: p.x - ALAN.x, y: p.y - ALAN.y });
 const yuzde = (v) => `%${Math.floor(v * 100 + 1e-9)}`;
@@ -107,7 +108,12 @@ export class ParlatSahnesi extends AletEkrani {
     }
     const a = alanda(p);
     const kureUstunde = kureUstundeMi(a, this.kure);
-    if (this.eldeki !== 'bos' && !kureUstunde) { this.eldekiDegistir('bos', p); return; } // keçeye tıkla: masaya bırak
+    const kureyeYakin = Math.hypot(a.x - this.kure.x, a.y - this.kure.y) <= this.kure.r + KENAR_PAYI;
+    if (this.eldeki !== 'bos' && !kureyeYakin) { // keçeye tıkla: alet tıklanan yere bırakılır (Sueda)
+      this.parlat.aletiKoy(this.eldeki, p);
+      this.eldekiDegistir('bos', p);
+      return;
+    }
     if (this.eldeki === 'kavanoz') {
       this.parlatiKaydet(tozSerp(this.parlatDurumu, a, this.aci, this.kure));
       this.ileti = null;

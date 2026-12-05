@@ -98,15 +98,26 @@ export function parlatCiz(sahne, alan, kure) {
     u.refresh();
   }
 
-  return {
-    el,
-    eldekiniGoster,
-    uyarilariCiz,
-    kavanozKutusu: kutu(KAVANOZ, 2),
-    bezKutusu: kutu(BEZ, 2),
-    isaretler: { kavanoz: oyun(KAVANOZ.x + 6, KAVANOZ.y + 20), bez: oyun(BEZ.x + 6, BEZ.y + 9) },
-    perdeyiCiz,
+  // Aletlerin masadaki yeri (sanat pikseli, sol üst); oyuncu tıkladığı yere bırakabilir.
+  const OLCU = { kavanoz: KAVANOZ, bez: BEZ };
+  const ISARET = { kavanoz: { x: 6, y: 20 }, bez: { x: 6, y: 9 } };
+  const api = { el, eldekiniGoster, uyarilariCiz, perdeyiCiz, isaretler: {} };
+  function yerlestir(tur, x, y) {
+    const o = OLCU[tur];
+    masada[tur].setPosition(alan.x + (x - 1) * PIKSEL, alan.y + (y - 1) * PIKSEL);
+    api[`${tur}Kutusu`] = kutu({ x, y, w: o.w, h: o.h }, 2);
+    api.isaretler[tur] = oyun(x + ISARET[tur].x, y + ISARET[tur].y);
+  }
+  /** Aleti, ortası tıklanan noktaya gelecek şekilde masaya koyar (oyun koordinatı); çalışma alanının içinde kalır. */
+  api.aletiKoy = (tur, nokta) => {
+    const o = OLCU[tur];
+    const x = Math.round((nokta.x - alan.x) / PIKSEL - o.w / 2);
+    const y = Math.round((nokta.y - alan.y) / PIKSEL - o.h / 2);
+    yerlestir(tur, Math.max(2, Math.min(w - o.w - 2, x)), Math.max(2, Math.min(h - o.h - 2, y)));
   };
+  yerlestir('kavanoz', KAVANOZ.x, KAVANOZ.y);
+  yerlestir('bez', BEZ.x, BEZ.y);
+  return api;
 }
 
 /** Kavanoz (KAVANOZ boyutunda), (x, y) sol üst. */

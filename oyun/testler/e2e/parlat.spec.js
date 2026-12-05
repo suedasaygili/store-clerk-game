@@ -197,13 +197,38 @@ test('eli boşken küreden sürüklemek çevirir; kavanoz ya da bez eldeyken çe
   }
 });
 
-test('elde alet varken keçeye tıklamak onu masaya bırakır (kolay bırakma)', async ({ page }) => {
+test('Sueda: elde alet varken keçede tıklanan yere bırakılır, oradan yeniden alınır', async ({ page }) => {
   await parlataGit(page);
-  for (const ad of ['kavanoz', 'bez']) {
+  for (const [ad, yer] of [['kavanoz', { x: ALAN.x + 200, y: ALAN.y + 120 }], ['bez', { x: ALAN.x + 640, y: ALAN.y + 420 }]]) {
     await aletAl(page, ad);
-    await tikla(page, { x: ALAN.x + 250, y: ALAN.y + 40 });
+    await tikla(page, yer);
     expect(await sahne(page, 'eldeki')).toBe('bos');
+    const k = await ciz(page, `${ad}Kutusu`);
+    expect(Math.abs(k.x + k.w / 2 - yer.x)).toBeLessThanOrEqual(PIKSEL);
+    expect(Math.abs(k.y + k.h / 2 - yer.y)).toBeLessThanOrEqual(PIKSEL);
+    const is = (await ciz(page, 'isaretler'))[ad];
+    await git(page, { x: PANEL.x + 100, y: 300 });
+    expect(await gorunenRenk(page, is)).toEqual(renk(ad === 'kavanoz' ? '#4fd1c5' : '#a77ad8'));
+    await tikla(page, yer); // bırakılan yerden yeniden alınır
+    expect(await sahne(page, 'eldeki')).toBe(ad);
+    await tikla(page, yer);
   }
+});
+
+test('alet kenara bırakılınca çalışma alanının içinde kalır', async ({ page }) => {
+  await parlataGit(page);
+  await aletAl(page, 'bez');
+  await tikla(page, { x: ALAN.x + 4, y: ALAN.y + 4 });
+  const k = await ciz(page, 'bezKutusu');
+  expect(k.x).toBeGreaterThanOrEqual(ALAN.x);
+  expect(k.y).toBeGreaterThanOrEqual(ALAN.y);
+});
+
+test('elde alet varken küreye tıklamak bırakmaz (kullanır)', async ({ page }) => {
+  await parlataGit(page);
+  await aletAl(page, 'kavanoz');
+  await tikla(page, merkez);
+  expect(await sahne(page, 'eldeki')).toBe('kavanoz');
 });
 
 test('elde alet fareyle gelir ve masadaki yeri boşalır; panelde gizlenir', async ({ page }) => {
@@ -251,9 +276,10 @@ test('tozsuz yeri ovmak değiştirmez ve yönlendirir', async ({ page }) => {
 test('bez basılıyken alandan çıkınca ovma biter; basılı geri gelmek ovmaz', async ({ page }) => {
   await parlataGit(page, { parlat: { toz: hepsi(1) } });
   await aletAl(page, 'bez');
-  const sol = { x: ALAN.x + 300, y: ALAN.y + 248 };
-  await basiliYol(page, [sol, { x: sol.x, y: ALAN.y - 10 }, { x: ALAN.x + 540, y: ALAN.y - 10 },
-    { x: ALAN.x + 540, y: merkez.y }, { x: merkez.x - 80, y: merkez.y }], { steps: 6 });
+  // Bez 60 px yarıçaplı: yol, merkezdeki dört bölgenin kenarına (x 338–502) değmeyecek kadar uzaktan geçer.
+  const sol = { x: ALAN.x + 250, y: ALAN.y + 248 };
+  await basiliYol(page, [sol, { x: sol.x, y: ALAN.y - 10 }, { x: ALAN.x + 600, y: ALAN.y - 10 },
+    { x: ALAN.x + 600, y: merkez.y }, { x: merkez.x - 80, y: merkez.y }], { steps: 6 });
   expect((await parlatD(page)).berraklik['b-15e15']).toBe(0.2);
   expect((await parlatD(page)).berraklik['b15e15']).toBe(0.2);
 });
@@ -347,4 +373,22 @@ test('berraklık tamken sızıntı mühürlenince Teslim et açılır ve Teslim�
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Teslim');
+});
+
+test('Sueda: kürenin tepesine ve dibine de toz serpilir ve ovulur (kenarın hemen dışından başlayan ovma bezi bırakmaz)', async ({ page }) => {
+  await parlataGit(page);
+  const yerler = [kusurKonumu({ boylam: -50, enlem: 70 }, 0, KURE), kusurKonumu({ boylam: 50, enlem: -70 }, 0, KURE)]
+    .map((p) => ({ x: ALAN.x + p.x, y: ALAN.y + p.y }));
+  await aletAl(page, 'kavanoz');
+  for (const y of yerler) await tikla(page, y);
+  let p = await parlatD(page);
+  expect(p.toz['b-45e75']).toBe(1);
+  expect(p.toz['b45e-75']).toBe(1);
+  await aletAl(page, 'kavanoz');
+  await aletAl(page, 'bez');
+  for (const y of yerler) await basiliYol(page, [{ x: y.x - 15, y: y.y }, { x: y.x + 15, y: y.y }]); // ilk nokta kürenin hemen dışında
+  expect(await sahne(page, 'eldeki')).toBe('bez');
+  p = await parlatD(page);
+  expect(p.berraklik['b-45e75']).toBeGreaterThan(0.2);
+  expect(p.berraklik['b45e-75']).toBeGreaterThan(0.2);
 });

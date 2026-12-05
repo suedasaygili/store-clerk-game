@@ -162,6 +162,41 @@ describe('ov', () => {
   });
 });
 
+describe('kürenin tepesi ve dibi (Sueda: "kenarlara toz ile tıklanmıyor veya silinemiyor")', () => {
+  for (const [ad, dy, id] of [['tepe', -150, 'b-15e75'], ['dip', 150, 'b-15e-75']]) {
+    test(`${ad}: tıklanan yere toz serpilir ve orası ovulur`, () => {
+      const n = { x: K.x - 5, y: K.y + dy };
+      const p = tozSerp(yeniParlat(), n, 0, K);
+      expect(p.toz[id]).toBe(1);
+      const s = ovFn(p, { x: n.x - 30, y: n.y }, { x: n.x + 30, y: n.y });
+      expect(s.parlat.berraklik[id]).toBeGreaterThan(0.2);
+    });
+  }
+
+  // Ekranda görünen her nokta, merkezi "önde" sayılmayan bir bölgeye ait olsa da serpilip ovulabilmeli.
+  for (const [ad, nokta, id] of [['tepede yan', { boylam: -50, enlem: 70 }, 'b-45e75'], ['dipte yan', { boylam: 50, enlem: -70 }, 'b45e-75']]) {
+    test(`${ad}: görünen noktanın bölgesi (merkezi kenarda olsa da) serpilir ve ovulur`, () => {
+      const yer = kusurKonumu(nokta, 0, K);
+      expect(yer.gorunur).toBe(true); // oyuncu bu noktayı görüyor
+      const p = tozSerp(yeniParlat(), yer, 0, K);
+      expect(p.toz[id]).toBe(1);
+      const s = ovFn(p, { x: yer.x - 10, y: yer.y }, { x: yer.x + 10, y: yer.y });
+      expect(s.parlat.berraklik[id]).toBeGreaterThan(0.2);
+    });
+  }
+
+  test('her bölge, öne çevrilince serpilebilir ve ovulabilir (oyun bitirilebilir)', () => {
+    for (const b of BOLGELER) {
+      const aci = -b.boylam;
+      const yer = kusurKonumu({ boylam: b.boylam, enlem: b.enlem }, aci, K);
+      const p = tozSerp(yeniParlat(), yer, aci, K);
+      expect(p.toz[b.id], b.id).toBe(1);
+      const s = ovFn(p, { x: yer.x - 20, y: yer.y }, { x: yer.x + 20, y: yer.y }, aci);
+      expect(s.parlat.berraklik[b.id], b.id).toBeGreaterThan(0.2);
+    }
+  });
+});
+
 describe('sürtünme', () => {
   test('saniyede 0,5 düşer, 0\'ın altına inmez', () => {
     const s = surtunmeSogut({ a: 0.8, b: 0.2 }, 1);

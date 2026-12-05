@@ -1,7 +1,7 @@
 // Parlat (kristal tozu + bez) kuralları. Phaser kullanmaz; doğrudan test edilir.
 // Küre yüzeyi boylam/enlem ızgarasıyla bölgelere ayrılır; toz, berraklık ve sürtünme bölge başına tutulur.
 // Hiçbir fonksiyon girdisini değiştirmez.
-import { kusurKonumu } from '../../mekanik/dondurme.js';
+import { kusurKonumu, ekrandanKureye } from '../../mekanik/dondurme.js';
 import { parcaKusurdanGeciyorMu } from '../incele/inceleKurallari.js';
 
 export const PARLAT = {
@@ -46,12 +46,35 @@ export function ondeBolgeler(aci, kure) {
     .filter((b) => b.gorunur);
 }
 
-/** Kavanozla tıklanan noktanın çevresindeki önde bölgeler tozlanır. */
+const ORNEK_ARALIGI = 8; // px: yol ve daire bu sıklıkla örneklenir
+
+/**
+ * a→b yolunun çevresindeki (yarıçap içinde) yüzey noktalarının bölgeleri.
+ * Bölge merkezine değil gerçek noktaya bakar: kürenin tepesi/dibi gibi merkezi kenarda kalan bölgeler de
+ * ekranda göründükleri yerden serpilir/ovulur (Sueda: "kenarlara tıklanmıyor"). Yalnızca ön yüz (ekrandanKureye).
+ */
+export function degenBolgeler(a, b, yaricap, aci, kure) {
+  const ids = new Set();
+  const uzunluk = Math.hypot(b.x - a.x, b.y - a.y);
+  const adim = Math.max(1, Math.ceil(uzunluk / ORNEK_ARALIGI));
+  for (let i = 0; i <= adim; i++) {
+    const cx = a.x + ((b.x - a.x) * i) / adim;
+    const cy = a.y + ((b.y - a.y) * i) / adim;
+    for (let dy = -yaricap; dy <= yaricap; dy += ORNEK_ARALIGI) {
+      for (let dx = -yaricap; dx <= yaricap; dx += ORNEK_ARALIGI) {
+        if (dx * dx + dy * dy > yaricap * yaricap) continue;
+        const yer = ekrandanKureye({ x: cx + dx, y: cy + dy }, aci, kure);
+        if (yer) ids.add(bolgeBul(yer.boylam, yer.enlem));
+      }
+    }
+  }
+  return ids;
+}
+
+/** Kavanozla tıklanan noktanın çevresindeki (ön yüzdeki) bölgeler tozlanır. */
 export function tozSerp(parlat, nokta, aci, kure) {
   const toz = { ...parlat.toz };
-  for (const b of ondeBolgeler(aci, kure)) {
-    if (Math.hypot(b.x - nokta.x, b.y - nokta.y) <= PARLAT.serpYaricap) toz[b.id] = 1;
-  }
+  for (const id of degenBolgeler(nokta, nokta, PARLAT.serpYaricap, aci, kure)) toz[id] = 1;
   return { ...parlat, toz };
 }
 
@@ -79,8 +102,8 @@ export function ov({ parlat, surtunme, kusurlar, aci, kure, onceki, simdiki }) {
 
   let degdi = false;
   let tozluDegdi = false;
-  for (const b of ondeBolgeler(aci, kure)) {
-    if (!parcaKusurdanGeciyorMu(onceki, simdiki, { x: b.x, y: b.y, r: PARLAT.bezYaricap })) continue;
+  for (const id of degenBolgeler(onceki, simdiki, PARLAT.bezYaricap, aci, kure)) {
+    const b = { id };
     degdi = true;
     if (!(toz[b.id] > 0)) continue;
     tozluDegdi = true;
