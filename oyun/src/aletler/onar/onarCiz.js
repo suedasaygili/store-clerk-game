@@ -74,8 +74,16 @@ export function onarCiz(sahne, alan) {
   // --- Eriyen parçalar: kaynamış cam, amber ışıltı ---
   const e = tuval(sahne, 'onar-eriyen', w, h);
   sahne.add.image(alan.x, alan.y, 'onar-eriyen').setOrigin(0).setScale(PIKSEL).setDepth(1);
-  function eriyenleriCiz(noktalar) {
+  /** noktalar: eriyen parçalar; parca: takılı cam parçasının yeri (yoksa null). Çalışma alanına göre. */
+  function eriyenleriCiz(noktalar, parca = null) {
     e.context.clearRect(0, 0, w, h);
+    if (parca) {
+      const px = Math.floor(parca.x / PIKSEL);
+      const py = Math.floor(parca.y / PIKSEL);
+      nokta(e.context, R_.cerceve, px - 1, py - 1, 4, 4);
+      nokta(e.context, R_.cam, px, py, 3, 3);
+      nokta(e.context, R_.camAcik, px, py, 1, 1);
+    }
     for (const p of noktalar) nokta(e.context, R_.eriyen, Math.floor(p.x / PIKSEL), Math.floor(p.y / PIKSEL), 2, 2);
     e.refresh();
   }

@@ -1,19 +1,24 @@
 // Onar (büyülü alev) ekranı: kıskaçtaki kürenin çatlakları alevle eritilip kapatılır.
-// Görev 4: çizim (kıskaç, küre, üfleç, alev, maşa, tepsi, panel). Etkileşim Görev 5'te.
+// Alevi çatlak boyunca gezdir (ısı turuncuda), dal çatlağa maşayla parça tak; arkadaki çatlak için kıskacı gevşet, çevir, yeniden sık.
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, ALAN } from '../../ayarlar.js';
+import { sabitleGuncelle, onarGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { alaniCiz, kureSanati, kusurTuvali } from '../incele/kureCiz.js';
-import { gorunenKusurlar, kusurKonumu } from '../../mekanik/dondurme.js';
+import { gorunenKusurlar, kusurKonumu, surukle, kureUstundeMi, ekrandanKureye } from '../../mekanik/dondurme.js';
 import { kiskacCiz } from '../sabitle/kiskacCiz.js';
-import { guvenliMi, buyumusKusurlar, YESIL } from '../sabitle/sabitleKurallari.js';
+import { guvenliMi, buyumusKusurlar, kolCekilebilirMi, kolGucu, YESIL } from '../sabitle/sabitleKurallari.js';
+import { sikmayiUygula, SIKMA_ILETILERI } from '../sabitle/sikma.js';
 import { onarCiz } from './onarCiz.js';
-import { ISI, isiBolgesi, onarBittiMi, ilerlemeSatirlari, catlakParcalari } from './onarKurallari.js';
+import { ISI, isiBolgesi, isiGuncelle, alevUygula, parcaHedefteMi, kapandiMi, onarBittiMi, ilerlemeSatirlari, catlakParcalari } from './onarKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { soguk: '#2f4f7a', erime: '#c8782a', asiri: '#8a2a2a', zemin: '#2a2440', isaretci: '#f6ead2', h: 28 };
 const IZ_YARICAP = 14; // aşırı ısıyla açılan küçük çatlak
+const ORTA_GUC = (YESIL.alt + YESIL.ust) / 2;
+const kutuIcinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
+const alanda = (p) => ({ x: p.x - ALAN.x, y: p.y - ALAN.y });
 
 export class OnarSahnesi extends AletEkrani {
   constructor() {
@@ -40,7 +45,13 @@ export class OnarSahnesi extends AletEkrani {
   calismaAlaniniKur(alan) {
     this.kure = this.durum.esya.kure;
     this.isi = 0; // ısı saklanmaz: ekran her açılışta soğuk başlar
+    this.isiDonduruldu = false; // yalnızca testler için: ısı zamanla değişmesin
     this.ileti = null;
+    this.alevNoktasi = null; // alevin son yeri (çalışma alanına göre); dışarıdaysa null
+    this.masaDolu = false;
+    this.surukleniyor = false;
+    this.kolTutuluyor = false;
+    this.guc = this.sabitle.sikildi ? ORTA_GUC : 0;
 
     alaniCiz(this, alan, this.kure, { ayak: false });
     this.kiskac = kiskacCiz(this, alan, this.kure);
@@ -48,7 +59,7 @@ export class OnarSahnesi extends AletEkrani {
     this.kusurKatmani = kusurTuvali(this, alan, 'onar-kusurlar');
     this.onar = onarCiz(this, alan);
     this.kiskac.pedleriGoster(this.sabitle.pedler);
-    this.kiskac.kol.ciz(this.sabitle.sikildi ? (YESIL.alt + YESIL.ust) / 2 : 0);
+    this.kiskac.kol.ciz(this.guc);
     this.gevsetDugmesiniKur(alan);
     this.kureyiCiz();
 
@@ -56,8 +67,169 @@ export class OnarSahnesi extends AletEkrani {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
-    this.input.on('pointermove', (p) => this.alevGuncelle(p));
-    this.input.on('gameout', () => this.onar.alev.goster(null));
+    this.input.on('pointerdown', (p) => this.bas(p));
+    this.input.on('pointermove', (p) => this.hareket(p));
+    const birak = () => {
+      this.surukleniyor = false;
+      if (this.kolTutuluyor) this.koluBirak();
+    };
+    this.input.on('pointerup', birak);
+    this.input.on('pointerupoutside', birak);
+    this.input.on('gameout', () => this.alevGuncelle(null));
+  }
+
+  get kureUstunde() { return this.alevNoktasi !== null && kureUstundeMi(this.alevNoktasi, this.kure); }
+
+  /** Her kare: ısı alev camdayken (ve kıskaç sıkılıyken) yükselir, değilken düşer; aşırı ısı kalıcı iz bırakır. */
+  update() {
+    if (this.isiDonduruldu) return;
+    // Phaser'ın 'delta'sı yumuşatılmış, yavaş karelerde gerçek zamanın gerisinde kalıyor; gerçek süreyi kullan
+    // (sekme arka plandayken büyük sıçrama olmasın diye en çok 100 ms).
+    const gecen = Math.min(100, this.game.loop.rawDelta);
+    const camda = this.sabitle.sikildi && !this.surukleniyor && !this.kolTutuluyor && this.kureUstunde;
+    this.isi = isiGuncelle(this.isi, camda, gecen / 1000);
+    if (isiBolgesi(this.isi) === 'asiri') {
+      // Beceri hatası: sonucu kalıcı (Sabitle'deki "kalıcı büyüme" kararıyla aynı mantık)
+      const yer = ekrandanKureye(this.alevNoktasi, this.sabitle.aci, this.kure);
+      if (yer) this.registry.set('durum', hasarEkle(this.durum, { tur: 'asiri-isi', ...yer }));
+      this.isi = 0;
+      this.ileti = 'Fazla ısındı: yeni bir çatlak açıldı';
+      this.kureyiCiz();
+    }
+    if (this.alevNoktasi) this.onar.alev.goster({ x: this.alevNoktasi.x + ALAN.x, y: this.alevNoktasi.y + ALAN.y }, isiBolgesi(this.isi));
+    this.isaretci.setX(this.cubuk.x + this.cubuk.w * this.isi);
+  }
+
+  bas(p) {
+    if (kutuIcinde(p, this.gevsetDugmesi.kutu)) return this.gevset();
+    if (kutuIcinde(p, this.onar.tepsiKutusu)) return this.parcayiAl();
+    if (kutuIcinde(p, this.kiskac.kol.kutu)) return this.koluTut(p);
+    if (!kureUstundeMi(alanda(p), this.kure)) return undefined;
+    if (this.masaDolu) return this.parcayiBirak(alanda(p));
+    if (!this.sabitle.sikildi) {
+      this.surukleniyor = true;
+      this.sonX = p.x;
+      this.alevGuncelle(null);
+    }
+    return undefined;
+  }
+
+  hareket(p) {
+    if (this.surukleniyor) {
+      // Sabitle ile aynı: çevirme yalnızca kürenin üstünde, küreden çıkınca biter.
+      if (!kureUstundeMi(alanda(p), this.kure) || !p.isDown) this.surukleniyor = false;
+      else this.kureyiDondur(p.x);
+      return;
+    }
+    if (this.kolTutuluyor) {
+      if (!alanIcindeMi(p, ALAN)) this.koluBirak();
+      else this.koluOynat(p.y);
+      return;
+    }
+    this.alevGuncelle(p);
+  }
+
+  /** Alev fareyle gelir; önceki yerinden buraya geçerken değdiği parçaları eritir (kurallar onarKurallari.js'de). */
+  alevGuncelle(p) {
+    if (!p || !alanIcindeMi(p, ALAN)) {
+      this.alevNoktasi = null;
+      this.onar.alev.goster(null);
+      return;
+    }
+    const simdiki = alanda(p);
+    const onceki = this.alevNoktasi;
+    this.alevNoktasi = simdiki;
+    this.onar.alev.goster({ x: p.x, y: p.y }, isiBolgesi(this.isi));
+    const { eriyenler, ileti } = alevUygula({
+      eriyenler: this.onarDurumu.eriyenler, kusurlar: this.kusurlar, aci: this.sabitle.aci, kure: this.kure,
+      onceki, simdiki, isi: this.isi, sikildi: this.sabitle.sikildi, parcaTakili: this.onarDurumu.parcaTakili,
+    });
+    const degisti = JSON.stringify(eriyenler) !== JSON.stringify(this.onarDurumu.eriyenler);
+    if (degisti) this.registry.set('durum', onarGuncelle(this.durum, { eriyenler }));
+    if (ileti) this.ileti = ileti;
+    else if (degisti) this.ileti = null;
+    if (degisti) this.yenile();
+    else this.paneliGuncelle();
+  }
+
+  gevset() {
+    if (!this.sabitle.sikildi) return;
+    this.registry.set('durum', sabitleGuncelle(this.durum, { sikildi: false }));
+    this.guc = 0;
+    this.kiskac.kol.ciz(0);
+    this.ileti = 'Kıskaç gevşedi: küreyi çevir, sonra kolu yeşil alanda bırak';
+    this.gevsetDugmesiniCiz();
+    this.yenile();
+  }
+
+  kureyiDondur(x) {
+    this.registry.set('durum', sabitleGuncelle(this.durum, { aci: surukle(this.sabitle.aci, x - this.sonX) }));
+    this.sonX = x;
+    this.ileti = null;
+    this.yenile();
+  }
+
+  koluTut(p) {
+    const { olur, neden } = kolCekilebilirMi({ guvenli: this.guvenli, ...this.sabitle });
+    if (!olur) {
+      this.ileti = this.sabitle.sikildi ? 'Küre zaten sıkı: çevirmek için önce kıskacı gevşet' : neden;
+      this.paneliGuncelle();
+      return;
+    }
+    this.kolTutuluyor = true;
+    this.kolBasY = p.y;
+    this.alevGuncelle(null);
+  }
+
+  koluOynat(y) {
+    this.guc = kolGucu(y - this.kolBasY);
+    this.kiskac.kol.ciz(this.guc);
+  }
+
+  koluBirak() {
+    this.kolTutuluyor = false;
+    const { durum, sonuc } = sikmayiUygula(this.durum, this.guc);
+    if (sonuc === null) return;
+    this.registry.set('durum', durum);
+    if (sonuc !== 'dogru') this.guc = 0;
+    this.ileti = SIKMA_ILETILERI[sonuc];
+    this.kiskac.kol.ciz(this.guc);
+    this.gevsetDugmesiniCiz();
+    this.yenile();
+  }
+
+  parcayiAl() {
+    if (this.onarDurumu.parcaTakili) {
+      this.ileti = 'Parça zaten takılı';
+    } else {
+      this.masaDolu = true;
+      this.ileti = 'Parçayı dal çatlağın üstüne bırak';
+    }
+    this.paneliGuncelle();
+  }
+
+  parcayiBirak(nokta) {
+    const dal = this.kusurlar.find((k) => k.id === 'dal-catlak');
+    const { aci } = this.sabitle;
+    if (parcaHedefteMi(nokta, dal, aci, this.kure)) {
+      this.masaDolu = false;
+      this.registry.set('durum', onarGuncelle(this.durum, { parcaTakili: true }));
+      this.ileti = 'Parça takıldı: şimdi alevle kaynat';
+      this.yenile();
+      return;
+    }
+    // Ceza yok: parça maşada kalır, ne yapılacağı söylenir.
+    this.ileti = kusurKonumu(dal, aci, this.kure).gorunur
+      ? 'Parçayı dal çatlağın üstüne bırak'
+      : 'Dal çatlak önde değil: kıskacı gevşet ve çevir';
+    this.paneliGuncelle();
+  }
+
+  /** Durum değişince: küre, panel, İleri düğmesi. */
+  yenile() {
+    this.kureyiCiz();
+    this.paneliGuncelle();
+    this.ileriyiGuncelle();
   }
 
   gevsetDugmesiniKur(alan) {
@@ -78,14 +250,6 @@ export class OnarSahnesi extends AletEkrani {
     yazi.setText(sikili ? 'Kıskacı gevşet' : 'Kıskaç gevşek').setColor(sikili ? RENK.yazi : RENK.bekleyenYazi);
   }
 
-  alevGuncelle(p) {
-    if (!alanIcindeMi(p, ALAN)) {
-      this.onar.alev.goster(null);
-      return;
-    }
-    this.onar.alev.goster({ x: p.x, y: p.y }, isiBolgesi(this.isi));
-  }
-
   kureyiCiz() {
     const { aci } = this.sabitle;
     this.kureResmi.ciz(aci);
@@ -98,7 +262,10 @@ export class OnarSahnesi extends AletEkrani {
       const parcalar = catlakParcalari(k, this.kure);
       return (eriyenler[k.id] ?? []).map((i) => kusurKonumu(parcalar[i], aci, this.kure)).filter((n) => n.gorunur);
     });
-    this.onar.eriyenleriCiz(noktalar);
+    const dal = this.kusurlar.find((k) => k.id === 'dal-catlak');
+    const dalYeri = kusurKonumu(dal, aci, this.kure);
+    const parca = this.onarDurumu.parcaTakili && dalYeri.gorunur && !kapandiMi(dal, eriyenler, this.kure) ? dalYeri : null;
+    this.onar.eriyenleriCiz(noktalar, parca);
   }
 
   bilgiPaneliniKur(bolge) {
@@ -144,7 +311,10 @@ export class OnarSahnesi extends AletEkrani {
     });
     this.ilerlemeYazilari = [this.ilerlemeBasligi.text, ...satirlar];
     this.isaretci.setX(this.cubuk.x + this.cubuk.w * this.isi);
-    const varsayilan = this.sabitle.sikildi ? 'Alevi çatlağın üstünde gezdir' : 'Küreyi çevir, sonra kolu yeşil alanda bırak';
+    const { sikildi, pedler } = this.sabitle;
+    const varsayilan = this.bittiMi() ? 'Çatlaklar kapandı: Parlat’a geç'
+      : sikildi ? 'Alevi çatlağın üstünde gezdir'
+      : kolCekilebilirMi({ guvenli: this.guvenli, pedler, sikildi }).neden ?? 'Kolu aşağı çek: yeşil alanda bırak';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }
 

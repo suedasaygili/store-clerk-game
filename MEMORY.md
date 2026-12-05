@@ -122,6 +122,8 @@ Dil: Türkçe.
 | 2026-12-05 | Onar Görev 2 · ısı, alev ve parça takma kuralları (`isiGuncelle`, `isiBolgesi`, `alevUygula`, `parcaHedefteMi`, `kapandiMi`, `onarBittiMi`) | Vitest; 18 test önce yazıldı, kırmızı ("… is not a function"), sonra yeşil. 4 bilerek bozma (arkadaki parça da eriyor, önceki konum yok sayılıyor, parça kontrolü yok, gevşek kontrolü yok) dördü de yakalandı; geri alınca tüm Vitest | ✅ Vitest 128/128. Playwright çalıştırılmadı: yalnızca yeni dosyaya kod eklendi, ekrandaki kod değişmedi (Görev 1 sonunda 54/54) | Alev, büyüteçteki gibi önceki konumdan şimdikine çizilen doğru parçasına bakar; aynı yardımcı (`parcaKusurdanGeciyorMu`) yeniden kullanıldı |
 | 2026-12-05 | Onar Görev 3 · durumda `onar` alanı + `onarGuncelle`; Sabitle'deki sıkma sonucu ortak `sabitle/sikma.js`'e (`sikmayiUygula`, `KAYMA`, `SIKMA_ILETILERI`) taşındı | Vitest; 7 test önce yazıldı, kırmızı ("modül yok", "onarGuncelle is not a function", yeni durumda `onar` yok), sonra yeşil. Taşımadan sonra tüm Playwright. 2 bilerek bozma (`onarGuncelle` üzerine yazıyor, gevşekte açı değişmiyor) ikisi de yakalandı; geri alınca tüm Vitest | ✅ Vitest 135/135, Playwright 54/54 (Sabitle davranışı aynı) | Kodu iki ekrana ortak yapmadan önce eski ekranın tarayıcı testleri yeşil olmalı; taşıma sonrası hepsini yeniden çalıştır |
 | 2026-12-05 | Onar Görev 4 · ekran çizimi (`onarCiz.js`, `OnarSahnesi.js`; üfleç, alev, maşa, cam parçası tepsisi, eriyen parçalar, İlerleme, ısı çubuğu, "Kıskacı gevşet"; Parlat yer tutucusu) | Playwright 9 test önce yazıldı (7'si kırmızı; 1'i "konsol hatası yok" yer tutucuda da geçiyordu), Vitest 3 test (`ilerlemeSatirlari`). Ekran görüntüsü tasarımla karşılaştırıldı (`kontroller/onar-cizim.png`): eriyen parçalar çizilmiyordu → önce kırmızı test, sonra çizim. 3 bilerek bozma (alev rengi bölgeye bakmıyor, ayak çiziliyor, eriyenler çizilmiyor) üçü de yakalandı; geri alınca tüm testler | ✅ Vitest 138/138, Playwright 63/63 | Ekran görüntüsü almak için kendi Vite sunucunu açarsan testten önce kapat: Playwright aynı projede ikinci Vite'ı başlatamıyor ("Found another Vite dev process"). Kendi betiğinde `chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })` |
+| 2026-12-05 | Onar Görev 5 · etkileşim (alev eritme, ısı her kare, aşırı ısı izi, maşa + parça, gevşet → çevir → yeniden sık, bitince Parlat) | Playwright 14 test önce yazıldı, 10'u kırmızı (4'ü "hiçbir şey olmaz" durumlarını test ettiği için zaten yeşildi). 3 bilerek bozma (gevşekken ısınıyor, aşırı ısıda ısı sıfırlanmıyor, alandan çıkınca kol bırakılmıyor) üçü de yakalandı; geri alınca tüm testler | ✅ Vitest 138/138, Playwright 77/77. Bitmiş ekran: `kontroller/onar-bitti.png` | Sınıfta aynı adla iki yöntem kalırsa sonraki öncekini sessizce ezer (eski `alevGuncelle` yenisini ezdi, 7 test kırıldı). Yeni yöntemi eklerken eskisini sil |
+| 2026-12-05 | Isının zamanla yükselmesi (tarayıcı testi) | `waitForTimeout(600)` sonra ısı > 0,1 bekleniyordu | ⚠️ İlk sürüm 0,09 verdi: Phaser'ın `delta`sı yumuşatılmış, yavaş karelerde gerçek zamanın gerisinde. `game.loop.rawDelta` (en çok 100 ms) ile düzeldi. Sonra paralel çalışmada bir kez daha kırıldı (kare hızı yük altında düşüyor) → testler sabit süre beklemek yerine `expect.poll` ile değişimi bekliyor | Zamana bağlı mekaniklerde gerçek süreyi kullan; testte "şu kadar bekle" yerine "şu olana kadar bekle" (`expect.poll`). Isıya bakmayan testlerde ısıyı dondur (`isiDonduruldu`) |
 
 ## Öğrenilen mekanikler
 
@@ -211,6 +213,13 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - `OnarSahnesi`: kıskaç ve küre Sabitle'deki çizimlerle (`kiskacCiz`, `kureSanati`, `alaniCiz` ayaksız); büyümüş çatlak ve aşırı ısı izleri kusur gibi çizilir. Panel: İLERLEME (`ilerlemeSatirlari`), ISI çubuğu (0,40 / 0,70), ileti. "Kıskacı gevşet" düğmesi çalışma alanının sağ üstünde (panel doluydu). Ekran her açılışta ısı 0.
 - Etkileşim (alev eritme, parça takma, gevşet-çevir-sık, aşırı ısı) Görev 5'te.
 - Test: Vitest 138/138, Playwright 63/63. Görüntü: `kontroller/onar-cizim.png`. Durum: 🧪
+
+### Onar etkileşimi — `OnarSahnesi.js` (Görev 5)
+- Her kare (`update`): alev camdayken ve kıskaç sıkılıyken ısı yükselir, değilken düşer; gerçek süre `game.loop.rawDelta` (en çok 100 ms). Aşırı ısı → alevin altındaki yere `{tur:'asiri-isi', boylam, enlem}` hasarı (`ekrandanKureye`), ısı 0, ileti "Fazla ısındı: yeni bir çatlak açıldı"; iz küçük çatlak olarak hep görünür.
+- Fare hareketi: alev önceki→şimdiki yolda `alevUygula` çağırır; değişen eriyenler durumda saklanır, panel/İleri güncellenir.
+- Tepsiye tıkla → maşa dolu; küreye tıkla → `parcaHedefteMi` ise parça takılır (dal çatlakta açık mavi parça görünür), değilse ileti ("Parçayı dal çatlağın üstüne bırak" / "Dal çatlak önde değil: kıskacı gevşet ve çevir"), parça maşada kalır.
+- "Kıskacı gevşet" → `sikildi:false`, kol 0; küre (yalnızca üstünden) çevrilir; kol Sabitle kurallarıyla (`kolCekilebilirMi`, ortak `sikmayiUygula`). Gevşekken alev ısıtmaz, ileti "Önce kıskacı sık".
+- Test: Vitest 138/138, Playwright 77/77. Durum: 🧪 Sueda'nın denemesi bekleniyor.
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
 ## Verimlilik önerileri (Sueda için)
@@ -294,4 +303,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Görev 2 yapıldı: ısı, alev ve parça takma kuralları; Vitest 128/128.
 - Görev 3 yapıldı: durum + ortak `sikma.js` (Sabitle taşındı); Vitest 135/135, Playwright 54/54.
 - Görev 4 yapıldı: Onar ekranı çizildi, tasarımla karşılaştırıldı (`kontroller/onar-cizim.png`); Vitest 138/138, Playwright 63/63.
-- Sıradaki adım: Onar Görev 5 (etkileşim; önce tarayıcı testi).
+- Görev 5 yapıldı: Onar oynanabilir (eritme, parça, gevşet-çevir-sık, aşırı ısı); Vitest 138/138, Playwright 77/77.
+- Sıradaki adım: Onar Görev 6 (deneme bağlantısını güncelle, Sueda denesin).
