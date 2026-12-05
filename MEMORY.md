@@ -51,6 +51,7 @@ Dil: Türkçe.
 | 2026-12-05 | Her alete tıklayınca o alete özel yakın plan ekranı açılması | ✅ İYİ / KULLANILACAK | Sueda'nın fikri. Tezgâh = genel bakış, iş yakın planda yapılır |
 | 2026-12-05 | Yakın plan 1 · İncele (büyüteç): mercek gezdirince çatlak/sızıntı bulguları listeye eklenir; ortak kalıp: üstte adım çubuğu, solda çalışma alanı, sağda müşteri fişi + bulgular + Geri/İleri | ✅ İYİ / KULLANILACAK | Sueda: "çok iyi olmuş" |
 | 2026-12-05 | Yakın plan 2 · Sabitle (kıskaç): eşyayı döndürüp çatlağı yukarı getir, kolla sık; sıkma gücü çubuğunda yeşil alanda kal (gevşek = kayar, fazla = çatlak büyür) | 🧪 DENENİYOR | Sarı ok rengi düzeltildi |
+| 2026-12-05 | Teslim et (pencere): eşya hazır tepsiden uzatılır; müşteri tepkisi (gülümseme, kalp, söz), tamir kalitesi yıldızı (5 üzerinden), ödeme = ücret + memnuniyet bahşişi; "Sıradaki müşteri" düğmesi | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Yakın plan 4 · Parlat (kristal tozu): toz serp, bezle dairesel ov; toz mor büyü sızıntısını mühürler; berraklık çubuğu %90'a gelince biter, aynı yeri çok ovalarsan yüzey çizilir | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
@@ -70,6 +71,8 @@ Dil: Türkçe.
 | 2026-12-05 | MEMORY.md'ye aynı anda iki oturumun yazması | Değiştir-bul ile güncelleme | ❌ Diğer oturum metni değiştirince eşleşme bulunamadı, satırlar sessizce eklenmedi | Yazmadan önce `git pull`, yazdıktan sonra `git diff` ile eklenen satırları kontrol et |
 | 2026-12-05 | Parlat piksel resmi | PNG'ye baktım | ⚠️ İnce turuncu dönme oku griye döndü → piksellemeden sonra doğrudan pikselle çizildi, ✅ | Önceki dersin tekrarı: ince renkli işaretleri her zaman pikselleme sonrasında çiz |
 | 2026-12-05 | Parlat ekranı kalıba uyuyor mu | Görüntüleyicide ekran görüntüsü | ✅ Adım çubuğu 5. adımda, Son kontrol listesi, berraklık çubuğu, Geri/Teslim et düğmeleri kalıpla aynı | — |
+| 2026-12-05 | Teslim ekranı kalıba uyuyor mu | Görüntüleyicide ekran görüntüsü | ✅ Adım çubuğunda 6. adım, kalite yıldızları, ödeme dökümü, müşteri sözü, Geri/Sıradaki müşteri düğmeleri sığdı | Sağ panel dolmaya yakın: buraya yeni öğe eklenirse panel taşar |
+| 2026-12-05 | Pixelify Sans ile rakamlar | Teslim ekranında ödeme tutarlarına baktım | ⚠️ "15" ve "12" küçük boyutta "1S" / "1Z" gibi okunuyor | Para ve sayılarda daha okunaklı bir piksel yazı tipi ya da daha büyük boyut düşün |
 
 ## Öğrenilen mekanikler
 
@@ -113,4 +116,5 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Superdesign tekrar denendi: ağ engeli var, hesap çözmüyor (bkz. Test sonuçları).
 - Sueda: Superdesign kredisini kesin ihtiyaç olana kadar sakla (KURAL 7). Oturumu Claude yönetmeye devam ediyor.
 - Parlat (kristal tozu) ekranı çizildi ve kontrol edildi. Cam köşesinin 4 yakın planı tamamlandı.
-- Sıradaki adım: yakın planlara geri bildirim; sonra (verilirse) Hazır/teslim anı veya 2. köşe (büyü ve rün); sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+- Teslim et (pencere) ekranı çizildi ve kontrol edildi. Cam köşesinin iş akışının 6 adımı da artık ekranlı (Gelen = tezgâh sahnesi).
+- Sıradaki adım: Sueda/koordinatör sıradaki adımı verecek (öneri: 2. köşe büyü ve rün, ya da sayı okunurluğu); sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
