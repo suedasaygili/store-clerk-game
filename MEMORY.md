@@ -9,6 +9,8 @@
 5. Mevcut skill'leri sorulmadan etkin kullan; eksik bir eklenti/skill gerekirse Sueda'ya öner.
 6. Bu kurallar MEMORY.md'nin en başında yer alır (ve CLAUDE.md'de de anılır).
 
+7. **Superdesign kredisini kesin ihtiyaç olmadan kullanma.** Önce canvas'ta çiz; Superdesign'a ancak gerçekten gerekirse ve Sueda'ya sorduktan sonra başvur.
+
 Dil: Türkçe.
 
 ---
@@ -49,6 +51,7 @@ Dil: Türkçe.
 | 2026-12-05 | Her alete tıklayınca o alete özel yakın plan ekranı açılması | ✅ İYİ / KULLANILACAK | Sueda'nın fikri. Tezgâh = genel bakış, iş yakın planda yapılır |
 | 2026-12-05 | Yakın plan 1 · İncele (büyüteç): mercek gezdirince çatlak/sızıntı bulguları listeye eklenir; ortak kalıp: üstte adım çubuğu, solda çalışma alanı, sağda müşteri fişi + bulgular + Geri/İleri | ✅ İYİ / KULLANILACAK | Sueda: "çok iyi olmuş" |
 | 2026-12-05 | Yakın plan 2 · Sabitle (kıskaç): eşyayı döndürüp çatlağı yukarı getir, kolla sık; sıkma gücü çubuğunda yeşil alanda kal (gevşek = kayar, fazla = çatlak büyür) | 🧪 DENENİYOR | Sarı ok rengi düzeltildi |
+| 2026-12-05 | Yakın plan 4 · Parlat (kristal tozu): toz serp, bezle dairesel ov; toz mor büyü sızıntısını mühürler; berraklık çubuğu %90'a gelince biter, aynı yeri çok ovalarsan yüzey çizilir | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
@@ -65,6 +68,8 @@ Dil: Türkçe.
 | 2026-12-05 | Superdesign CLI (bulut oturumu) | `npx @superdesign/cli` login, `--no-browser` | ❌ 403: bulut oturumunun ağı api.superdesign.dev'i engelliyor; hesap açmak çözmüyor | CLI bu ortamda çalışmaz |
 | 2026-12-05 | Superdesign web uygulaması (Sueda'nın Claude tarayıcısı) | Sueda giriş yaptı, Claude tarayıcı panelinden baktı | ✅ Giriş açık, 100 ücretsiz kredi | Web arayüzü üzerinden kullanılabilir; her üretim kredi harcar, önce Sueda'ya sor |
 | 2026-12-05 | MEMORY.md'ye aynı anda iki oturumun yazması | Değiştir-bul ile güncelleme | ❌ Diğer oturum metni değiştirince eşleşme bulunamadı, satırlar sessizce eklenmedi | Yazmadan önce `git pull`, yazdıktan sonra `git diff` ile eklenen satırları kontrol et |
+| 2026-12-05 | Parlat piksel resmi | PNG'ye baktım | ⚠️ İnce turuncu dönme oku griye döndü → piksellemeden sonra doğrudan pikselle çizildi, ✅ | Önceki dersin tekrarı: ince renkli işaretleri her zaman pikselleme sonrasında çiz |
+| 2026-12-05 | Parlat ekranı kalıba uyuyor mu | Görüntüleyicide ekran görüntüsü | ✅ Adım çubuğu 5. adımda, Son kontrol listesi, berraklık çubuğu, Geri/Teslim et düğmeleri kalıpla aynı | — |
 
 ## Öğrenilen mekanikler
 
@@ -106,4 +111,6 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Çalışma şekli (Sueda): her adım tek tek verilecek; bir adım bitince dur, sonrakini bekle.
 - Sabitle'deki ok rengi düzeltildi; Onar (büyülü alev) ekranı çizildi ve kontrol edildi.
 - Superdesign tekrar denendi: ağ engeli var, hesap çözmüyor (bkz. Test sonuçları).
-- Sıradaki adım: Onar'a geri bildirim; sonra (verilirse) Parlat yakın planı; sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+- Sueda: Superdesign kredisini kesin ihtiyaç olana kadar sakla (KURAL 7). Oturumu Claude yönetmeye devam ediyor.
+- Parlat (kristal tozu) ekranı çizildi ve kontrol edildi. Cam köşesinin 4 yakın planı tamamlandı.
+- Sıradaki adım: yakın planlara geri bildirim; sonra (verilirse) Hazır/teslim anı veya 2. köşe (büyü ve rün); sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
