@@ -1,0 +1,104 @@
+// İncele (büyüteç) ekranı: mercek eşyanın üstünde gezer, altına giren kusurlar bulunur.
+import Phaser from 'phaser';
+import { AletEkrani } from '../../kalip/AletEkrani.js';
+import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
+import { alanIcindeMi, mercegiUygula, bittiMi } from './inceleKurallari.js';
+import { kureyiCiz, kusurlariCiz } from './kureCiz.js';
+
+const MERCEK_YARICAP = 60;
+
+export class InceleSahnesi extends AletEkrani {
+  constructor() {
+    super({
+      key: 'Incele',
+      adim: 2,
+      geri: { etiket: '‹ Tezgâha dön', sahne: 'Tezgah' },
+      ileri: { etiket: 'Sabitle ›', sahne: 'Sabitle' },
+    });
+  }
+
+  get kusurlar() { return this.durum.esya.kusurlar; }
+
+  calismaAlaniniKur(alan) {
+    this.onceki = null;
+    kureyiCiz(this, alan);
+
+    // Kusurlar yalnızca mercek dairesinin içinde görünsün: daire şeklinde maske.
+    this.kusurKatmani = kusurlariCiz(this, alan, this.kusurlar);
+    this.maskeDairesi = new Phaser.GameObjects.Arc(this, 0, 0, MERCEK_YARICAP, 0, 360, false, 0xffffff);
+    this.kusurKatmani.enableFilters();
+    this.kusurKatmani.filters.external.addMask(this.maskeDairesi);
+
+    this.mercek = this.mercegiCiz().setVisible(false);
+    this.kusurKatmani.setVisible(false);
+
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Büyüteci fareyle gezdir', {
+      fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
+    }).setOrigin(0, 1);
+
+    this.input.on('pointermove', (p) => this.mercegiOynat(p));
+    this.input.on('pointerdown', (p) => this.mercegiOynat(p));
+    this.input.on('gameout', () => this.mercegiGizle());
+  }
+
+  /** Pirinç çerçeveli mercek + ahşap sap. Merkezi (0,0); fareyle birlikte taşınır. */
+  mercegiCiz() {
+    const sap = this.add.rectangle(MERCEK_YARICAP * 0.68, MERCEK_YARICAP * 0.68, 18, 64, 0x6b4423)
+      .setOrigin(0.5, 0).setRotation(-Math.PI / 4);
+    const cerceve = this.add.graphics();
+    cerceve.lineStyle(8, 0xb08a4a).strokeCircle(0, 0, MERCEK_YARICAP + 4);
+    cerceve.lineStyle(2, 0xe0c080).strokeCircle(0, 0, MERCEK_YARICAP);
+    return this.add.container(0, 0, [sap, cerceve]).setDepth(5);
+  }
+
+  mercegiGizle() {
+    this.mercek.setVisible(false);
+    this.kusurKatmani.setVisible(false);
+    this.onceki = null;
+  }
+
+  mercegiOynat(p) {
+    const nokta = { x: p.x, y: p.y };
+    if (!alanIcindeMi(nokta, ALAN)) {
+      this.mercegiGizle();
+      return;
+    }
+    this.mercek.setPosition(nokta.x, nokta.y).setVisible(true);
+    this.maskeDairesi.setPosition(nokta.x, nokta.y);
+    this.kusurKatmani.setVisible(true);
+
+    const yerel = { x: nokta.x - ALAN.x, y: nokta.y - ALAN.y };
+    const sonuc = mercegiUygula(this.durum.bulunanlar, this.kusurlar, this.onceki, yerel);
+    this.onceki = yerel;
+    if (sonuc.yeniler.length > 0) {
+      this.registry.set('durum', { ...this.durum, bulunanlar: sonuc.bulunanlar });
+      this.listeyiGuncelle();
+      this.ileriyiGuncelle();
+    }
+  }
+
+  bilgiPaneliniKur(bolge) {
+    const basY = bolge.y;
+    const b1 = this.add.text(bolge.x, basY, 'BULGULAR (', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
+    const sayac = this.add.text(b1.x + b1.width, basY + 2, '', { fontFamily: SAYI, fontSize: '12px', color: RENK.vurgu }).setLetterSpacing(1);
+    const b2 = this.add.text(0, basY, ')', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu });
+    this.baslik = { b1, sayac, b2 };
+    this.satirlar = this.kusurlar.map((_, i) => this.add.text(bolge.x, basY + 30 + i * 30, '', { fontFamily: YAZI, fontSize: '18px' }));
+    this.listeyiGuncelle();
+  }
+
+  listeyiGuncelle() {
+    const { bulunanlar } = this.durum;
+    const { b1, sayac, b2 } = this.baslik;
+    sayac.setText(`${bulunanlar.length}/${this.kusurlar.length}`);
+    b2.setX(sayac.x + sayac.width);
+    this.kusurlar.forEach((k, i) => {
+      const bulundu = bulunanlar.includes(k.id);
+      const renk = !bulundu ? RENK.bulunmamis : (k.renk === 'sizinti' ? RENK.sizinti : RENK.yazi);
+      this.satirlar[i].setText(bulundu ? `✓ ${k.ad}` : '? Bulunmadı').setColor(renk);
+    });
+    this.bulguYazilari = [b1.text, sayac.text, b2.text, ...this.satirlar.map((s) => s.text)];
+  }
+
+  bittiMi() { return bittiMi(this.durum.bulunanlar, this.kusurlar); }
+}

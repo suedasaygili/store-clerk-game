@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI } from './ayarlar.js';
 import { YerTutucuSahne } from './sahneler/YerTutucuSahne.js';
+import { InceleSahnesi } from './aletler/incele/InceleSahnesi.js';
 import { yeniOyunDurumu } from './durum/oyunDurumu.js';
 import { KRISTAL_KURE } from './veri/esyalar.js';
 
@@ -12,10 +13,10 @@ async function yaziTipleriniBekle() {
   ]);
 }
 
-// Gelen (tezgâh) ve Sabitle henüz yapılmadı. İncele de Görev 4'te gerçek sahnesiyle değişecek.
+// Gelen (tezgâh) ve Sabitle henüz yapılmadı; şimdilik yer tutucu.
 const sahneler = [
   new YerTutucuSahne({ key: 'Tezgah', adim: 1, ad: 'Tezgâh', gecilebilir: true, geri: null, ileri: { etiket: 'İncele ›', sahne: 'Incele' } }),
-  new YerTutucuSahne({ key: 'Incele', adim: 2, ad: 'İncele', geri: { etiket: '‹ Tezgâha dön', sahne: 'Tezgah' }, ileri: { etiket: 'Sabitle ›', sahne: 'Sabitle' } }),
+  new InceleSahnesi(),
   new YerTutucuSahne({ key: 'Sabitle', adim: 3, ad: 'Sabitle', geri: { etiket: '‹ İncele', sahne: 'Incele' }, ileri: null }),
 ];
 

@@ -85,6 +85,10 @@ Dil: Türkçe.
 | 2026-12-05 | Görev 3 · Adım çubuğu durumları + düğme yerleşimi | Vitest, önce kırmızı ("modül yok"), sonra yeşil | ✅ 34/34 (7 yeni) | — |
 | 2026-12-05 | Görev 3 · `AletEkrani` kalıbı tarayıcıda | Playwright: Tezgâh'ta açılır, adım çubuğu, fiş yazıları, İleri açık/kapalı, Geri + bulunanlar korunur, düğmesiz taraf; önce 8'i kırmızı görüldü | ✅ 13/13 (iskelet dahil) | — |
 | 2026-12-05 | Görev 3 · Ekran görüntüsü tasarımla karşılaştırma | Ekran görüntüsüne baktım (`kontroller/gorev3-kalip.png`) | ⚠️ Müşteri fişinin kâğıt zemini görünmüyordu (yazılar panelde soluk kaldı). Neden: zemini `setDepth(-1)` ile arkaya attım, panelin de arkasına düştü. Önce piksel rengini okuyan test yazıldı (kırmızı), sonra zemin yazılardan önce eklenerek düzeltildi → ✅ | Phaser'da `setDepth(-1)` ile "arkaya at" ❌ YANLIŞ: her şeyin arkasına düşer. Arkada kalacak şeyi önce ekle. Görsel hatalar için `renderer.snapshotPixel(x,y)` ile renk testi yaz |
+| 2026-12-05 | Görev 4 · İncele sahnesi (büyüteç) tarayıcıda | Playwright 10 senaryo: başta liste "? Bulunmadı" + İleri kapalı; kusur yalnızca mercek altında görünür (ekrandaki piksel rengi); uzaktaki kusur görünmez; 4 kusur bulunur → İleri → Sabitle; hızlı geçiş; sağ panelde mercek gizli; alandan çıkıp girince aradaki yol sayılmaz; Tezgâh'a gidip dönünce bulgular korunur; 1024×600 pencere. Önce 7'si kırmızı görüldü | ✅ 23/23 tarayıcı, 34/34 Vitest | — |
+| 2026-12-05 | Görev 4 · Testler hata yakalıyor mu | 3 bilerek bozma: maske yok, alandan çıkınca önceki konum sıfırlanmıyor, sağ panelde mercek gizlenmiyor | ✅ Her biri en az 1 testi kırdı | — |
+| 2026-12-05 | Görev 4 · Sıralı test varsayımı | "Bulunanlar şu sırada olmalı" testi kırıldı | ⚠️ Kod doğruydu: fare 1. kusura giderken yolda 2.'nin üstünden geçiyordu | Fare yolu sırayı değiştirir; bulunanları sıralamadan değil küme olarak karşılaştır |
+| 2026-12-05 | Görev 4 · "Maske çalışmıyor" alarmı | Ekran görüntüsünde kusurlar mercek dışında da görünüyordu; tekrar üretmeye çalıştım | ❌ YANLIŞ alarm: baktığım görüntüler, maskeyi bilerek kaldırdığım bozma denemesinden kalmıştı | Bilerek bozma denemesinden sonra kodu geri al ve **tüm testleri yeniden çalıştır**, yoksa eski ekran görüntülerine bakarsın |
 
 ## Öğrenilen mekanikler
 
@@ -115,6 +119,14 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Saf parçalar: `kalip/adimCubugu.js` (`ADIMLAR`, `adimDurumlari`), `kalip/duzen.js` (`PANEL_IC`, `dugmeKutulari`: 48 px düğmeler, 10 px ara).
 - Geçici `sahneler/YerTutucuSahne.js`: Tezgâh, İncele, Sabitle şimdilik "yakında" yazan yer tutucu. İncele Görev 4'te gerçeğiyle değişecek.
 - Test: Vitest 34/34, Playwright 13/13. Durum: ✅
+
+### Büyüteç sahnesi `InceleSahnesi` — Görev 4
+- Ne işe yarar: oyuncu büyüteci kristal kürenin üstünde gezdirir; kusurlar yalnızca mercek altında görünür; bulunan kusur sağdaki listeye ✓ ile eklenir; 4/4 olunca "Sabitle ›" açılır.
+- Nasıl: `src/aletler/incele/InceleSahnesi.js` (`AletEkrani`'den türer) + `kureCiz.js` (yer tutucu küre ve kusur izleri, düz renkler).
+- **Maske (Phaser 4):** Phaser 3'teki `GeometryMask` Phaser 4'te yalnızca Canvas'ta çalışır. WebGL'de maske bir **filtre**: `katman.enableFilters(); katman.filters.external.addMask(daire)`. Daire sahneye eklenmeden (`new Phaser.GameObjects.Arc(...)`) oluşturulur, mercekle birlikte taşınır.
+- Fare: `pointermove`/`pointerdown` → nokta çalışma alanındaysa mercek görünür ve `mercegiUygula` çağrılır; dışındaysa (ya da `gameout`) mercek gizlenir ve önceki konum sıfırlanır.
+- Phaser'ın kendi belgeleri `node_modules/phaser/skills/` altında (ör. `filters-and-postfx/SKILL.md`); Phaser 4 sorusunda önce oraya bak.
+- Test: Playwright 23/23, Vitest 34/34. Görüntüler: `kontroller/gorev4-incele-mercek.png`, `kontroller/gorev4-incele-bitti.png`. Durum: 🧪 Sueda'nın oynayıp denemesi bekleniyor.
 
 ## Verimlilik önerileri (Sueda için)
 
@@ -166,4 +178,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Görev 1 (Phaser 4 iskeleti) yapıldı, testler yeşil (bkz. Test sonuçları ve Öğrenilen mekanikler). Phaser 4.2.1, Vite 8, Vitest 5, Playwright 1.65.
 - Görev 2 (mercek kuralları + oyun durumu + kristal küre verisi) yapıldı; Vitest 27/27, 5 bilerek-bozma denemesinin hepsi yakalandı.
 - Görev 3 (ortak `AletEkrani` kalıbı) yapıldı; Vitest 34/34, Playwright 13/13; ekran görüntüsü tasarımla karşılaştırıldı, fiş zemini hatası bulundu ve düzeltildi.
-- Sıradaki adım: Görev 4 (İncele sahnesi: yer tutucu kristal küre, mercek, kusurların yalnızca mercek altında görünmesi, Bulgular listesi). Her görevden sonra dur ve raporla.
+- Görev 4 (İncele sahnesi) yapıldı; Playwright 23/23, Vitest 34/34. Bir "maske çalışmıyor" yanlış alarmı çıktı (eski ekran görüntüsü), ders yazıldı.
+- Açık soru (Sueda): bulunan kusurlar mercek uzaklaşınca kaybolsun mu (şu an), yoksa bulunduktan sonra hep görünsün mü?
+- Sıradaki adım: Görev 5 (uçtan uca testlerin kalanı + Sueda'nın oynayıp denemesi + MEMORY). Her görevden sonra dur ve raporla.
