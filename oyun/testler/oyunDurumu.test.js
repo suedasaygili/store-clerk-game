@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { yeniOyunDurumu, adimaGec, sabitleGuncelle, hasarEkle } from '../src/durum/oyunDurumu.js';
+import { yeniOyunDurumu, adimaGec, sabitleGuncelle, hasarEkle, onarGuncelle } from '../src/durum/oyunDurumu.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
 import { kusurKonumu } from '../src/mekanik/dondurme.js';
 
@@ -8,6 +8,7 @@ test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık baş
   expect(d).toEqual({
     esya: KRISTAL_KURE, adim: 2, bulunanlar: [],
     sabitle: { aci: 95, pedler: false, sikildi: false },
+    onar: { eriyenler: {}, parcaTakili: false },
     hasarlar: [],
   });
 });
@@ -85,4 +86,12 @@ test('her kusur bir açıda görünür olur (bulunamayan kusur yok)', () => {
       .some((aci) => kusurKonumu(k, aci, KRISTAL_KURE.kure).gorunur);
     expect(birAcidaGorunur, k.id).toBe(true);
   }
+});
+
+test('onarGuncelle yalnız verilen alanı değiştirir, eski durumu değiştirmez', () => {
+  const d = yeniOyunDurumu(KRISTAL_KURE);
+  const sonra = onarGuncelle(d, { parcaTakili: true });
+  expect(sonra.onar).toEqual({ eriyenler: {}, parcaTakili: true });
+  expect(d.onar.parcaTakili).toBe(false);
+  expect(sonra.sabitle).toBe(d.sabitle);
 });

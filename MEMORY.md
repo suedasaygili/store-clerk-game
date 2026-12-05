@@ -120,6 +120,7 @@ Dil: Türkçe.
 | 2026-12-05 | Sabitle Görev 4 · etkileşim (çevirme, ped, kol; gevşek/doğru/fazla; alandan çıkınca bırakma; sıkılınca dönmez; geri dönünce korunur) + `buyumusKusurlar` | Vitest 4 yeni birim testi, Playwright 11 yeni senaryo; önce kırmızı (birim 4/4, e2e 7/11; 4'ü "hiçbir şey olmuyor" durumunu test ettiği için zaten yeşildi) | ✅ Vitest 100/100, Playwright 54/54. 3 bilerek bozma (kol kilidi yok, sıkılınca dönebiliyor, alandan çıkınca bırakmıyor) üçü de yakalandı. Deneme sürümü yerelde konsol hatasız açıldı; yayınlanan dosyaların özetleri (sha256) yerelle aynı | Uzun e2e komutlarını 120 sn'yi aşmayacak şekilde böl ya da `timeout` ver; arka plana düşen mutasyon denemesi bitmeden dosyayı geri alma |
 | 2026-12-05 | Onar Görev 1 · çatlak parçaları (`catlakParcalari`) ve ekrandan küreye çevirme (`ekrandanKureye`) | Vitest; 10 test önce yazıldı, kırmızı ("modül yok", "ekrandanKureye is not a function"), sonra yeşil. 3 bilerek bozma (kol ucu dahil değil, büyüme yok sayılıyor, boylam −180..180'e indirilmiyor) üçü de yakalandı; geri alınca tüm testler | ✅ Vitest 110/110, Playwright 54/54 | Parça aralığını kolun gerçek boyuna göre hesapla (kollar farklı uzunlukta; tek adım sayısı en uzun kolda aralığı 12,5 px'e çıkarıyordu) |
 | 2026-12-05 | Onar Görev 2 · ısı, alev ve parça takma kuralları (`isiGuncelle`, `isiBolgesi`, `alevUygula`, `parcaHedefteMi`, `kapandiMi`, `onarBittiMi`) | Vitest; 18 test önce yazıldı, kırmızı ("… is not a function"), sonra yeşil. 4 bilerek bozma (arkadaki parça da eriyor, önceki konum yok sayılıyor, parça kontrolü yok, gevşek kontrolü yok) dördü de yakalandı; geri alınca tüm Vitest | ✅ Vitest 128/128. Playwright çalıştırılmadı: yalnızca yeni dosyaya kod eklendi, ekrandaki kod değişmedi (Görev 1 sonunda 54/54) | Alev, büyüteçteki gibi önceki konumdan şimdikine çizilen doğru parçasına bakar; aynı yardımcı (`parcaKusurdanGeciyorMu`) yeniden kullanıldı |
+| 2026-12-05 | Onar Görev 3 · durumda `onar` alanı + `onarGuncelle`; Sabitle'deki sıkma sonucu ortak `sabitle/sikma.js`'e (`sikmayiUygula`, `KAYMA`, `SIKMA_ILETILERI`) taşındı | Vitest; 7 test önce yazıldı, kırmızı ("modül yok", "onarGuncelle is not a function", yeni durumda `onar` yok), sonra yeşil. Taşımadan sonra tüm Playwright. 2 bilerek bozma (`onarGuncelle` üzerine yazıyor, gevşekte açı değişmiyor) ikisi de yakalandı; geri alınca tüm Vitest | ✅ Vitest 135/135, Playwright 54/54 (Sabitle davranışı aynı) | Kodu iki ekrana ortak yapmadan önce eski ekranın tarayıcı testleri yeşil olmalı; taşıma sonrası hepsini yeniden çalıştır |
 
 ## Öğrenilen mekanikler
 
@@ -197,6 +198,12 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - İleti sırası (yönlendirme, ceza yok): "Önce kıskacı sık" → "Biraz daha ısıt" → "Önce eksik parçayı maşayla tak". Alev küre dışındaysa ileti yok.
 - `parcaHedefteMi`: maşadaki parça yalnızca önde ve dal çatlağın yarıçapı içine bırakılırsa oturur. `onarBittiMi`: büyük + dal çatlağın tüm parçaları eridi (büyümüş çatlak daha çok parça ister).
 - Test: Vitest 128/128. Durum: 🧪 (ekran henüz yok)
+
+### Onar: durum ve ortak sıkma (Görev 3)
+- Durum: `onar: { eriyenler: { [kusurId]: sıra[] }, parcaTakili }`; `onarGuncelle(durum, degisiklik)` yeni nesne döner. Isı durumda tutulmaz.
+- `hasarlar` artık iki tür içerir: `'catlak-buyudu'` (fazla sıkma) ve `{ tur: 'asiri-isi', boylam, enlem }` (Onar'da aşırı ısı izi). `buyumusKusurlar` yalnızca ilkini sayar.
+- `sikmayiUygula(durum, guc) -> { durum, sonuc }` (`sabitle/sikma.js`): güç 0 → değişmez; doğru → sıkıldı; gevşek → +40°; fazla → çatlak büyür. Sabitle kullanıyor, Onar'daki yeniden sıkma da kullanacak.
+- Test: Vitest 135/135, Playwright 54/54. Durum: 🧪
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
 ## Verimlilik önerileri (Sueda için)
@@ -278,4 +285,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Koordinatör aracılığıyla belgedeki küçük kararlar onaylandı. Uygulama planı yazıldı: `docs/superpowers/plans/2026-12-05-onar.md` (6 görev: 1 çatlak parçaları, 2 ısı/alev/parça kuralları, 3 durum + ortak `sikma.js`, 4 çizim, 5 etkileşim, 6 deneme bağlantısı).
 - Plan onaylandı (koordinatör). Görev 1 yapıldı: çatlak parçaları + `ekrandanKureye`; Vitest 110/110, Playwright 54/54.
 - Görev 2 yapıldı: ısı, alev ve parça takma kuralları; Vitest 128/128.
-- Sıradaki adım: Onar Görev 3 (oyun durumu + ortak `sikma.js`; önce test).
+- Görev 3 yapıldı: durum + ortak `sikma.js` (Sabitle taşındı); Vitest 135/135, Playwright 54/54.
+- Sıradaki adım: Onar Görev 4 (ekran çizimi; önce tarayıcı testi).
