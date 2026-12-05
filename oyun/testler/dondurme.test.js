@@ -79,3 +79,29 @@ describe('kureUstundeMi', () => {
   test('kenar dahil', () => expect(kureUstundeMi({ x: 420 + 164, y: 250 }, KURE)).toBe(true));
   test('kenarın 1 px dışı değil', () => expect(kureUstundeMi({ x: 420 + 165, y: 250 }, KURE)).toBe(false));
 });
+
+import { ekrandanKureye } from '../src/mekanik/dondurme.js';
+
+describe('ekrandanKureye', () => {
+  test('kusurKonumu ile gidip gelince aynı boylam/enlem', () => {
+    const nokta = kusurKonumu({ boylam: 30, enlem: 10 }, 50, KURE);
+    const geri = ekrandanKureye(nokta, 50, KURE);
+    expect(geri.boylam).toBeCloseTo(30, 2);
+    expect(geri.enlem).toBeCloseTo(10, 2);
+  });
+
+  test('açı 0 iken kürenin merkezi = boylam 0, enlem 0', () => {
+    const g = ekrandanKureye({ x: KURE.x, y: KURE.y }, 0, KURE);
+    expect(g.boylam).toBeCloseTo(0);
+    expect(g.enlem).toBeCloseTo(0);
+  });
+
+  test('boylam −180..180 arasında döner', () => {
+    const g = ekrandanKureye(kusurKonumu({ boylam: -20, enlem: 0 }, 300, KURE), 300, KURE);
+    expect(g.boylam).toBeCloseTo(-20, 2);
+  });
+
+  test('kürenin dışındaki nokta → null', () => {
+    expect(ekrandanKureye({ x: KURE.x + KURE.r + 5, y: KURE.y }, 0, KURE)).toBeNull();
+  });
+});

@@ -118,6 +118,7 @@ Dil: Türkçe.
 | 2026-12-05 | Sabitle Görev 2 · oyun durumuna `sabitle` (aci 95, pedler, sikildi) ve `hasarlar` | Vitest; 5 test önce yazıldı, kırmızı (fonksiyonlar yok), sonra yeşil; Playwright ile İncele hâlâ çalışıyor mu | ✅ Vitest 96/96, Playwright 36/36. 2 bilerek bozma (birleştirme yerine üzerine yazma, hasarı listeye eklemek yerine değiştirme) ikisi de yakalandı | Durum fonksiyonları her zaman yeni nesne döndürmeli; "eski durum değişmedi" testi bunu korur |
 | 2026-12-05 | Sabitle Görev 3 · kıskaç ve panelin piksel çizimi (`kiskacCiz.js`, `SabitleSahnesi.js`) | Playwright; 7 test önce yazıldı (6'sı kırmızı: yer tutucu sahnede alanlar yok), sonra yeşil; +1 piksel testi (ayak çizilmiyor). Ekran görüntüsü tasarım taslağıyla karşılaştırıldı | ✅ Playwright 44/44, Vitest 96/96. 3 bilerek bozma (ayak hep çizilsin, uyarı hep yeşil, ileti nedeni yazmasın) üçü de yakalandı. Görüntü: metal kıskaç, ahşap çeneler, sağda kol, solda keçe ped tepsisi, çene üstlerinde kırmızı "!" ; panel taslaktaki renklerle | Çizim doğruluğunu "ekranda gerçekten görünen renk" testiyle yakala; işaretlerin test edilecek pikselini kod dışarı versin (`kiskac.isaretler`) |
 | 2026-12-05 | Sabitle Görev 4 · etkileşim (çevirme, ped, kol; gevşek/doğru/fazla; alandan çıkınca bırakma; sıkılınca dönmez; geri dönünce korunur) + `buyumusKusurlar` | Vitest 4 yeni birim testi, Playwright 11 yeni senaryo; önce kırmızı (birim 4/4, e2e 7/11; 4'ü "hiçbir şey olmuyor" durumunu test ettiği için zaten yeşildi) | ✅ Vitest 100/100, Playwright 54/54. 3 bilerek bozma (kol kilidi yok, sıkılınca dönebiliyor, alandan çıkınca bırakmıyor) üçü de yakalandı. Deneme sürümü yerelde konsol hatasız açıldı; yayınlanan dosyaların özetleri (sha256) yerelle aynı | Uzun e2e komutlarını 120 sn'yi aşmayacak şekilde böl ya da `timeout` ver; arka plana düşen mutasyon denemesi bitmeden dosyayı geri alma |
+| 2026-12-05 | Onar Görev 1 · çatlak parçaları (`catlakParcalari`) ve ekrandan küreye çevirme (`ekrandanKureye`) | Vitest; 10 test önce yazıldı, kırmızı ("modül yok", "ekrandanKureye is not a function"), sonra yeşil. 3 bilerek bozma (kol ucu dahil değil, büyüme yok sayılıyor, boylam −180..180'e indirilmiyor) üçü de yakalandı; geri alınca tüm testler | ✅ Vitest 110/110, Playwright 54/54 | Parça aralığını kolun gerçek boyuna göre hesapla (kollar farklı uzunlukta; tek adım sayısı en uzun kolda aralığı 12,5 px'e çıkarıyordu) |
 
 ## Öğrenilen mekanikler
 
@@ -182,6 +183,12 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - İleti: son olayın iletisi; yoksa sıradaki adımı söyler (`kolCekilebilirMi.neden`).
 - Durum: ✅ Sueda: "gayet iyi devam et".
 
+
+### Onar: çatlak parçaları — `src/aletler/onar/onarKurallari.js` (Görev 1)
+- Ne işe yarar: alevle eritilecek çatlağı küçük parçalara böler; her parça ayrı erir, büyük (büyümüş) çatlak daha çok parça = daha uzun iş.
+- Nasıl: `catlakParcalari(kusur, kure)` → merkez + 3 kolun (`catlakSekli.js`'deki `KOLLAR`, `BOY`, artık dışa açık) her biri boyunca 12 px'de bir `{boylam, enlem}` (uç dahil). Parçalar küre koordinatında, küreyle döner.
+- `ekrandanKureye(nokta, aci, kure)` (`dondurme.js`): `kusurKonumu`'nun tersi; aşırı ısıyla açılan çatlağın küredeki yerini bulmak için. Kürenin dışı → null.
+- Test: Vitest 110/110. Durum: 🧪 (ekran henüz yok)
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
 ## Verimlilik önerileri (Sueda için)
@@ -261,4 +268,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Bulunan sorun: kıskaçta sıkılı küre dönmüyor ve büyük çatlak ile dal çatlak (165° ara) aynı anda önde olamaz. Sueda'ya soruldu: A gevşet-çevir-yeniden sık (öneri) / B döner tabla.
 - Sueda **A. Gevşet, çevir, yeniden sık** seçti ✅ (B döner tabla seçilmedi). Belgeye yazıldı.
 - Koordinatör aracılığıyla belgedeki küçük kararlar onaylandı. Uygulama planı yazıldı: `docs/superpowers/plans/2026-12-05-onar.md` (6 görev: 1 çatlak parçaları, 2 ısı/alev/parça kuralları, 3 durum + ortak `sikma.js`, 4 çizim, 5 etkileşim, 6 deneme bağlantısı).
-- Sıradaki adım: plan onaylanınca Görev 1 (önce test).
+- Plan onaylandı (koordinatör). Görev 1 yapıldı: çatlak parçaları + `ekrandanKureye`; Vitest 110/110, Playwright 54/54.
+- Sıradaki adım: Onar Görev 2 (ısı, alev ve parça takma kuralları; önce test).

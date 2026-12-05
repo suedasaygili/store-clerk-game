@@ -4,12 +4,12 @@
 import { kusurKonumu } from '../../mekanik/dondurme.js';
 
 // Üç kol: ekranda (dx, dy) yönleri, kusurun yarıçapına göre. y aşağı doğru artar.
-const KOLLAR = [
+export const KOLLAR = [
   { dx: -1, dy: -0.3 },
   { dx: 0.6, dy: 0.5 },
   { dx: 0.2, dy: -0.7 },
 ];
-const BOY = 0.8; // kol boyu = kusur yarıçapının 0,8'i
+export const BOY = 0.8; // kol boyu = kusur yarıçapının 0,8'i
 
 /** Çatlağın çizgileri: [[baş, son], ...]; baş her zaman kusurun ekrandaki merkezi. */
 export function catlakCizgileri(kusur, aci, kure) {

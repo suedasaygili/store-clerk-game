@@ -41,3 +41,19 @@ export function surukle(aci, dx) {
 export function kureUstundeMi(nokta, kure) {
   return Math.hypot(nokta.x - kure.x, nokta.y - kure.y) <= kure.r;
 }
+
+const derece = (r) => (r * 180) / Math.PI;
+
+/**
+ * kusurKonumu'nun tersi: ekrandaki nokta kürenin ön yüzünde hangi { boylam, enlem }'e denk gelir.
+ * Boylam −180..180 arasında. Kürenin dışındaki nokta için null.
+ */
+export function ekrandanKureye(nokta, aci, kure) {
+  const ux = (nokta.x - kure.x) / kure.r;
+  const uy = (kure.y - nokta.y) / kure.r;
+  const kalan = 1 - ux * ux - uy * uy;
+  if (kalan < 0) return null;
+  const enlem = derece(Math.asin(uy));
+  const boylam = ((((derece(Math.atan2(ux, Math.sqrt(kalan))) - aci) % 360) + 540) % 360) - 180;
+  return { boylam, enlem };
+}
