@@ -56,15 +56,17 @@ export class InceleSahnesi extends AletEkrani {
         this.mercegiGizle();
       }
     });
-    this.input.on('pointermove', (p) => {
-      if (this.surukleniyor && p.isDown) this.kureyiDondur(p.x);
-      else this.mercegiOynat(p);
-    });
     const birak = (p) => {
       if (!this.surukleniyor) return;
       this.surukleniyor = false;
       this.mercegiOynat(p); // büyüteç bırakılan yerden aramaya yeniden başlar
     };
+    this.input.on('pointermove', (p) => {
+      // Çevirme yalnızca çalışma alanında: fare alandan çıkınca sürükleme biter (Sueda).
+      if (this.surukleniyor && !alanIcindeMi({ x: p.x, y: p.y }, ALAN)) birak(p);
+      else if (this.surukleniyor && p.isDown) this.kureyiDondur(p.x);
+      else this.mercegiOynat(p);
+    });
     this.input.on('pointerup', birak);
     this.input.on('pointerupoutside', birak);
     this.input.on('gameout', () => this.mercegiGizle());

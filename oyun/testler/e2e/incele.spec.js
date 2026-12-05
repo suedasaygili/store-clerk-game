@@ -231,3 +231,30 @@ test('sürüklerken büyüteç gizlenir, bırakınca yeniden çıkar ve arar', a
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Incele').mercek.visible)).toBe(true);
   expect((await durum(page)).bulunanlar).toContain('buyuk-catlak');
 });
+
+test('çevirme yalnızca çalışma alanında: sağ panele çıkınca durur (Sueda)', async ({ page }) => {
+  await inceleyeGit(page);
+  const bas = await oyunNoktasi(page, { x: ALAN.x + 600, y: ALAN.y + 300 });
+  const panel = await oyunNoktasi(page, { x: 1150, y: ALAN.y + 300 });
+  await page.mouse.move(bas.x, bas.y);
+  await page.mouse.down();
+  await page.mouse.move(panel.x, panel.y, { steps: 30 });
+  const panelde = await sahne(page, 'aci');
+  // Alanın kenarına kadar en fazla 200 px → 160 derece; panelde dönmeye devam etmemeli.
+  expect(panelde).toBeGreaterThan(0);
+  expect(panelde).toBeLessThanOrEqual(161);
+  // Basılı tutarak geri gelince de dönmez: sürükleme alan dışına çıkınca bitti.
+  await page.mouse.move(bas.x, bas.y, { steps: 10 });
+  expect(await sahne(page, 'aci')).toBe(panelde);
+  await page.mouse.up();
+});
+
+test('çevirme sağ panelde başlatılamaz', async ({ page }) => {
+  await inceleyeGit(page);
+  const panel = await oyunNoktasi(page, { x: 1000, y: 400 });
+  await page.mouse.move(panel.x, panel.y);
+  await page.mouse.down();
+  await page.mouse.move(panel.x + 150, panel.y, { steps: 10 });
+  await page.mouse.up();
+  expect(await sahne(page, 'aci')).toBe(0);
+});

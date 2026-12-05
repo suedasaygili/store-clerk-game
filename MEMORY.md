@@ -99,6 +99,7 @@ Dil: Türkçe.
 | 2026-12-05 | Eski testlerdeki sabit kusur konumları | Kusurlar boylam/enlem'e geçince `K[0].x` kullanan testler kırıldı | ⚠️ Testler konumu kendisi hesaplıyordu | Testlerde konumu elle yazma; oyunun kendi fonksiyonundan (`kusurKonumu`) hesapla |
 | 2026-12-05 | Sueda: "çevirirken büyüteç durduğu için çatlağı direkt buluyor" | Önce hatayı yeniden üreten tarayıcı testi: küreyi sağdan tutup 250 px sola çek, dal çatlak farenin altından geçer → test kırmızı (dal-catlak bulundu). İlk denediğim test hatayı yakalamadı (yol kusurdan geçmiyordu), yolu hesaplayıp yeniden yazdım | ✅ Düzeltmeden sonra yeşil | Hata bildirimini önce **kırmızı yanan** bir testle yeniden üret; yeşil başlayan test hatayı kanıtlamaz |
 | 2026-12-05 | Sueda: "çatlaklar biraz garip duruyor" (kenarda kürenin dışına taşıyordu, hep aynı düz şekil) | Vitest: çatlak çizgileri her açıda kürenin içinde mi; kenara yaklaşınca yatayda yarıdan fazla daralıyor mu | ✅ 53/53; kenardaki görüntü `kontroller/catlak-kenarda.png` | Küre üstündeki şekli düz çizme; uç noktalarını da küre üzerinde yansıt |
+| 2026-12-05 | Sueda: "çevirme işini tüm ekran boyunca yapabildim" | Önce tarayıcı testi: alanda basıp sağ panele sürükle, sonra basılıyken geri gel → kırmızı (panelde de dönüyordu). Ayrıca "panelde çevirme başlatılamaz" testi (zaten geçiyordu) | ✅ Düzeltmeden sonra 35/35 | Bir sürükleme mekaniğinde "fare alandan çıkınca ne olur?" sorusunu baştan test et |
 
 ## Öğrenilen mekanikler
 
@@ -142,9 +143,10 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Ne işe yarar: oyuncu fareye basılı tutup sağa-sola çekince küre döner; arkadaki kusurlar öne gelir. Sabitle ekranında da kullanılacak.
 - Nasıl: küredeki kusur `{boylam, enlem}` (derece) ile tanımlanır. Açı `aci` iken ekrandaki yer: `x = cx + r·cos(enlem)·sin(boylam+aci)`, `y = cy − r·sin(enlem)`; derinlik `cos(enlem)·cos(boylam+aci)` 0,2'den büyükse önde (görünür). Sürükleme: 1 px = 0,8 derece. Ayaktaki kusur `{x, y}` ile tanımlanır, dönmez. Işık parlaması dönmez; kürenin içindeki yıldız tozu döner (dönüşü gözle görmek için).
 - Mercek yalnızca **önde** olan kusurları bulabilir (`gorunenKusurlar`). Bulunan kusur arkaya dönünce gizlenir, öne gelince yine görünür.
+- **Çevirme yalnızca çalışma alanında** (Sueda): sürükleme yalnızca sol alanda başlar; fare alandan çıkınca sürükleme biter, basılı tutup geri gelmek döndürmez. ❌ KÖTÜ: fare ekranın her yerinde (sağ panelde de) küreyi çevirebiliyordu.
 - **Çevirirken arama yok** (Sueda'nın geri bildirimi): basılı tutunca büyüteç gizlenir, kusur bulunmaz; bırakınca büyüteç bırakılan yerden aramaya yeniden başlar. ❌ KÖTÜ: çevirirken büyütecin açık kalması (kusurlar kendiliğinden merceğin altından geçip bulunuyordu, "aramış olmuyor").
 - **Çatlak kürenin yüzeyinde** (`catlakSekli.js`): kolların uç noktaları da küre üzerinde yansıtılır; kenara yaklaşınca daralır, kürenin dışına taşmaz. Sızıntı damlaları da yatayda daralır. ❌ KÖTÜ: çatlağı her açıda aynı düz şekilde çizmek (kenarda küreden taşıyordu).
-- Test: Vitest 53/53, Playwright 33/33. Durum: 🧪 Sueda'nın denemesi bekleniyor.
+- Test: Vitest 53/53, Playwright 35/35. Durum: 🧪 Sueda'nın denemesi bekleniyor.
 
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
@@ -203,4 +205,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Görev 5: plandaki uçtan uca senaryoların hepsi (hızlı geçiş, sağ panel, geri dönme, küçük pencere, yazı tipi) testlerde; tümü yeşil. Oyun tek tıkla açılan bağlantı olarak yayınlandı; `oyun/README.md`'ye nasıl açılacağı yazıldı.
 - Sueda denedi: "genel olarak iyi hissettiriyor" ama küre çevrilip arkasına bakılamıyordu. Seçenekler kartla soruldu; Sueda **sürükleyerek döndürmeyi** seçti. Önce test, sonra kod; dal çatlak kürenin arkasına taşındı. Deneme bağlantısı güncellendi.
 - Sueda döndürmeyi denedi: çatlaklar kenarda garipti, çevirirken büyüteç kendiliğinden buluyordu → ikisi de önce testle, sonra kodla düzeltildi; deneme bağlantısı güncellendi.
+- Sueda: çevirme tüm ekranda yapılabiliyordu → çalışma alanıyla sınırlandı (önce test).
 - Sıradaki adım: Sueda yeniden denesin. Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla + aynı döndürme, ya da kürenin gerçek piksel resmi.
