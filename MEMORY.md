@@ -73,8 +73,14 @@ Dil: Türkçe.
 | 2026-12-05 | Parlat ekranı kalıba uyuyor mu | Görüntüleyicide ekran görüntüsü | ✅ Adım çubuğu 5. adımda, Son kontrol listesi, berraklık çubuğu, Geri/Teslim et düğmeleri kalıpla aynı | — |
 | 2026-12-05 | Teslim ekranı kalıba uyuyor mu | Görüntüleyicide ekran görüntüsü | ✅ Adım çubuğunda 6. adım, kalite yıldızları, ödeme dökümü, müşteri sözü, Geri/Sıradaki müşteri düğmeleri sığdı | Sağ panel dolmaya yakın: buraya yeni öğe eklenirse panel taşar |
 | 2026-12-05 | Pixelify Sans ile rakamlar | Teslim ekranında ödeme tutarlarına baktım | ⚠️ "15" ve "12" küçük boyutta "1S" / "1Z" gibi okunuyor | Para ve sayılarda daha okunaklı bir piksel yazı tipi ya da daha büyük boyut düşün |
+| 2026-12-05 | Rakam okunurluğu düzeltmesi | Teslim ekranında ödeme rakamlarına "Press Start 2P" yazı tipi uyguladım, ödeme alanını yakından ekran görüntüsüyle kontrol ettim | ✅ "12", "+3", "15" net okunuyor | Kural: sayılarda Pixelify Sans kullanma (bkz. Öğrenilen mekanikler) |
 
 ## Öğrenilen mekanikler
+
+### Arayüz yazı tipleri (kural)
+- **Yazılar:** Pixelify Sans.
+- **Sayılar (para, sayaç, yüzde, adet):** ❌ Pixelify Sans KULLANILMAYACAK (küçük boyutta 5→S, 2→Z gibi okunuyor). ✅ "Press Start 2P" kullan, 14-16 px, `letter-spacing: 1px`. Sadece rakamı sar, birim ("altın") Pixelify'da kalabilir.
+- Test: Teslim ekranındaki ödeme alanı yakından kontrol edildi, rakamlar net.
 
 Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi test geçti, durum.
 
@@ -117,4 +123,5 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Sueda: Superdesign kredisini kesin ihtiyaç olana kadar sakla (KURAL 7). Oturumu Claude yönetmeye devam ediyor.
 - Parlat (kristal tozu) ekranı çizildi ve kontrol edildi. Cam köşesinin 4 yakın planı tamamlandı.
 - Teslim et (pencere) ekranı çizildi ve kontrol edildi. Cam köşesinin iş akışının 6 adımı da artık ekranlı (Gelen = tezgâh sahnesi).
-- Sıradaki adım: Sueda/koordinatör sıradaki adımı verecek (öneri: 2. köşe büyü ve rün, ya da sayı okunurluğu); sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+- Rakam okunurluğu çözüldü: sayılar Press Start 2P ile (kural, Öğrenilen mekanikler altında).
+- Sıradaki adım: Sueda/koordinatör sıradaki adımı verecek (öneri: 2. köşe büyü ve rün); sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
