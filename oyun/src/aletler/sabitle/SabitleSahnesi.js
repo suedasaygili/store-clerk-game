@@ -1,14 +1,18 @@
 // Sabitle (kıskaç) ekranı: küre iki çenenin arasına güvenle oturtulur.
-// Bu görevde yalnızca çizim ve panel var; döndürme, ped takma ve kol çekme Görev 4'te.
+// Sıra: küreyi çevir (çatlaklar çenelerden uzak) → keçe pedleri tak → kolu aşağı çekip yeşil alanda bırak.
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
-import { RENK, YAZI } from '../../ayarlar.js';
+import { RENK, YAZI, ALAN } from '../../ayarlar.js';
+import { sabitleGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
+import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { alaniCiz, kureSanati, kusurTuvali } from '../incele/kureCiz.js';
-import { gorunenKusurlar } from '../../mekanik/dondurme.js';
+import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { kiskacCiz } from './kiskacCiz.js';
-import { guvenliMi, kolCekilebilirMi, bittiMi, YESIL } from './sabitleKurallari.js';
+import { guvenliMi, kolCekilebilirMi, bittiMi, kolGucu, sikmaSonucu, buyumusKusurlar, YESIL } from './sabitleKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
+const KAYMA = 40; // gevşek bırakınca küre bu kadar derece kayar
+const kutuIcinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 const CUBUK = { zemin: '#2a2440', yesil: '#3a7a58', isaretci: '#f6ead2', h: 28 };
 
 export class SabitleSahnesi extends AletEkrani {
@@ -22,12 +26,18 @@ export class SabitleSahnesi extends AletEkrani {
   }
 
   get sabitle() { return this.durum.sabitle; }
-  get kusurlar() { return this.durum.esya.kusurlar; }
+  get aci() { return this.sabitle.aci; }
+  // Fazla sıkmanın izi kalıcı: büyük çatlak her hasarla uzar (Sueda: "kalıcı büyüme kalsın").
+  get kusurlar() { return buyumusKusurlar(this.durum.esya.kusurlar, this.durum.hasarlar); }
   get guvenli() { return guvenliMi(this.kusurlar, this.sabitle.aci); }
 
   calismaAlaniniKur(alan) {
     this.kure = this.durum.esya.kure;
-    this.guc = 0;
+    // Sıkılmışsa kol yeşil alanın ortasında durur (ekrana geri dönünce de).
+    this.guc = this.sabitle.sikildi ? (YESIL.alt + YESIL.ust) / 2 : 0;
+    this.surukleniyor = false;
+    this.kolTutuluyor = false;
+    this.ileti = null;
 
     alaniCiz(this, alan, this.kure, { ayak: false });
     this.kiskac = kiskacCiz(this, alan, this.kure);
@@ -35,10 +45,101 @@ export class SabitleSahnesi extends AletEkrani {
     // Ayaktaki kusur (boylamı yok) kıskaçta gösterilmez: ayak yok.
     this.bulunanKusurlar = kusurTuvali(this, alan, 'sabitle-kusurlar');
     this.kureyiCiz();
+    this.kiskac.pedleriGoster(this.sabitle.pedler);
+    this.kiskac.kol.ciz(this.guc);
 
     this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Küreyi çevir · Pedleri tak · Kolu aşağı çek', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1);
+
+    this.input.on('pointerdown', (p) => {
+      if (kutuIcinde(p, this.kiskac.pedKutusu)) this.pedleriTak();
+      else if (kutuIcinde(p, this.kiskac.kol.kutu)) this.koluTut(p);
+      else if (this.kureUstunde(p) && !this.sabitle.sikildi) {
+        this.surukleniyor = true;
+        this.sonX = p.x;
+      }
+    });
+    this.input.on('pointermove', (p) => {
+      if (this.surukleniyor) {
+        // İncele ile aynı: çevirme yalnızca kürenin üstünde, küreden çıkınca biter.
+        if (!this.kureUstunde(p) || !p.isDown) this.surukleniyor = false;
+        else this.kureyiDondur(p.x);
+      } else if (this.kolTutuluyor) {
+        // Fare çalışma alanından çıkarsa kol bırakılmış sayılır (takılı kalmasın).
+        if (!alanIcindeMi(p, ALAN)) this.koluBirak();
+        else this.koluOynat(p.y);
+      }
+    });
+    const birak = () => {
+      this.surukleniyor = false;
+      if (this.kolTutuluyor) this.koluBirak();
+    };
+    this.input.on('pointerup', birak);
+    this.input.on('pointerupoutside', birak);
+  }
+
+  kureUstunde(p) { return kureUstundeMi({ x: p.x - ALAN.x, y: p.y - ALAN.y }, this.kure); }
+
+  sabitleyiYaz(degisiklik) { this.registry.set('durum', sabitleGuncelle(this.durum, degisiklik)); }
+
+  kureyiDondur(x) {
+    this.sabitleyiYaz({ aci: surukle(this.sabitle.aci, x - this.sonX) });
+    this.sonX = x;
+    this.ileti = null;
+    this.yenile();
+  }
+
+  pedleriTak() {
+    if (this.sabitle.pedler) return;
+    this.sabitleyiYaz({ pedler: true });
+    this.kiskac.pedleriGoster(true);
+    this.ileti = null;
+    this.yenile();
+  }
+
+  koluTut(p) {
+    const { olur, neden } = kolCekilebilirMi({ guvenli: this.guvenli, ...this.sabitle });
+    if (!olur) {
+      this.ileti = neden; // ceza yok: kilitli, nedenini söyle
+      this.paneliGuncelle();
+      return;
+    }
+    this.kolTutuluyor = true;
+    this.kolBasY = p.y;
+  }
+
+  koluOynat(y) {
+    this.guc = kolGucu(y - this.kolBasY);
+    this.kiskac.kol.ciz(this.guc);
+    this.paneliGuncelle();
+  }
+
+  koluBirak() {
+    this.kolTutuluyor = false;
+    if (this.guc === 0) return; // çekmeden bıraktı: hiçbir şey olmadı
+    const sonuc = sikmaSonucu(this.guc);
+    if (sonuc === 'dogru') {
+      this.sabitleyiYaz({ sikildi: true });
+      this.ileti = 'Sağlam tutuyor';
+    } else if (sonuc === 'gevsek') {
+      this.sabitleyiYaz({ aci: (this.sabitle.aci + KAYMA) % 360 });
+      this.guc = 0;
+      this.ileti = 'Gevşek: küre kaydı';
+    } else {
+      this.registry.set('durum', hasarEkle(this.durum, 'catlak-buyudu'));
+      this.guc = 0;
+      this.ileti = 'Fazla sıktın: çatlak büyüdü';
+    }
+    this.kiskac.kol.ciz(this.guc);
+    this.yenile();
+  }
+
+  /** Durum değişince: küre, uyarılar, panel, İleri düğmesi. */
+  yenile() {
+    this.kureyiCiz();
+    this.paneliGuncelle();
+    this.ileriyiGuncelle();
   }
 
   kureyiCiz() {
@@ -95,9 +196,12 @@ export class SabitleSahnesi extends AletEkrani {
     this.hazirlikYazilari = [this.hazirlikBasligi.text, ...this.hazirlikSatirlari.map((s) => s.text)];
 
     this.isaretci.setX(this.cubuk.x + this.cubuk.w * this.guc);
-    // Ceza yok, yönlendirme var: kol kilitliyse ileti nedenini söyler.
-    const { neden } = kolCekilebilirMi({ guvenli: this.guvenli, pedler, sikildi });
-    this.ileti = neden ?? 'Kolu aşağı çek: yeşil alanda bırak';
+    // Ceza yok, yönlendirme var: son olayın iletisi yoksa sıradaki adımı söyler.
+    if (!this.ileti) {
+      const { neden } = kolCekilebilirMi({ guvenli: this.guvenli, pedler, sikildi });
+      this.ileti = neden ?? 'Kolu aşağı çek: yeşil alanda bırak';
+    }
+    if (sikildi && this.ileti === 'Küre zaten sıkıldı') this.ileti = 'Sağlam tutuyor';
     this.iletiYazisi.setText(this.ileti);
   }
 

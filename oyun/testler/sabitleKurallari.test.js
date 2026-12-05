@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import {
   CENE_ACILARI, CENE_PAYI, BASLANGIC_ACISI, KOL_BOYU, YESIL,
-  aciFarki, ceneAltindakiler, guvenliMi, kolGucu, sikmaSonucu, kolCekilebilirMi, bittiMi,
+  aciFarki, ceneAltindakiler, guvenliMi, kolGucu, sikmaSonucu, kolCekilebilirMi, bittiMi, buyumusKusurlar,
 } from '../src/aletler/sabitle/sabitleKurallari.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
 
@@ -93,5 +93,23 @@ describe('bittiMi', () => {
     expect(bittiMi({ guvenli: false, pedler: true, sikildi: true })).toBe(false);
     expect(bittiMi({ guvenli: true, pedler: false, sikildi: true })).toBe(false);
     expect(bittiMi({ guvenli: true, pedler: true, sikildi: false })).toBe(false);
+  });
+});
+
+describe('buyumusKusurlar: fazla sıkınca büyük çatlak kalıcı büyür (Sueda: "kalıcı büyüme kalsın")', () => {
+  const kusurlar = [{ id: 'buyuk-catlak', r: 40 }, { id: 'dal-catlak', r: 35 }];
+  test('hasar yoksa boyutlar aynı', () => {
+    expect(buyumusKusurlar(kusurlar, []).map((k) => k.r)).toEqual([40, 35]);
+  });
+  test('her "catlak-buyudu" büyük çatlağı %25 uzatır, diğerlerine dokunmaz', () => {
+    expect(buyumusKusurlar(kusurlar, ['catlak-buyudu']).map((k) => k.r)).toEqual([50, 35]);
+    expect(buyumusKusurlar(kusurlar, ['catlak-buyudu', 'catlak-buyudu']).map((k) => k.r)).toEqual([60, 35]);
+  });
+  test('en fazla iki katına çıkar (küreden taşmasın)', () => {
+    expect(buyumusKusurlar(kusurlar, Array(10).fill('catlak-buyudu'))[0].r).toBe(80);
+  });
+  test('veriyi değiştirmez', () => {
+    buyumusKusurlar(kusurlar, ['catlak-buyudu']);
+    expect(kusurlar[0].r).toBe(40);
   });
 });

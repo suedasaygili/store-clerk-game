@@ -5,6 +5,7 @@ import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { alanIcindeMi, mercegiUygula, bittiMi } from './inceleKurallari.js';
 import { alaniCiz, kureSanati, kusurTuvali } from './kureCiz.js';
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
+import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 
 const MERCEK_YARICAP = 60;
 
@@ -18,7 +19,8 @@ export class InceleSahnesi extends AletEkrani {
     });
   }
 
-  get kusurlar() { return this.durum.esya.kusurlar; }
+  // Sabitle'de fazla sıkılınca büyüyen çatlak burada da büyük görünür (kalıcı).
+  get kusurlar() { return buyumusKusurlar(this.durum.esya.kusurlar, this.durum.hasarlar); }
 
   calismaAlaniniKur(alan) {
     this.onceki = null;

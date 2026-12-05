@@ -69,6 +69,7 @@ Dil: Türkçe.
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
 | 2026-12-05 | Motor: Phaser 4 + düz JavaScript + Vite; kurallar saf JS dosyalarında (Vitest), ekran testi Playwright; ortak `AletEkrani` kalıbı | ✅ İYİ / KULLANILACAK (motor) | Sueda Phaser 4'ü seçti. Alternatifler: düz HTML/CSS+Canvas, KAPLAY. Elenenler: Godot web (ağır, kurulum ister), PixiJS (yalnızca çizim) |
 
+| 2026-12-05 | Sabitle ekranı (oynanabilir): küreyi çevirip kusurları çenelerden uzaklaştır, keçe pedleri tak, kolu aşağı çekip yeşil alanda bırak; gevşek → küre 40° kayar, fazla → büyük çatlak kalıcı uzar (İncele'de de); kol kilitliyse ileti nedenini söyler; çekmeden bırakmak hiçbir şey yapmaz | 🧪 DENENİYOR | Sueda'nın denemesi bekleniyor (deneme bağlantısı güncellendi) |
 ## Test sonuçları
 
 | Tarih | Ne test edildi | Nasıl | Sonuç | Ders |
@@ -116,6 +117,7 @@ Dil: Türkçe.
 | 2026-12-05 | Sabitle kural testleri hata yakalıyor mu | 5 bilerek bozma: sınır hariç, en kısa yay yok, sıkılmış kontrolü yok, güç kırpılmıyor, ayak süzgeci yok | ✅ 4'ü yakalandı. Ayak süzgecini kaldırmak hiçbir testi kırmadı: ayaktaki kusurun boylamı yok, hesap NaN olup zaten "altında değil" çıkıyor; davranış aynı, süzgeç yalnızca okunurluk için duruyor | Kırılmayan bozma her zaman eksik test demek değildir; önce davranışın gerçekten değişip değişmediğine bak |
 | 2026-12-05 | Sabitle Görev 2 · oyun durumuna `sabitle` (aci 95, pedler, sikildi) ve `hasarlar` | Vitest; 5 test önce yazıldı, kırmızı (fonksiyonlar yok), sonra yeşil; Playwright ile İncele hâlâ çalışıyor mu | ✅ Vitest 96/96, Playwright 36/36. 2 bilerek bozma (birleştirme yerine üzerine yazma, hasarı listeye eklemek yerine değiştirme) ikisi de yakalandı | Durum fonksiyonları her zaman yeni nesne döndürmeli; "eski durum değişmedi" testi bunu korur |
 | 2026-12-05 | Sabitle Görev 3 · kıskaç ve panelin piksel çizimi (`kiskacCiz.js`, `SabitleSahnesi.js`) | Playwright; 7 test önce yazıldı (6'sı kırmızı: yer tutucu sahnede alanlar yok), sonra yeşil; +1 piksel testi (ayak çizilmiyor). Ekran görüntüsü tasarım taslağıyla karşılaştırıldı | ✅ Playwright 44/44, Vitest 96/96. 3 bilerek bozma (ayak hep çizilsin, uyarı hep yeşil, ileti nedeni yazmasın) üçü de yakalandı. Görüntü: metal kıskaç, ahşap çeneler, sağda kol, solda keçe ped tepsisi, çene üstlerinde kırmızı "!" ; panel taslaktaki renklerle | Çizim doğruluğunu "ekranda gerçekten görünen renk" testiyle yakala; işaretlerin test edilecek pikselini kod dışarı versin (`kiskac.isaretler`) |
+| 2026-12-05 | Sabitle Görev 4 · etkileşim (çevirme, ped, kol; gevşek/doğru/fazla; alandan çıkınca bırakma; sıkılınca dönmez; geri dönünce korunur) + `buyumusKusurlar` | Vitest 4 yeni birim testi, Playwright 11 yeni senaryo; önce kırmızı (birim 4/4, e2e 7/11; 4'ü "hiçbir şey olmuyor" durumunu test ettiği için zaten yeşildi) | ✅ Vitest 100/100, Playwright 54/54. 3 bilerek bozma (kol kilidi yok, sıkılınca dönebiliyor, alandan çıkınca bırakmıyor) üçü de yakalandı. Deneme sürümü yerelde konsol hatasız açıldı; yayınlanan dosyaların özetleri (sha256) yerelle aynı | Uzun e2e komutlarını 120 sn'yi aşmayacak şekilde böl ya da `timeout` ver; arka plana düşen mutasyon denemesi bitmeden dosyayı geri alma |
 
 ## Öğrenilen mekanikler
 
@@ -175,7 +177,10 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Dışarı verdikleri: `pedKutusu`, `kol.kutu` (≥44 px, dokunmatik), `isaretler` (testin renk okuyacağı piksel), `pedleriGoster`, `ceneUyarisi`, `kol.ciz(guc)`.
 - `alaniCiz(..., { ayak: false })`: kıskaçta İncele'nin ayağı yok. Ayaktaki kusur (boylamı yok) Sabitle'de çizilmez.
 - Panel: HAZIRLIK (3 madde ✓/?), SIKMA GÜCÜ çubuğu (yeşil %38–64, işaretçi), gevşek/doğru/fazla, ileti satırı. İleti kol kilitliyse nedenini yazar (yönlendirme ilkesi).
-- Durum: Görev 3 bitti, etkileşim (döndürme, ped, kol) Görev 4'te. Deneme bağlantısı henüz güncellenmedi (Görev 4 sonunda).
+- Etkileşim (Görev 4): küre üstünden çekmek çevirir (İncele kuralları; sıkılınca dönmez); ped tepsisine tıklamak pedleri takar; kol topuzundan basıp aşağı çekmek güç = çekilen px / 200. Bırakınca (ya da fare çalışma alanından çıkınca) `sikmaSonucu`: doğru → sıkıldı, gevşek → açı +40°, fazla → `hasarEkle('catlak-buyudu')`. Güç 0'da bırakmak hiçbir şey yapmaz (Claude'un kararı: yanlışlıkla tıklama küreyi kaydırmasın).
+- `buyumusKusurlar(kusurlar, hasarlar)`: her hasar büyük çatlağı %25 uzatır, en çok 2 kat; İncele ve Sabitle ikisi de bunu kullanır, büyüme kalıcı görünür.
+- İleti: son olayın iletisi; yoksa sıradaki adımı söyler (`kolCekilebilirMi.neden`).
+- Durum: ✅ testler yeşil; Sueda'nın denemesi bekleniyor.
 
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
@@ -246,4 +251,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda yönlendirme kararını onayladı ("ceza istemem"); KURALLAR altına tasarım ilkesi olarak eklendi.
 - Sueda kartta "Kalıcı büyüme kalsın" seçti: fazla sıkınca çatlak kalıcı büyür. Tasarım ilkesine istisna olarak yazıldı.
 - Sabitle Görev 3 (kıskaç ve panel çizimi) yapıldı: Playwright 44/44, Vitest 96/96; ekran görüntüsü taslakla karşılaştırıldı. Yer tutucu `Onar` ekranı eklendi.
-- Sıradaki adım: Sabitle Görev 4 (etkileşim: küreyi çevirme, ped takma, kolu çekme; gevşek → kayar, fazla → çatlak kalıcı büyür), sonra deneme bağlantısını güncelle.
+- Sabitle Görev 4 (etkileşim) yapıldı: Vitest 100/100, Playwright 54/54; deneme bağlantısı güncellendi (sürüm "Sabitle ekranı").
+- Sıradaki adım: Sueda Sabitle ekranını deneme bağlantısında dener (KURAL 8: deneme aşaması); geri bildirimleri önce hatayı yakalayan testle düzelt. Sonra sıradaki ekran: Onar (büyülü alev), aynı sırayla (tasarım → plan → görevler).
