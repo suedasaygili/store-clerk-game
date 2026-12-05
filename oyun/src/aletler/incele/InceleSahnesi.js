@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { alanIcindeMi, mercegiUygula, bittiMi } from './inceleKurallari.js';
-import { kureyiCiz, kusurlariCiz } from './kureCiz.js';
+import { kureyiCiz, kusurlariCiz, kusurCiz } from './kureCiz.js';
 
 const MERCEK_YARICAP = 60;
 
@@ -28,6 +28,10 @@ export class InceleSahnesi extends AletEkrani {
     this.maskeDairesi = new Phaser.GameObjects.Arc(this, 0, 0, MERCEK_YARICAP, 0, 360, false, 0xffffff);
     this.kusurKatmani.enableFilters();
     this.kusurKatmani.filters.external.addMask(this.maskeDairesi);
+
+    // Bulunan kusurlar maskesiz ayrı katmanda: mercek uzaklaşınca da görünür kalır (Sueda'nın kararı).
+    this.bulunanKatmani = this.add.graphics();
+    this.bulunanlariCiz();
 
     this.mercek = this.mercegiCiz().setVisible(false);
     this.kusurKatmani.setVisible(false);
@@ -72,8 +76,16 @@ export class InceleSahnesi extends AletEkrani {
     this.onceki = yerel;
     if (sonuc.yeniler.length > 0) {
       this.registry.set('durum', { ...this.durum, bulunanlar: sonuc.bulunanlar });
+      this.bulunanlariCiz();
       this.listeyiGuncelle();
       this.ileriyiGuncelle();
+    }
+  }
+
+  bulunanlariCiz() {
+    this.bulunanKatmani.clear();
+    for (const k of this.kusurlar) {
+      if (this.durum.bulunanlar.includes(k.id)) kusurCiz(this.bulunanKatmani, ALAN, k);
     }
   }
 

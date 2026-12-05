@@ -25,25 +25,28 @@ export function kureyiCiz(sahne, alan) {
   return g;
 }
 
-/** Kusur izlerini çizer. Bu katman yalnızca mercek altında görünecek. */
+/** Tek bir kusurun izini verilen Graphics'e çizer. */
+export function kusurCiz(g, alan, k) {
+  const catlak = sayi(CATLAK_RENGI);
+  const x = alan.x + k.x;
+  const y = alan.y + k.y;
+  if (k.renk === 'sizinti') {
+    g.fillStyle(sayi(RENK.sizinti));
+    g.fillCircle(x, y, 10).fillCircle(x + 14, y + 8, 6).fillCircle(x - 12, y + 12, 5).fillCircle(x + 4, y + 22, 4);
+  } else {
+    // Merkezden geçen kırık çizgiler; boyu kusurun büyüklüğüne göre.
+    const boy = k.r * 0.8;
+    g.lineStyle(4, catlak);
+    g.lineBetween(x - boy, y - boy * 0.3, x, y);
+    g.lineBetween(x, y, x + boy * 0.6, y + boy * 0.5);
+    g.lineBetween(x, y, x + boy * 0.2, y - boy * 0.7);
+    g.fillStyle(catlak).fillRect(x - 3, y - 3, 6, 6);
+  }
+}
+
+/** Verilen kusurların hepsini yeni bir Graphics katmanına çizer. */
 export function kusurlariCiz(sahne, alan, kusurlar) {
   const g = sahne.add.graphics();
-  const catlak = sayi(CATLAK_RENGI);
-  for (const k of kusurlar) {
-    const x = alan.x + k.x;
-    const y = alan.y + k.y;
-    if (k.renk === 'sizinti') {
-      g.fillStyle(sayi(RENK.sizinti));
-      g.fillCircle(x, y, 10).fillCircle(x + 14, y + 8, 6).fillCircle(x - 12, y + 12, 5).fillCircle(x + 4, y + 22, 4);
-    } else {
-      // Merkezden geçen kırık çizgiler; dal sayısı kusurun büyüklüğüne göre.
-      const boy = k.r * 0.8;
-      g.lineStyle(4, catlak);
-      g.lineBetween(x - boy, y - boy * 0.3, x, y);
-      g.lineBetween(x, y, x + boy * 0.6, y + boy * 0.5);
-      g.lineBetween(x, y, x + boy * 0.2, y - boy * 0.7);
-      g.fillStyle(catlak).fillRect(x - 3, y - 3, 6, 6);
-    }
-  }
+  for (const k of kusurlar) kusurCiz(g, alan, k);
   return g;
 }

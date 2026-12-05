@@ -49,6 +49,7 @@ Dil: Türkçe.
 | 2026-12-05 | Adım 1 sürüm 1: aletleri tezgâha serpiştirmek | ❌ KÖTÜ | Sueda: "tezgâh dağınık duruyor". Aletleri rastgele yerleştirme |
 | 2026-12-05 | Adım 1 sürüm 2: aletler iş akışı sırasıyla tek hatta (gelen tepsi → incele → sabitle → onar → parlat → hazır tepsi), malzemeler kullanıldığı aletin arkasında | ✅ İYİ (kabul) | Sueda: hâlâ dar ama sorun değil, çünkü her alet kendi yakın plan ekranında kullanılacak |
 | 2026-12-05 | Her alete tıklayınca o alete özel yakın plan ekranı açılması | ✅ İYİ / KULLANILACAK | Sueda'nın fikri. Tezgâh = genel bakış, iş yakın planda yapılır |
+| 2026-12-05 | Bulunan kusur mercek uzaklaşınca gizlensin mi | ❌ KULLANILMAYACAK | Sueda: bulunan kusurlar hep görünür "kalsın" |
 | 2026-12-05 | Yakın plan 1 · İncele (büyüteç): mercek gezdirince çatlak/sızıntı bulguları listeye eklenir; ortak kalıp: üstte adım çubuğu, solda çalışma alanı, sağda müşteri fişi + bulgular + Geri/İleri | ✅ İYİ / KULLANILACAK | Sueda: "çok iyi olmuş" |
 | 2026-12-05 | Yakın plan 2 · Sabitle (kıskaç): eşyayı döndürüp çatlağı yukarı getir, kolla sık; sıkma gücü çubuğunda yeşil alanda kal (gevşek = kayar, fazla = çatlak büyür) | 🧪 DENENİYOR | Sarı ok rengi düzeltildi |
 | 2026-12-05 | Teslim et (pencere): eşya hazır tepsiden uzatılır; müşteri tepkisi (gülümseme, kalp, söz), tamir kalitesi yıldızı (5 üzerinden), ödeme = ücret + memnuniyet bahşişi; "Sıradaki müşteri" düğmesi | 🧪 DENENİYOR | Geri bildirim bekleniyor |
@@ -89,6 +90,8 @@ Dil: Türkçe.
 | 2026-12-05 | Görev 4 · Testler hata yakalıyor mu | 3 bilerek bozma: maske yok, alandan çıkınca önceki konum sıfırlanmıyor, sağ panelde mercek gizlenmiyor | ✅ Her biri en az 1 testi kırdı | — |
 | 2026-12-05 | Görev 4 · Sıralı test varsayımı | "Bulunanlar şu sırada olmalı" testi kırıldı | ⚠️ Kod doğruydu: fare 1. kusura giderken yolda 2.'nin üstünden geçiyordu | Fare yolu sırayı değiştirir; bulunanları sıralamadan değil küme olarak karşılaştır |
 | 2026-12-05 | Görev 4 · "Maske çalışmıyor" alarmı | Ekran görüntüsünde kusurlar mercek dışında da görünüyordu; tekrar üretmeye çalıştım | ❌ YANLIŞ alarm: baktığım görüntüler, maskeyi bilerek kaldırdığım bozma denemesinden kalmıştı | Bilerek bozma denemesinden sonra kodu geri al ve **tüm testleri yeniden çalıştır**, yoksa eski ekran görüntülerine bakarsın |
+| 2026-12-05 | Bulunan kusurlar görünür kalsın (Sueda: "kalsın") | Önce 2 tarayıcı testi yazıldı (mercek uzaklaşınca + Tezgâh'a gidip dönünce kusur görünüyor mu, ekrandaki piksel rengi) ve kırmızı görüldü; sonra kod | ✅ Playwright 25/25, Vitest 34/34; ekran görüntüsünde bulunan 3 kusur görünüyor, bulunmayan gizli | — |
+| 2026-12-05 | Oyunu tek tıkla açılan bağlantı olarak yayınlama | Vite'sız klasör (index.html + src/, Phaser import map ile jsDelivr'den) yerelde Phaser'ın kendi kopyasıyla açıldı: sahne Tezgâh, konsol hatası yok | ✅ Yerelde çalışıyor. ⚠️ Bulut oturumu jsDelivr'e erişemediği için gerçek bağlantıyı buradan açıp deneyemedim | Paketlenmiş 1,3 MB'lık dosyayı (içinde Phaser var) yayınlama; kendi dosyalarını yayınla, Phaser'ı CDN'den al |
 
 ## Öğrenilen mekanikler
 
@@ -126,7 +129,9 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - **Maske (Phaser 4):** Phaser 3'teki `GeometryMask` Phaser 4'te yalnızca Canvas'ta çalışır. WebGL'de maske bir **filtre**: `katman.enableFilters(); katman.filters.external.addMask(daire)`. Daire sahneye eklenmeden (`new Phaser.GameObjects.Arc(...)`) oluşturulur, mercekle birlikte taşınır.
 - Fare: `pointermove`/`pointerdown` → nokta çalışma alanındaysa mercek görünür ve `mercegiUygula` çağrılır; dışındaysa (ya da `gameout`) mercek gizlenir ve önceki konum sıfırlanır.
 - Phaser'ın kendi belgeleri `node_modules/phaser/skills/` altında (ör. `filters-and-postfx/SKILL.md`); Phaser 4 sorusunda önce oraya bak.
-- Test: Playwright 23/23, Vitest 34/34. Görüntüler: `kontroller/gorev4-incele-mercek.png`, `kontroller/gorev4-incele-bitti.png`. Durum: 🧪 Sueda'nın oynayıp denemesi bekleniyor.
+- **Bulunan kusurlar hep görünür** (Sueda'nın kararı ✅): maskeli katman tüm kusurları gösterir; ayrıca maskesiz `bulunanKatmani` yalnızca bulunanları çizer (`kusurCiz` tek kusuru çizen ortak fonksiyon).
+- Test: Playwright 25/25, Vitest 34/34. Görüntüler: `kontroller/gorev4-incele-mercek.png`, `kontroller/gorev4-incele-bitti.png`. Durum: 🧪 Sueda'nın oynayıp denemesi bekleniyor.
+- Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
 ## Verimlilik önerileri (Sueda için)
 
@@ -179,5 +184,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Görev 2 (mercek kuralları + oyun durumu + kristal küre verisi) yapıldı; Vitest 27/27, 5 bilerek-bozma denemesinin hepsi yakalandı.
 - Görev 3 (ortak `AletEkrani` kalıbı) yapıldı; Vitest 34/34, Playwright 13/13; ekran görüntüsü tasarımla karşılaştırıldı, fiş zemini hatası bulundu ve düzeltildi.
 - Görev 4 (İncele sahnesi) yapıldı; Playwright 23/23, Vitest 34/34. Bir "maske çalışmıyor" yanlış alarmı çıktı (eski ekran görüntüsü), ders yazıldı.
-- Açık soru (Sueda): bulunan kusurlar mercek uzaklaşınca kaybolsun mu (şu an), yoksa bulunduktan sonra hep görünsün mü?
-- Sıradaki adım: Görev 5 (uçtan uca testlerin kalanı + Sueda'nın oynayıp denemesi + MEMORY). Her görevden sonra dur ve raporla.
+- Sueda: bulunan kusurlar "kalsın" → hep görünür yapıldı (önce test).
+- Görev 5: plandaki uçtan uca senaryoların hepsi (hızlı geçiş, sağ panel, geri dönme, küçük pencere, yazı tipi) testlerde; tümü yeşil. Oyun tek tıkla açılan bağlantı olarak yayınlandı; `oyun/README.md`'ye nasıl açılacağı yazıldı.
+- Sıradaki adım: Sueda oyunu bağlantıdan oynayıp yorum versin. Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla, ya da kürenin gerçek piksel resmi.

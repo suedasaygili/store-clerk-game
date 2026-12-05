@@ -41,13 +41,31 @@ test('kusur mercek yokken görünmez, mercek üstüne gelince görünür', async
   expect(sonra).toEqual([0xe8, 0xf4, 0xff]); // çatlak rengi
 });
 
-test('mercek başka kusurdayken uzaktaki kusur görünmez (maske yalnızca mercek içini açar)', async ({ page }) => {
+test('bulunmamış kusur, mercek başka yerdeyken görünmez', async ({ page }) => {
   await inceleyeGit(page);
-  await fareyiGotur(page, ekranda(K[0]));
   await fareyiGotur(page, ekranda(K[2]));
   await page.waitForTimeout(150);
   expect(await piksel(page, ekranda(K[0]))).not.toEqual([0xe8, 0xf4, 0xff]);
   expect(await piksel(page, ekranda(K[3]))).not.toEqual([0xe8, 0xf4, 0xff]);
+});
+
+test('bulunan kusur, mercek uzaklaşınca da görünür kalır (Sueda: "kalsın")', async ({ page }) => {
+  await inceleyeGit(page);
+  await fareyiGotur(page, ekranda(K[0]));
+  await fareyiGotur(page, { x: 1000, y: 300 }); // mercek sağ panelde, gizli
+  await page.waitForTimeout(150);
+  expect(await piksel(page, ekranda(K[0]))).toEqual([0xe8, 0xf4, 0xff]);
+});
+
+test('Tezgâha dönüp gelince bulunan kusur yine görünür', async ({ page }) => {
+  await inceleyeGit(page);
+  await fareyiGotur(page, ekranda(K[0]));
+  await dugmeyeTikla(page, 'geri');
+  await sahneyeGec(page, 'Tezgah');
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Incele');
+  await page.waitForTimeout(150);
+  expect(await piksel(page, ekranda(K[0]))).toEqual([0xe8, 0xf4, 0xff]);
 });
 
 test('mercek dört kusuru bulur, liste dolar, İleri açılıp Sabitle’ye götürür', async ({ page }) => {
