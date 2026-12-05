@@ -2,9 +2,15 @@ import { test, expect } from '@playwright/test';
 import { oyunuAc, oyunNoktasi, durum, dugmeyeTikla, sahneyeGec, gorunenRenk } from './yardimci.js';
 import { KRISTAL_KURE } from '../../src/veri/esyalar.js';
 import { ALAN } from '../../src/ayarlar.js';
+import { kusurKonumu, DERECE_PIKSEL } from '../../src/mekanik/dondurme.js';
 
-const K = KRISTAL_KURE.kusurlar;
-const ekranda = (k) => ({ x: ALAN.x + k.x, y: ALAN.y + k.y });
+const K = KRISTAL_KURE.kusurlar; // 0 büyük çatlak, 1 dal çatlak (arkada), 2 sızıntı, 3 kılcal (ayak)
+const ekranda = (k, aci = 0) => {
+  const { x, y } = kusurKonumu(k, aci, KRISTAL_KURE.kure);
+  return { x: ALAN.x + x, y: ALAN.y + y };
+};
+const DAL_ONDE = 200;
+const K0 = ekranda(KRISTAL_KURE.kusurlar[0]); // dal çatlak (boylam 160) bu açıda tam önde
 
 async function inceleyeGit(page) {
   await oyunuAc(page);
@@ -15,6 +21,22 @@ async function inceleyeGit(page) {
 async function fareyiGotur(page, nokta, steps = 8) {
   const p = await oyunNoktasi(page, nokta);
   await page.mouse.move(p.x, p.y, { steps });
+}
+
+/** Küreyi sağa doğru 'derece' kadar sürükleyerek çevirir (sol kenardan başlar). */
+async function kureyiCevir(page, derece) {
+  const bas = await oyunNoktasi(page, { x: ALAN.x + 120, y: ALAN.y + 300 });
+  const son = await oyunNoktasi(page, { x: ALAN.x + 120 + derece / DERECE_PIKSEL, y: ALAN.y + 300 });
+  await page.mouse.move(bas.x, bas.y, { steps: 4 });
+  await page.mouse.down();
+  await page.mouse.move(son.x, son.y, { steps: 12 });
+  await page.mouse.up();
+}
+
+async function hepsiniBul(page) {
+  for (const k of [K[0], K[2], K[3]]) await fareyiGotur(page, ekranda(k));
+  await kureyiCevir(page, DAL_ONDE);
+  await fareyiGotur(page, ekranda(K[1], DAL_ONDE));
 }
 
 const sahne = (page, alan) => page.evaluate((a) => window.__oyun.scene.getScene('Incele')[a], alan);
@@ -70,12 +92,12 @@ test('Tezgâha dönüp gelince bulunan kusur yine görünür', async ({ page }) 
 
 test('mercek dört kusuru bulur, liste dolar, İleri açılıp Sabitle’ye götürür', async ({ page }) => {
   await inceleyeGit(page);
-  for (const k of K) await fareyiGotur(page, ekranda(k));
+  await hepsiniBul(page);
   // Sıra, farenin yolda hangi kusura önce değdiğine bağlı; yalnızca hangilerinin bulunduğuna bakıyoruz.
   expect([...(await durum(page)).bulunanlar].sort()).toEqual(K.map((k) => k.id).sort());
   expect(await sahne(page, 'bulguYazilari')).toEqual([
     'BULGULAR (', '4/4', ')',
-    '✓ Büyük çatlak (üstte)', '✓ Dal çatlak (sağa)', '✓ Büyü sızıntısı (mor)', '✓ Kılcal çatlak (ayakta)',
+    '✓ Büyük çatlak (üstte)', '✓ Dal çatlak (arkada)', '✓ Büyü sızıntısı (mor)', '✓ Kılcal çatlak (ayakta)',
   ]);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   await page.waitForTimeout(100);
@@ -86,8 +108,8 @@ test('mercek dört kusuru bulur, liste dolar, İleri açılıp Sabitle’ye göt
 
 test('fare hızlı geçince aradaki kusur kaçmaz', async ({ page }) => {
   await inceleyeGit(page);
-  await fareyiGotur(page, { x: ALAN.x + K[0].x - 150, y: ALAN.y + K[0].y });
-  await fareyiGotur(page, { x: ALAN.x + K[0].x + 150, y: ALAN.y + K[0].y }, 1);
+  await fareyiGotur(page, { x: K0.x - 150, y: K0.y });
+  await fareyiGotur(page, { x: K0.x + 150, y: K0.y }, 1);
   expect((await durum(page)).bulunanlar).toContain('buyuk-catlak');
 });
 
@@ -101,28 +123,28 @@ test('fare sağ paneldeyken mercek gizlenir ve kusur bulunmaz', async ({ page })
 test('alandan çıkıp başka yerden girince aradaki yol sayılmaz', async ({ page }) => {
   await inceleyeGit(page);
   // Kusurun solundan sağ panele çık, sonra kusurun sağından gir: arada kusur var ama mercek dışarıdaydı.
-  await fareyiGotur(page, { x: 20, y: ALAN.y + K[0].y });
-  await fareyiGotur(page, { x: 1000, y: ALAN.y + K[0].y }, 1);
-  await fareyiGotur(page, { x: 790, y: ALAN.y + K[0].y }, 1);
+  await fareyiGotur(page, { x: 20, y: K0.y });
+  await fareyiGotur(page, { x: 1000, y: K0.y }, 1);
+  await fareyiGotur(page, { x: 790, y: K0.y }, 1);
   expect((await durum(page)).bulunanlar).not.toContain('buyuk-catlak');
 });
 
 test('Tezgâha dönüp gelince bulunanlar korunur', async ({ page }) => {
   await inceleyeGit(page);
   await fareyiGotur(page, ekranda(K[0]));
-  await fareyiGotur(page, ekranda(K[1]));
+  await fareyiGotur(page, ekranda(K[2]));
   await dugmeyeTikla(page, 'geri');
   await sahneyeGec(page, 'Tezgah');
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Incele');
-  expect([...(await durum(page)).bulunanlar].sort()).toEqual(['buyuk-catlak', 'dal-catlak']);
-  expect((await sahne(page, 'bulguYazilari')).slice(1, 5)).toEqual(['2/4', ')', '✓ Büyük çatlak (üstte)', '✓ Dal çatlak (sağa)']);
+  expect([...(await durum(page)).bulunanlar].sort()).toEqual(['buyu-sizintisi', 'buyuk-catlak']);
+  expect((await sahne(page, 'bulguYazilari')).slice(1, 6)).toEqual(['2/4', ')', '✓ Büyük çatlak (üstte)', '? Bulunmadı', '✓ Büyü sızıntısı (mor)']);
 });
 
 test('küçük pencerede (1024×600) de dört kusur bulunur', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 600 });
   await inceleyeGit(page);
-  for (const k of K) await fareyiGotur(page, ekranda(k));
+  await hepsiniBul(page);
   expect((await durum(page)).bulunanlar).toHaveLength(4);
 });
 
@@ -132,4 +154,53 @@ test('ekran görüntüsü: mercek bir kusurun üstünde', async ({ page }) => {
   await fareyiGotur(page, ekranda(K[2]));
   await page.waitForTimeout(150);
   await page.screenshot({ path: 'testler/e2e/ciktilar/incele-mercek.png' });
+});
+
+test('arkadaki kusur küre çevrilmeden bulunmaz, İleri kapalı kalır', async ({ page }) => {
+  await inceleyeGit(page);
+  for (const k of [K[0], K[2], K[3]]) await fareyiGotur(page, ekranda(k));
+  await fareyiGotur(page, ekranda(K[1])); // arkadaki kusurun "önden" düştüğü yer
+  expect((await durum(page)).bulunanlar).not.toContain('dal-catlak');
+  expect(await sahne(page, 'ileriAcik')).toBe(false);
+});
+
+test('küreyi sürükleyince döner', async ({ page }) => {
+  await inceleyeGit(page);
+  expect(await sahne(page, 'aci')).toBe(0);
+  await kureyiCevir(page, 90);
+  expect(await sahne(page, 'aci')).toBeCloseTo(90, 0);
+});
+
+test('fare basılı değilken gezdirmek küreyi döndürmez', async ({ page }) => {
+  await inceleyeGit(page);
+  await fareyiGotur(page, { x: ALAN.x + 100, y: ALAN.y + 300 });
+  await fareyiGotur(page, { x: ALAN.x + 500, y: ALAN.y + 300 });
+  expect(await sahne(page, 'aci')).toBe(0);
+});
+
+test('çevirince arkadaki kusur öne gelir ve mercekle görünür', async ({ page }) => {
+  await inceleyeGit(page);
+  await kureyiCevir(page, DAL_ONDE);
+  await fareyiGotur(page, ekranda(K[1], DAL_ONDE));
+  await page.waitForTimeout(150);
+  expect((await durum(page)).bulunanlar).toContain('dal-catlak');
+  expect(await piksel(page, ekranda(K[1], DAL_ONDE))).toEqual([0xe8, 0xf4, 0xff]);
+});
+
+test('bulunan kusur küre çevrilip arkaya geçince görünmez', async ({ page }) => {
+  await inceleyeGit(page);
+  await fareyiGotur(page, ekranda(K[0]));
+  await kureyiCevir(page, 180);
+  await fareyiGotur(page, { x: 1000, y: 300 });
+  await page.waitForTimeout(150);
+  expect(await piksel(page, ekranda(K[0]))).not.toEqual([0xe8, 0xf4, 0xff]);
+});
+
+test('ekran görüntüsü: küre çevrilmiş, arkadaki çatlak mercek altında', async ({ page }) => {
+  await inceleyeGit(page);
+  await fareyiGotur(page, ekranda(K[0]));
+  await kureyiCevir(page, DAL_ONDE);
+  await fareyiGotur(page, ekranda(K[1], DAL_ONDE));
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: 'testler/e2e/ciktilar/incele-cevrilmis.png' });
 });

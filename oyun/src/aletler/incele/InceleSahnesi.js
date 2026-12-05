@@ -3,7 +3,8 @@ import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { alanIcindeMi, mercegiUygula, bittiMi } from './inceleKurallari.js';
-import { kureyiCiz, kusurlariCiz, kusurCiz } from './kureCiz.js';
+import { kureyiCiz, parlamayiCiz, kusurCiz, yildizTozunuCiz, YILDIZ_TOZU } from './kureCiz.js';
+import { gorunenKusurlar, surukle } from '../../mekanik/dondurme.js';
 
 const MERCEK_YARICAP = 60;
 
@@ -21,28 +22,63 @@ export class InceleSahnesi extends AletEkrani {
 
   calismaAlaniniKur(alan) {
     this.onceki = null;
-    kureyiCiz(this, alan);
+    this.aci = 0; // kürenin dönme açısı (derece); ekrandan çıkınca sıfırlanır
+    this.surukleniyor = false;
+    this.kure = this.durum.esya.kure;
 
-    // Kusurlar yalnızca mercek dairesinin içinde görünsün: daire şeklinde maske.
-    this.kusurKatmani = kusurlariCiz(this, alan, this.kusurlar);
+    kureyiCiz(this, alan, this.kure);
+    this.yildizKatmani = this.add.graphics();
+
+    // Kusurlar yalnızca mercek dairesinin içinde görünsün: daire şeklinde maske (Phaser 4: filtre).
+    this.kusurKatmani = this.add.graphics();
     this.maskeDairesi = new Phaser.GameObjects.Arc(this, 0, 0, MERCEK_YARICAP, 0, 360, false, 0xffffff);
     this.kusurKatmani.enableFilters();
     this.kusurKatmani.filters.external.addMask(this.maskeDairesi);
+    this.kusurKatmani.setVisible(false);
 
     // Bulunan kusurlar maskesiz ayrı katmanda: mercek uzaklaşınca da görünür kalır (Sueda'nın kararı).
     this.bulunanKatmani = this.add.graphics();
-    this.bulunanlariCiz();
+    parlamayiCiz(this, alan, this.kure);
+    this.kureyiYenidenCiz();
 
     this.mercek = this.mercegiCiz().setVisible(false);
-    this.kusurKatmani.setVisible(false);
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Büyüteci fareyle gezdir', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Büyüteci gezdir · Küreyi sürükleyerek çevir', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1);
 
-    this.input.on('pointermove', (p) => this.mercegiOynat(p));
-    this.input.on('pointerdown', (p) => this.mercegiOynat(p));
+    this.input.on('pointerdown', (p) => {
+      if (alanIcindeMi({ x: p.x, y: p.y }, ALAN)) {
+        this.surukleniyor = true;
+        this.sonX = p.x;
+      }
+      this.mercegiOynat(p);
+    });
+    this.input.on('pointermove', (p) => {
+      if (this.surukleniyor && p.isDown) this.kureyiDondur(p.x);
+      this.mercegiOynat(p);
+    });
+    this.input.on('pointerup', () => { this.surukleniyor = false; });
+    this.input.on('pointerupoutside', () => { this.surukleniyor = false; });
     this.input.on('gameout', () => this.mercegiGizle());
+  }
+
+  /** Şu açıda önde olan kusurlar, çalışma alanı koordinatlarıyla. */
+  gorunenler() { return gorunenKusurlar(this.kusurlar, this.aci, this.kure); }
+
+  kureyiDondur(x) {
+    this.aci = surukle(this.aci, x - this.sonX);
+    this.sonX = x;
+    this.kureyiYenidenCiz();
+  }
+
+  /** Küreyle dönen her şeyi bu açıya göre yeniden çizer: yıldız tozu, gizli kusurlar, bulunanlar. */
+  kureyiYenidenCiz() {
+    yildizTozunuCiz(this.yildizKatmani, ALAN, gorunenKusurlar(YILDIZ_TOZU, this.aci, this.kure));
+    const gorunen = this.gorunenler();
+    this.kusurKatmani.clear();
+    for (const k of gorunen) kusurCiz(this.kusurKatmani, ALAN, k);
+    this.bulunanlariCiz(gorunen);
   }
 
   /** Pirinç çerçeveli mercek + ahşap sap. Merkezi (0,0); fareyle birlikte taşınır. */
@@ -72,19 +108,19 @@ export class InceleSahnesi extends AletEkrani {
     this.kusurKatmani.setVisible(true);
 
     const yerel = { x: nokta.x - ALAN.x, y: nokta.y - ALAN.y };
-    const sonuc = mercegiUygula(this.durum.bulunanlar, this.kusurlar, this.onceki, yerel);
+    const sonuc = mercegiUygula(this.durum.bulunanlar, this.gorunenler(), this.onceki, yerel);
     this.onceki = yerel;
     if (sonuc.yeniler.length > 0) {
       this.registry.set('durum', { ...this.durum, bulunanlar: sonuc.bulunanlar });
-      this.bulunanlariCiz();
+      this.bulunanlariCiz(this.gorunenler());
       this.listeyiGuncelle();
       this.ileriyiGuncelle();
     }
   }
 
-  bulunanlariCiz() {
+  bulunanlariCiz(gorunen) {
     this.bulunanKatmani.clear();
-    for (const k of this.kusurlar) {
+    for (const k of gorunen) {
       if (this.durum.bulunanlar.includes(k.id)) kusurCiz(this.bulunanKatmani, ALAN, k);
     }
   }

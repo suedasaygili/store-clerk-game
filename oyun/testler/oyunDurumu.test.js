@@ -1,6 +1,7 @@
 import { test, expect } from 'vitest';
 import { yeniOyunDurumu, adimaGec } from '../src/durum/oyunDurumu.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
+import { kusurKonumu } from '../src/mekanik/dondurme.js';
 
 test('yeni oyun İncele adımında, bulgu olmadan başlar', () => {
   const d = yeniOyunDurumu(KRISTAL_KURE);
@@ -25,11 +26,32 @@ test('kristal kürenin tasarımdaki 4 kusuru var, sırası ve kimlikleri doğru'
   expect(KRISTAL_KURE.kusurlar.map((k) => k.id)).toEqual(['buyuk-catlak', 'dal-catlak', 'buyu-sizintisi', 'kilcal-catlak']);
 });
 
-test('kusurların hepsi çalışma alanının içinde (800×560)', () => {
-  for (const k of KRISTAL_KURE.kusurlar) {
+test('küre çalışma alanının (800×560) içinde', () => {
+  const { x, y, r } = KRISTAL_KURE.kure;
+  expect(x - r).toBeGreaterThanOrEqual(0);
+  expect(y - r).toBeGreaterThanOrEqual(0);
+  expect(x + r).toBeLessThanOrEqual(800);
+  expect(y + r).toBeLessThanOrEqual(560);
+});
+
+test('sabit kusurlar çalışma alanının içinde', () => {
+  for (const k of KRISTAL_KURE.kusurlar.filter((k) => k.boylam === undefined)) {
     expect(k.x - k.r).toBeGreaterThanOrEqual(0);
     expect(k.y - k.r).toBeGreaterThanOrEqual(0);
     expect(k.x + k.r).toBeLessThanOrEqual(800);
     expect(k.y + k.r).toBeLessThanOrEqual(560);
+  }
+});
+
+test('en az bir kusur kürenin arkasında: çevirmeden görünmez', () => {
+  const arkadakiler = KRISTAL_KURE.kusurlar.filter((k) => !kusurKonumu(k, 0, KRISTAL_KURE.kure).gorunur);
+  expect(arkadakiler.map((k) => k.id)).toEqual(['dal-catlak']);
+});
+
+test('her kusur bir açıda görünür olur (bulunamayan kusur yok)', () => {
+  for (const k of KRISTAL_KURE.kusurlar) {
+    const birAcidaGorunur = Array.from({ length: 36 }, (_, i) => i * 10)
+      .some((aci) => kusurKonumu(k, aci, KRISTAL_KURE.kure).gorunur);
+    expect(birAcidaGorunur, k.id).toBe(true);
   }
 });
