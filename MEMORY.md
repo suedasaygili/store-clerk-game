@@ -77,6 +77,7 @@ Dil: Türkçe.
 
 | 2026-12-05 | Sabitle ekranı (oynanabilir): küreyi çevirip kusurları çenelerden uzaklaştır, keçe pedleri tak, kolu aşağı çekip yeşil alanda bırak; gevşek → küre 40° kayar, fazla → büyük çatlak kalıcı uzar (İncele'de de); kol kilitliyse ileti nedenini söyler; çekmeden bırakmak hiçbir şey yapmaz | ✅ İYİ / KULLANILACAK | Sueda: "gayet iyi devam et" |
 | 2026-12-05 | Parlat ekranı (toz + bez, alet istenen yere bırakılır, tepe/dip de çalışır) | ✅ İYİ | Sueda: "gayet iyi"; çizik biraz zorlaştırıldı |
+| 2026-12-05 | Parlat: kürede toz kalırsa Teslim kilitli, bezle silinir (Sueda'nın C kararı) | 🧪 Sueda'nın denemesi bekleniyor | A (sonuç yok) ve B (kalite düşer) seçilmedi |
 | 2026-12-05 | Parlat: bütün küre parlatılır; bez eldeyken sürükle = ov, bez masadayken sürükle = çevir (B: yalnızca ön yüz seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti |
 ## Test sonuçları
 
@@ -148,6 +149,7 @@ Dil: Türkçe.
 | 2026-12-05 | Sueda'nın Parlat denemesi 2: "kenarlara toz ile tıklanmıyor veya silinemiyor (kürenin tepesi ve dibi)" | İlk yazdığım test (tepe/dip ortası) baştan yeşildi, hatayı kanıtlamadı. Neden: kural bölgenin **merkezine** bakıyordu; tepedeki/dipteki bölgelerin merkezi kenarda kalınca "önde" sayılmıyordu, oysa pikselleri ekranda görünüyordu. Görünen ama merkezi kenarda olan noktalarla (boylam ±50, enlem ±70) yeni test → kırmızı. Düzeltme: `degenBolgeler` yolun çevresindeki **gerçek yüzey noktalarını** örnekler (`ekrandanKureye`). Tarayıcıda ikinci neden çıktı: kenarın hemen dışına basmak bezi keçeye bırakıyordu → 30 px kenar payı (önce kırmızı test). 2 bilerek bozma (eski merkez kuralı, kenar payı yok) yakalandı | ✅ Vitest 176/176, Playwright 117/117 | Görünen her şeye etkileşim de çalışmalı: kuralı "bölge merkezi"ne değil oyuncunun gördüğü noktaya bağla. Yeşil başlayan test hatayı kanıtlamaz, hatayı kırmızıyla yeniden üretene kadar ara |
 | 2026-12-05 | Deneme bağlantısı (sürüm "Parlat düzeltmeleri: alet istenen yere, tepe/dip") | Yerelde `/` ve `/?ekran=parlat` konsol hatasız; değişen 3 dosya yayınlandı, özetler aynı | ✅ | — |
 | 2026-12-05 | Sueda: Parlat "gayet iyi, bi tık kolay çiziliyor" → sürtünme artışı 0,003 → 0,0025/px, soğuma 0,5 → 0,6/sn | Önce Vitest'te 4 sayı yeni değerlere çekildi, kırmızı; sonra sabitler | ✅ Vitest 176/176, Parlat Playwright 28/28; deneme bağlantısı güncellendi | Zorluk ayarı sabitlerde: `PARLAT` (parlatKurallari.js) |
+| 2026-12-05 | Sueda'nın C kararı: kalan toz silinmeden Teslim yok | Önce Vitest (`tozKaldiMi`, bitmeme, son kontrol 4. satır) kırmızı → kural; sonra Playwright: mühürden sonra Teslim kapalı, "… Kalan tozu sil", ileti "Kalan tozu sil: bezle hafifçe ov", silince açılır. İlk denemede test yanlış kurulmuştu: 3 gidiş-dönüş mühürle birlikte tüm tozu da siliyordu (toz ve mühür aynı hızda) → testte uzakta ikinci bir yere toz serpildi. Bir de kavanoz serpince elde kalıyor; ikinci kez kavanoza tıklamak onu bırakıyordu. Bilerek bozma (`!tozKaldiMi` silindi) iki katmanda da yakalandı | ✅ Vitest 179/179, Playwright 117/117; deneme bağlantısı güncellendi, özetler aynı | Bir "kilit" testinde kilidi gerçekten tetikleyen durumu kur; yeşil çıkan ara adımı önce yazdırıp kontrol et |
 
 ## Öğrenilen mekanikler
 
@@ -264,6 +266,7 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Fare alandan çıkınca ovma ve çevirme biter; basılı geri gelmek yeniden başlatmaz.
 - Her kare: `surtunmeSogut` (gerçek süre `rawDelta`), > 1 → `hasarEkle({tur:'cizik', boylam, enlem})` (bölge merkezi), ileti "Fazla ovdun: yüzey çizildi"; ≥ 0,6 → sarı kıvılcım (`#ffe066`). Çizik `kureCiz` içinde `renk:'cizik'` ile kısa eğik açık çizgi (`#f6f0ff`), Onar'daki izler gibi kalıcı.
 - Kural değişiklikleri: toz yalnızca kazanılan berraklık kadar harcanır; bez yarıçapı 60 px.
+- Sueda'nın C kararı: ovma tozu tam hızla siler (temiz camı ovmak da sürtünme yapar → fazla ovma çizer). `tozKaldiMi(parlat)`; `parlatBittiMi` = mühür ≥ 1 ve ortalama ≥ 0,9 ve toz yok. Son kontrolde 4. satır "… Kalan tozu sil" / "✓ Kürede toz yok"; ileti "Kalan tozu sil: bezle hafifçe ov" (ceza yok, yönlendirme).
 - Sueda'nın denemesinden sonra: alet keçede **tıklanan yere** bırakılır (`aletiKoy`, alan içinde kalır) ✅; serpme ve ovma bölge merkezine değil yolun çevresindeki gerçek yüzey noktalarına bakar (`degenBolgeler`, 8 px örnek) → kürenin tepesi/dibi de çalışır; kürenin 30 px yakınına basmak aleti kullanır (kenarı ovarken bez düşmez). ❌ YANLIŞ: bölgeye "merkezi önde mi" diye bakmak (kenardaki görünen pikseller tepki vermiyordu). ❌ KÖTÜ: aleti hep eski yerine geri koymak (Sueda istediği yere bırakmak istedi).
 - Durum: 🧪 Sueda'nın denemesi bekleniyor. Not: otomatik hızlı ovmada 4 gidiş-dönüşte çizik çıktı; Sueda'ya "fazla kolay mı?" diye sorulacak.
 
@@ -380,5 +383,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Görev 5: deneme bağlantısı yeniden yayınlandı (sürüm "Parlat ekranı + deneme kısayolları", 26/26 özet aynı).
 - Sueda Parlat'ı denedi: (1) alet istediği yere bırakılsın, (2) tepe ve dip çalışmıyor → ikisi de önce kırmızı testle düzeltildi; deneme bağlantısı güncellendi.
 - Sueda: "gayet iyi, bi tık kolay çiziliyor" → sürtünme biraz yavaşlatıldı (önce test). Sueda sordu: "tozlu bırakınca ne oluyor?" → şu an hiçbir şey; kartla soruldu: A sonuç yok / B Teslim'de kaliteyi düşürsün, bezle silinebilir (öneri) / C silmeden teslim edilemesin.
-- Sıradaki adım: Sueda'nın toz kararını uygula (önce test). Sonra ayaktaki kılcal çatlak.
+- Sueda C'yi seçti (silmeden teslim yok) → uygulandı, önce test; Vitest 179/179, Playwright 117/117; deneme bağlantısı güncellendi.
+- Sıradaki adım: Sueda'nın C denemesi; sonra ayaktaki kılcal çatlak (yeni adım, aynı sırayla).
 

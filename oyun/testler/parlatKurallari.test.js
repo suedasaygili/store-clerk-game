@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import {
   PARLAT, BOLGELER, bolgeBul, yeniParlat, ondeBolgeler, tozSerp, ov,
-  surtunmeSogut, uyarilar, cizilenler, ortalamaBerraklik, parlatBittiMi, sonKontrolSatirlari,
+  surtunmeSogut, uyarilar, cizilenler, ortalamaBerraklik, parlatBittiMi, sonKontrolSatirlari, tozKaldiMi,
 } from '../src/aletler/parlat/parlatKurallari.js';
 import { kusurKonumu } from '../src/mekanik/dondurme.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
@@ -120,21 +120,35 @@ describe('ov', () => {
     expect(s.tozsuzDokundu).toBe(false);
   });
 
-  test('berraklık 1\'i geçmez; toz yalnızca kazanılan berraklık kadar harcanır', () => {
+  test('berraklık 1\'i geçmez; bez tozu her ovmada siler (Sueda: tozlu teslim edilmez, silinmeli)', () => {
     const y = yer('b-15e15', 0);
     const s = ovFn(tozlu(['b-15e15']), { x: y.x - 250, y: y.y }, { x: y.x + 250, y: y.y });
     expect(s.parlat.berraklik['b-15e15']).toBe(1);
-    expect(s.parlat.toz['b-15e15']).toBeCloseTo(0.2, 6); // 0,2 → 1 için 0,8 toz
+    expect(s.parlat.toz['b-15e15']).toBe(0); // 500 px × 0,004 ≥ 1
     expect(s.surtunme['b-15e15']).toBeCloseTo(1.25, 6);
   });
 
-  test('temiz (berraklık 1) ve tozlu yeri ovmak toz harcamaz ama sürtünmeyi artırır: fazla ovma çizer', () => {
+  test('temiz (berraklık 1) yerdeki tozu silmek sürtünme biriktirir: hafif sil, fazla ovarsan çizilir', () => {
     const y = yer('b-15e15', 0);
     const p = tozlu(['b-15e15']);
     const temiz = { ...p, berraklik: { ...p.berraklik, 'b-15e15': 1 } };
     const s = ovFn(temiz, { x: y.x - 50, y: y.y }, { x: y.x + 50, y: y.y });
-    expect(s.parlat.toz['b-15e15']).toBe(1);
+    expect(s.parlat.toz['b-15e15']).toBeCloseTo(0.6, 6);
     expect(s.surtunme['b-15e15']).toBeCloseTo(0.25, 6);
+  });
+
+  test('tozu silinmiş temiz camı ovmaya devam etmek de sürtünme biriktirir', () => {
+    const y = yer('b-15e15', 0);
+    const p = { ...yeniParlat(), berraklik: { ...yeniParlat().berraklik, 'b-15e15': 1 } };
+    const s = ovFn(p, { x: y.x - 50, y: y.y }, { x: y.x + 50, y: y.y });
+    expect(s.surtunme['b-15e15']).toBeCloseTo(0.25, 6);
+  });
+
+  test('tozsuz ve bulanık yeri ovmak sürtünme biriktirmez (hazırlık eksik: ceza yok, yönlendirme)', () => {
+    const y = yer('b-15e15', 0);
+    const s = ovFn(yeniParlat(), { x: y.x - 50, y: y.y }, { x: y.x + 50, y: y.y });
+    expect(s.surtunme['b-15e15'] ?? 0).toBe(0);
+    expect(s.tozsuzDokundu).toBe(true);
   });
 
   test('sızıntı tozluyken üstünden ovulunca mühürlenir', () => {
@@ -222,13 +236,20 @@ describe('bitiş', () => {
   test('berraklık eksikse bitmez', () => {
     expect(parlatBittiMi(durum(0.89, 1))).toBe(false);
   });
+  test('kürede toz kaldıysa bitmez (Sueda: silmeden teslim edilemesin)', () => {
+    const d = durum(0.95, 1);
+    expect(parlatBittiMi({ ...d, toz: { ...d.toz, 'b-15e15': 0.1 } })).toBe(false);
+    expect(tozKaldiMi({ ...d, toz: { ...d.toz, 'b-15e15': 0.1 } })).toBe(true);
+    expect(tozKaldiMi(d)).toBe(false);
+  });
 
   test('son kontrol satırları', () => {
     expect(sonKontrolSatirlari(durum(0.2, 0.5))).toEqual([
-      '✓ Çatlaklar kapandı (Onar)', '… Büyü sızıntısı mühürleniyor', '○ Berraklık %90 olunca biter',
+      '✓ Çatlaklar kapandı (Onar)', '… Büyü sızıntısı mühürleniyor', '○ Berraklık %90 olunca biter', '✓ Kürede toz yok',
     ]);
-    expect(sonKontrolSatirlari(durum(0.95, 1))).toEqual([
-      '✓ Çatlaklar kapandı (Onar)', '✓ Büyü sızıntısı mühürlendi', '✓ Berraklık %90',
+    const d = durum(0.95, 1);
+    expect(sonKontrolSatirlari({ ...d, toz: { ...d.toz, 'b-15e15': 0.5 } })).toEqual([
+      '✓ Çatlaklar kapandı (Onar)', '✓ Büyü sızıntısı mühürlendi', '✓ Berraklık %90', '… Kalan tozu sil',
     ]);
   });
 });

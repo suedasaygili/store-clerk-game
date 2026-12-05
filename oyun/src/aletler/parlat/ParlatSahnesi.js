@@ -13,7 +13,7 @@ import { kapandiMi } from '../onar/onarKurallari.js';
 import { parlatCiz, PARLAT_RENK } from './parlatCiz.js';
 import {
   PARLAT, BOLGELER, ortalamaBerraklik, parlatBittiMi, sonKontrolSatirlari,
-  tozSerp, ov, surtunmeSogut, uyarilar, cizilenler,
+  tozSerp, ov, surtunmeSogut, uyarilar, cizilenler, tozKaldiMi,
 } from './parlatKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -217,9 +217,9 @@ export class ParlatSahnesi extends AletEkrani {
     const baslik = (y, yazi) => this.add.text(bolge.x, y, yazi, { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
     let y = bolge.y;
     this.sonKontrolBasligi = baslik(y, 'SON KONTROL');
-    this.kontrolSatirlari = [0, 1, 2].map((i) => this.karisikSatir(bolge.x, y + 28 + i * 28, 18, 14));
+    this.kontrolSatirlari = [0, 1, 2, 3].map((i) => this.karisikSatir(bolge.x, y + 28 + i * 28, 18, 14));
 
-    y += 28 + 3 * 28 + 14;
+    y += 28 + 4 * 28 + 14;
     baslik(y, 'BERRAKLIK');
     this.yuzdeYazisi = this.add.text(bolge.x + bolge.w, y + 1, '', { fontFamily: SAYI, fontSize: '14px', color: PARLAT_RENK.toz })
       .setLetterSpacing(1).setOrigin(1, 0);
@@ -256,6 +256,7 @@ export class ParlatSahnesi extends AletEkrani {
     this.yuzdeYazisi.setText(yuzde(ort));
     this.dolgu.width = this.cubuk.w * ort;
     const varsayilan = this.bittiMi() ? 'Küre pırıl pırıl: Teslim et'
+      : ort >= PARLAT.hedef && p.muhur >= 1 && tozKaldiMi(p) ? 'Kalan tozu sil: bezle hafifçe ov'
       : ort >= PARLAT.hedef ? 'Mor sızıntı hâlâ açık: tozla ov'
       : this.eldeki === 'kavanoz' ? 'Küreye tıkla: toz serp'
       : this.eldeki === 'bez' ? 'Basılı tut: tozlu yeri ov · Keçeye tıkla: bezi bırak'

@@ -103,15 +103,19 @@ export function ov({ parlat, surtunme, kusurlar, aci, kure, onceki, simdiki }) {
   let degdi = false;
   let tozluDegdi = false;
   for (const id of degenBolgeler(onceki, simdiki, PARLAT.bezYaricap, aci, kure)) {
-    const b = { id };
     degdi = true;
-    if (!(toz[b.id] > 0)) continue;
+    const tozVar = toz[id] > 0;
+    const temiz = berraklik[id] >= 1;
+    if (!tozVar && !temiz) continue; // bulanık ve tozsuz: hiçbir şey olmaz, ileti yönlendirir (ceza yok)
     tozluDegdi = true;
-    // Toz yalnızca kazanılan berraklık kadar harcanır: temiz yeri ovmak tozu bitirmez, sürtünmeyi artırır (fazla ovma çizer).
-    const kazanc = Math.min(u * PARLAT.ovma, 1 - berraklik[b.id], toz[b.id]);
-    berraklik[b.id] = sinirla(berraklik[b.id] + kazanc);
-    toz[b.id] = sinirla(toz[b.id] - kazanc);
-    yeniSurtunme[b.id] = (yeniSurtunme[b.id] ?? 0) + u * PARLAT.surtunmeArtis;
+    if (tozVar) {
+      // Toz berraklığa dönüşür; temiz camda kalan toz da bezle silinir (Sueda: tozlu teslim edilmez).
+      const kazanc = Math.min(u * PARLAT.ovma, 1 - berraklik[id], toz[id]);
+      berraklik[id] = sinirla(berraklik[id] + kazanc);
+      toz[id] = sinirla(toz[id] - u * PARLAT.ovma);
+    }
+    // Tozlu ya da temiz camı ovmak sürtünme biriktirir: fazla ovarsan çizilir.
+    yeniSurtunme[id] = (yeniSurtunme[id] ?? 0) + u * PARLAT.surtunmeArtis;
   }
 
   return { parlat: { ...parlat, berraklik, toz, muhur }, surtunme: yeniSurtunme, tozsuzDokundu: degdi && !tozluDegdi };
@@ -129,8 +133,11 @@ export function ortalamaBerraklik(parlat) {
   return degerler.reduce((t, v) => t + v, 0) / degerler.length;
 }
 
+/** Kürede silinmemiş toz var mı? (Sueda: silmeden teslim edilemesin) */
+export const tozKaldiMi = (parlat) => Object.values(parlat.toz).some((v) => v > 1e-9);
+
 export function parlatBittiMi(parlat) {
-  return parlat.muhur >= 1 && ortalamaBerraklik(parlat) >= PARLAT.hedef - 1e-9;
+  return parlat.muhur >= 1 && ortalamaBerraklik(parlat) >= PARLAT.hedef - 1e-9 && !tozKaldiMi(parlat);
 }
 
 export function sonKontrolSatirlari(parlat) {
@@ -138,5 +145,6 @@ export function sonKontrolSatirlari(parlat) {
     '✓ Çatlaklar kapandı (Onar)',
     parlat.muhur >= 1 ? '✓ Büyü sızıntısı mühürlendi' : '… Büyü sızıntısı mühürleniyor',
     ortalamaBerraklik(parlat) >= PARLAT.hedef - 1e-9 ? '✓ Berraklık %90' : '○ Berraklık %90 olunca biter',
+    tozKaldiMi(parlat) ? '… Kalan tozu sil' : '✓ Kürede toz yok',
   ];
 }
