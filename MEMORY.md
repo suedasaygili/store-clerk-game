@@ -43,6 +43,8 @@ Dil: Türkçe.
 | 2026-12-05 | Mağaza görünümü A: tezgâh arkasından (sabit sahne, pencere ortada) | ✅ İYİ / KULLANILACAK | Sueda seçti; adım adım öğrenmeye en uygun |
 | 2026-12-05 | Mağaza görünümü B (kesit kule) ve C (izometrik oda) | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil; B ileride dükkânı katlarla büyütmek için fikir olabilir |
 | 2026-12-05 | Çizim tarzı: piksel sanat | ✅ İYİ / KULLANILACAK | Sueda seçti |
+| 2026-12-05 | Tezgâhı 4 tamir köşesine bölmek (cam, rün, kâğıt/kumaş, mekanik), sırayla açmak | ✅ İYİ / KULLANILACAK | Sueda onayladı |
+| 2026-12-05 | Adım 1: cam ve kristal köşesi piksel taslağı | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
 
@@ -82,5 +84,7 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Teknik not: SVG taslağı PNG'ye çevirmek için `pip install cairosvg` gerekti (ImageMagick'te rsvg yok). Piksel sürüm: 209x118'e küçült + 32 renk + en yakın komşu ile 4x büyüt. Artifact yüklemesi /tmp'den kabul edilmiyor, dosyayı /home/user altına kopyala.
 - Sueda **piksel sanat** tarzını seçti.
 - Sueda 50 eşyalık bir liste verdi: `docs/esya-listesi.md` (asa, büyü kitabı, kristal küre, fener, müzik kutusu, ejderha yumurtası, şişelenmiş anı...). Listenin sonunda "yanlış tamirin sonucu" fikirleri var (ör. ayna birini içine hapseder).
-- Claude önerisi (🧪): eşyaları "arıza türüne" göre 4 tamir köşesine ayırmak: cam/kristal, büyü/rün, kâğıt/kumaş, mekanik. İlk oyunda tek köşe ve 3-5 eşya.
-- Sıradaki adım: Sueda'nın gruplamaya onayı ve ilk köşe seçimi; sonra müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+- Sueda onayladı (✅): eşyaları "arıza türüne" göre 4 tamir köşesine ayırmak: cam/kristal, büyü/rün, kâğıt/kumaş, mekanik. İlk oyunda tek köşe ve 3-5 eşya.
+- Sueda: "sırayla git" → köşeler 1-2-3-4 sırasıyla açılacak.
+- Adım 1 taslağı: tezgâhta **cam ve kristal köşesi** (büyülü alev, kıskaç, büyüteç, kristal tozu, cam parçaları kutusu, maşa) + sol rafta bekleyen 3 eşya (fener, iksir şişesi, kristal küre); diğer 3 köşe kilitli. 🧪 Sueda'nın yorumu bekleniyor.
+- Sıradaki adım: cam köşesine geri bildirim; sonra (gerekirse) müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
