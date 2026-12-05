@@ -1,6 +1,6 @@
 # Tasarım: Parlat (kristal tozu + bez) ekranı
 
-Tarih: 2026-12-05 · Aşama: KURAL 8 → 1. tasarım · Durum: 🧪 Sueda'nın kararı bekleniyor (bkz. "Açık soru")
+Tarih: 2026-12-05 · Aşama: KURAL 8 → 1. tasarım · Durum: 🧪 karar verildi (A), belge onayı bekleniyor
 Görsel kaynak: https://claude.ai/artifact/BW9zNV2dksVHWhUqzrk2Sk#artboard-YakinParlat
 
 ## Amaç ve neden
@@ -59,8 +59,8 @@ Toz miktarı/para, müşteri tepkisi (Teslim'de), ayaktaki kılcal çatlak (bkz.
 İncele'de bulunan 4. kusur (ayakta) hâlâ hiçbir ekranda onarılmıyor (Sabitle/Onar'da ayak yok). Bu ekranda ayak görünecek;
 şimdilik dokunulmaz, panelde gösterilmez. İleride hangi adımda onarılacağına Sueda karar verecek.
 
-## Açık soru (Sueda'ya): küreyi çevirmek gerekecek mi?
+## Karar (Sueda, 2026-12-05): küreyi çevirmek gerekecek mi? → **A. Bütün küre** ✅
 Ayağındaki küreyi İncele'deki gibi küre üstünden sürükleyerek çeviriyoruz; ama burada bez de küre üstünde sürüklenerek ovuyor. İki yol:
-- **A. Bütün küre parlatılır (öneri):** elde bez varken sürüklemek ovar; bezi masaya bırakınca (eli boşken) sürüklemek küreyi çevirir.
+- **A. Bütün küre parlatılır** ✅ (Sueda seçti): elde bez varken sürüklemek ovar; bezi masaya bırakınca (eli boşken) sürüklemek küreyi çevirir.
   Berraklık bütün yüzeyin ortalaması, yani arka yüzü de ovmak için çevirmek gerekir. Onar'daki maşa/alev mantığıyla aynı, ekran daha uzun ve "her yeri eşit ov" dersi gerçek olur.
-- **B. Sadece ön yüz:** küre dönmez; berraklık yalnızca görünen yarıdan hesaplanır. Daha kısa ve basit, ama arkadaki dal çatlağın dikişi hiç görünmez ve çevirme bu ekranda yok.
+- B. Sadece ön yüz (seçilmedi): küre dönmez; berraklık yalnızca görünen yarıdan hesaplanır. Daha kısa ve basit, ama arkadaki dal çatlağın dikişi hiç görünmez ve çevirme bu ekranda yok.

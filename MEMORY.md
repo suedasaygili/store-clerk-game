@@ -76,6 +76,7 @@ Dil: Türkçe.
 | 2026-12-05 | Motor: Phaser 4 + düz JavaScript + Vite; kurallar saf JS dosyalarında (Vitest), ekran testi Playwright; ortak `AletEkrani` kalıbı | ✅ İYİ / KULLANILACAK (motor) | Sueda Phaser 4'ü seçti. Alternatifler: düz HTML/CSS+Canvas, KAPLAY. Elenenler: Godot web (ağır, kurulum ister), PixiJS (yalnızca çizim) |
 
 | 2026-12-05 | Sabitle ekranı (oynanabilir): küreyi çevirip kusurları çenelerden uzaklaştır, keçe pedleri tak, kolu aşağı çekip yeşil alanda bırak; gevşek → küre 40° kayar, fazla → büyük çatlak kalıcı uzar (İncele'de de); kol kilitliyse ileti nedenini söyler; çekmeden bırakmak hiçbir şey yapmaz | ✅ İYİ / KULLANILACAK | Sueda: "gayet iyi devam et" |
+| 2026-12-05 | Parlat: bütün küre parlatılır; bez eldeyken sürükle = ov, bez masadayken sürükle = çevir (B: yalnızca ön yüz seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti |
 ## Test sonuçları
 
 | Tarih | Ne test edildi | Nasıl | Sonuç | Ders |
@@ -326,6 +327,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Dal: `claude/project-thread-ji7l36` (PR 2'nin dalı `claude/project-thread-r34exc` üzerinden).
 - Tasarım belgesi yazıldı: `docs/superpowers/specs/2026-12-05-parlat-design.md`. Kavanoza tıkla → toz serp; bezle **basılı tutup** ov (Onar dersi); küre bölgelere ayrılır, tozlu bölge ovulunca berraklaşır; tozsuz ovma etkisiz + yönlendirme iletisi; sızıntı tozla mühürlenir; aynı yeri fazla ovmak önce sarı uyarı, sonra kalıcı çizik (beceri hatası istisnası); dikişler ve eski hasarlar silinmez; daire çizmek zorunlu değil (Claude'un kararı).
 - Bulgu: ayaktaki kılcal çatlak hiçbir ekranda onarılmıyor; not olarak belgeye yazıldı.
-- Açık soru Sueda'ya: A bütün küre (bez bırakınca çevir) / B yalnızca ön yüz.
-- Sıradaki adım: Sueda'nın A/B kararı → belgeye yaz → uygulama planı (writing-plans).
+- Sueda **A. Bütün küre** seçti ✅: bez eldeyken sürüklemek ovar, bez masadayken sürüklemek küreyi çevirir; berraklık tüm yüzeyden. (B yalnızca ön yüz seçilmedi.) Belgeye yazıldı.
+- Sıradaki adım: uygulama planı (writing-plans), `docs/superpowers/plans/2026-12-05-parlat.md`.
 
