@@ -51,6 +51,7 @@ Dil: Türkçe.
 | 2026-12-05 | Adım 1 sürüm 1: aletleri tezgâha serpiştirmek | ❌ KÖTÜ | Sueda: "tezgâh dağınık duruyor". Aletleri rastgele yerleştirme |
 | 2026-12-05 | Adım 1 sürüm 2: aletler iş akışı sırasıyla tek hatta (gelen tepsi → incele → sabitle → onar → parlat → hazır tepsi), malzemeler kullanıldığı aletin arkasında | ✅ İYİ (kabul) | Sueda: hâlâ dar ama sorun değil, çünkü her alet kendi yakın plan ekranında kullanılacak |
 | 2026-12-05 | Her alete tıklayınca o alete özel yakın plan ekranı açılması | ✅ İYİ / KULLANILACAK | Sueda'nın fikri. Tezgâh = genel bakış, iş yakın planda yapılır |
+| 2026-12-05 | Sabitle'de döndürme hedefi: çeneler hiçbir kusura basmasın (B: büyük çatlak öne baksın seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti. Taslaktaki "çatlağı yukarı getir" yalnızca yatay dönen kürede yapılamıyordu |
 | 2026-12-05 | Kristal kürenin piksel çizimi (kodla boyanan, dönen sis, sabit ışık, oymalı ayak) | ✅ İYİ / KULLANILACAK | Sueda: "çok güzel olmuş". Diğer eşyalar da aynı yöntemle çizilebilir |
 | 2026-12-05 | İncele ekranı oynanabilir (Phaser 4, büyüteç + maske + küreyi küre üstünden tutup çevirme) | ✅ İYİ / KULLANILACAK | Sueda: "evet böyle iyi" |
 | 2026-12-05 | Küreyi çevirme: sürükleyerek döndürme (seçenekler: ön/arka düğmesi, 4 yüz) | ✅ İYİ / KULLANILACAK | Sueda: "küreyi çevirip arkasına bakamıyoruz" → sürükleyerek döndürmeyi seçti. Sabitle'de de aynı mekanik kullanılacak |
@@ -222,4 +223,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda: "evet böyle iyi" ✅. İncele ekranı ve altyapı tamam; Sueda proje sohbetinden devam edecek.
 - Kod `claude/project-thread-xobcvk` dalında; main'e birleştirilmesi için PR 1 açıldı.
 - Sueda: "kürenin gerçek piksel çizimini yapalım; sonra diğer her şeyde bu adımlarla sen ilerleteceksin" → KURAL 8 (çalışma şekli) eklendi. Tasarım: `docs/superpowers/specs/2026-12-05-kure-piksel-design.md`, plan: `docs/superpowers/plans/2026-12-05-kure-piksel.md`. Kodla boyanan piksel küre yapıldı, deneme bağlantısı güncellendi.
-- Sıradaki adım: Sueda piksel küreyi denesin; düzeltmeler (önce test). Sonra Sabitle (kıskaç) ekranı, aynı adımlarla (KURAL 8). Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla + aynı döndürme, ya da kürenin gerçek piksel resmi.
+- Sueda piksel küreyi onayladı ✅ ("çok güzel olmuş") ve "bu adımları artık her ekran için sen uygulat" dedi.
+- Sabitle (kıskaç) tasarımı yazıldı: `docs/superpowers/specs/2026-12-05-sabitle-design.md`. Sueda dönme hedefini seçti: çeneler kusurlara basmasın.
+- Sıradaki adım: Sabitle uygulama planı (KURAL 8, 2. aşama). Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla + aynı döndürme, ya da kürenin gerçek piksel resmi.

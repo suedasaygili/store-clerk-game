@@ -1,6 +1,6 @@
 # Tasarım: Sabitle (kıskaç) ekranı
 
-Tarih: 2026-12-05 · Aşama: KURAL 8 → 1. tasarım · Durum: Sueda'nın bir kararı bekleniyor (aşağıda "Açık soru")
+Tarih: 2026-12-05 · Aşama: KURAL 8 → 1. tasarım · Durum: ✅ tasarım tamam (Sueda dönme hedefini seçti)
 Görsel kaynak: https://claude.ai/artifact/BW9zNV2dksVHWhUqzrk2Sk#artboard-YakinSabitle
 
 ## Amaç ve neden
@@ -8,7 +8,11 @@ Onar (büyülü alev) adımından önce küre kıskaca güvenle oturtulur. Oyunc
 yanlış tutarsa eşya kayar ya da çatlak büyür. İncele'deki altyapı (AletEkrani, döndürme, piksel küre) yeniden kullanılır.
 
 ## Akış (tasarımdaki taslaktan)
-1. **Döndür:** küreyi (İncele'deki gibi, küreden tutup çekerek) çevirip doğru konuma getirirsin.
+1. **Döndür:** küreyi (İncele'deki gibi, küreden tutup çekerek) çevirip **hiçbir kusurun çenelerin altında kalmadığı** bir açı bulursun (Sueda'nın seçimi).
+   - Çeneler kürenin sağını ve solunu tutar: bir kusurun boylamı + açı, 90° ya da 270°'ye 20°'den yakınsa o kusur çenenin altındadır.
+   - Kürenin kendi kusurları sayılır (çatlaklar ve büyü sızıntısı); ayaktaki kılcal çatlak sayılmaz (ayak kıskaca girmez).
+   - Ekran, bir çatlak çenenin altında olacak bir açıyla açılır (ör. 95°), yoksa adım kendiliğinden tamam olurdu.
+   - Çenenin altındaki kusur kırmızı uyarıyla gösterilir; güvenli açıda çenelerin üstünde yeşil işaret yanar.
 2. **Yumuşak çeneler:** kıskacın metal çenelerine keçe pedleri takarsın (tıklama). Takmazsan cam çizilir.
 3. **Sık:** kolu tutup aşağı çekerek sıkarsın. Sağ paneldeki **sıkma gücü** çubuğunda yeşil alanda bırakmalısın.
    - Gevşek (yeşilin altı) bırakırsan: küre kayar, sıkma sıfırlanır, yeniden denersin.
@@ -32,10 +36,9 @@ yanlış tutarsa eşya kayar ya da çatlak büyür. İncele'deki altyapı (AletE
 | Basılı tut, güç kendiliğinden artsın, doğru anda bırak | Gerilimli, oyunsu | Gevşetme yok; tamir dükkânı sakinliğine uymayabilir |
 | Fare tekerleği | Hassas | Dokunmatikte yok, keşfedilmesi zor |
 
-## Açık soru (Sueda)
-**Döndürmenin hedefi ne olsun?** Tasarımdaki taslak "çatlağı yukarı getir" diyor. Ama küre yalnızca sağa-sola dönüyor (çatlağı yukarı taşıyamaz) ve kürede birden fazla çatlak var. İki seçenek:
-- **A. Çeneler çatlağa basmasın** (Claude'un önerisi): çeneler kürenin sağını ve solunu tutar. Çatlaklardan hiçbiri çenelerin altında kalmayacak şekilde bir açı bulursun. Küçük bir bulmaca; bütün çatlakları hesaba katar.
-- **B. En büyük çatlak tam öne baksın:** "Büyük çatlak" ortadaki işaretin içine gelene kadar çevirirsin. Daha basit, tasarımdaki oka daha yakın.
+## Karar (Sueda, 2026-12-05)
+Dönme hedefi: **A. Çeneler çatlağa basmasın** ✅. (B. "En büyük çatlak öne baksın" seçilmedi.)
+Neden bu soru çıktı: taslaktaki "çatlağı yukarı getir", yalnızca sağa-sola dönen kürede yapılamıyordu.
 
 ## Uygulayıcıya kalanlar
 Kıskacın piksel çizimi, yeşil alanın genişliği (taslakta %38–64), kayma ve çatlak büyüme animasyonlarının ayrıntısı.
