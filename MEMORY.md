@@ -260,4 +260,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Tasarım belgesi yazıldı: `docs/superpowers/specs/2026-12-05-onar-design.md`. Alevi çatlak boyunca gezdir, ısıyı turuncuda tut; çatlaklar parçalara bölünür; aşırı ısı = kalıcı yeni çatlak (beceri hatası istisnası); dal çatlakta önce maşayla parça (eksikse kilitle + yönlendir); Sabitle'de büyümüş çatlak daha uzun sürer.
 - Bulunan sorun: kıskaçta sıkılı küre dönmüyor ve büyük çatlak ile dal çatlak (165° ara) aynı anda önde olamaz. Sueda'ya soruldu: A gevşet-çevir-yeniden sık (öneri) / B döner tabla.
 - Sueda **A. Gevşet, çevir, yeniden sık** seçti ✅ (B döner tabla seçilmedi). Belgeye yazıldı.
-- Sıradaki adım: Sueda tasarım belgesini onaylarsa uygulama planı (writing-plans).
+- Koordinatör aracılığıyla belgedeki küçük kararlar onaylandı. Uygulama planı yazıldı: `docs/superpowers/plans/2026-12-05-onar.md` (6 görev: 1 çatlak parçaları, 2 ısı/alev/parça kuralları, 3 durum + ortak `sikma.js`, 4 çizim, 5 etkileşim, 6 deneme bağlantısı).
+- Sıradaki adım: plan onaylanınca Görev 1 (önce test).
