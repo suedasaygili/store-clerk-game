@@ -1,0 +1,33 @@
+// Deneme kısayolları: bir ekranı, önceki adımlar bitmiş hâlde doğrudan açmak için hazır durumlar
+// (Sueda: "her seferinde baştan denemek yerine direkt konunun olduğu kısmı test edebilir miyim").
+import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle } from './oyunDurumu.js';
+import { catlakParcalari, ONARILACAKLAR } from '../aletler/onar/onarKurallari.js';
+
+export const EKRANLAR = { incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat' };
+
+const SIRA = Object.keys(EKRANLAR);
+const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
+
+/** ekran: EKRANLAR'daki bir anahtar. Önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
+export function hazirDurum(ekran, esya) {
+  const kacinci = SIRA.indexOf(ekran);
+  let d = yeniOyunDurumu(esya);
+  if (kacinci >= 1) d = { ...d, bulunanlar: esya.kusurlar.map((k) => k.id) };
+  if (kacinci >= 2) d = sabitleGuncelle(d, { aci: GUVENLI_ACI, pedler: true, sikildi: true });
+  if (kacinci >= 3) {
+    const eriyenler = Object.fromEntries(esya.kusurlar
+      .filter((k) => ONARILACAKLAR.includes(k.id))
+      .map((k) => [k.id, catlakParcalari(k, esya.kure).map((_, i) => i)]));
+    d = onarGuncelle(d, { eriyenler, parcaTakili: true });
+  }
+  return d;
+}
+
+/** "?ekran=parlat" ya da "#ekran=parlat" → 'parlat'; yoksa ya da bilinmiyorsa null. */
+export function adrestenEkran(arama, diyez) {
+  for (const parca of [arama, diyez]) {
+    const ad = new URLSearchParams((parca ?? '').replace(/^[?#]/, '')).get('ekran');
+    if (ad && EKRANLAR[ad.toLowerCase()]) return ad.toLowerCase();
+  }
+  return null;
+}

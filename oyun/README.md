@@ -4,6 +4,8 @@
 Claude'un yayınladığı bağlantıyı aç: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk
 (Kurulum gerekmez. Phaser'ı internetten, jsDelivr'den yükler.)
 
+**Doğrudan bir ekranı denemek:** Tezgâh'taki "Deneme kısayolları" düğmeleri (İncele, Sabitle, Onar, Parlat) o ekranı, önceki adımlar bitmiş hâlde açar. Kendi bilgisayarında adrese `?ekran=parlat` (ya da `#ekran=parlat`) eklemek de aynı işi yapar.
+
 ## Kendi bilgisayarında çalıştırma
 1. Node.js kur (https://nodejs.org, "LTS" sürümü). Bir kez yapılır.
 2. Depoyu indir ve bu klasöre gir: `cd store-clerk-game/oyun`

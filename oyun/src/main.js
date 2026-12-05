@@ -6,6 +6,7 @@ import { SabitleSahnesi } from './aletler/sabitle/SabitleSahnesi.js';
 import { OnarSahnesi } from './aletler/onar/OnarSahnesi.js';
 import { ParlatSahnesi } from './aletler/parlat/ParlatSahnesi.js';
 import { yeniOyunDurumu } from './durum/oyunDurumu.js';
+import { EKRANLAR, hazirDurum, adrestenEkran } from './durum/hazirDurumlar.js';
 import { KRISTAL_KURE } from './veri/esyalar.js';
 
 // Yazı tipleri yüklenmeden çizersek Phaser yedek yazı tipini kullanır; önce bekle.
@@ -18,7 +19,7 @@ async function yaziTipleriniBekle() {
 
 // Gelen (tezgâh) ve Teslim henüz yapılmadı; şimdilik yer tutucu.
 const sahneler = [
-  new YerTutucuSahne({ key: 'Tezgah', adim: 1, ad: 'Tezgâh', gecilebilir: true, geri: null, ileri: { etiket: 'İncele ›', sahne: 'Incele' } }),
+  new YerTutucuSahne({ key: 'Tezgah', adim: 1, ad: 'Tezgâh', gecilebilir: true, kisayollar: true, geri: null, ileri: { etiket: 'İncele ›', sahne: 'Incele' } }),
   new InceleSahnesi(),
   new SabitleSahnesi(),
   new OnarSahnesi(),
@@ -27,6 +28,9 @@ const sahneler = [
 ];
 
 await yaziTipleriniBekle();
+
+// Deneme kısayolu: adreste ?ekran=parlat (ya da #ekran=parlat) varsa o ekran, önceki adımlar bitmiş hâlde açılır.
+const ekran = adrestenEkran(window.location.search, window.location.hash);
 
 const oyun = new Phaser.Game({
   type: Phaser.AUTO,
@@ -37,8 +41,15 @@ const oyun = new Phaser.Game({
   pixelArt: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: sahneler,
-  callbacks: { preBoot: (o) => o.registry.set('durum', yeniOyunDurumu(KRISTAL_KURE)) },
+  callbacks: { preBoot: (o) => o.registry.set('durum', ekran ? hazirDurum(ekran, KRISTAL_KURE) : yeniOyunDurumu(KRISTAL_KURE)) },
 });
+
+if (ekran) {
+  oyun.events.once(Phaser.Core.Events.READY, () => {
+    oyun.scene.stop('Tezgah');
+    oyun.scene.start(EKRANLAR[ekran]);
+  });
+}
 
 // Testlerin oyunun içine bakabilmesi için.
 window.__oyun = oyun;

@@ -141,6 +141,8 @@ Dil: Türkçe.
 | 2026-12-05 | Parlat Görev 4 · kural düzeltmesi: toz yalnızca kazanılan berraklık kadar harcanır (temiz yeri ovmak tozu bitirmez, sürtünmeyi artırır → fazla ovma gerçekten çizebilir) | Önce Vitest'te 2 test değiştirildi/eklendi, kırmızı; sonra kod | ✅ Vitest 164/164 | Plan aşamasında fark edilmedi: tozla sınırlı sürtünme tek serpmede en çok 0,75'e çıkıyordu, çizik neredeyse imkânsızdı. Bir cezanın/sonucun gerçekten oluşabildiğini sayıyla kontrol et |
 | 2026-12-05 | Parlat Görev 4 · "bez küre merkezinden geçince hiçbir şey olmuyor" | Tarayıcı testi kırmızıydı; ayıklayınca: önde bölge merkezleri ~82 px aralıklı, köşegen boşluk ~58 px, bez yarıçapı 40 px → merkezdeki yol hiçbir bölgeye değmiyordu. Önce Vitest testi (merkezden ve köşeden geçen yol da bir bölgeye değer) kırmızı, sonra bez yarıçapı 60 px | ✅ Vitest 165/165 | Izgaraya dayalı kuralda "iki hücrenin arasındaki boşluğa denk gelirse?" sorusunu baştan test et |
 | 2026-12-05 | Parlat Görev 4 · etkileşim (alet seç/bırak, keçeye tıkla = bırak, elde alet fareyle gelir, kavanozla serp, basılı ov, eli boşken küreden çevir, alandan çıkınca ovma biter, sarı uyarı, kalıcı çizik, mühür → Teslim et) | Playwright 14 test önce yazıldı, 11'i kırmızı (2'si "hiçbir şey olmaz" testi, 1'i süzgeçte atlanmıştı). "Uzun ovunca çizer" testi yavaş test makinesinde sürtünme soğumaya yetişemediği için kırılıyordu (denge ~0,7) → bu testte soğuma donduruldu, soğuma Vitest'te sınanıyor. 3 bilerek bozma (basılı değilken ovuyor, bez eldeyken çeviriyor, alandan çıkınca bırakmıyor) üçü de yakalandı; geri alınca tüm testler | ✅ Vitest 165/165, Playwright 110/110; görüntü `kontroller/parlat-ovma.png` | Gerçek zamana bağlı birikimi (sürtünme − soğuma) tarayıcı testinde dondur; hızı ayrı birim testle sına |
+| 2026-12-05 | Deneme kısayolları (Sueda: "her şeyi baştan denemek yerine direkt konunun olduğu kısmı test edebilir miyim") · `hazirDurum`, `adrestenEkran`, Tezgâh'ta 4 düğme, adreste `?ekran=` / `#ekran=` | Vitest 6 test önce yazıldı ("modül yok" ile kırmızı); Playwright 4 test (3'ü kırmızı; "ekran yoksa Tezgâh" baştan yeşil). 2 bilerek bozma (Parlat için eriyenler boş; `#ekran` yok sayılıyor) ikisi de yakalandı | ✅ Vitest 171/171, Playwright 114/114 | Her yeni ekranda `hazirDurumlar.js`'e bir adım ekle ve testini yaz |
+| 2026-12-05 | Parlat Görev 5 · deneme bağlantısını yeniden yayınlama (sürüm "Parlat ekranı + deneme kısayolları") | Vite'sız klasör yerelde Phaser'ın kendi kopyasıyla (CDN isteği yönlendirilerek) `/`, `/?ekran=parlat`, `/#ekran=onar` açıldı; yayından sonra 26 dosyanın sha256 özeti yerelle karşılaştırıldı | ✅ Üçü de doğru sahnede, konsol hatası yok; 26/26 özet aynı. ⚠️ claude.ai bağlantısının adresteki `?ekran=`'i oyuna iletip iletmediği buradan denenemedi; Tezgâh'taki düğmeler her durumda çalışır | Yayında `mode: replace` + tüm dosyalar; yeni dosyaları (ör. `parlat/`, `hazirDurumlar.js`) unutma |
 
 ## Öğrenilen mekanikler
 
@@ -259,7 +261,14 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Kural değişiklikleri: toz yalnızca kazanılan berraklık kadar harcanır; bez yarıçapı 60 px.
 - Durum: 🧪 Sueda'nın denemesi bekleniyor. Not: otomatik hızlı ovmada 4 gidiş-dönüşte çizik çıktı; Sueda'ya "fazla kolay mı?" diye sorulacak.
 
+### Deneme kısayolları — `src/durum/hazirDurumlar.js` (Sueda'nın isteği, 2026-12-05) ✅ KURAL
+- Ne işe yarar: Sueda bir ekranı denemek için baştan oynamak zorunda kalmaz; ekran, önceki adımlar doğru yapılmış (hasarsız) hâlde açılır.
+- Nasıl: `hazirDurum(ekran, esya)` (incele → yeni oyun; sabitle → 4 kusur bulunmuş; onar → + kıskaç güvenli açıda (0°), pedli, sıkılı; parlat → + çatlakların tüm parçaları erimiş, parça takılı). `EKRANLAR` anahtar → sahne. Tezgâh'ta "Deneme kısayolları: İncele › Sabitle › Onar › Parlat ›" düğmeleri (48 px). Adres: `?ekran=parlat` ya da `#ekran=parlat` (`adrestenEkran`), oyun açılınca o ekrana atlar.
+- **Kural:** her yeni ekran yapılınca `EKRANLAR`'a ve `hazirDurum`'a bir adım eklenir (önce test) ve Sueda'ya kısayolla denemesi söylenir.
+
 ## Verimlilik önerileri (Sueda için)
+
+- Bir ekranı denerken baştan oynama: deneme bağlantısında Tezgâh'taki "Deneme kısayolları" düğmesiyle doğrudan o ekrana geç (önceki adımlar hazır gelir).
 
 - Her istekte tek bir mekanik iste ("müşteri gelsin ve sıraya girsin" gibi); küçük adımlar hızlı test ve net karar demek.
 - Beğenmediğin bir şeyi açıkça söyle ("bunu beğenmedim, çünkü..."); buraya ❌ olarak yazılır ve bir daha önerilmez.
@@ -361,5 +370,7 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda onayladı: ayaktaki kılcal çatlak **Parlat bittikten sonra** ele alınacak (sonraki iş).
 - Sueda PR 1 ve PR 2'yi main'e birleştirdi. PR 3'ün tabanı main yapıldı, dal main ile birleştirildi (çakışma yok); Vitest 163/163, Playwright 96/96.
 - Görev 4 yapıldı: Parlat oynanabilir (kavanoz/bez seç-bırak, serp, basılı ov, eli boşken çevir, uyarı, çizik, mühür → Teslim et). İki kural düzeltmesi (toz harcama, bez 60 px), ikisi de önce testle. Vitest 165/165, Playwright 110/110.
-- Sıradaki adım: Görev 5 (deneme bağlantısını yayınla, Sueda dener). Parlat bitince: ayaktaki kılcal çatlak.
+- Sueda: "direkt konunun olduğu kısmı test edebilir miyim" → deneme kısayolları yapıldı (önce test): Tezgâh'ta 4 düğme + adreste `?ekran=`. Yöntem Öğrenilen mekanikler'e kural olarak yazıldı.
+- Görev 5: deneme bağlantısı yeniden yayınlandı (sürüm "Parlat ekranı + deneme kısayolları", 26/26 özet aynı).
+- Sıradaki adım: Sueda Parlat'ı dener (Tezgâh → "Parlat ›" kısayolu); geri bildirimler önce kırmızı testle düzeltilir. Özellikle: çizik fazla mı kolay? Parlat bitince: ayaktaki kılcal çatlak.
 
