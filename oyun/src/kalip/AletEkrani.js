@@ -11,7 +11,7 @@ const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 export class AletEkrani extends Phaser.Scene {
   /**
-   * @param {{key:string, adim:number, geri:{etiket:string,sahne:string}|null, ileri:{etiket:string,sahne:string}|null}} ayar
+   * @param {{key:string, adim:number, geri:{etiket:string,sahne:string}|null, ileri:{etiket:string,sahne:string,oncesinde?:Function}|null}} ayar
    */
   constructor({ key, adim, geri, ileri }) {
     super(key);
@@ -108,6 +108,7 @@ export class AletEkrani extends Phaser.Scene {
     const alan = this.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true });
     alan.on('pointerup', () => {
       if (hangisi === 'ileri' && !this.ileriAcik) return;
+      if (ayar.oncesinde) ayar.oncesinde(this); // ör. Teslim: yeni müşteri için durumu sıfırla
       this.scene.start(ayar.sahne);
     });
     return { kutu, g, yazi, alan };

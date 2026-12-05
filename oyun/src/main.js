@@ -6,6 +6,7 @@ import { SabitleSahnesi } from './aletler/sabitle/SabitleSahnesi.js';
 import { OnarSahnesi } from './aletler/onar/OnarSahnesi.js';
 import { ParlatSahnesi } from './aletler/parlat/ParlatSahnesi.js';
 import { AyakSahnesi } from './aletler/ayak/AyakSahnesi.js';
+import { TeslimSahnesi } from './aletler/teslim/TeslimSahnesi.js';
 import { yeniOyunDurumu } from './durum/oyunDurumu.js';
 import { EKRANLAR, hazirDurum, adrestenEkran } from './durum/hazirDurumlar.js';
 import { KRISTAL_KURE } from './veri/esyalar.js';
@@ -18,7 +19,7 @@ async function yaziTipleriniBekle() {
   ]);
 }
 
-// Gelen (tezgâh) ve Teslim henüz yapılmadı; şimdilik yer tutucu.
+// Gelen (tezgâh) henüz yapılmadı; şimdilik yer tutucu.
 const sahneler = [
   new YerTutucuSahne({ key: 'Tezgah', adim: 1, ad: 'Tezgâh', gecilebilir: true, kisayollar: true, geri: null, ileri: { etiket: 'İncele ›', sahne: 'Incele' } }),
   new InceleSahnesi(),
@@ -26,7 +27,7 @@ const sahneler = [
   new OnarSahnesi(),
   new ParlatSahnesi(),
   new AyakSahnesi(),
-  new YerTutucuSahne({ key: 'Teslim', adim: 7, ad: 'Teslim', geri: { etiket: '‹ Ayak', sahne: 'Ayak' }, ileri: null }),
+  new TeslimSahnesi(),
 ];
 
 await yaziTipleriniBekle();

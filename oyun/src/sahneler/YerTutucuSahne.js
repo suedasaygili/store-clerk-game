@@ -5,7 +5,7 @@ import { RENK, YAZI } from '../ayarlar.js';
 import { EKRANLAR, hazirDurum } from '../durum/hazirDurumlar.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
-const KISAYOL_ADLARI = { incele: 'İncele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak' };
+const KISAYOL_ADLARI = { incele: 'İncele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim' };
 
 export class YerTutucuSahne extends AletEkrani {
   /** @param {{key, adim, ad, geri, ileri, gecilebilir?:boolean, kisayollar?:boolean}} ayar */
@@ -25,13 +25,13 @@ export class YerTutucuSahne extends AletEkrani {
 
   /** Deneme kısayolları: bir ekranı, önceki adımlar bitmiş hâlde doğrudan açar (adres: ?ekran=parlat da olur). */
   kisayollariKur(alan) {
-    const y = alan.y + alan.h - 80;
-    const baslik = this.add.text(alan.x + 24, y + 24, 'Deneme kısayolları:', { fontFamily: YAZI, fontSize: '17px', color: RENK.bekleyenYazi })
-      .setOrigin(0, 0.5);
-    let x = baslik.x + baslik.width + 16;
+    const y = alan.y + alan.h - 72;
+    this.add.text(alan.x + 24, y - 12, 'Deneme kısayolları:', { fontFamily: YAZI, fontSize: '17px', color: RENK.bekleyenYazi })
+      .setOrigin(0, 1);
+    let x = alan.x + 24;
     this.kisayollar = Object.keys(EKRANLAR).map((ekran) => {
       const ad = KISAYOL_ADLARI[ekran];
-      const kutu = { x, y, w: 110, h: 48 };
+      const kutu = { x, y, w: 114, h: 48 };
       x += kutu.w + 10;
       this.add.graphics().fillStyle(sayiRenk(RENK.zemin)).fillRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4)
         .lineStyle(3, sayiRenk(RENK.cizgi)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);
