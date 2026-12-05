@@ -81,4 +81,6 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - A sahnesinin piksel ve çizim sürümleri yan yana gösterildi (aynı canvas, "Çizim tarzı" bölümü).
 - Teknik not: SVG taslağı PNG'ye çevirmek için `pip install cairosvg` gerekti (ImageMagick'te rsvg yok). Piksel sürüm: 209x118'e küçült + 32 renk + en yakın komşu ile 4x büyüt. Artifact yüklemesi /tmp'den kabul edilmiyor, dosyayı /home/user altına kopyala.
 - Sueda **piksel sanat** tarzını seçti.
-- Sıradaki adım: müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
+- Sueda 50 eşyalık bir liste verdi: `docs/esya-listesi.md` (asa, büyü kitabı, kristal küre, fener, müzik kutusu, ejderha yumurtası, şişelenmiş anı...). Listenin sonunda "yanlış tamirin sonucu" fikirleri var (ör. ayna birini içine hapseder).
+- Claude önerisi (🧪): eşyaları "arıza türüne" göre 4 tamir köşesine ayırmak: cam/kristal, büyü/rün, kâğıt/kumaş, mekanik. İlk oyunda tek köşe ve 3-5 eşya.
+- Sıradaki adım: Sueda'nın gruplamaya onayı ve ilk köşe seçimi; sonra müşterilerin ne getirdiğini netleştirmek (tezgâhtaki aletleri belirler); sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
