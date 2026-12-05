@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import {
   catlakParcalari, PARCA_ARALIGI, ONARILACAKLAR, ISI, ALEV_YARICAP,
-  isiGuncelle, isiBolgesi, alevUygula, parcaHedefteMi, kapandiMi, onarBittiMi,
+  isiGuncelle, isiBolgesi, alevUygula, parcaHedefteMi, kapandiMi, onarBittiMi, ilerlemeSatirlari,
 } from '../src/aletler/onar/onarKurallari.js';
 import { catlakCizgileri } from '../src/aletler/incele/catlakSekli.js';
 import { buyumusKusurlar } from '../src/aletler/sabitle/sabitleKurallari.js';
@@ -177,5 +177,24 @@ describe('kapandiMi / onarBittiMi', () => {
   test('büyümüş çatlakta eski parça sayısı kadar eritmek bitirmez', () => {
     const kusurlar = buyumusKusurlar(KRISTAL_KURE.kusurlar, ['catlak-buyudu']);
     expect(onarBittiMi({ kusurlar, kure: KURE, eriyenler: { 'buyuk-catlak': hepsi(BUYUK), 'dal-catlak': hepsi(DAL) } })).toBe(false);
+  });
+});
+
+describe('ilerlemeSatirlari', () => {
+  const DAL = kusur('dal-catlak');
+  const hepsi = (k) => catlakParcalari(k, KURE).map((_, i) => i);
+  const satirlar = (eriyenler, parcaTakili = false) =>
+    ilerlemeSatirlari({ kusurlar: KRISTAL_KURE.kusurlar, eriyenler, parcaTakili, kure: KURE });
+
+  test('başlangıç', () => {
+    expect(satirlar({})).toEqual(['○ Büyük çatlak', '○ Dal çatlak: eksik parça', '○ Büyü sızıntısı (Parlat adımında)']);
+  });
+  test('eriyor / parça takıldı', () => {
+    expect(satirlar({ 'buyuk-catlak': [0] }, true).slice(0, 2)).toEqual(['… Büyük çatlak eriyor', '… Dal çatlak: parça takıldı']);
+    expect(satirlar({ 'dal-catlak': [0] }, true)[1]).toBe('… Dal çatlak eriyor');
+  });
+  test('kapandı', () => {
+    expect(satirlar({ 'buyuk-catlak': hepsi(BUYUK), 'dal-catlak': hepsi(DAL) }, true).slice(0, 2))
+      .toEqual(['✓ Büyük çatlak kapandı', '✓ Dal çatlak kapandı']);
   });
 });

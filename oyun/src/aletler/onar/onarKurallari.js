@@ -93,3 +93,16 @@ export function kapandiMi(kusur, eriyenler, kure) {
 export function onarBittiMi({ kusurlar, eriyenler, kure }) {
   return ONARILACAKLAR.every((id) => kapandiMi(kusurlar.find((k) => k.id === id), eriyenler, kure));
 }
+
+/** Sağ paneldeki İlerleme satırları (✓ kapandı, … sürüyor, ○ başlamadı). */
+export function ilerlemeSatirlari({ kusurlar, eriyenler, parcaTakili, kure }) {
+  const bul = (id) => kusurlar.find((k) => k.id === id);
+  const eriyen = (id) => (eriyenler[id] ?? []).length > 0;
+  const buyuk = kapandiMi(bul('buyuk-catlak'), eriyenler, kure) ? '✓ Büyük çatlak kapandı'
+    : eriyen('buyuk-catlak') ? '… Büyük çatlak eriyor' : '○ Büyük çatlak';
+  let dal;
+  if (kapandiMi(bul('dal-catlak'), eriyenler, kure)) dal = '✓ Dal çatlak kapandı';
+  else if (!parcaTakili) dal = '○ Dal çatlak: eksik parça';
+  else dal = eriyen('dal-catlak') ? '… Dal çatlak eriyor' : '… Dal çatlak: parça takıldı';
+  return [buyuk, dal, '○ Büyü sızıntısı (Parlat adımında)'];
+}
