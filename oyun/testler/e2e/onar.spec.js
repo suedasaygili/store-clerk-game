@@ -409,3 +409,14 @@ test('büyümüş çatlakta eski parça sayısı kadar eritmek bitirmez', async 
   expect(await sahne(page, 'ileriAcik')).toBe(false);
   expect(await satir(page, 1)).toBe('… Büyük çatlak eriyor');
 });
+
+test('Sueda: çatlaklar kalın ve koyu kenarlı çizilir (açık camda da seçilsin)', async ({ page }) => {
+  await onaraGit(page);
+  await fareyiGotur(page, { x: PANEL.x + 100, y: 300 });
+  const [, uc] = catlakCizgileri(BUYUK, 0, KURE)[0];
+  const t = { x: Math.floor(uc.x / PIKSEL), y: Math.floor(uc.y / PIKSEL) };
+  const orta = (ax, ay) => ({ x: ALAN.x + ax * PIKSEL + PIKSEL / 2, y: ALAN.y + ay * PIKSEL + PIKSEL / 2 });
+  expect(await gorunenRenk(page, orta(t.x, t.y))).toEqual(renk('#e8f4ff')); // çatlağın kendisi açık
+  expect(await gorunenRenk(page, orta(t.x, t.y - 1))).toEqual(renk('#1f3560')); // üstünde koyu kenar
+  expect(await gorunenRenk(page, orta(t.x - 1, t.y))).toEqual(renk('#1f3560')); // solunda koyu kenar
+});
