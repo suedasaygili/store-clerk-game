@@ -121,9 +121,33 @@ export function onarCiz(sahne, alan) {
     },
   };
 
+  // --- Maşadaki parça: fareyle gelir (farenin sağ altında, imleç görünür kalsın) ---
+  const tp = tuval(sahne, 'onar-tutulan', 8, 6);
+  nokta(tp.context, R_.metalCerceve, 0, 0, 3, 1); // maşa uçları
+  nokta(tp.context, R_.metalAcik, 0, 1, 2, 1);
+  nokta(tp.context, R_.cerceve, 2, 1, 6, 5);
+  nokta(tp.context, R_.cam, 3, 2, 4, 3);
+  nokta(tp.context, R_.camAcik, 3, 2, 1, 1);
+  tp.refresh();
+  const tutulanResim = sahne.add.image(0, 0, 'onar-tutulan').setOrigin(0).setScale(PIKSEL).setDepth(3).setVisible(false);
+  const tutulanParca = {
+    gorunur: false,
+    renkNoktasi: null, // parçanın (5, 3) pikselinin ortası
+    goster(n) {
+      tutulanParca.gorunur = Boolean(n);
+      tutulanResim.setVisible(tutulanParca.gorunur);
+      if (!n) return;
+      const x = Math.round(n.x) + 6;
+      const y = Math.round(n.y) + 6;
+      tutulanResim.setPosition(x, y);
+      tutulanParca.renkNoktasi = { x: x + 5 * PIKSEL + PIKSEL / 2, y: y + 3 * PIKSEL + PIKSEL / 2 };
+    },
+  };
+
   const kutuBas = { x: alan.x + (tepsi.x - 1) * PIKSEL, y: alan.y + (tepsi.y - 1) * PIKSEL };
   return {
     alev,
+    tutulanParca,
     tepsiKutusu: { ...kutuBas, w: (tepsi.w + 2) * PIKSEL, h: (tepsi.h + 2) * PIKSEL },
     eriyenleriCiz,
     isaretler: {

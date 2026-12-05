@@ -26,6 +26,13 @@ async function onaraGit(page, degisiklik = {}) {
 }
 const sahne = (page, alan) => page.evaluate((a) => window.__oyun.scene.getScene('Onar')[a], alan);
 const ciz = (page, alan) => page.evaluate((a) => window.__oyun.scene.getScene('Onar').onar[a], alan);
+/** Fareye basılı tutarak noktaya gider (alev yalnızca basılıyken yanar), bırakmaz. */
+async function basiliGotur(page, nokta) {
+  const p = await oyunNoktasi(page, nokta);
+  await page.mouse.move(p.x, p.y, { steps: 2 });
+  await page.mouse.down();
+  await page.waitForTimeout(50);
+}
 async function fareyiGotur(page, nokta) {
   const p = await oyunNoktasi(page, nokta);
   await page.mouse.move(p.x, p.y, { steps: 2 });
@@ -70,11 +77,11 @@ test('"Kıskacı gevşet" düğmesi çalışma alanında, dokunmatiğe uygun', a
   expect(d.kutu.y).toBeGreaterThanOrEqual(ALAN.y);
 });
 
-test('alev fareyle gelir: soğukta mavi, ısı turuncudayken turuncu; panelde gizlenir', async ({ page }) => {
+test('basılı tutunca alev fareyle gelir: soğukta mavi, ısı turuncudayken turuncu; panelde gizlenir', async ({ page }) => {
   await onaraGit(page);
   await isiyiDondur(page, 0); // alev camda ısıtır; renk testi için ısıyı sabitle
   const kureUstu = { x: ALAN.x + KURE.x + 40, y: ALAN.y + KURE.y + 60 };
-  await fareyiGotur(page, kureUstu);
+  await basiliGotur(page, kureUstu);
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.alev.gorunur)).toBe(true);
   let n = await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.alev.renkNoktasi);
   expect(await gorunenRenk(page, n)).toEqual(renk('#5aa0e6'));
@@ -86,6 +93,26 @@ test('alev fareyle gelir: soğukta mavi, ısı turuncudayken turuncu; panelde gi
 
   await fareyiGotur(page, { x: PANEL.x + 100, y: 300 });
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.alev.gorunur)).toBe(false);
+  await page.mouse.up();
+});
+
+test('Sueda: fare basılı değilken alev yok ve ısı artmaz (ısıtıcı elden bırakılabilir)', async ({ page }) => {
+  await onaraGit(page);
+  await fareyiGotur(page, { x: ALAN.x + KURE.x + 40, y: ALAN.y + KURE.y + 60 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.alev.gorunur)).toBe(false);
+  expect(await sahne(page, 'isi')).toBe(0);
+});
+
+test('Sueda: basılı tutunca ısınır, bırakınca alev söner ve soğur', async ({ page }) => {
+  await onaraGit(page);
+  await basiliGotur(page, { x: ALAN.x + KURE.x + 40, y: ALAN.y + KURE.y + 60 });
+  await expect.poll(() => sahne(page, 'isi'), { timeout: 3000 }).toBeGreaterThan(0.1);
+  await page.mouse.up();
+  await page.waitForTimeout(50);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.alev.gorunur)).toBe(false);
+  const yuksek = await sahne(page, 'isi');
+  await expect.poll(() => sahne(page, 'isi'), { timeout: 3000 }).toBeLessThan(yuksek - 0.05);
 });
 
 test('üfleç, maşa ve cam parçası tepsisi çizili; tepsi tıklanabilir boyutta', async ({ page }) => {
@@ -163,7 +190,10 @@ async function tikla(page, nokta) {
 /** Alevi çatlağın tüm parçalarının üstünden geçirir. */
 async function catlagiGez(page, kusur) {
   const aci = (await durum(page)).sabitle.aci;
-  for (const parca of catlakParcalari(kusur, KURE)) await fareyiGotur(page, ekranda(parca, aci));
+  const parcalar = catlakParcalari(kusur, KURE);
+  await basiliGotur(page, ekranda(parcalar[0], aci));
+  for (const parca of parcalar) await fareyiGotur(page, ekranda(parca, aci));
+  await page.mouse.up();
 }
 async function koluCek(page, piksel, birak = true) {
   const k = await page.evaluate(() => window.__oyun.scene.getScene('Onar').kiskac.kol.kutu);
@@ -212,7 +242,7 @@ test('ısı soğukken hiçbir şey erimez, ileti "Biraz daha ısıt"', async ({ 
 
 test('alev camdayken ısı kendiliğinden yükselir; çekilince düşer', async ({ page }) => {
   await onaraGit(page);
-  await fareyiGotur(page, { x: ALAN.x + KURE.x + 60, y: ALAN.y + KURE.y + 80 });
+  await basiliGotur(page, { x: ALAN.x + KURE.x + 60, y: ALAN.y + KURE.y + 80 });
   // Kare hızı makineye göre değişir: belirli bir süre beklemek yerine değişimi bekle.
   await expect.poll(() => sahne(page, 'isi'), { timeout: 3000 }).toBeGreaterThan(0.1);
   await fareyiGotur(page, { x: ALAN.x + 40, y: ALAN.y + 300 }); // keçe, cam değil
@@ -223,7 +253,7 @@ test('alev camdayken ısı kendiliğinden yükselir; çekilince düşer', async 
 test('aşırı ısı: alevin yerinde kalıcı yeni çatlak açılır, ısı soğuğa iner', async ({ page }) => {
   await onaraGit(page);
   const nokta = { x: ALAN.x + KURE.x + 60, y: ALAN.y + KURE.y + 80 };
-  await fareyiGotur(page, nokta);
+  await basiliGotur(page, nokta);
   await page.evaluate(() => { window.__oyun.scene.getScene('Onar').isi = 0.69; });
   await expect.poll(async () => (await durum(page)).hasarlar.length, { timeout: 3000 }).toBe(1);
   const d = await durum(page);
@@ -231,6 +261,7 @@ test('aşırı ısı: alevin yerinde kalıcı yeni çatlak açılır, ısı soğ
   expect(izler).toHaveLength(1);
   expect(await sahne(page, 'isi')).toBeLessThan(0.4);
   expect(await sahne(page, 'ileti')).toBe('Fazla ısındı: yeni bir çatlak açıldı');
+  await page.mouse.up();
   await fareyiGotur(page, { x: PANEL.x + 100, y: 300 }); // alev gizlensin
   const px = (v) => Math.floor(v / PIKSEL) * PIKSEL + PIKSEL / 2;
   const iz = ekranda({ ...izler[0] }, d.sabitle.aci);
@@ -240,7 +271,8 @@ test('aşırı ısı: alevin yerinde kalıcı yeni çatlak açılır, ısı soğ
 test('dal çatlak önde ama parça yokken erimez, ileti parçayı söyler', async ({ page }) => {
   await onaraGit(page, { sabitle: { aci: 200, pedler: true, sikildi: true } });
   await isiyiDondur(page, 0.55);
-  await fareyiGotur(page, ekranda(DAL, 200));
+  await basiliGotur(page, ekranda(DAL, 200));
+  await page.mouse.up();
   expect((await durum(page)).onar.eriyenler['dal-catlak'] ?? []).toEqual([]);
   expect(await sahne(page, 'ileti')).toBe('Önce eksik parçayı maşayla tak');
 });
@@ -268,16 +300,48 @@ test('kıskaç sıkılıyken küre çevrilmez', async ({ page }) => {
   expect((await durum(page)).sabitle.aci).toBe(0);
 });
 
-test('gevşekken alev ısıtmaz ve eritmez, ileti "Önce kıskacı sık"', async ({ page }) => {
+test('Sueda: gevşekken elde alev yok; küreye basmak çevirir, ısıtmaz', async ({ page }) => {
   await onaraGit(page);
   await gevset(page);
   expect((await durum(page)).sabitle.sikildi).toBe(false);
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').gevsetDugmesi.yazi.text)).toBe('Kıskaç gevşek');
-  await fareyiGotur(page, ekranda(BUYUK, 0));
-  await page.waitForTimeout(400);
+  await basiliGotur(page, ekranda(BUYUK, 0));
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.alev.gorunur)).toBe(false);
+  await page.waitForTimeout(300);
+  await page.mouse.up();
   expect(await sahne(page, 'isi')).toBe(0);
-  expect(await sahne(page, 'ileti')).toBe('Önce kıskacı sık');
   expect((await durum(page)).onar.eriyenler['buyuk-catlak'] ?? []).toEqual([]);
+});
+
+test('Sueda: gevşekken küre dışına basınca da alev yanmaz, ileti kıskacı sıkmayı söyler', async ({ page }) => {
+  await onaraGit(page);
+  await gevset(page);
+  await basiliGotur(page, { x: ALAN.x + 60, y: ALAN.y + 300 });
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.alev.gorunur)).toBe(false);
+  expect(await sahne(page, 'ileti')).toBe('Önce kıskacı sık');
+  await page.mouse.up();
+});
+
+test('Sueda: parça maşadayken de gevşek küre çevrilebilir (parça takma takılmasın)', async ({ page }) => {
+  await onaraGit(page);
+  await tepsiyeTikla(page);
+  await gevset(page);
+  await kureyiCevir(page, 200);
+  const aci = (await durum(page)).sabitle.aci;
+  expect(aci).toBeGreaterThan(185);
+  expect(await sahne(page, 'masaDolu')).toBe(true);
+});
+
+test('Sueda: maşadaki parça fareyle gelir; tepsiye tekrar tıklayınca geri konur', async ({ page }) => {
+  await onaraGit(page);
+  await tepsiyeTikla(page);
+  await fareyiGotur(page, { x: ALAN.x + 500, y: ALAN.y + 120 });
+  const tutulan = await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.tutulanParca);
+  expect(tutulan.gorunur).toBe(true);
+  expect(await gorunenRenk(page, tutulan.renkNoktasi)).toEqual(renk('#9fd8ff'));
+  await tepsiyeTikla(page);
+  expect(await sahne(page, 'masaDolu')).toBe(false);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.tutulanParca.gorunur)).toBe(false);
 });
 
 test('gevşek ve kusur çene altındayken kol çekilmez (Sabitle iletisi)', async ({ page }) => {

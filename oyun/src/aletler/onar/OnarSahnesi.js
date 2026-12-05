@@ -49,6 +49,7 @@ export class OnarSahnesi extends AletEkrani {
     this.ileti = null;
     this.alevNoktasi = null; // alevin son yeri (çalışma alanına göre); dışarıdaysa null
     this.masaDolu = false;
+    this.isiyor = false; // alev yalnızca fare basılıyken yanar (Sueda: "ısıtıcıyı elimden bırakamıyorum")
     this.surukleniyor = false;
     this.kolTutuluyor = false;
     this.guc = this.sabitle.sikildi ? ORTA_GUC : 0;
@@ -63,7 +64,7 @@ export class OnarSahnesi extends AletEkrani {
     this.gevsetDugmesiniKur(alan);
     this.kureyiCiz();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Alevi gezdir · Tepsiye tıkla, sonra boşluğa: parça tak', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Basılı tut: alevle ısıt · Tepsiye tıkla, sonra dal çatlağa: parça tak', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -72,6 +73,10 @@ export class OnarSahnesi extends AletEkrani {
     const birak = () => {
       this.surukleniyor = false;
       if (this.kolTutuluyor) this.koluBirak();
+      if (this.isiyor) {
+        this.isiyor = false;
+        this.alevGuncelle(null);
+      }
     };
     this.input.on('pointerup', birak);
     this.input.on('pointerupoutside', birak);
@@ -86,7 +91,7 @@ export class OnarSahnesi extends AletEkrani {
     // Phaser'ın 'delta'sı yumuşatılmış, yavaş karelerde gerçek zamanın gerisinde kalıyor; gerçek süreyi kullan
     // (sekme arka plandayken büyük sıçrama olmasın diye en çok 100 ms).
     const gecen = Math.min(100, this.game.loop.rawDelta);
-    const camda = this.sabitle.sikildi && !this.surukleniyor && !this.kolTutuluyor && this.kureUstunde;
+    const camda = this.isiyor && this.sabitle.sikildi && this.kureUstunde;
     this.isi = isiGuncelle(this.isi, camda, gecen / 1000);
     if (isiBolgesi(this.isi) === 'asiri') {
       // Beceri hatası: sonucu kalıcı (Sabitle'deki "kalıcı büyüme" kararıyla aynı mantık)
@@ -104,13 +109,23 @@ export class OnarSahnesi extends AletEkrani {
     if (kutuIcinde(p, this.gevsetDugmesi.kutu)) return this.gevset();
     if (kutuIcinde(p, this.onar.tepsiKutusu)) return this.parcayiAl();
     if (kutuIcinde(p, this.kiskac.kol.kutu)) return this.koluTut(p);
-    if (!kureUstundeMi(alanda(p), this.kure)) return undefined;
-    if (this.masaDolu) return this.parcayiBirak(alanda(p));
+    if (!alanIcindeMi(p, ALAN)) return undefined;
+    const kureUstu = kureUstundeMi(alanda(p), this.kure);
+    if (this.masaDolu && kureUstu && this.parcayiBirak(alanda(p))) return undefined;
     if (!this.sabitle.sikildi) {
-      this.surukleniyor = true;
-      this.sonX = p.x;
-      this.alevGuncelle(null);
+      // Gevşekken elde alev yok: küreye basmak çevirir (parça maşadayken de).
+      if (kureUstu) {
+        this.surukleniyor = true;
+        this.sonX = p.x;
+      } else {
+        this.ileti = 'Önce kıskacı sık';
+        this.paneliGuncelle();
+      }
+      return undefined;
     }
+    if (this.masaDolu) return undefined; // maşa elde: alev yakılmaz
+    this.isiyor = true;
+    this.alevGuncelle(p);
     return undefined;
   }
 
@@ -126,7 +141,8 @@ export class OnarSahnesi extends AletEkrani {
       else this.koluOynat(p.y);
       return;
     }
-    this.alevGuncelle(p);
+    if (this.masaDolu) this.onar.tutulanParca.goster(alanIcindeMi(p, ALAN) ? p : null);
+    if (this.isiyor) this.alevGuncelle(p);
   }
 
   /** Alev fareyle gelir; önceki yerinden buraya geçerken değdiği parçaları eritir (kurallar onarKurallari.js'de). */
@@ -201,6 +217,10 @@ export class OnarSahnesi extends AletEkrani {
   parcayiAl() {
     if (this.onarDurumu.parcaTakili) {
       this.ileti = 'Parça zaten takılı';
+    } else if (this.masaDolu) {
+      this.masaDolu = false; // tepsiye geri koy
+      this.onar.tutulanParca.goster(null);
+      this.ileti = null;
     } else {
       this.masaDolu = true;
       this.ileti = 'Parçayı dal çatlağın üstüne bırak';
@@ -208,21 +228,24 @@ export class OnarSahnesi extends AletEkrani {
     this.paneliGuncelle();
   }
 
+  /** Parça dal çatlağa oturursa takar ve true döner; oturmazsa ne yapılacağını söyler, false döner. */
   parcayiBirak(nokta) {
     const dal = this.kusurlar.find((k) => k.id === 'dal-catlak');
     const { aci } = this.sabitle;
     if (parcaHedefteMi(nokta, dal, aci, this.kure)) {
       this.masaDolu = false;
+      this.onar.tutulanParca.goster(null);
       this.registry.set('durum', onarGuncelle(this.durum, { parcaTakili: true }));
       this.ileti = 'Parça takıldı: şimdi alevle kaynat';
       this.yenile();
-      return;
+      return true;
     }
     // Ceza yok: parça maşada kalır, ne yapılacağı söylenir.
     this.ileti = kusurKonumu(dal, aci, this.kure).gorunur
       ? 'Parçayı dal çatlağın üstüne bırak'
       : 'Dal çatlak önde değil: kıskacı gevşet ve çevir';
     this.paneliGuncelle();
+    return false;
   }
 
   /** Durum değişince: küre, panel, İleri düğmesi. */
@@ -313,7 +336,7 @@ export class OnarSahnesi extends AletEkrani {
     this.isaretci.setX(this.cubuk.x + this.cubuk.w * this.isi);
     const { sikildi, pedler } = this.sabitle;
     const varsayilan = this.bittiMi() ? 'Çatlaklar kapandı: Parlat’a geç'
-      : sikildi ? 'Alevi çatlağın üstünde gezdir'
+      : sikildi ? 'Basılı tut: alevi çatlağın üstünde gezdir'
       : kolCekilebilirMi({ guvenli: this.guvenli, pedler, sikildi }).neden ?? 'Kolu aşağı çek: yeşil alanda bırak';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }
