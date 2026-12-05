@@ -64,11 +64,12 @@ Dil: Türkçe.
 | 2026-12-05 | Yakın plan 2 · Sabitle (kıskaç): eşyayı döndürüp çatlağı yukarı getir, kolla sık; sıkma gücü çubuğunda yeşil alanda kal (gevşek = kayar, fazla = çatlak büyür) | 🧪 DENENİYOR | Sarı ok rengi düzeltildi |
 | 2026-12-05 | Teslim et (pencere): eşya hazır tepsiden uzatılır; müşteri tepkisi (gülümseme, kalp, söz), tamir kalitesi yıldızı (5 üzerinden), ödeme = ücret + memnuniyet bahşişi; "Sıradaki müşteri" düğmesi | 🧪 DENENİYOR | Geri bildirim bekleniyor |
 | 2026-12-05 | Yakın plan 4 · Parlat (kristal tozu): toz serp, bezle dairesel ov; toz mor büyü sızıntısını mühürler; berraklık çubuğu %90'a gelince biter, aynı yeri çok ovalarsan yüzey çizilir | 🧪 DENENİYOR | Geri bildirim bekleniyor |
-| 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | 🧪 DENENİYOR | Oynanabilir sürüm yapıldı (Oturum 4); Sueda'nın denemesi bekleniyor |
+| 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | ✅ İYİ / KULLANILACAK | Oynanabilir sürüm (Oturum 4); düzeltmelerden sonra Sueda: "tamam devam et" |
+| 2026-12-05 | Onar: basılı tutunca ısıt, gevşekken alev yok, maşadaki parça fareyle gelir | ✅ İYİ / KULLANILACAK | Sueda onayladı |
 | 2026-12-05 | Onar: alevin fareyi hep izlemesi (üzerine gelince yanar) | ❌ KÖTÜ / KULLANILMAYACAK | Sueda: "ısıtıcıyı elimden bırakamıyorum"; maşayı alamıyordu, gevşetirken elde ateş vardı. Yerine: **basılı tutunca ısıt** ✅ |
 | 2026-12-05 | Çatlakları her ekranda kalın ve koyu kenarlı çizmek | ❌ KULLANILMAYACAK | Yanlış anlaşılmaydı: Sueda "çatlak onarıldıktan sonra belli etsin" demişti; "eski ekranlar iyiydi". Geri alındı, eski ince çatlak ✅ kalıyor |
 | 2026-12-05 | Onar: eriyen yer amber "kaynak izi" | ✅ İYİ | Sueda: "kapandığı anlaşılıyor" |
-| 2026-12-05 | Onar: kapanan çatlak kısa parlar, sonra tamamen amber dikiş olur | 🧪 DENENİYOR | Sueda seçti ("ikisi birden"); denemesi bekleniyor |
+| 2026-12-05 | Onar: kapanan çatlak kısa parlar, sonra tamamen amber dikiş olur | ✅ İYİ / KULLANILACAK | Sueda seçti ("ikisi birden") ve onayladı |
 | 2026-12-05 | Onar: arkadaki çatlak için "gevşet, çevir, yeniden sık" (B: döner tabla seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti |
 | 2026-12-05 | Çizim tarzı: çizim/boyama | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil, piksel tercih edildi |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
@@ -228,7 +229,7 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Fare hareketi: alev önceki→şimdiki yolda `alevUygula` çağırır; değişen eriyenler durumda saklanır, panel/İleri güncellenir.
 - Tepsiye tıkla → maşa dolu; küreye tıkla → `parcaHedefteMi` ise parça takılır (dal çatlakta açık mavi parça görünür), değilse ileti ("Parçayı dal çatlağın üstüne bırak" / "Dal çatlak önde değil: kıskacı gevşet ve çevir"), parça maşada kalır.
 - "Kıskacı gevşet" → `sikildi:false`, kol 0; küre (yalnızca üstünden) çevrilir; kol Sabitle kurallarıyla (`kolCekilebilirMi`, ortak `sikmayiUygula`). Gevşekken alev ısıtmaz, ileti "Önce kıskacı sık".
-- Test: Vitest 138/138, Playwright 77/77. Durum: 🧪 Sueda'nın denemesi bekleniyor.
+- Test: Vitest 138/138, Playwright 85/85. Durum: ✅ Sueda onayladı ("tamam devam et").
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
 ## Verimlilik önerileri (Sueda için)
@@ -318,4 +319,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda: kalın çatlak istemiyordu, "çatlak onarıldıktan sonra belli etsin" demişti → kalın çatlak geri alındı (Playwright 82/82). Onarılan çatlağın nasıl görüneceği kartla soruldu.
 - Ders: Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et ve seçenekleri onun sözüne bağla; yanlış soruya verilen cevap yanlış işe götürür.
 - Sueda "ikisi birden" seçti: kapanınca parlama + amber dikiş yapıldı (önce test). Deneme bağlantısı güncellendi (sürüm "Onarılan çatlak parlar").
-- Sıradaki adım: Sueda denesin; onaylarsa Parlat ekranı, aynı sırayla.
+- Sueda Onar'ı onayladı ✅ ("tamam devam et"). Kod PR 2'de (taban PR 1'in dalı).
+- Sıradaki adım: Parlat ekranı (kristal tozu), yeni konuda, aynı sırayla (tasarım → plan → görevler, önce test → Sueda'nın denemesi).
