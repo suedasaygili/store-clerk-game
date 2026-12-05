@@ -76,6 +76,7 @@ Dil: Türkçe.
 | 2026-12-05 | Motor: Phaser 4 + düz JavaScript + Vite; kurallar saf JS dosyalarında (Vitest), ekran testi Playwright; ortak `AletEkrani` kalıbı | ✅ İYİ / KULLANILACAK (motor) | Sueda Phaser 4'ü seçti. Alternatifler: düz HTML/CSS+Canvas, KAPLAY. Elenenler: Godot web (ağır, kurulum ister), PixiJS (yalnızca çizim) |
 
 | 2026-12-05 | Sabitle ekranı (oynanabilir): küreyi çevirip kusurları çenelerden uzaklaştır, keçe pedleri tak, kolu aşağı çekip yeşil alanda bırak; gevşek → küre 40° kayar, fazla → büyük çatlak kalıcı uzar (İncele'de de); kol kilitliyse ileti nedenini söyler; çekmeden bırakmak hiçbir şey yapmaz | ✅ İYİ / KULLANILACAK | Sueda: "gayet iyi devam et" |
+| 2026-12-05 | Parlat ekranı (toz + bez, alet istenen yere bırakılır, tepe/dip de çalışır) | ✅ İYİ | Sueda: "gayet iyi"; çizik biraz zorlaştırıldı |
 | 2026-12-05 | Parlat: bütün küre parlatılır; bez eldeyken sürükle = ov, bez masadayken sürükle = çevir (B: yalnızca ön yüz seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti |
 ## Test sonuçları
 
@@ -146,6 +147,7 @@ Dil: Türkçe.
 | 2026-12-05 | Sueda'nın Parlat denemesi 1: "aleti istediğim yere bırakabileyim, tıkladığım yere geri konsun (küre hariç)" | Önce Playwright testi (keçede tıklanan yere bırakılır, oradan yeniden alınır) kırmızı; +2 koruma testi (alan içinde kalır; küreye tıklamak bırakmaz, baştan yeşil). Sonra `aletiKoy`. Bilerek bozma (aletiKoy çağrılmıyor) yakalandı | ✅ | — |
 | 2026-12-05 | Sueda'nın Parlat denemesi 2: "kenarlara toz ile tıklanmıyor veya silinemiyor (kürenin tepesi ve dibi)" | İlk yazdığım test (tepe/dip ortası) baştan yeşildi, hatayı kanıtlamadı. Neden: kural bölgenin **merkezine** bakıyordu; tepedeki/dipteki bölgelerin merkezi kenarda kalınca "önde" sayılmıyordu, oysa pikselleri ekranda görünüyordu. Görünen ama merkezi kenarda olan noktalarla (boylam ±50, enlem ±70) yeni test → kırmızı. Düzeltme: `degenBolgeler` yolun çevresindeki **gerçek yüzey noktalarını** örnekler (`ekrandanKureye`). Tarayıcıda ikinci neden çıktı: kenarın hemen dışına basmak bezi keçeye bırakıyordu → 30 px kenar payı (önce kırmızı test). 2 bilerek bozma (eski merkez kuralı, kenar payı yok) yakalandı | ✅ Vitest 176/176, Playwright 117/117 | Görünen her şeye etkileşim de çalışmalı: kuralı "bölge merkezi"ne değil oyuncunun gördüğü noktaya bağla. Yeşil başlayan test hatayı kanıtlamaz, hatayı kırmızıyla yeniden üretene kadar ara |
 | 2026-12-05 | Deneme bağlantısı (sürüm "Parlat düzeltmeleri: alet istenen yere, tepe/dip") | Yerelde `/` ve `/?ekran=parlat` konsol hatasız; değişen 3 dosya yayınlandı, özetler aynı | ✅ | — |
+| 2026-12-05 | Sueda: Parlat "gayet iyi, bi tık kolay çiziliyor" → sürtünme artışı 0,003 → 0,0025/px, soğuma 0,5 → 0,6/sn | Önce Vitest'te 4 sayı yeni değerlere çekildi, kırmızı; sonra sabitler | ✅ Vitest 176/176, Parlat Playwright 28/28; deneme bağlantısı güncellendi | Zorluk ayarı sabitlerde: `PARLAT` (parlatKurallari.js) |
 
 ## Öğrenilen mekanikler
 
@@ -377,5 +379,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda: "direkt konunun olduğu kısmı test edebilir miyim" → deneme kısayolları yapıldı (önce test): Tezgâh'ta 4 düğme + adreste `?ekran=`. Yöntem Öğrenilen mekanikler'e kural olarak yazıldı.
 - Görev 5: deneme bağlantısı yeniden yayınlandı (sürüm "Parlat ekranı + deneme kısayolları", 26/26 özet aynı).
 - Sueda Parlat'ı denedi: (1) alet istediği yere bırakılsın, (2) tepe ve dip çalışmıyor → ikisi de önce kırmızı testle düzeltildi; deneme bağlantısı güncellendi.
-- Sıradaki adım: Sueda düzeltmeleri dener (Tezgâh → "Parlat ›"). Çizik zorluğu hâlâ sorulacak. Parlat bitince: ayaktaki kılcal çatlak.
+- Sueda: "gayet iyi, bi tık kolay çiziliyor" → sürtünme biraz yavaşlatıldı (önce test). Sueda sordu: "tozlu bırakınca ne oluyor?" → şu an hiçbir şey; kartla soruldu: A sonuç yok / B Teslim'de kaliteyi düşürsün, bezle silinebilir (öneri) / C silmeden teslim edilemesin.
+- Sıradaki adım: Sueda'nın toz kararını uygula (önce test). Sonra ayaktaki kılcal çatlak.
 

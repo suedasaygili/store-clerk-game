@@ -10,8 +10,8 @@ export const PARLAT = {
   serpYaricap: 60, // px: bir avuç tozun düştüğü çember
   bezYaricap: 60, // px: bölge merkezleri önde ~82 px aralıklı; 60 px köşegen boşluğu (≈ 58 px) da kapatır
   ovma: 0.004, // her px ovma: berraklık + (toz kadar), mühür +
-  surtunmeArtis: 0.003, // her px ovma
-  soguma: 0.5, // saniyede sürtünme düşüşü
+  surtunmeArtis: 0.0025, // her px ovma (Sueda: 0,003 "bi tık kolay çiziliyor")
+  soguma: 0.6, // saniyede sürtünme düşüşü (0,5 idi)
   uyari: 0.6, // bu sürtünmede bölge sarı parlar
   hedef: 0.9, // bitiş için ortalama berraklık
 };

@@ -80,13 +80,13 @@ describe('ov', () => {
     expect(s.tozsuzDokundu).toBe(true);
   });
 
-  test('tozlu bölgede 100 px: berraklık +0,4, toz −0,4, sürtünme +0,3', () => {
+  test('tozlu bölgede 100 px: berraklık +0,4, toz −0,4, sürtünme +0,25 (Sueda: bi tık kolay çiziliyordu)', () => {
     const y = yer('b-15e15', 0);
     const p = tozlu(['b-15e15']);
     const s = ovFn(p, { x: y.x - 50, y: y.y }, { x: y.x + 50, y: y.y });
     expect(s.parlat.berraklik['b-15e15']).toBeCloseTo(0.6, 2);
     expect(s.parlat.toz['b-15e15']).toBeCloseTo(0.6, 2);
-    expect(s.surtunme['b-15e15']).toBeCloseTo(0.3, 2);
+    expect(s.surtunme['b-15e15']).toBeCloseTo(0.25, 2);
     expect(s.tozsuzDokundu).toBe(false);
     expect(p.berraklik['b-15e15']).toBe(0.2); // girdi değişmedi
   });
@@ -125,7 +125,7 @@ describe('ov', () => {
     const s = ovFn(tozlu(['b-15e15']), { x: y.x - 250, y: y.y }, { x: y.x + 250, y: y.y });
     expect(s.parlat.berraklik['b-15e15']).toBe(1);
     expect(s.parlat.toz['b-15e15']).toBeCloseTo(0.2, 6); // 0,2 → 1 için 0,8 toz
-    expect(s.surtunme['b-15e15']).toBeCloseTo(1.5, 6);
+    expect(s.surtunme['b-15e15']).toBeCloseTo(1.25, 6);
   });
 
   test('temiz (berraklık 1) ve tozlu yeri ovmak toz harcamaz ama sürtünmeyi artırır: fazla ovma çizer', () => {
@@ -134,7 +134,7 @@ describe('ov', () => {
     const temiz = { ...p, berraklik: { ...p.berraklik, 'b-15e15': 1 } };
     const s = ovFn(temiz, { x: y.x - 50, y: y.y }, { x: y.x + 50, y: y.y });
     expect(s.parlat.toz['b-15e15']).toBe(1);
-    expect(s.surtunme['b-15e15']).toBeCloseTo(0.3, 6);
+    expect(s.surtunme['b-15e15']).toBeCloseTo(0.25, 6);
   });
 
   test('sızıntı tozluyken üstünden ovulunca mühürlenir', () => {
@@ -198,9 +198,9 @@ describe('kürenin tepesi ve dibi (Sueda: "kenarlara toz ile tıklanmıyor veya 
 });
 
 describe('sürtünme', () => {
-  test('saniyede 0,5 düşer, 0\'ın altına inmez', () => {
+  test('saniyede 0,6 düşer, 0\'ın altına inmez', () => {
     const s = surtunmeSogut({ a: 0.8, b: 0.2 }, 1);
-    expect(s.a).toBeCloseTo(0.3, 6);
+    expect(s.a).toBeCloseTo(0.2, 6);
     expect(s.b).toBe(0);
   });
 
