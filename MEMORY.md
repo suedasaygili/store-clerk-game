@@ -348,5 +348,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Görev 2 yapıldı: durumda `parlat` + `parlatGuncelle`; Vitest 163/163, Playwright 85/85.
 - Görev 3 yapıldı: Parlat ekranı çizildi, tasarımla karşılaştırıldı (`kontroller/parlat-cizim.png`); Vitest 163/163, Playwright 96/96.
 - Sueda onayladı: ayaktaki kılcal çatlak **Parlat bittikten sonra** ele alınacak (sonraki iş).
+- Sueda PR 1 ve PR 2'yi main'e birleştirdi. PR 3'ün tabanı main yapıldı, dal main ile birleştirildi (çakışma yok); Vitest 163/163, Playwright 96/96.
 - Sıradaki adım: Görev 4 (Parlat etkileşimi, önce test). Parlat bitince: ayaktaki kılcal çatlak.
 
