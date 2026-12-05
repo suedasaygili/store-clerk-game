@@ -42,6 +42,14 @@ Dil: Türkçe.
 ---
 
 
+## Sabah bakılacak: gece Claude'un kendi verdiği kararlar (Sueda, 2026-12-05 gecesi "sormadan ilerle")
+Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
+- Ayak: ayak **3 kat büyük** görünür, çatlak kolu 60 px. Kalem ucu **24 px** (cömert). Çatlak 10 px aralıklı parçalara bölünür; yaklaşan parça kalıcı dolar; sıra, hız, ısı yok.
+- Ayak: kalem keçenin sağ altında; eli boşken ayağa basınca "Önce tutkal kalemini al".
+- Ayak: üstte kürenin alt kenarı açık mavi cam olarak görünür (büyütülmüş).
+- Parlat: İleri düğmesi artık "Ayak ›"; bitince ileti "Küre pırıl pırıl: sıra ayakta". Bitince eski uyarı ("Fazla ovdun") silinir, başarı iletisi görünür.
+- Adım çubuğu 7 adım: … › Parlat › **Ayak** › Hazır.
+
 ## Denenenler ve durumları
 
 | Tarih | Ne denendi | Durum | Neden / not |
@@ -78,6 +86,7 @@ Dil: Türkçe.
 | 2026-12-05 | Sabitle ekranı (oynanabilir): küreyi çevirip kusurları çenelerden uzaklaştır, keçe pedleri tak, kolu aşağı çekip yeşil alanda bırak; gevşek → küre 40° kayar, fazla → büyük çatlak kalıcı uzar (İncele'de de); kol kilitliyse ileti nedenini söyler; çekmeden bırakmak hiçbir şey yapmaz | ✅ İYİ / KULLANILACAK | Sueda: "gayet iyi devam et" |
 | 2026-12-05 | Parlat ekranı (toz + bez, alet istenen yere bırakılır, tepe/dip de çalışır) | ✅ İYİ | Sueda: "gayet iyi"; çizik biraz zorlaştırıldı |
 | 2026-12-05 | Parlat: kürede toz kalırsa Teslim kilitli, bezle silinir (Sueda'nın C kararı) | 🧪 Sueda'nın denemesi bekleniyor | A (sonuç yok) ve B (kalite düşer) seçilmedi |
+| 2026-12-05 | Ayak ekranı: tutkal kalemiyle ayaktaki kılcal çatlak (Sueda 1B, 2A: ayrı ekran, iz yok, zorlamasın) | 🧪 Sueda'nın denemesi bekleniyor | Kısayol: Tezgâh'ta "Ayak ›" ya da `?ekran=ayak` |
 | 2026-12-05 | Parlat: bütün küre parlatılır; bez eldeyken sürükle = ov, bez masadayken sürükle = çevir (B: yalnızca ön yüz seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti |
 ## Test sonuçları
 
@@ -150,6 +159,7 @@ Dil: Türkçe.
 | 2026-12-05 | Deneme bağlantısı (sürüm "Parlat düzeltmeleri: alet istenen yere, tepe/dip") | Yerelde `/` ve `/?ekran=parlat` konsol hatasız; değişen 3 dosya yayınlandı, özetler aynı | ✅ | — |
 | 2026-12-05 | Sueda: Parlat "gayet iyi, bi tık kolay çiziliyor" → sürtünme artışı 0,003 → 0,0025/px, soğuma 0,5 → 0,6/sn | Önce Vitest'te 4 sayı yeni değerlere çekildi, kırmızı; sonra sabitler | ✅ Vitest 176/176, Parlat Playwright 28/28; deneme bağlantısı güncellendi | Zorluk ayarı sabitlerde: `PARLAT` (parlatKurallari.js) |
 | 2026-12-05 | Sueda'nın C kararı: kalan toz silinmeden Teslim yok | Önce Vitest (`tozKaldiMi`, bitmeme, son kontrol 4. satır) kırmızı → kural; sonra Playwright: mühürden sonra Teslim kapalı, "… Kalan tozu sil", ileti "Kalan tozu sil: bezle hafifçe ov", silince açılır. İlk denemede test yanlış kurulmuştu: 3 gidiş-dönüş mühürle birlikte tüm tozu da siliyordu (toz ve mühür aynı hızda) → testte uzakta ikinci bir yere toz serpildi. Bir de kavanoz serpince elde kalıyor; ikinci kez kavanoza tıklamak onu bırakıyordu. Bilerek bozma (`!tozKaldiMi` silindi) iki katmanda da yakalandı | ✅ Vitest 179/179, Playwright 117/117; deneme bağlantısı güncellendi, özetler aynı | Bir "kilit" testinde kilidi gerçekten tetikleyen durumu kur; yeşil çıkan ara adımı önce yazdırıp kontrol et |
+| 2026-12-05 | Ayak ekranı (kurallar + durum + çizim + etkileşim) | Vitest 15 kural testi + 4 durum/adım testi önce kırmızı; Playwright 10 Ayak testi + kısayol testleri önce kırmızı. 2 kural bozma (yalnız şimdiki nokta, dolan silinir) ve 2 ekran bozma (basmadan sürer, keçeye tıklayınca bırakmaz) yakalandı. Tam koşuda yeni bir hata çıktı: Parlat testinde ilk ovmada gerçekten çizik oluşuyordu ve bitince ileti hâlâ "Fazla ovdun" diyordu → bitince başarı iletisi önce gelir. Kalem keçeye bırakılınca alanın altına sığmıyordu (test hedefi düzeltildi) | ✅ Vitest 196/196, Playwright 128/128; görüntü `kontroller/ayak-cizim.png`; deneme bağlantısı güncellendi, özetler aynı | Ekran bitince eski uyarı iletisi başarıyı gizlememeli. Kodla ekran görüntüsü için `chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })` |
 
 ## Öğrenilen mekanikler
 
@@ -275,6 +285,11 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Nasıl: `hazirDurum(ekran, esya)` (incele → yeni oyun; sabitle → 4 kusur bulunmuş; onar → + kıskaç güvenli açıda (0°), pedli, sıkılı; parlat → + çatlakların tüm parçaları erimiş, parça takılı). `EKRANLAR` anahtar → sahne. Tezgâh'ta "Deneme kısayolları: İncele › Sabitle › Onar › Parlat ›" düğmeleri (48 px). Adres: `?ekran=parlat` ya da `#ekran=parlat` (`adrestenEkran`), oyun açılınca o ekrana atlar.
 - **Kural:** her yeni ekran yapılınca `EKRANLAR`'a ve `hazirDurum`'a bir adım eklenir (önce test) ve Sueda'ya kısayolla denemesi söylenir.
 
+### Ayak (tutkal kalemi) — `src/aletler/ayak/` (Sueda 1B, 2A)
+- `ayakKurallari.js`: `AYAK = { buyutme: 3, kalemYaricap: 24, parcaAraligi: 10 }`, `AYAK_MERKEZ = {400, 300}`, `ayakOdagi(kure)` (ayak gövde ortası, {420, 440}), `buyut(nokta, odak)`, `ayakParcalari(kusur, kure)` (çatlak kolları büyütülüp parçalara), `tutkalSur(dolanlar, parcalar, onceki, simdiki)` (yol parçaya 24 px yaklaşınca dolar; onceki yoksa tek nokta), `ayakIlerleme`, `ayakBittiMi`.
+- Durum: `durum.ayak = { dolanlar: [] }`, `ayakGuncelle`. Kısayol `hazirDurum('ayak')`: Parlat bitmiş (berraklık 1, toz 0, mühür 1).
+- Çizim `ayakCiz.js`: İncele'deki ayak `ayagiCiz(ctx, kure)` olarak ayrıldı (kureCiz.js), Ayak ekranı aynı çizimi 12 px piksellerle (3×) gösterir, `setCrop` ile paneli örtmez. Çatlak ve tutkal normal 4 px pikselle (kılcal görünsün). Kalem: tıkla al, keçeye tıkla bırak, basılıyken sürer.
+
 ## Verimlilik önerileri (Sueda için)
 
 - Bir ekranı denerken baştan oynama: deneme bağlantısında Tezgâh'taki "Deneme kısayolları" düğmesiyle doğrudan o ekrana geç (önceki adımlar hazır gelir).
@@ -385,4 +400,7 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda: "gayet iyi, bi tık kolay çiziliyor" → sürtünme biraz yavaşlatıldı (önce test). Sueda sordu: "tozlu bırakınca ne oluyor?" → şu an hiçbir şey; kartla soruldu: A sonuç yok / B Teslim'de kaliteyi düşürsün, bezle silinebilir (öneri) / C silmeden teslim edilemesin.
 - Sueda C'yi seçti (silmeden teslim yok) → uygulandı, önce test; Vitest 179/179, Playwright 117/117; deneme bağlantısı güncellendi.
 - Sıradaki adım: Sueda'nın C denemesi; sonra ayaktaki kılcal çatlak (yeni adım, aynı sırayla).
+- Sueda: "sabaha kadar soru sormadan ilerlet". Cevaplar: 1B (ayrı Ayak ekranı), 2A (tutkal kalemi; taşınca iz yok, ince işçilik olmasın), 3A (sonra Teslim: müşteri sözlü tepki). Sonra Tezgâh ekranı, sonra mağazada 2. istasyon + yeni eşya ("ilk birkaç eşyayla oluşturduğun yapılar temelin olacak"). Limit dolarsa bekle, devam et.
+- Ayak ekranı yapıldı (tasarım `docs/superpowers/specs/2026-12-05-ayak-design.md`, plan `docs/superpowers/plans/2026-12-05-ayak.md`). Vitest 196/196, Playwright 128/128. Kendi kararlarım "Sabah bakılacak" bölümünde.
+- Sıradaki adım: Teslim ekranı (müşteri son kontrol listesine bakıp sözlü tepki verir; para/yıldız yok).
 

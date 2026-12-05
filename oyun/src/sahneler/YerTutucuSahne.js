@@ -5,7 +5,7 @@ import { RENK, YAZI } from '../ayarlar.js';
 import { EKRANLAR, hazirDurum } from '../durum/hazirDurumlar.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
-const KISAYOL_ADLARI = { incele: 'İncele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat' };
+const KISAYOL_ADLARI = { incele: 'İncele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak' };
 
 export class YerTutucuSahne extends AletEkrani {
   /** @param {{key, adim, ad, geri, ileri, gecilebilir?:boolean, kisayollar?:boolean}} ayar */

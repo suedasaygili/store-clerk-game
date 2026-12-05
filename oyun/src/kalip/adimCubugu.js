@@ -1,5 +1,5 @@
 // Üstteki iş akışı çubuğunun adımları (1 tabanlı numara).
-export const ADIMLAR = ['Gelen', 'İncele', 'Sabitle', 'Onar', 'Parlat', 'Hazır'];
+export const ADIMLAR = ['Gelen', 'İncele', 'Sabitle', 'Onar', 'Parlat', 'Ayak', 'Hazır'];
 
 /** Her adımın durumu: önceki adımlar 'bitti', etkin olan 'etkin', sonrakiler 'bekliyor'. */
 export function adimDurumlari(etkin) {

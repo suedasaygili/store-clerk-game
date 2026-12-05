@@ -30,7 +30,7 @@ export class ParlatSahnesi extends AletEkrani {
       key: 'Parlat',
       adim: 5,
       geri: { etiket: '‹ Onar', sahne: 'Onar' },
-      ileri: { etiket: 'Teslim et ›', sahne: 'Teslim' },
+      ileri: { etiket: 'Ayak ›', sahne: 'Ayak' },
     });
   }
 
@@ -255,13 +255,13 @@ export class ParlatSahnesi extends AletEkrani {
     const ort = ortalamaBerraklik(p);
     this.yuzdeYazisi.setText(yuzde(ort));
     this.dolgu.width = this.cubuk.w * ort;
-    const varsayilan = this.bittiMi() ? 'Küre pırıl pırıl: Teslim et'
+    const varsayilan = this.bittiMi() ? 'Küre pırıl pırıl: sıra ayakta'
       : ort >= PARLAT.hedef && p.muhur >= 1 && tozKaldiMi(p) ? 'Kalan tozu sil: bezle hafifçe ov'
       : ort >= PARLAT.hedef ? 'Mor sızıntı hâlâ açık: tozla ov'
       : this.eldeki === 'kavanoz' ? 'Küreye tıkla: toz serp'
       : this.eldeki === 'bez' ? 'Basılı tut: tozlu yeri ov · Keçeye tıkla: bezi bırak'
       : 'Kavanoza tıkla, sonra küreye: toz serp · Küreyi sürükle: çevir';
-    this.iletiYazisi.setText(this.ileti ?? varsayilan);
+    this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan)); // bitince eski uyarı kalmaz
   }
 
   bittiMi() { return parlatBittiMi(this.parlatDurumu); }

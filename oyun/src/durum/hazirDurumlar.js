@@ -1,9 +1,10 @@
 // Deneme kısayolları: bir ekranı, önceki adımlar bitmiş hâlde doğrudan açmak için hazır durumlar
 // (Sueda: "her seferinde baştan denemek yerine direkt konunun olduğu kısmı test edebilir miyim").
-import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle } from './oyunDurumu.js';
+import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle } from './oyunDurumu.js';
+import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, ONARILACAKLAR } from '../aletler/onar/onarKurallari.js';
 
-export const EKRANLAR = { incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat' };
+export const EKRANLAR = { incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak' };
 
 const SIRA = Object.keys(EKRANLAR);
 const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
@@ -19,6 +20,10 @@ export function hazirDurum(ekran, esya) {
       .filter((k) => ONARILACAKLAR.includes(k.id))
       .map((k) => [k.id, catlakParcalari(k, esya.kure).map((_, i) => i)]));
     d = onarGuncelle(d, { eriyenler, parcaTakili: true });
+  }
+  if (kacinci >= 4) {
+    const her = (v) => Object.fromEntries(BOLGELER.map((b) => [b.id, v]));
+    d = parlatGuncelle(d, { berraklik: her(1), toz: her(0), muhur: 1 });
   }
   return d;
 }

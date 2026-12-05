@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { yeniOyunDurumu, adimaGec, sabitleGuncelle, hasarEkle, onarGuncelle, parlatGuncelle } from '../src/durum/oyunDurumu.js';
+import { yeniOyunDurumu, adimaGec, sabitleGuncelle, hasarEkle, onarGuncelle, parlatGuncelle, ayakGuncelle } from '../src/durum/oyunDurumu.js';
 import { yeniParlat, PARLAT } from '../src/aletler/parlat/parlatKurallari.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
 import { kusurKonumu } from '../src/mekanik/dondurme.js';
@@ -11,6 +11,7 @@ test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık baş
     sabitle: { aci: 95, pedler: false, sikildi: false },
     onar: { eriyenler: {}, parcaTakili: false },
     parlat: yeniParlat(),
+    ayak: { dolanlar: [] },
     hasarlar: [],
   });
 });
@@ -118,4 +119,12 @@ test('parlatGuncelle yalnız verilen alanı değiştirir, eski durumu bozmaz', (
 test('adım değişince parlat ilerlemesi korunur', () => {
   const d = parlatGuncelle(yeniOyunDurumu(KRISTAL_KURE), { muhur: 0.7 });
   expect(adimaGec(adimaGec(d, 4), 5).parlat.muhur).toBe(0.7);
+});
+
+test('ayakGuncelle yalnız verilen alanı değiştirir, eski durumu bozmaz; adım değişince korunur', () => {
+  const d = yeniOyunDurumu(KRISTAL_KURE);
+  const yeni = ayakGuncelle(d, { dolanlar: [0, 2] });
+  expect(yeni.ayak.dolanlar).toEqual([0, 2]);
+  expect(d.ayak.dolanlar).toEqual([]);
+  expect(adimaGec(yeni, 6).ayak.dolanlar).toEqual([0, 2]);
 });

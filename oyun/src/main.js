@@ -5,6 +5,7 @@ import { InceleSahnesi } from './aletler/incele/InceleSahnesi.js';
 import { SabitleSahnesi } from './aletler/sabitle/SabitleSahnesi.js';
 import { OnarSahnesi } from './aletler/onar/OnarSahnesi.js';
 import { ParlatSahnesi } from './aletler/parlat/ParlatSahnesi.js';
+import { AyakSahnesi } from './aletler/ayak/AyakSahnesi.js';
 import { yeniOyunDurumu } from './durum/oyunDurumu.js';
 import { EKRANLAR, hazirDurum, adrestenEkran } from './durum/hazirDurumlar.js';
 import { KRISTAL_KURE } from './veri/esyalar.js';
@@ -24,7 +25,8 @@ const sahneler = [
   new SabitleSahnesi(),
   new OnarSahnesi(),
   new ParlatSahnesi(),
-  new YerTutucuSahne({ key: 'Teslim', adim: 6, ad: 'Teslim', geri: { etiket: '‹ Parlat', sahne: 'Parlat' }, ileri: null }),
+  new AyakSahnesi(),
+  new YerTutucuSahne({ key: 'Teslim', adim: 7, ad: 'Teslim', geri: { etiket: '‹ Ayak', sahne: 'Ayak' }, ileri: null }),
 ];
 
 await yaziTipleriniBekle();

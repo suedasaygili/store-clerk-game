@@ -28,7 +28,7 @@ test('adreste ekran yoksa oyun her zamanki gibi Tezgâh’ta açılır', async (
 });
 
 test('Tezgâh’taki deneme kısayollarıyla her ekran önceki adımlar hazır açılır', async ({ page }) => {
-  for (const [ad, sahne] of [['İncele', 'Incele'], ['Sabitle', 'Sabitle'], ['Onar', 'Onar'], ['Parlat', 'Parlat']]) {
+  for (const [ad, sahne] of [['İncele', 'Incele'], ['Sabitle', 'Sabitle'], ['Onar', 'Onar'], ['Parlat', 'Parlat'], ['Ayak', 'Ayak']]) {
     await oyunuAc(page);
     const kutu = await page.evaluate((a) => window.__oyun.scene.getScene('Tezgah').kisayollar.find((k) => k.ad === a).kutu, ad);
     expect(kutu.h).toBeGreaterThanOrEqual(44);
@@ -36,5 +36,12 @@ test('Tezgâh’taki deneme kısayollarıyla her ekran önceki adımlar hazır a
     await page.mouse.click(p.x, p.y);
     await sahneyeGec(page, sahne);
   }
-  expect((await durum(page)).onar.parcaTakili).toBe(true);
+  expect((await durum(page)).parlat.muhur).toBe(1);
+});
+
+test('kısayol düğmeleri çalışma alanının içinde kalır', async ({ page }) => {
+  await oyunuAc(page);
+  const kutular = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').kisayollar.map((k) => k.kutu));
+  expect(kutular.length).toBe(5);
+  for (const k of kutular) expect(k.x + k.w).toBeLessThanOrEqual(800);
 });

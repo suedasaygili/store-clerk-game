@@ -4,11 +4,12 @@ import { yeniOyunDurumu } from '../src/durum/oyunDurumu.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
 import { guvenliMi } from '../src/aletler/sabitle/sabitleKurallari.js';
 import { onarBittiMi } from '../src/aletler/onar/onarKurallari.js';
+import { parlatBittiMi } from '../src/aletler/parlat/parlatKurallari.js';
 
 const TUM = KRISTAL_KURE.kusurlar.map((k) => k.id);
 
-test('dört ekran kısayolu, sahne anahtarlarıyla', () => {
-  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat' });
+test('beş ekran kısayolu, sahne anahtarlarıyla', () => {
+  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak' });
 });
 
 test('İncele: yeni oyun gibi', () => {
@@ -39,10 +40,19 @@ test('Parlat: Onar bitmiş (çatlaklar kapalı, parça takılı), parlatma başl
   expect(d.hasarlar).toEqual([]);
 });
 
+test('Ayak: Parlat bitmiş (pırıl pırıl, mühürlü, toz yok), ayak onarımı başlamamış, hasar yok', () => {
+  const d = hazirDurum('ayak', KRISTAL_KURE);
+  expect(parlatBittiMi(d.parlat)).toBe(true);
+  expect(onarBittiMi({ kusurlar: KRISTAL_KURE.kusurlar, eriyenler: d.onar.eriyenler, kure: KRISTAL_KURE.kure })).toBe(true);
+  expect(d.ayak).toEqual({ dolanlar: [] });
+  expect(d.hasarlar).toEqual([]);
+});
+
 test('adresten ekran: ?ekran= ya da #ekran=, büyük/küçük harf fark etmez; bilinmeyen → null', () => {
   expect(adrestenEkran('?ekran=parlat', '')).toBe('parlat');
   expect(adrestenEkran('', '#ekran=Onar')).toBe('onar');
   expect(adrestenEkran('?x=1&ekran=SABITLE', '')).toBe('sabitle');
-  expect(adrestenEkran('?ekran=teslim', '')).toBe(null);
+  expect(adrestenEkran('?ekran=ayak', '')).toBe('ayak');
+  expect(adrestenEkran('?ekran=yok', '')).toBe(null);
   expect(adrestenEkran('', '')).toBe(null);
 });

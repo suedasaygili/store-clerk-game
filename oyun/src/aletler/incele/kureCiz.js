@@ -50,6 +50,13 @@ export function alaniCiz(sahne, alan, kure, { ayak = true } = {}) {
     return sahne.add.image(alan.x, alan.y, 'incele-alan').setOrigin(0).setScale(PIKSEL);
   }
 
+  ayagiCiz(ctx, kure);
+  t.refresh();
+  return sahne.add.image(alan.x, alan.y, 'incele-alan').setOrigin(0).setScale(PIKSEL);
+}
+
+/** Ayak (gölge, pirinç beşik, oymalı gövde, taban), sanat pikseli olarak ctx'e. Ayak ekranı da kullanır. */
+export function ayagiCiz(ctx, kure) {
   // Ayağın keçedeki gölgesi
   const cx = Math.round(kure.x / PIKSEL);
   for (let y = 117; y < 121; y++) {
@@ -86,8 +93,6 @@ export function alaniCiz(sahne, alan, kure, { ayak = true } = {}) {
   nokta(ctx, '#2a180e', cx - 31, govdeAlt, 62, 5);
   nokta(ctx, '#4a2e1a', cx - 30, govdeAlt + 1, 60, 3);
   nokta(ctx, '#6b4423', cx - 30, govdeAlt + 1, 60, 1);
-  t.refresh();
-  return sahne.add.image(alan.x, alan.y, 'incele-alan').setOrigin(0).setScale(PIKSEL);
 }
 
 /** Küre görüntüsü: her dönüşte yeniden boyanır. */

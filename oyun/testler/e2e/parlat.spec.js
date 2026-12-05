@@ -48,7 +48,7 @@ async function merkezBlogu(page) {
   return renkler;
 }
 
-test('Parlat açılınca adım 5, İleri kapalı, Son kontrol ve %20, Geri ‹ Onar / İleri Teslim et ›, konsol temiz', async ({ page }) => {
+test('Parlat açılınca adım 5, İleri kapalı, Son kontrol ve %20, Geri ‹ Onar / İleri Ayak ›, konsol temiz', async ({ page }) => {
   const hatalar = [];
   page.on('console', (m) => { if (m.type() === 'error') hatalar.push(m.text()); });
   page.on('pageerror', (e) => hatalar.push(e.message));
@@ -63,7 +63,7 @@ test('Parlat açılınca adım 5, İleri kapalı, Son kontrol ve %20, Geri ‹ O
     const d = window.__oyun.scene.getScene('Parlat').dugmeler;
     return [d.geri.yazi.text, d.ileri.yazi.text];
   });
-  expect(yazilar).toEqual(['‹ Onar', 'Teslim et ›']);
+  expect(yazilar).toEqual(['‹ Onar', 'Ayak ›']);
   expect(hatalar).toEqual([]);
 });
 
@@ -358,7 +358,7 @@ test('Onar’a gidip gelince berraklık, toz ve açı korunur; sürtünme sıfı
   expect(await sahne(page, 'eldeki')).toBe('bos');
 });
 
-test('berraklık tamken sızıntı mühürlenip kalan toz silinince Teslim et açılır ve Teslim’e geçer', async ({ page }) => {
+test('berraklık tamken sızıntı mühürlenip kalan toz silinince İleri açılır ve Ayak’a geçer', async ({ page }) => {
   await parlataGit(page, { parlat: { berraklik: hepsi(0.95), aci: 30 } });
   expect(await sahne(page, 'ileriAcik')).toBe(false);
   expect(await ileti(page)).toBe('Mor sızıntı hâlâ açık: tozla ov');
@@ -384,8 +384,9 @@ test('berraklık tamken sızıntı mühürlenip kalan toz silinince Teslim et a�
   expect(Object.values((await parlatD(page)).toz).every((v) => v === 0)).toBe(true);
   expect(await sahne(page, 'sonKontrolYazilari')).toContain('✓ Kürede toz yok');
   expect(await sahne(page, 'ileriAcik')).toBe(true);
+  expect(await ileti(page)).toBe('Küre pırıl pırıl: sıra ayakta');
   await dugmeyeTikla(page, 'ileri');
-  await sahneyeGec(page, 'Teslim');
+  await sahneyeGec(page, 'Ayak');
 });
 
 test('Sueda: kürenin tepesine ve dibine de toz serpilir ve ovulur (kenarın hemen dışından başlayan ovma bezi bırakmaz)', async ({ page }) => {

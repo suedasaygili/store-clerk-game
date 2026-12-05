@@ -9,7 +9,7 @@ test('oyun Gelen (Tezgâh) adımında açılır', async ({ page }) => {
 test('adım çubuğu etkin adımı gösterir', async ({ page }) => {
   await oyunuAc(page);
   const durumlar = await page.evaluate(() => window.__oyun.scene.getScenes(true)[0].adimDurumlari);
-  expect(durumlar).toEqual(['etkin', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor']);
+  expect(durumlar).toEqual(['etkin', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor']);
 });
 
 test('müşteri fişinde eşyanın adı ve sözü yazar', async ({ page }) => {
