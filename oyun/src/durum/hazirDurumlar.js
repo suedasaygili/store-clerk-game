@@ -1,6 +1,6 @@
 // Deneme kısayolları: bir ekranı, önceki adımlar bitmiş hâlde doğrudan açmak için hazır durumlar
 // (Sueda: "her seferinde baştan denemek yerine direkt konunun olduğu kısmı test edebilir miyim").
-import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle } from './oyunDurumu.js';
+import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle } from './oyunDurumu.js';
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, ONARILACAKLAR } from '../aletler/onar/onarKurallari.js';
@@ -13,7 +13,7 @@ const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
 /** ekran: EKRANLAR'daki bir anahtar. Önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
 export function hazirDurum(ekran, esya) {
   const kacinci = SIRA.indexOf(ekran);
-  let d = yeniOyunDurumu(esya);
+  let d = gelenGuncelle(yeniOyunDurumu(esya), { alindi: true });
   if (kacinci >= 1) d = { ...d, bulunanlar: esya.kusurlar.map((k) => k.id) };
   if (kacinci >= 2) d = sabitleGuncelle(d, { aci: GUVENLI_ACI, pedler: true, sikildi: true });
   if (kacinci >= 3) {

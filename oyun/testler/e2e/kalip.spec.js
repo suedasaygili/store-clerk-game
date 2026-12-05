@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { oyunuAc, etkinSahne, durum, dugmeyeTikla, sahneyeGec } from './yardimci.js';
+import { oyunuAc, etkinSahne, durum, dugmeyeTikla, sahneyeGec, esyayiAl } from './yardimci.js';
 
 test('oyun Gelen (Tezgâh) adımında açılır', async ({ page }) => {
   await oyunuAc(page);
@@ -18,8 +18,9 @@ test('müşteri fişinde eşyanın adı ve sözü yazar', async ({ page }) => {
   expect(fis).toEqual(['MÜŞTERİ FİŞİ', 'Kristal küre', '"Düşürdüm, artık geleceği bulanık gösteriyor."']);
 });
 
-test('geçilebilir ekranda İleri açık ve sonraki adıma götürür', async ({ page }) => {
+test('eşya alınınca İleri açılır ve sonraki adıma götürür', async ({ page }) => {
   await oyunuAc(page);
+  await esyayiAl(page);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Incele');
   expect((await durum(page)).adim).toBe(2);
@@ -27,6 +28,7 @@ test('geçilebilir ekranda İleri açık ve sonraki adıma götürür', async ({
 
 test('iş bitmeden İleri kapalı, tıklamak bir şey yapmaz', async ({ page }) => {
   await oyunuAc(page);
+  await esyayiAl(page);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Incele');
   expect(await page.evaluate(() => window.__oyun.scene.getScenes(true)[0].ileriAcik)).toBe(false);
@@ -41,6 +43,7 @@ test('Geri önceki adıma döner ve bulunanlar korunur', async ({ page }) => {
     const d = window.__oyun.registry.get('durum');
     window.__oyun.registry.set('durum', { ...d, bulunanlar: ['buyuk-catlak'] });
   });
+  await esyayiAl(page);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Incele');
   await dugmeyeTikla(page, 'geri');
@@ -57,6 +60,7 @@ test('düğmesi olmayan tarafta düğme çizilmez', async ({ page }) => {
 
 test('kalıp ekranının görüntüsü', async ({ page }) => {
   await oyunuAc(page);
+  await esyayiAl(page);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Incele');
   await page.waitForTimeout(150);

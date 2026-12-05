@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { yeniOyunDurumu, adimaGec, sabitleGuncelle, hasarEkle, onarGuncelle, parlatGuncelle, ayakGuncelle } from '../src/durum/oyunDurumu.js';
+import { yeniOyunDurumu, adimaGec, sabitleGuncelle, hasarEkle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle } from '../src/durum/oyunDurumu.js';
 import { yeniParlat, PARLAT } from '../src/aletler/parlat/parlatKurallari.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
 import { kusurKonumu } from '../src/mekanik/dondurme.js';
@@ -7,7 +7,7 @@ import { kusurKonumu } from '../src/mekanik/dondurme.js';
 test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık başlar', () => {
   const d = yeniOyunDurumu(KRISTAL_KURE);
   expect(d).toEqual({
-    esya: KRISTAL_KURE, adim: 2, bulunanlar: [],
+    esya: KRISTAL_KURE, adim: 2, gelen: { alindi: false }, bulunanlar: [],
     sabitle: { aci: 95, pedler: false, sikildi: false },
     onar: { eriyenler: {}, parcaTakili: false },
     parlat: yeniParlat(),
@@ -127,4 +127,10 @@ test('ayakGuncelle yalnız verilen alanı değiştirir, eski durumu bozmaz; adı
   expect(yeni.ayak.dolanlar).toEqual([0, 2]);
   expect(d.ayak.dolanlar).toEqual([]);
   expect(adimaGec(yeni, 6).ayak.dolanlar).toEqual([0, 2]);
+});
+
+test('gelenGuncelle: eşya alındı, eski durum bozulmaz', () => {
+  const d = yeniOyunDurumu(KRISTAL_KURE);
+  expect(gelenGuncelle(d, { alindi: true }).gelen.alindi).toBe(true);
+  expect(d.gelen.alindi).toBe(false);
 });

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { oyunuAc, oyunNoktasi, durum, dugmeyeTikla, sahneyeGec, gorunenRenk } from './yardimci.js';
+import { oyunuAc, oyunNoktasi, durum, dugmeyeTikla, sahneyeGec, gorunenRenk, esyayiAl } from './yardimci.js';
 import { KRISTAL_KURE } from '../../src/veri/esyalar.js';
 import { ALAN } from '../../src/ayarlar.js';
 import { kusurKonumu, DERECE_PIKSEL } from '../../src/mekanik/dondurme.js';
@@ -14,6 +14,7 @@ const K0 = ekranda(KRISTAL_KURE.kusurlar[0]); // dal çatlak (boylam 160) bu aç
 
 async function inceleyeGit(page) {
   await oyunuAc(page);
+  await esyayiAl(page);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Incele');
 }

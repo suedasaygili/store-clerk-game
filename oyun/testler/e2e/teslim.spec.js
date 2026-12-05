@@ -64,6 +64,7 @@ test('Yeni müşteri: oyun baştan başlar, Tezgâh açılır', async ({ page })
   expect(d.hasarlar).toEqual([]);
   expect(d.ayak.dolanlar).toEqual([]);
   expect(d.adim).toBe(1);
+  expect(d.gelen.alindi).toBe(false); // yeni müşteri pencerede bekliyor
 });
 
 test('Geri ‹ Ayak', async ({ page }) => {

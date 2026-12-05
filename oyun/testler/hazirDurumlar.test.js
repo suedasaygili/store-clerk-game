@@ -13,8 +13,8 @@ test('altı ekran kısayolu, sahne anahtarlarıyla', () => {
   expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim' });
 });
 
-test('İncele: yeni oyun gibi', () => {
-  expect(hazirDurum('incele', KRISTAL_KURE)).toEqual(yeniOyunDurumu(KRISTAL_KURE));
+test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {
+  expect(hazirDurum('incele', KRISTAL_KURE)).toEqual({ ...yeniOyunDurumu(KRISTAL_KURE), gelen: { alindi: true } });
 });
 
 test('Sabitle: dört kusur bulunmuş, kıskaç açık', () => {

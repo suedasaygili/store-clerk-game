@@ -6,6 +6,7 @@ export function yeniOyunDurumu(esya) {
   return {
     esya,
     adim: 2,
+    gelen: { alindi: false }, // Tezgâh: müşterinin uzattığı eşya alındı mı
     bulunanlar: [],
     sabitle: { aci: BASLANGIC_ACISI, pedler: false, sikildi: false },
     onar: { eriyenler: {}, parcaTakili: false },
@@ -17,6 +18,10 @@ export function yeniOyunDurumu(esya) {
 
 export function adimaGec(durum, adim) {
   return { ...durum, adim };
+}
+
+export function gelenGuncelle(durum, degisiklik) {
+  return { ...durum, gelen: { ...durum.gelen, ...degisiklik } };
 }
 
 export function sabitleGuncelle(durum, degisiklik) {

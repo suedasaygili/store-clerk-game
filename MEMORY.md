@@ -52,6 +52,7 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 - Teslim: müşteri tepkisi yalnızca kalıcı izlere bakar: 0 → mutlu, 1–2 → memnun ("Ama…" + gözlem), 3+ → üzgün. Gözlem her iz türü için bir kez. Üstte konuşma balonu + 12×12 piksel yüz; küre ayağında, dikişler altın, eli boşken sürükleyip çevrilebilir.
 - Teslim: "Yeni müşteri ›" oyunu sıfırlar ve Tezgâh'a döner (şimdilik aynı kristal küre gelir).
 - Tezgâh'taki deneme kısayolları: başlık üstte, 6 düğme tek sırada (Teslim eklendi).
+- Tezgâh: müşteri pencereden kristal küreyi uzatır; küreye tıklayınca gelen tepsisine geçer ve İncele açılır (önceden İleri hep açıktı). Önde 4 köşe (cam açık, üçü kilitli, tıklayınca söyler). Solda sıradaki eşyalar rafı (süs), sağda kapalı dolap. Deneme kısayolları sağ panelde 3×2.
 
 ## Denenenler ve durumları
 
@@ -91,6 +92,7 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-05 | Parlat: kürede toz kalırsa Teslim kilitli, bezle silinir (Sueda'nın C kararı) | 🧪 Sueda'nın denemesi bekleniyor | A (sonuç yok) ve B (kalite düşer) seçilmedi |
 | 2026-12-05 | Ayak ekranı: tutkal kalemiyle ayaktaki kılcal çatlak (Sueda 1B, 2A: ayrı ekran, iz yok, zorlamasın) | 🧪 Sueda'nın denemesi bekleniyor | Kısayol: Tezgâh'ta "Ayak ›" ya da `?ekran=ayak` |
 | 2026-12-05 | Teslim ekranı: müşteri kalıcı izlere göre sözlü tepki verir (Sueda 3A; para/yıldız yok) | 🧪 Sueda'nın denemesi bekleniyor | Kısayol: "Teslim ›" ya da `?ekran=teslim` |
+| 2026-12-05 | Tezgâh ekranı (A · tezgâh arkasından, piksel): müşteri pencereden eşyayı uzatır, tıklayınca gelen tepsisine | 🧪 Sueda'nın denemesi bekleniyor | Oyunu normal aç (kısayolsuz) |
 | 2026-12-05 | Parlat: bütün küre parlatılır; bez eldeyken sürükle = ov, bez masadayken sürükle = çevir (B: yalnızca ön yüz seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti |
 ## Test sonuçları
 
@@ -165,6 +167,7 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-05 | Sueda'nın C kararı: kalan toz silinmeden Teslim yok | Önce Vitest (`tozKaldiMi`, bitmeme, son kontrol 4. satır) kırmızı → kural; sonra Playwright: mühürden sonra Teslim kapalı, "… Kalan tozu sil", ileti "Kalan tozu sil: bezle hafifçe ov", silince açılır. İlk denemede test yanlış kurulmuştu: 3 gidiş-dönüş mühürle birlikte tüm tozu da siliyordu (toz ve mühür aynı hızda) → testte uzakta ikinci bir yere toz serpildi. Bir de kavanoz serpince elde kalıyor; ikinci kez kavanoza tıklamak onu bırakıyordu. Bilerek bozma (`!tozKaldiMi` silindi) iki katmanda da yakalandı | ✅ Vitest 179/179, Playwright 117/117; deneme bağlantısı güncellendi, özetler aynı | Bir "kilit" testinde kilidi gerçekten tetikleyen durumu kur; yeşil çıkan ara adımı önce yazdırıp kontrol et |
 | 2026-12-05 | Ayak ekranı (kurallar + durum + çizim + etkileşim) | Vitest 15 kural testi + 4 durum/adım testi önce kırmızı; Playwright 10 Ayak testi + kısayol testleri önce kırmızı. 2 kural bozma (yalnız şimdiki nokta, dolan silinir) ve 2 ekran bozma (basmadan sürer, keçeye tıklayınca bırakmaz) yakalandı. Tam koşuda yeni bir hata çıktı: Parlat testinde ilk ovmada gerçekten çizik oluşuyordu ve bitince ileti hâlâ "Fazla ovdun" diyordu → bitince başarı iletisi önce gelir. Kalem keçeye bırakılınca alanın altına sığmıyordu (test hedefi düzeltildi) | ✅ Vitest 196/196, Playwright 128/128; görüntü `kontroller/ayak-cizim.png`; deneme bağlantısı güncellendi, özetler aynı | Ekran bitince eski uyarı iletisi başarıyı gizlememeli. Kodla ekran görüntüsü için `chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })` |
 | 2026-12-05 | Teslim ekranı (tepki kuralları, kısayol, balon, panel, Yeni müşteri) | Vitest 4 tepki + 1 hazır durum testi önce kırmızı; Playwright 6 Teslim testi + 2 kısayol testi önce kırmızı. İlk ayak piksel testi çatlağın altın dikişine denk geldi (doğru davranış) → dikiş ayrıca doğrulandı, ahşap başka noktada. 2 bozma (memnun sınırı 3, Yeni müşteri sıfırlamıyor) yakalandı | ✅ Vitest 201/201, Playwright 134/134; görüntü `kontroller/teslim-cizim.png`; deneme bağlantısı güncellendi, 30 dosyanın özeti aynı | Kalıba (`AletEkrani`) küçük kanca: `ileri.oncesinde(sahne)` geçişten önce çalışır |
+| 2026-12-05 | Tezgâh ekranı (köşeler, gelen durumu, çizim, eşyayı alma, kısayollar panelde) | Vitest 3 kural + 2 durum testi önce kırmızı; Playwright 7 Tezgâh testi + kısayol yerleşim testi önce kırmızı. Eski testler Tezgâh'ta İleri'nin hep açık olduğunu varsayıyordu → `esyayiAl(page)` yardımcısı eklendi (kalıp, İncele, Sabitle testleri). 2 bozma (İleri hep açık, her tıklama eşyayı alır) yakalandı | ✅ Vitest 205/205, Playwright 141/141 (ilk tam koşuda 18 Sabitle testi eski kurulum yüzünden kırmızıydı, düzeltilip yeniden koşuldu); görüntü `kontroller/tezgah-cizim.png`; deneme bağlantısı güncellendi, özetler aynı | Bir ekrana kilit eklerken ondan geçen bütün test kurulumlarını ara (`grep dugmeyeTikla`) |
 
 ## Öğrenilen mekanikler
 
@@ -299,6 +302,11 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - `teslimKurallari.js`: `musteriTepkisi(hasarlar)` → `{ ruh: 'mutlu'|'memnun'|'uzgun', sozler }`, `teslimSatirlari(hasarlar)` → `{ adimlar (5 ✓), izSayisi }`.
 - `TeslimSahnesi`: adım 7, `bittiMi` hep doğru; İleri "Yeni müşteri ›" `oncesinde` ile `yeniOyunDurumu` yazar ve Tezgâh'a gider. Sayılar Press Start 2P.
 
+### Tezgâh — `src/tezgah/` ve `src/sahneler/kisayollar.js`
+- `tezgahKurallari.js`: `KOSELER` (cam açık; rün, kâğıt, mekanik kilitli), `koseIletisi`, `tezgahIletisi(alindi, ad)`. Durum: `durum.gelen = { alindi }`, `gelenGuncelle`. `hazirDurum` her kısayolda eşyayı alınmış sayar.
+- `tezgahCiz.js`: duvar, kemerli pencere + siluet, raf, tepsiler, köşeler tek tuvalde; eşya ayrı doku (`esyayiKoy('pencere'|'tepsi')`). `YerTutucuSahne` kaldırıldı; kısayollar `kisayollariKur(sahne, {x, alt, w})`.
+- Testlerde Tezgâh'tan geçmek için `esyayiAl(page)` (yardimci.js).
+
 ## Verimlilik önerileri (Sueda için)
 
 - Bir ekranı denerken baştan oynama: deneme bağlantısında Tezgâh'taki "Deneme kısayolları" düğmesiyle doğrudan o ekrana geç (önceki adımlar hazır gelir).
@@ -412,5 +420,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda: "sabaha kadar soru sormadan ilerlet". Cevaplar: 1B (ayrı Ayak ekranı), 2A (tutkal kalemi; taşınca iz yok, ince işçilik olmasın), 3A (sonra Teslim: müşteri sözlü tepki). Sonra Tezgâh ekranı, sonra mağazada 2. istasyon + yeni eşya ("ilk birkaç eşyayla oluşturduğun yapılar temelin olacak"). Limit dolarsa bekle, devam et.
 - Ayak ekranı yapıldı (tasarım `docs/superpowers/specs/2026-12-05-ayak-design.md`, plan `docs/superpowers/plans/2026-12-05-ayak.md`). Vitest 196/196, Playwright 128/128. Kendi kararlarım "Sabah bakılacak" bölümünde.
 - Teslim ekranı yapıldı (`docs/superpowers/specs/2026-12-05-teslim-design.md`). Vitest 201/201, Playwright 134/134.
-- Sıradaki adım: Tezgâh ekranı (1. adım "Gelen": müşteri eşyayı tezgâha getirir).
+- Tezgâh ekranı yapıldı (`docs/superpowers/specs/2026-12-05-tezgah-design.md`). Vitest 205/205, Playwright 141/141.
+- Sıradaki adım: mağazada 2. istasyon (büyü ve rün köşesi) + yeni eşya; önce eşya listesinden seçim ve tasarım.
 

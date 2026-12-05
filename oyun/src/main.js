@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI } from './ayarlar.js';
-import { YerTutucuSahne } from './sahneler/YerTutucuSahne.js';
+import { TezgahSahnesi } from './tezgah/TezgahSahnesi.js';
 import { InceleSahnesi } from './aletler/incele/InceleSahnesi.js';
 import { SabitleSahnesi } from './aletler/sabitle/SabitleSahnesi.js';
 import { OnarSahnesi } from './aletler/onar/OnarSahnesi.js';
@@ -19,9 +19,8 @@ async function yaziTipleriniBekle() {
   ]);
 }
 
-// Gelen (tezgâh) henüz yapılmadı; şimdilik yer tutucu.
 const sahneler = [
-  new YerTutucuSahne({ key: 'Tezgah', adim: 1, ad: 'Tezgâh', gecilebilir: true, kisayollar: true, geri: null, ileri: { etiket: 'İncele ›', sahne: 'Incele' } }),
+  new TezgahSahnesi(),
   new InceleSahnesi(),
   new SabitleSahnesi(),
   new OnarSahnesi(),

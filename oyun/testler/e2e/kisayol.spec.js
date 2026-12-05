@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { oyunuAc, oyunNoktasi, durum, sahneyeGec, etkinSahne } from './yardimci.js';
+import { PANEL } from '../../src/ayarlar.js';
 
 async function acVeBekle(page, adres) {
   await page.goto(adres);
@@ -39,9 +40,16 @@ test('Tezgâh’taki deneme kısayollarıyla her ekran önceki adımlar hazır a
   expect((await durum(page)).ayak.dolanlar.length).toBeGreaterThan(0);
 });
 
-test('kısayol düğmeleri çalışma alanının içinde kalır', async ({ page }) => {
+test('kısayol düğmeleri sağ panelde, düğmelerle çakışmadan', async ({ page }) => {
   await oyunuAc(page);
-  const kutular = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').kisayollar.map((k) => k.kutu));
+  const { kutular, geri } = await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Tezgah');
+    return { kutular: s.kisayollar.map((k) => k.kutu), geri: s.dugmeler.ileri.kutu };
+  });
   expect(kutular.length).toBe(6);
-  for (const k of kutular) expect(k.x + k.w).toBeLessThanOrEqual(800);
+  for (const k of kutular) {
+    expect(k.x).toBeGreaterThanOrEqual(PANEL.x);
+    expect(k.x + k.w).toBeLessThanOrEqual(PANEL.x + PANEL.w);
+    expect(k.y + k.h).toBeLessThanOrEqual(geri.y - 8);
+  }
 });
