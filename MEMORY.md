@@ -225,4 +225,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda: "kürenin gerçek piksel çizimini yapalım; sonra diğer her şeyde bu adımlarla sen ilerleteceksin" → KURAL 8 (çalışma şekli) eklendi. Tasarım: `docs/superpowers/specs/2026-12-05-kure-piksel-design.md`, plan: `docs/superpowers/plans/2026-12-05-kure-piksel.md`. Kodla boyanan piksel küre yapıldı, deneme bağlantısı güncellendi.
 - Sueda piksel küreyi onayladı ✅ ("çok güzel olmuş") ve "bu adımları artık her ekran için sen uygulat" dedi.
 - Sabitle (kıskaç) tasarımı yazıldı: `docs/superpowers/specs/2026-12-05-sabitle-design.md`. Sueda dönme hedefini seçti: çeneler kusurlara basmasın.
-- Sıradaki adım: Sabitle uygulama planı (KURAL 8, 2. aşama). Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla + aynı döndürme, ya da kürenin gerçek piksel resmi.
+- Sabitle uygulama planı yazıldı: `docs/superpowers/plans/2026-12-05-sabitle.md` (4 görev: kurallar, durum, kıskaç çizimi + panel, etkileşim). Claude'un kararı: kol, açı güvenli ve pedler takılı olmadan çekilemez (tasarımdaki "ped takmazsan cam çizilir" cezası yerine, nedeni panelde yazar).
+- Sıradaki adım: Sabitle Görev 1 (kurallar, önce test). Sonra (Sueda'nın seçimiyle) Sabitle (kıskaç) ekranı aynı kalıpla + aynı döndürme, ya da kürenin gerçek piksel resmi.
