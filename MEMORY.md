@@ -40,6 +40,7 @@ Dil: Türkçe.
 |---|---|---|---|
 | 2026-12-05 | Depo içinde MEMORY.md + CLAUDE.md ile hafıza tutma | 🧪 DENENİYOR | İlk kurulum |
 | 2026-12-05 | "Store clerk" = kasiyer oyunu yorumu | ❌ YANLIŞ | Sueda kasiyer oyunu kastetmedi; oyuncunun kendi mağazası var, müşteriler bir açıklıktan tamir edilecek eşya veriyor (bkz. Oyun fikri) |
+| 2026-12-05 | Mağaza görünümü taslakları: A tezgâh arkası / B kesit kule / C izometrik oda | 🧪 DENENİYOR | Sueda'nın seçimi bekleniyor |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
 
 ## Test sonuçları
@@ -71,4 +72,6 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 
 ### 2026-12-05 — Oturum 2: Mağaza tasarımı (başladı)
 - Brainstorming skill'i ile mağaza tasarımına başlandı; Sueda'ya mağazanın hissi/ne tamir edildiği soruldu.
-- Sıradaki adım: Sueda'nın cevabına göre görsel taslaklar (oyun kodu yok).
+- Sueda 6 referans görsel gönderdi (proje klasöründe: `store-clerk-game/referanslar/ref-01..06.png`). Ortak hava: **büyülü / simyacı dükkânı**, taş duvar, sıcak mum ışığı + soğuk mavi gece, iksir şişeleri, kitap rafları, ahşap. İkisi piksel sanat, dördü çizim/boyama tarzı; ikisi kesit (cutaway) görünüm.
+- 3 bakış açısı taslağı hazırlandı (Design canvas: https://claude.ai/artifact/BW9zNV2dksVHWhUqzrk2Sk): A tezgâh arkasından, B kesit kule, C izometrik oda.
+- Sıradaki adım: Sueda'nın A/B/C tercihine göre seçilen görünümü detaylandırmak; sonra çizim tarzı (piksel mi çizim mi). Oyun kodu yok.
