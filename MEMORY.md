@@ -40,7 +40,9 @@ Dil: Türkçe.
 |---|---|---|---|
 | 2026-12-05 | Depo içinde MEMORY.md + CLAUDE.md ile hafıza tutma | 🧪 DENENİYOR | İlk kurulum |
 | 2026-12-05 | "Store clerk" = kasiyer oyunu yorumu | ❌ YANLIŞ | Sueda kasiyer oyunu kastetmedi; oyuncunun kendi mağazası var, müşteriler bir açıklıktan tamir edilecek eşya veriyor (bkz. Oyun fikri) |
-| 2026-12-05 | Mağaza görünümü taslakları: A tezgâh arkası / B kesit kule / C izometrik oda | 🧪 DENENİYOR | Sueda'nın seçimi bekleniyor |
+| 2026-12-05 | Mağaza görünümü A: tezgâh arkasından (sabit sahne, pencere ortada) | ✅ İYİ / KULLANILACAK | Sueda seçti; adım adım öğrenmeye en uygun |
+| 2026-12-05 | Mağaza görünümü B (kesit kule) ve C (izometrik oda) | ⏸️ ŞİMDİLİK SEÇİLMEDİ | Kötü değil; B ileride dükkânı katlarla büyütmek için fikir olabilir |
+| 2026-12-05 | Çizim tarzı: piksel sanat vs çizim/boyama | 🧪 DENENİYOR | Aynı A sahnesi iki tarzda gösterildi, seçim bekleniyor |
 | 2026-12-05 | Claude'un GitHub'da kendi başına depo oluşturması | ❌ YANLIŞ | Oturum yalnızca bağlı depolara erişebiliyor; depoyu Sueda github.com/new üzerinden açmalı |
 
 ## Test sonuçları
@@ -74,4 +76,7 @@ _(Henüz yok. İlk adım: mağaza tasarımı.)_
 - Brainstorming skill'i ile mağaza tasarımına başlandı; Sueda'ya mağazanın hissi/ne tamir edildiği soruldu.
 - Sueda 6 referans görsel gönderdi (proje klasöründe: `store-clerk-game/referanslar/ref-01..06.png`). Ortak hava: **büyülü / simyacı dükkânı**, taş duvar, sıcak mum ışığı + soğuk mavi gece, iksir şişeleri, kitap rafları, ahşap. İkisi piksel sanat, dördü çizim/boyama tarzı; ikisi kesit (cutaway) görünüm.
 - 3 bakış açısı taslağı hazırlandı (Design canvas: https://claude.ai/artifact/BW9zNV2dksVHWhUqzrk2Sk): A tezgâh arkasından, B kesit kule, C izometrik oda.
-- Sıradaki adım: Sueda'nın A/B/C tercihine göre seçilen görünümü detaylandırmak; sonra çizim tarzı (piksel mi çizim mi). Oyun kodu yok.
+- Sueda **A · Tezgâh arkasından** görünümünü seçti.
+- A sahnesinin piksel ve çizim sürümleri yan yana gösterildi (aynı canvas, "Çizim tarzı" bölümü).
+- Teknik not: SVG taslağı PNG'ye çevirmek için `pip install cairosvg` gerekti (ImageMagick'te rsvg yok). Piksel sürüm: 209x118'e küçült + 32 renk + en yakın komşu ile 4x büyüt. Artifact yüklemesi /tmp'den kabul edilmiyor, dosyayı /home/user altına kopyala.
+- Sıradaki adım: çizim tarzını seçmek; sonra tezgâh sahnesinin parçalarını (pencere, tezgâh, raflar, tamir alanı) tek tek detaylandırmak. Oyun kodu yok.
