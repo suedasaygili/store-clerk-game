@@ -321,3 +321,11 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda "ikisi birden" seçti: kapanınca parlama + amber dikiş yapıldı (önce test). Deneme bağlantısı güncellendi (sürüm "Onarılan çatlak parlar").
 - Sueda Onar'ı onayladı ✅ ("tamam devam et"). Kod PR 2'de (taban PR 1'in dalı).
 - Sıradaki adım: Parlat ekranı (kristal tozu), yeni konuda, aynı sırayla (tasarım → plan → görevler, önce test → Sueda'nın denemesi).
+
+### 2026-12-05 — Oturum 5: Parlat (kristal tozu + bez) ekranı
+- Dal: `claude/project-thread-ji7l36` (PR 2'nin dalı `claude/project-thread-r34exc` üzerinden).
+- Tasarım belgesi yazıldı: `docs/superpowers/specs/2026-12-05-parlat-design.md`. Kavanoza tıkla → toz serp; bezle **basılı tutup** ov (Onar dersi); küre bölgelere ayrılır, tozlu bölge ovulunca berraklaşır; tozsuz ovma etkisiz + yönlendirme iletisi; sızıntı tozla mühürlenir; aynı yeri fazla ovmak önce sarı uyarı, sonra kalıcı çizik (beceri hatası istisnası); dikişler ve eski hasarlar silinmez; daire çizmek zorunlu değil (Claude'un kararı).
+- Bulgu: ayaktaki kılcal çatlak hiçbir ekranda onarılmıyor; not olarak belgeye yazıldı.
+- Açık soru Sueda'ya: A bütün küre (bez bırakınca çevir) / B yalnızca ön yüz.
+- Sıradaki adım: Sueda'nın A/B kararı → belgeye yaz → uygulama planı (writing-plans).
+
