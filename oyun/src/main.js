@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI } from './ayarlar.js';
 import { YerTutucuSahne } from './sahneler/YerTutucuSahne.js';
 import { InceleSahnesi } from './aletler/incele/InceleSahnesi.js';
+import { SabitleSahnesi } from './aletler/sabitle/SabitleSahnesi.js';
 import { yeniOyunDurumu } from './durum/oyunDurumu.js';
 import { KRISTAL_KURE } from './veri/esyalar.js';
 
@@ -13,11 +14,12 @@ async function yaziTipleriniBekle() {
   ]);
 }
 
-// Gelen (tezgâh) ve Sabitle henüz yapılmadı; şimdilik yer tutucu.
+// Gelen (tezgâh) ve Onar henüz yapılmadı; şimdilik yer tutucu.
 const sahneler = [
   new YerTutucuSahne({ key: 'Tezgah', adim: 1, ad: 'Tezgâh', gecilebilir: true, geri: null, ileri: { etiket: 'İncele ›', sahne: 'Incele' } }),
   new InceleSahnesi(),
-  new YerTutucuSahne({ key: 'Sabitle', adim: 3, ad: 'Sabitle', geri: { etiket: '‹ İncele', sahne: 'Incele' }, ileri: null }),
+  new SabitleSahnesi(),
+  new YerTutucuSahne({ key: 'Onar', adim: 4, ad: 'Onar', geri: { etiket: '‹ Sabitle', sahne: 'Sabitle' }, ileri: null }),
 ];
 
 await yaziTipleriniBekle();

@@ -18,8 +18,8 @@ function tuval(sahne, anahtar, w, h) {
 
 const nokta = (ctx, renk, x, y, w = 1, h = 1) => { ctx.fillStyle = renk; ctx.fillRect(x, y, w, h); };
 
-/** Keçe, masa kenarı, ayak ve gölge: dönmeyen her şey. Bir kez çizilir. */
-export function alaniCiz(sahne, alan, kure) {
+/** Keçe, masa kenarı, ayak ve gölge: dönmeyen her şey. Bir kez çizilir. Sabitle'de ayak yok (küre kıskaçta). */
+export function alaniCiz(sahne, alan, kure, { ayak = true } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const t = tuval(sahne, 'incele-alan', w, h);
@@ -41,6 +41,11 @@ export function alaniCiz(sahne, alan, kure) {
   nokta(ctx, '#4a2e1a', 0, 120, w, h - 120);
   nokta(ctx, '#5f3b22', 0, 120, w, 1);
   for (let x = 0; x < w; x += 23) nokta(ctx, '#3b2416', x, 121, 1, h - 121);
+
+  if (!ayak) {
+    t.refresh();
+    return sahne.add.image(alan.x, alan.y, 'incele-alan').setOrigin(0).setScale(PIKSEL);
+  }
 
   // Ayağın keçedeki gölgesi
   const cx = Math.round(kure.x / PIKSEL);

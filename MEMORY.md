@@ -14,7 +14,8 @@
 8. **Çalışma şekli (Sueda, 2026-12-05):** her aşama şu sırayla ilerler: **tasarım → plan → tek tek görevler (her görevde önce test, sonra kod) → Sueda'nın denemesi (deneme bağlantısı) → düzeltmeler (her düzeltmede önce hatayı yakalayan test)**. Claude bu adımları kendisi yürütür; her aşama sonunda durup raporlar.
 
 ### Tasarım ilkesi: ceza yok, yönlendirme var (Sueda, 2026-12-05)
-Oyuncu yanlış bir hamle yapmaya kalktığında oyun onu cezalandırmaz; hamleyi kilitler ve ne yapması gerektiğini söyler (ör. Sabitle'de kol, kusurlar çenelerden uzaklaşmadan ve pedler takılmadan çekilemez, ipucu nedenini yazar). Sueda: "ceza istemem iyi yapmışsın". ❌ Yanlış hamleye ceza (hasar, puan kesme) olarak tepki vermek KULLANILMAYACAK; her yeni ekranda bu ilke geçerli.
+Oyuncu **hazırlığı eksikken** bir hamle yapmaya kalktığında oyun onu cezalandırmaz; hamleyi kilitler ve ne yapması gerektiğini söyler (ör. Sabitle'de kol, kusurlar çenelerden uzaklaşmadan ve pedler takılmadan çekilemez, ileti nedenini yazar). Sueda: "ceza istemem iyi yapmışsın". ❌ Eksik hazırlığa ceza (hasar, puan kesme) KULLANILMAYACAK.
+**İstisna, beceri hatası (Sueda'nın kararı, 2026-12-05):** oyuncu hamleyi yapıp kötü yaparsa sonucu kalıcı olabilir. Sabitle'de fazla sıkınca çatlak kalıcı büyür ve ileride kalite yıldızını düşürür ("Kalıcı büyüme kalsın" seçildi; "sadece uyarı" seçilmedi). Kısaca: hazırlık eksikse kilitle ve yönlendir, beceri hatasıysa sonuç gerçek olsun.
 
 Dil: Türkçe.
 
@@ -114,6 +115,7 @@ Dil: Türkçe.
 | 2026-12-05 | Sabitle Görev 1 · kurallar (çene açıları, sıkma gücü, yeşil alan, kol kilidi) | Vitest; 25 test önce yazıldı, "modül yok" ile kırmızı, sonra yeşil | ✅ 92/92 (25 yeni). İlk çalıştırmada 1 test kırıldı: plan "başlangıçta yalnızca büyük çatlak çenenin altında" diyordu, ama 95°'de dal çatlak da (160+95=255°) sol çeneye 15° yakın. Kod doğruydu, plan yanlıştı; test iki çatlağı bekleyecek şekilde düzeltildi | Planlarken sayıları elle hesaplama, testin söylediğine bak |
 | 2026-12-05 | Sabitle kural testleri hata yakalıyor mu | 5 bilerek bozma: sınır hariç, en kısa yay yok, sıkılmış kontrolü yok, güç kırpılmıyor, ayak süzgeci yok | ✅ 4'ü yakalandı. Ayak süzgecini kaldırmak hiçbir testi kırmadı: ayaktaki kusurun boylamı yok, hesap NaN olup zaten "altında değil" çıkıyor; davranış aynı, süzgeç yalnızca okunurluk için duruyor | Kırılmayan bozma her zaman eksik test demek değildir; önce davranışın gerçekten değişip değişmediğine bak |
 | 2026-12-05 | Sabitle Görev 2 · oyun durumuna `sabitle` (aci 95, pedler, sikildi) ve `hasarlar` | Vitest; 5 test önce yazıldı, kırmızı (fonksiyonlar yok), sonra yeşil; Playwright ile İncele hâlâ çalışıyor mu | ✅ Vitest 96/96, Playwright 36/36. 2 bilerek bozma (birleştirme yerine üzerine yazma, hasarı listeye eklemek yerine değiştirme) ikisi de yakalandı | Durum fonksiyonları her zaman yeni nesne döndürmeli; "eski durum değişmedi" testi bunu korur |
+| 2026-12-05 | Sabitle Görev 3 · kıskaç ve panelin piksel çizimi (`kiskacCiz.js`, `SabitleSahnesi.js`) | Playwright; 7 test önce yazıldı (6'sı kırmızı: yer tutucu sahnede alanlar yok), sonra yeşil; +1 piksel testi (ayak çizilmiyor). Ekran görüntüsü tasarım taslağıyla karşılaştırıldı | ✅ Playwright 44/44, Vitest 96/96. 3 bilerek bozma (ayak hep çizilsin, uyarı hep yeşil, ileti nedeni yazmasın) üçü de yakalandı. Görüntü: metal kıskaç, ahşap çeneler, sağda kol, solda keçe ped tepsisi, çene üstlerinde kırmızı "!" ; panel taslaktaki renklerle | Çizim doğruluğunu "ekranda gerçekten görünen renk" testiyle yakala; işaretlerin test edilecek pikselini kod dışarı versin (`kiskac.isaretler`) |
 
 ## Öğrenilen mekanikler
 
@@ -167,6 +169,13 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Nasıl: her şey 4 kat küçük "sanat pikseli" tuvaline (Phaser `textures.createCanvas`) çizilip 4× büyütülür. Küre her dönüşte **piksel piksel hesaplanır** (`kureyiBoya`): kontur, ışığa göre 5 cam tonu + Bayer 4×4 titreme, ışık tarafında cam kenarı, içte küreyle dönen camgöbeği sis ve yıldızlar, en üstte dönmeyen parlama. 13 renklik palet. Keçe (dokulu), masa kenarı, pirinç beşikli oymalı ayak bir kez çizilir. Çatlaklar Bresenham ile 1 sanat pikseli kalınlığında + sağ altta koyu gölge pikseli + 2×2 darbe noktası.
 - Yaklaşım seçimi: kare kare hazır resim (sprite sheet) yerine kodla boyama, çünkü çatlaklar her açıda yüzeye otursun.
 - Görüntü: `kontroller/kure-piksel.png`. Test: Vitest 67/67, Playwright 36/36. Durum: ✅ Sueda: "çok güzel olmuş".
+
+### Sabitle ekranı çizimi — `src/aletler/sabitle/` (Görev 3)
+- `kiskacCiz(sahne, alan, kure)`: 3 piksel tuvali. Gövde (taban, direkler, vida mili, ped tepsisi) bir kez; üst katman (ahşap çeneler, takılınca keçe pedler, çene üstünde ✓/! işareti) ve kol (mil + topuz, güç 0'da yukarı, 1'de aşağı) değişince yeniden çizilir; ikisi `setDepth(2)` ile kürenin önünde.
+- Dışarı verdikleri: `pedKutusu`, `kol.kutu` (≥44 px, dokunmatik), `isaretler` (testin renk okuyacağı piksel), `pedleriGoster`, `ceneUyarisi`, `kol.ciz(guc)`.
+- `alaniCiz(..., { ayak: false })`: kıskaçta İncele'nin ayağı yok. Ayaktaki kusur (boylamı yok) Sabitle'de çizilmez.
+- Panel: HAZIRLIK (3 madde ✓/?), SIKMA GÜCÜ çubuğu (yeşil %38–64, işaretçi), gevşek/doğru/fazla, ileti satırı. İleti kol kilitliyse nedenini yazar (yönlendirme ilkesi).
+- Durum: Görev 3 bitti, etkileşim (döndürme, ped, kol) Görev 4'te. Deneme bağlantısı henüz güncellenmedi (Görev 4 sonunda).
 
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (Vite'sız: `index.html` + `src/`, Phaser import map ile jsDelivr'den). Kodu değiştirince bu bağlantıyı yeniden yayınla.
 
@@ -235,4 +244,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sabitle Görev 1 (kurallar) yapıldı: `src/aletler/sabitle/sabitleKurallari.js`, Vitest 92/92.
 - Sabitle Görev 2 (durum) yapıldı: `oyunDurumu.js`'e `sabitle`, `hasarlar`, `sabitleGuncelle`, `hasarEkle`. Vitest 96/96, Playwright 36/36.
 - Sueda yönlendirme kararını onayladı ("ceza istemem"); KURALLAR altına tasarım ilkesi olarak eklendi.
-- Sıradaki adım: Sabitle Görev 3 (kıskaç ve sahnenin piksel çizimi, bilgi paneli).
+- Sueda kartta "Kalıcı büyüme kalsın" seçti: fazla sıkınca çatlak kalıcı büyür. Tasarım ilkesine istisna olarak yazıldı.
+- Sabitle Görev 3 (kıskaç ve panel çizimi) yapıldı: Playwright 44/44, Vitest 96/96; ekran görüntüsü taslakla karşılaştırıldı. Yer tutucu `Onar` ekranı eklendi.
+- Sıradaki adım: Sabitle Görev 4 (etkileşim: küreyi çevirme, ped takma, kolu çekme; gevşek → kayar, fazla → çatlak kalıcı büyür), sonra deneme bağlantısını güncelle.
