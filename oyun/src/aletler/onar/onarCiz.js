@@ -144,10 +144,49 @@ export function onarCiz(sahne, alan) {
     },
   };
 
+  // --- Kapanma parlaması: çatlak kapandığı an kısa süre görünür ---
+  const PARLAMA = [
+    '....a....',
+    '....p....',
+    '...ppp...',
+    '..ppppp..',
+    'appppppa.',
+    '..ppppp..',
+    '...ppp...',
+    '....p....',
+    '....a....',
+  ];
+  const pt = tuval(sahne, 'onar-parlama', 9, 9);
+  PARLAMA.forEach((satir, y) => [...satir].forEach((c, x) => {
+    if (c === 'p') nokta(pt.context, '#fff6d0', x, y);
+    if (c === 'a') nokta(pt.context, R_.eriyen, x, y);
+  }));
+  pt.refresh();
+  const parlamaResmi = sahne.add.image(0, 0, 'onar-parlama').setOrigin(0.5).setScale(PIKSEL * 2).setDepth(3).setVisible(false);
+  let parlamaSayaci = null;
+  const parlama = {
+    gorunur: false,
+    renkNoktasi: null,
+    /** n: oyun koordinatı; sure ms sonra söner */
+    parla(n, sure = 600) {
+      const x = Math.round(n.x);
+      const y = Math.round(n.y);
+      parlamaResmi.setPosition(x, y).setVisible(true);
+      parlama.gorunur = true;
+      parlama.renkNoktasi = { x: x - 1, y: y - 1 }; // merkez pikselin içi
+      if (parlamaSayaci) parlamaSayaci.remove();
+      parlamaSayaci = sahne.time.delayedCall(sure, () => {
+        parlamaResmi.setVisible(false);
+        parlama.gorunur = false;
+      });
+    },
+  };
+
   const kutuBas = { x: alan.x + (tepsi.x - 1) * PIKSEL, y: alan.y + (tepsi.y - 1) * PIKSEL };
   return {
     alev,
     tutulanParca,
+    parlama,
     tepsiKutusu: { ...kutuBas, w: (tepsi.w + 2) * PIKSEL, h: (tepsi.h + 2) * PIKSEL },
     eriyenleriCiz,
     isaretler: {

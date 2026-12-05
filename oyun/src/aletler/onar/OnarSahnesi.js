@@ -11,7 +11,7 @@ import { kiskacCiz } from '../sabitle/kiskacCiz.js';
 import { guvenliMi, buyumusKusurlar, kolCekilebilirMi, kolGucu, YESIL } from '../sabitle/sabitleKurallari.js';
 import { sikmayiUygula, SIKMA_ILETILERI } from '../sabitle/sikma.js';
 import { onarCiz } from './onarCiz.js';
-import { ISI, isiBolgesi, isiGuncelle, alevUygula, parcaHedefteMi, kapandiMi, onarBittiMi, ilerlemeSatirlari, catlakParcalari } from './onarKurallari.js';
+import { ONARILACAKLAR, ISI, isiBolgesi, isiGuncelle, alevUygula, parcaHedefteMi, kapandiMi, onarBittiMi, ilerlemeSatirlari, catlakParcalari } from './onarKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { soguk: '#2f4f7a', erime: '#c8782a', asiri: '#8a2a2a', zemin: '#2a2440', isaretci: '#f6ead2', h: 28 };
@@ -161,11 +161,24 @@ export class OnarSahnesi extends AletEkrani {
       onceki, simdiki, isi: this.isi, sikildi: this.sabitle.sikildi, parcaTakili: this.onarDurumu.parcaTakili,
     });
     const degisti = JSON.stringify(eriyenler) !== JSON.stringify(this.onarDurumu.eriyenler);
-    if (degisti) this.registry.set('durum', onarGuncelle(this.durum, { eriyenler }));
+    if (degisti) {
+      const onceKapali = this.kapalilar();
+      this.registry.set('durum', onarGuncelle(this.durum, { eriyenler }));
+      // Sueda: kapandığı an parlasın
+      for (const k of this.kapalilar().filter((x) => !onceKapali.includes(x))) {
+        const m = kusurKonumu(k, this.sabitle.aci, this.kure);
+        this.onar.parlama.parla({ x: ALAN.x + m.x, y: ALAN.y + m.y });
+      }
+    }
     if (ileti) this.ileti = ileti;
     else if (degisti) this.ileti = null;
     if (degisti) this.yenile();
     else this.paneliGuncelle();
+  }
+
+  /** Tamamen kapanmış çatlaklar. */
+  kapalilar() {
+    return this.kusurlar.filter((k) => ONARILACAKLAR.includes(k.id) && kapandiMi(k, this.onarDurumu.eriyenler, this.kure));
   }
 
   gevset() {
@@ -276,7 +289,10 @@ export class OnarSahnesi extends AletEkrani {
   kureyiCiz() {
     const { aci } = this.sabitle;
     this.kureResmi.ciz(aci);
-    const kuredekiler = this.kusurlar.filter((k) => k.boylam !== undefined && this.durum.bulunanlar.includes(k.id));
+    const kapali = this.kapalilar().map((k) => k.id);
+    const kuredekiler = this.kusurlar
+      .filter((k) => k.boylam !== undefined && this.durum.bulunanlar.includes(k.id))
+      .map((k) => (kapali.includes(k.id) ? { ...k, renk: 'onarildi' } : k)); // kapanan: amber dikiş
     this.kusurKatmani.ciz(gorunenKusurlar([...kuredekiler, ...this.izler], aci, this.kure), aci, this.kure);
     this.kiskac.ceneUyarisi(this.guvenli ? 'guvenli' : 'tehlike');
     // Eriyen parçalar: yalnızca önde olanlar, kaynamış cam ışıltısı

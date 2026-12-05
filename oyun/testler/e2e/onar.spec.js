@@ -410,3 +410,53 @@ test('büyümüş çatlakta eski parça sayısı kadar eritmek bitirmez', async 
   expect(await satir(page, 1)).toBe('… Büyük çatlak eriyor');
 });
 
+
+// ---------- Sueda: onarılan çatlak kendini belli etsin (kapanınca parlama + amber dikiş) ----------
+import { pikselCizgisi } from '../../src/aletler/incele/pikselSanat.js';
+
+/** Çatlak çizgisinin, eriyen parça noktalarının (2×2) örtmediği bir pikselinin ortası (oyun koordinatı). */
+function dikisPikseli(kusur, aci) {
+  const sp = (p) => ({ x: Math.floor(p.x / PIKSEL), y: Math.floor(p.y / PIKSEL) });
+  const ortulen = new Set();
+  for (const parca of catlakParcalari(kusur, KURE)) {
+    const q = sp(kusurKonumu(parca, aci, KURE));
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) ortulen.add(`${q.x + dx},${q.y + dy}`);
+  }
+  const [a, b] = catlakCizgileri(kusur, aci, KURE)[0];
+  const serbest = pikselCizgisi(sp(a), sp(b)).find((p) => !ortulen.has(`${p.x},${p.y}`));
+  return { x: ALAN.x + serbest.x * PIKSEL + PIKSEL / 2, y: ALAN.y + serbest.y * PIKSEL + PIKSEL / 2 };
+}
+
+test('Sueda: kapanmış çatlak tamamen amber dikiş olarak görünür; kapanmamış beyaz kalır', async ({ page }) => {
+  await onaraGit(page, { onar: { eriyenler: { 'buyuk-catlak': tumParcalar(BUYUK) }, parcaTakili: false } });
+  await fareyiGotur(page, { x: PANEL.x + 100, y: 300 });
+  expect(await gorunenRenk(page, dikisPikseli(BUYUK, 0))).toEqual(renk('#ffd28a'));
+  await onaraGit(page, { onar: { eriyenler: { 'buyuk-catlak': [0, 1] }, parcaTakili: false } });
+  await fareyiGotur(page, { x: PANEL.x + 100, y: 300 });
+  expect(await gorunenRenk(page, dikisPikseli(BUYUK, 0))).toEqual(renk('#e8f4ff'));
+});
+
+test('Sueda: amber dikiş çevirirken de görünür', async ({ page }) => {
+  await onaraGit(page, {
+    sabitle: { aci: 0, pedler: true, sikildi: false },
+    onar: { eriyenler: { 'buyuk-catlak': tumParcalar(BUYUK) }, parcaTakili: false },
+  });
+  await kureyiCevir(page, 30);
+  const aci = (await durum(page)).sabitle.aci;
+  await fareyiGotur(page, { x: PANEL.x + 100, y: 300 });
+  expect(await gorunenRenk(page, dikisPikseli(BUYUK, aci))).toEqual(renk('#ffd28a'));
+});
+
+test('Sueda: çatlak kapandığı an kısa bir parlama olur, sonra söner', async ({ page }) => {
+  const sonHaric = tumParcalar(BUYUK).slice(0, -1);
+  await onaraGit(page, { onar: { eriyenler: { 'buyuk-catlak': sonHaric }, parcaTakili: false } });
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.parlama.gorunur)).toBe(false);
+  await isiyiDondur(page, 0.55);
+  const parcalar = catlakParcalari(BUYUK, KURE);
+  await basiliGotur(page, ekranda(parcalar[parcalar.length - 1], 0)); // eksik son parça: çatlak şimdi kapanır
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.parlama.gorunur)).toBe(true);
+  const n = await page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.parlama.renkNoktasi);
+  expect(await gorunenRenk(page, n)).toEqual(renk('#fff6d0'));
+  await expect.poll(() => page.evaluate(() => window.__oyun.scene.getScene('Onar').onar.parlama.gorunur), { timeout: 3000 }).toBe(false);
+});
