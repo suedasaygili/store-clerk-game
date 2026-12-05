@@ -204,3 +204,30 @@ test('ekran görüntüsü: küre çevrilmiş, arkadaki çatlak mercek altında',
   await page.waitForTimeout(150);
   await page.screenshot({ path: 'testler/e2e/ciktilar/incele-cevrilmis.png' });
 });
+
+test('küre çevrilirken hiçbir kusur kendiliğinden bulunmaz (Sueda: "aramış olmuyor")', async ({ page }) => {
+  await inceleyeGit(page);
+  // Kürenin sağından tutup 250 px sola çek: dal çatlak arkadan dönüp tam farenin altından geçer.
+  const y = ekranda(K[1], DAL_ONDE).y;
+  const bas = await oyunNoktasi(page, { x: ALAN.x + 620, y });
+  const son = await oyunNoktasi(page, { x: ALAN.x + 620 - 250, y });
+  await page.mouse.move(bas.x, bas.y, { steps: 4 });
+  await page.mouse.down();
+  await page.mouse.move(son.x, son.y, { steps: 25 });
+  await page.mouse.up();
+  expect(await sahne(page, 'aci')).toBeCloseTo(160, 0);
+  expect((await durum(page)).bulunanlar).toEqual([]);
+});
+
+test('sürüklerken büyüteç gizlenir, bırakınca yeniden çıkar ve arar', async ({ page }) => {
+  await inceleyeGit(page);
+  const bas = await oyunNoktasi(page, { x: ALAN.x + 120, y: ALAN.y + 300 });
+  await page.mouse.move(bas.x, bas.y);
+  await page.mouse.down();
+  await page.mouse.move(bas.x + 30, bas.y, { steps: 5 }); // az çevir: büyük çatlak önde kalsın
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Incele').mercek.visible)).toBe(false);
+  await page.mouse.up();
+  await fareyiGotur(page, ekranda(K[0], await sahne(page, 'aci')));
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Incele').mercek.visible)).toBe(true);
+  expect((await durum(page)).bulunanlar).toContain('buyuk-catlak');
+});

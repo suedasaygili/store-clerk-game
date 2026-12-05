@@ -2,6 +2,8 @@
 // Gerçek piksel resim gelince bu dosya resimle değişecek; kusur konumları esyalar.js'de.
 import Phaser from 'phaser';
 import { RENK } from '../../ayarlar.js';
+import { kusurKonumu } from '../../mekanik/dondurme.js';
+import { catlakCizgileri } from './catlakSekli.js';
 
 export const CATLAK_RENGI = '#e8f4ff';
 const sayi = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -48,21 +50,23 @@ export function yildizTozunuCiz(g, alan, noktalar) {
   }
 }
 
-/** Tek bir kusurun izini verilen Graphics'e çizer. */
-export function kusurCiz(g, alan, k) {
-  const catlak = sayi(CATLAK_RENGI);
-  const x = alan.x + k.x;
-  const y = alan.y + k.y;
+/** Tek bir kusurun izini verilen Graphics'e çizer. Küredeki kusur kürenin yüzeyine yapışık çizilir. */
+export function kusurCiz(g, alan, k, aci, kure) {
   if (k.renk === 'sizinti') {
+    // Mor damlalar: merkezleri küre üzerinde yansıtılır, kenara yaklaştıkça yatayda daralır.
+    const derecePiksel = 180 / (Math.PI * kure.r);
+    const derinlik = Math.max(0.2, Math.cos(((k.boylam + aci) * Math.PI) / 180) * Math.cos((k.enlem * Math.PI) / 180));
     g.fillStyle(sayi(RENK.sizinti));
-    g.fillCircle(x, y, 10).fillCircle(x + 14, y + 8, 6).fillCircle(x - 12, y + 12, 5).fillCircle(x + 4, y + 22, 4);
-  } else {
-    // Merkezden geçen kırık çizgiler; boyu kusurun büyüklüğüne göre.
-    const boy = k.r * 0.8;
-    g.lineStyle(4, catlak);
-    g.lineBetween(x - boy, y - boy * 0.3, x, y);
-    g.lineBetween(x, y, x + boy * 0.6, y + boy * 0.5);
-    g.lineBetween(x, y, x + boy * 0.2, y - boy * 0.7);
-    g.fillStyle(catlak).fillRect(x - 3, y - 3, 6, 6);
+    for (const d of [{ dx: 0, dy: 0, r: 10 }, { dx: 14, dy: 8, r: 6 }, { dx: -12, dy: 12, r: 5 }, { dx: 4, dy: 22, r: 4 }]) {
+      const p = kusurKonumu({ boylam: k.boylam + d.dx * derecePiksel, enlem: k.enlem - d.dy * derecePiksel }, aci, kure);
+      g.fillEllipse(alan.x + p.x, alan.y + p.y, 2 * d.r * derinlik, 2 * d.r);
+    }
+    return;
   }
+  const catlak = sayi(CATLAK_RENGI);
+  const cizgiler = catlakCizgileri(k, aci, kure);
+  g.lineStyle(4, catlak);
+  for (const [bas, son] of cizgiler) g.lineBetween(alan.x + bas.x, alan.y + bas.y, alan.x + son.x, alan.y + son.y);
+  const [[merkez]] = cizgiler;
+  g.fillStyle(catlak).fillRect(alan.x + merkez.x - 3, alan.y + merkez.y - 3, 6, 6);
 }

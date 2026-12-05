@@ -47,19 +47,26 @@ export class InceleSahnesi extends AletEkrani {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1);
 
+    // Basılı tutup çekmek küreyi çevirir. Çevirirken büyüteç kenara konur ve arama yapmaz:
+    // yoksa kusurlar dönerken kendiliğinden merceğin altından geçip bulunuyordu (Sueda: "aramış olmuyor").
     this.input.on('pointerdown', (p) => {
       if (alanIcindeMi({ x: p.x, y: p.y }, ALAN)) {
         this.surukleniyor = true;
         this.sonX = p.x;
+        this.mercegiGizle();
       }
-      this.mercegiOynat(p);
     });
     this.input.on('pointermove', (p) => {
       if (this.surukleniyor && p.isDown) this.kureyiDondur(p.x);
-      this.mercegiOynat(p);
+      else this.mercegiOynat(p);
     });
-    this.input.on('pointerup', () => { this.surukleniyor = false; });
-    this.input.on('pointerupoutside', () => { this.surukleniyor = false; });
+    const birak = (p) => {
+      if (!this.surukleniyor) return;
+      this.surukleniyor = false;
+      this.mercegiOynat(p); // büyüteç bırakılan yerden aramaya yeniden başlar
+    };
+    this.input.on('pointerup', birak);
+    this.input.on('pointerupoutside', birak);
     this.input.on('gameout', () => this.mercegiGizle());
   }
 
@@ -77,7 +84,7 @@ export class InceleSahnesi extends AletEkrani {
     yildizTozunuCiz(this.yildizKatmani, ALAN, gorunenKusurlar(YILDIZ_TOZU, this.aci, this.kure));
     const gorunen = this.gorunenler();
     this.kusurKatmani.clear();
-    for (const k of gorunen) kusurCiz(this.kusurKatmani, ALAN, k);
+    for (const k of gorunen) kusurCiz(this.kusurKatmani, ALAN, k, this.aci, this.kure);
     this.bulunanlariCiz(gorunen);
   }
 
@@ -121,7 +128,7 @@ export class InceleSahnesi extends AletEkrani {
   bulunanlariCiz(gorunen) {
     this.bulunanKatmani.clear();
     for (const k of gorunen) {
-      if (this.durum.bulunanlar.includes(k.id)) kusurCiz(this.bulunanKatmani, ALAN, k);
+      if (this.durum.bulunanlar.includes(k.id)) kusurCiz(this.bulunanKatmani, ALAN, k, this.aci, this.kure);
     }
   }
 
