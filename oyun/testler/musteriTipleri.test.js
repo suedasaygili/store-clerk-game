@@ -95,3 +95,24 @@ describe('konuşma tonu', async () => {
     for (const t of TONLAR) expect(Object.keys(tonSozleri(t))).toEqual(['fisBasi', 'mutluBasi', 'memnun', 'uzgun']);
   });
 });
+
+describe('sabır', async () => {
+  const { sabir, SABIRLAR, SABIR_SURESI } = await import('../src/veri/musteriTipleri.js');
+  test('meslekten taban, tür kaydırır', () => {
+    expect(sabir('insan-postaci')).toBe('kisa');
+    expect(sabir('insan-gezgin')).toBe('uzun');
+    expect(sabir('insan-cadi')).toBe('orta');
+    expect(sabir('elf-cadi')).toBe('uzun');
+    expect(sabir('ork-cadi')).toBe('kisa');
+    expect(sabir('hayalet-tuccar')).toBe('orta');
+    expect(sabir('goblin-postaci')).toBe('kisa');
+    expect(sabir('yok-boyle')).toBe('uzun');
+  });
+  test('üç değer de en az 15 tipte; süreler', () => {
+    expect(SABIRLAR).toEqual(['kisa', 'orta', 'uzun']);
+    const say = {};
+    for (const t of MUSTERI_TIPLERI) say[sabir(t.id)] = (say[sabir(t.id)] ?? 0) + 1;
+    for (const s of SABIRLAR) expect(say[s]).toBeGreaterThanOrEqual(15);
+    expect(SABIR_SURESI).toEqual({ kisa: 120000, orta: 240000, uzun: 360000 });
+  });
+});

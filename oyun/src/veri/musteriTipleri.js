@@ -143,3 +143,16 @@ const TON_SOZLERI = {
 };
 /** Tonun sözleri { fisBasi, mutluBasi, memnun, uzgun }; bilinmeyen ton → neşeli. */
 export const tonSozleri = (t) => TON_SOZLERI[t] ?? TON_SOZLERI.neseli;
+
+// --- Sabır (6. adım): uzun bekleyen sabırsızlanır (yüz + "Nihayet…"); ceza yok. Meslekten taban, tür kaydırır. ---
+export const SABIRLAR = ['kisa', 'orta', 'uzun'];
+export const SABIR_SURESI = { kisa: 120000, orta: 240000, uzun: 360000 }; // ms
+const KISA_SABIRLI = new Set(['postaci', 'simyaci', 'soylu', 'tuccar']);
+const UZUN_SABIRLI = new Set(['bahcivan', 'gezgin', 'buyucu', 'okcu']);
+const SABIR_KAYMASI = { elf: 1, iskelet: 1, hayalet: 1, goblin: -1, ork: -1 };
+
+export function sabir(tipId) {
+  const tip = tipBul(tipId) ?? tipBul(VARSAYILAN_MUSTERI.tip);
+  const taban = KISA_SABIRLI.has(tip.meslek) ? 0 : UZUN_SABIRLI.has(tip.meslek) ? 2 : 1;
+  return SABIRLAR[Math.max(0, Math.min(2, taban + (SABIR_KAYMASI[tip.tur] ?? 0)))];
+}
