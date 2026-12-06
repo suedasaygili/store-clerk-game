@@ -108,7 +108,7 @@ export function tasCiz(sahne, alan, anahtar = 'tas-yuva') {
   const tek = tuval(sahne, `${anahtar}-tas`, TAS.w + 1, TAS.h);
   tasiBoya(tek.context, 0, 0);
   tek.refresh();
-  const tasResmi = sahne.add.image(0, 0, `${anahtar}-tas`).setScale(PIKSEL).setDepth(3);
+  const tasResmi = sahne.add.image(0, 0, `${anahtar}-tas`).setScale(PIKSEL).setDepth(3).setVisible(false);
   return {
     tasResmi,
     ciz({ yuvada, kapali, egri }) {
