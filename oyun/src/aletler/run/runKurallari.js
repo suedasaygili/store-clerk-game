@@ -1,5 +1,6 @@
 // Rün (rün kalemi) kuralları: koruyucu tılsımın sönük rünleri sırayla yeniden çizilir. Phaser kullanmaz.
-// Yalnızca sıradaki parça yanar: çizgi sırası ve yönü önemli; yanlış yer hiçbir şeyi bozmaz, ileti yönlendirir.
+// Çizgiler sırayla; her çizgi istenen ucundan başlanıp öbür uca izlenir (Sueda: istediğim yönde).
+// Yanlış yer hiçbir şeyi bozmaz, ileti yönlendirir.
 // Sueda: aşırı zorlama yok, ince işçilik olmasın → kalem ucu cömert, kalıcı iz yok.
 import { parcaKusurdanGeciyorMu } from '../incele/inceleKurallari.js';
 
@@ -57,37 +58,87 @@ export function runParcalari(runler) {
 
 const yakinMi = (a, b, p) => parcaKusurdanGeciyorMu(a, b, { x: p.x, y: p.y, r: RUN.kalemYaricap });
 
+/** Çizgilerin parça aralıkları [ilk, son] (dahil), sırayla. */
+function cizgiAraliklari(parcalar) {
+  const baslar = parcalar.map((p, i) => (p.bas ? i : -1)).filter((i) => i >= 0);
+  return baslar.map((b, k) => [b, (baslar[k + 1] ?? parcalar.length) - 1]);
+}
+
 /**
- * Kalem onceki'den simdiki'ye sürdü (basılıyken). Sıradaki parça yola değdikçe yanar. Yeni dizi döner.
- * Bir çizginin başlangıcı yalnızca kalemin önceki ya da şimdiki yeri ona yakınsa yanar: bir çizgi bitince
- * yol yeni çizginin üstünden geçmiş olsa da ona kendiliğinden atlanmaz (parlayan noktadan başlanır).
+ * Sıradaki (ilk bitmemiş) çizginin durumu: başlanmadıysa iki ucu; başlandıysa yanan uçtan devam eden
+ * parça(lar). Sueda: çizgi istenen yönden çizilir; hangi uçtan başlanırsa oradan öbür uca ilerlenir.
+ * @returns {{ baslandi: boolean, adaylar: number[] } | null}
+ */
+function siradaki(yanan, parcalar) {
+  const aralik = cizgiAraliklari(parcalar).find(([a, b]) => {
+    for (let i = a; i <= b; i++) if (!yanan.has(i)) return true;
+    return false;
+  });
+  if (!aralik) return null;
+  const [a, b] = aralik;
+  let bas = a;
+  while (bas <= b && yanan.has(bas)) bas++;
+  let son = b;
+  while (son >= a && yanan.has(son)) son--;
+  const onYanik = bas > a;
+  const arkaYanik = son < b;
+  if (!onYanik && !arkaYanik) return { baslandi: false, adaylar: [a, b] };
+  const adaylar = [];
+  if (onYanik) adaylar.push(bas);
+  if (arkaYanik && son !== bas) adaylar.push(son);
+  else if (arkaYanik && !onYanik) adaylar.push(son);
+  return { baslandi: true, adaylar };
+}
+
+/**
+ * Kalem onceki'den simdiki'ye sürdü (basılıyken). Sıradaki çizgi, başlandığı uçtan yola değdikçe yanar.
+ * Çizgiye yalnızca bir ucundan başlanır (kalemin önceki ya da şimdiki yeri o uca yakınsa); yol bir uca
+ * değip geçse de oradan başlanmış sayılmaz. Bir çizgi bu sürüşte bittiyse yenisi aynı sürüşte başlamaz.
  * baslatabilir: false → bu basışta bir çizgi bitti; yeni çizgi ancak kalem kaldırılıp yeniden basınca başlar.
+ * Sıralı dizi döner; girdiyi değiştirmez.
  */
 export function runSur(dolanlar, parcalar, onceki, simdiki, { baslatabilir = true } = {}) {
   const a = onceki ?? simdiki;
-  const yeni = [...dolanlar];
-  while (yeni.length < parcalar.length) {
-    const p = parcalar[yeni.length];
-    if (p.bas && (!baslatabilir || yeni.length > dolanlar.length)) break; // çizgi bitti: yenisi yeni bir sürüşle başlar
-    const basta = yakinMi(a, a, p) || yakinMi(simdiki, simdiki, p);
-    if (!(p.bas ? basta : yakinMi(a, simdiki, p))) break;
-    yeni.push(yeni.length);
+  const yanan = new Set(dolanlar);
+  let yaktim = false;
+  for (;;) {
+    const s = siradaki(yanan, parcalar);
+    if (!s) break;
+    let ilerledi = false;
+    if (!s.baslandi) {
+      if (!baslatabilir || yaktim) break; // çizgi bitti: yenisi yeni bir sürüşle başlar
+      for (const i of s.adaylar) {
+        if (yakinMi(a, a, parcalar[i]) || yakinMi(simdiki, simdiki, parcalar[i])) { yanan.add(i); ilerledi = true; }
+      }
+    } else {
+      for (const i of s.adaylar) {
+        if (!yanan.has(i) && yakinMi(a, simdiki, parcalar[i])) { yanan.add(i); ilerledi = true; }
+      }
+    }
+    if (!ilerledi) break;
+    yaktim = true;
   }
-  return yeni;
+  return [...yanan].sort((x, y) => x - y);
 }
 
-export const siradakiParca = (dolanlar, parcalar) => parcalar[dolanlar.length] ?? null;
+/** Sıradaki çizgide yanabilecek parçalar (ipucu: başlanmadıysa iki uç). */
+export const siradakiUclar = (dolanlar, parcalar) => (siradaki(new Set(dolanlar), parcalar)?.adaylar ?? []).map((i) => parcalar[i]);
+export const siradakiParca = (dolanlar, parcalar) => siradakiUclar(dolanlar, parcalar)[0] ?? null;
+/** Sıradaki çizgiye henüz başlanmadı mı (bitince kalemi kaldırma iletisi için). */
+export const yeniCizgiMi = (dolanlar, parcalar) => siradaki(new Set(dolanlar), parcalar)?.baslandi === false;
 export const runIlerleme = (dolanlar, parcalar) => dolanlar.length / parcalar.length;
 export const runBittiMi = (dolanlar, parcalar) => dolanlar.length >= parcalar.length;
 
 /** Kalem sıradaki parçanın yakınında değil ama henüz yanmamış başka bir parçanın üstünde mi (ileti için). */
 export function yanlisYerdeMi(dolanlar, parcalar, nokta) {
-  const sira = dolanlar.length;
-  if (sira >= parcalar.length || yakinMi(nokta, nokta, parcalar[sira])) return false;
-  return parcalar.some((p, j) => j > sira && yakinMi(nokta, nokta, p));
+  const yanan = new Set(dolanlar);
+  const adaylar = siradaki(yanan, parcalar)?.adaylar ?? [];
+  if (!adaylar.length || adaylar.some((i) => yakinMi(nokta, nokta, parcalar[i]))) return false;
+  return parcalar.some((p, j) => !yanan.has(j) && !adaylar.includes(j) && yakinMi(nokta, nokta, p));
 }
 
 /** Rün başına { ad, bitti }. */
 export function runSatirlari(dolanlar, parcalar) {
-  return RUNLER.map((run, ri) => ({ ad: run.ad, bitti: parcalar.every((p, i) => p.run !== ri || i < dolanlar.length) }));
+  const yanan = new Set(dolanlar);
+  return RUNLER.map((run, ri) => ({ ad: run.ad, bitti: parcalar.every((p, i) => p.run !== ri || yanan.has(i)) }));
 }

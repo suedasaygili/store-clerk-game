@@ -1,6 +1,6 @@
 // Rün (rün kalemi) ekranı: koruyucu tılsımın sönük rünleri sırayla yeniden çizilir.
 // Rün kalemine tıkla (al), basılı tutup parlayan noktadan başlayarak çizgiyi izle; keçeye tıkla (bırak).
-// Yanlış yer/ters yön hiçbir şeyi bozmaz, ileti yönlendirir (ceza yok). Sueda: aşırı zorlama yok.
+// Çizgi istenen ucundan çizilir (Sueda). Yanlış yer hiçbir şeyi bozmaz, ileti yönlendirir (ceza yok). Sueda: aşırı zorlama yok.
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
@@ -8,7 +8,7 @@ import { runGuncelle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { runCiz, RUN_RENK } from './runCiz.js';
 import {
-  RUNLER, TILSIM_MERKEZ, TILSIM_YARICAP, runParcalari, runSur, siradakiParca, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
+  RUNLER, TILSIM_MERKEZ, TILSIM_YARICAP, runParcalari, runSur, siradakiUclar, yeniCizgiMi, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
 } from './runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -47,7 +47,7 @@ export class RunSahnesi extends AletEkrani {
   }
 
   runleriCiz() {
-    this.cizim.runleriCiz(this.parcalar, this.dolanlar, siradakiParca(this.dolanlar, this.parcalar));
+    this.cizim.runleriCiz(this.parcalar, this.dolanlar, siradakiUclar(this.dolanlar, this.parcalar));
   }
 
   bas(p) {
@@ -87,15 +87,14 @@ export class RunSahnesi extends AletEkrani {
     const yeni = runSur(this.dolanlar, this.parcalar, this.onceki, a, { baslatabilir: this.baslatabilir });
     this.onceki = a;
     if (yeni.length === this.dolanlar.length) {
-      const sira = siradakiParca(this.dolanlar, this.parcalar);
-      if (!this.baslatabilir && sira?.bas) this.ileti = 'Çizgi tamam: kalemi kaldır, parlayan noktaya bas';
+      if (!this.baslatabilir && yeniCizgiMi(this.dolanlar, this.parcalar)) this.ileti = 'Çizgi tamam: kalemi kaldır, parlayan noktaya bas';
       else if (yanlisYerdeMi(this.dolanlar, this.parcalar, a)) this.ileti = 'Parlayan noktadan başla: rünler sırayla çizilir';
       else return;
       this.paneliGuncelle();
       return;
     }
     // Bir çizgi bu basışta bittiyse yenisi ancak kalem kaldırılınca başlar (yol üstündeki başlangıca atlanmasın)
-    if (siradakiParca(yeni, this.parcalar)?.bas) this.baslatabilir = false;
+    if (yeniCizgiMi(yeni, this.parcalar)) this.baslatabilir = false;
     this.ileti = null;
     this.registry.set('durum', runGuncelle(this.durum, { dolanlar: yeni }));
     this.runleriCiz();

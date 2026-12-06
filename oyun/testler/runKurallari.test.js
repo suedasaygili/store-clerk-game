@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import {
-  RUN, RUNLER, TILSIM_MERKEZ, TILSIM_YARICAP, runParcalari, runSur, siradakiParca, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
+  RUN, RUNLER, TILSIM_MERKEZ, TILSIM_YARICAP, runParcalari, runSur, siradakiParca, siradakiUclar, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
 } from '../src/aletler/run/runKurallari.js';
 
 const P = runParcalari(RUNLER);
@@ -29,11 +29,28 @@ test('ilk çizgiyi baştan sona izlemek yalnızca o çizgiyi yakar', () => {
   expect(d).toEqual(hepsi(ilk.length));
 });
 
-test('ters yönden (sondan başa) çizmek ilk parçaya kadar hiçbir şey yakmaz', () => {
+test('çizgi her iki yönden çizilebilir: sondan başa izlemek de onu yakar (Sueda: istediğim yönde)', () => {
   const ilk = P.filter((p) => p.run === 0 && p.cizgi === 0);
   const son = ilk[ilk.length - 1];
+  // Sondan ilk parçanın hemen yanına kadar (başa 22 px'ten uzak): sondan geriye doğru yanar
+  const d = runSur([], P, son, ilk[3]);
+  expect(d).toContain(ilk.length - 1);
+  expect(d).toContain(3);
+  expect(d).not.toContain(0);
+  expect(runSur(d, P, ilk[3], ilk[0])).toEqual(hepsi(ilk.length));
+});
+
+test('ortadan başlamak yakmaz: çizgi bir ucundan başlar', () => {
+  const ilk = P.filter((p) => p.run === 0 && p.cizgi === 0);
   const orta = ilk[Math.floor(ilk.length / 2)];
-  expect(runSur([], P, son, orta)).toEqual([]);
+  expect(runSur([], P, orta, orta)).toEqual([]);
+});
+
+test('sıradaki çizginin iki ucu da ipucu olarak gösterilir', () => {
+  const ilk = P.filter((p) => p.run === 0 && p.cizgi === 0);
+  expect(siradakiUclar([], P)).toEqual([P[0], P[ilk.length - 1]]);
+  const d = runSur([], P, P[ilk.length - 1], P[ilk.length - 2]);
+  expect(siradakiUclar(d, P)).toEqual([P[ilk.length - 1 - d.length]]);
 });
 
 test('sıradaki çizgiyi atlayıp başka bir rünü çizmek yakmaz ve "yanlış yer" sayılır', () => {

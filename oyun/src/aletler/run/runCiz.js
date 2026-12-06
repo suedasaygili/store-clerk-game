@@ -78,7 +78,7 @@ function oyuklariBoya(c) {
 
 /**
  * @param {{ kalem?: boolean, anahtar?: string }} ayar kalem: false → masada kalem yok (Teslim)
- * @returns {{ tilsimKutusu, kalemKutusu, el, eldekiniGoster(tur, n), aletiKoy(n), runleriCiz(parcalar, dolanlar, ipucu) }}
+ * @returns {{ tilsimKutusu, kalemKutusu, el, eldekiniGoster(tur, n), aletiKoy(n), runleriCiz(parcalar, dolanlar, ipuclari) }}
  */
 export function runCiz(sahne, alan, { kalem = true, anahtar = 'run' } = {}) {
   const w = alan.w / PIKSEL;
@@ -114,8 +114,8 @@ export function runCiz(sahne, alan, { kalem = true, anahtar = 'run' } = {}) {
   // --- Yanan parçalar ve ipucu: değiştikçe yeniden ---
   const y_ = tuval(sahne, `${anahtar}-isik`, w, h);
   sahne.add.image(alan.x, alan.y, `${anahtar}-isik`).setOrigin(0).setScale(PIKSEL).setDepth(1);
-  /** ipucu: sıradaki parçada parlayan nokta (yoksa null). */
-  function runleriCiz(parcalar, dolanlar, ipucu = null) {
+  /** ipuclari: sıradaki çizginin yanabilecek uç(lar)ında parlayan nokta. */
+  function runleriCiz(parcalar, dolanlar, ipuclari = []) {
     const ctx = y_.context;
     ctx.clearRect(0, 0, w, h);
     const yanan = new Set(dolanlar);
@@ -127,7 +127,7 @@ export function runCiz(sahne, alan, { kalem = true, anahtar = 'run' } = {}) {
         nokta(ctx, R.isikAcik, p.x, p.y);
       }
     }
-    if (ipucu) {
+    for (const ipucu of ipuclari) {
       const p = sp(ipucu);
       const boy = ipucu.bas ? 4 : 2;
       const o = Math.floor(boy / 2);

@@ -94,12 +94,18 @@ test('ilk çizgiyi baştan sona izlemek onu ışıkla yakar; ipucu sonraki çizg
   expect(await gorunenRenk(page, cizgi(1)[0])).toEqual(IPUCU);
 });
 
-test('ters yönden çizmek yakmaz; başka rüne gitmek "parlayan noktadan başla" der', async ({ page }) => {
+test('çizgi ters yönden de çizilir (Sueda: istediğim yönde); iki ucu da parlıyor', async ({ page }) => {
+  await runaGit(page);
+  const c0 = cizgi(0);
+  expect(await gorunenRenk(page, c0[c0.length - 1])).toEqual(IPUCU);
+  await kalemiAl(page);
+  await basiliYol(page, kose([...c0].reverse()));
+  expect((await durum(page)).run.dolanlar.length).toBe(c0.length);
+});
+
+test('başka rüne gitmek "parlayan noktadan başla" der', async ({ page }) => {
   await runaGit(page);
   await kalemiAl(page);
-  const c0 = cizgi(0);
-  await basiliYol(page, [c0[c0.length - 1], c0[Math.floor(c0.length / 2)]]);
-  expect((await durum(page)).run.dolanlar).toEqual([]);
   const bag = cizgi(5);
   await basiliYol(page, kose(bag).slice(0, 4));
   expect((await durum(page)).run.dolanlar).toEqual([]);
