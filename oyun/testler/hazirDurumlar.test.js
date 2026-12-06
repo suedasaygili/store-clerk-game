@@ -9,13 +9,13 @@ import { ayakParcalari, ayakBittiMi } from '../src/aletler/ayak/ayakKurallari.js
 
 const TUM = KRISTAL_KURE.kusurlar.map((k) => k.id);
 
-test('on ekran kısayolu, sahne anahtarlarıyla', () => {
-  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis' });
+test('on bir ekran kısayolu, sahne anahtarlarıyla', () => {
+  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic' });
 });
 
 test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {
   expect(hazirDurum('incele', KRISTAL_KURE)).toEqual({
-    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin'], raf: [] }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
+    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'], raf: [] }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
   });
 });
 
@@ -100,7 +100,7 @@ test('Doldur kısayolu iksir şişesiyle: İncele, Sabitle, Onar bitmiş; doldur
   expect(d.sabitle.sikildi).toBe(true);
   expect(onarBittiMi({ kusurlar: IKSIR_SISESI.kusurlar, eriyenler: d.onar.eriyenler, kure: IKSIR_SISESI.kure })).toBe(true);
   expect(d.doldur).toEqual({ seviye: 0.5, huni: false });
-  expect(d.dukkan.pencere).toEqual(['kristal-kure', 'koruyucu-tilsim', 'buyulu-yuzuk', 'buyulu-pelerin']);
+  expect(d.dukkan.pencere).toEqual(['kristal-kure', 'koruyucu-tilsim', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan']);
 });
 
 test('Teslim kısayolu kristal küreyle hâlâ her adımı bitmiş sayar', () => {

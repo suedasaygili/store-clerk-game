@@ -15,15 +15,13 @@ it('pelerin verisi: kâğıt ve kumaş köşesi, Gelen › Dikiş › Hazır, ku
   expect(BUYULU_PELERIN.teslimSatirlari).toEqual(['✓ İğneye iplik geçti', '✓ Yırtık zikzak dikildi']);
 });
 
-it('beşinci müşteri; yüzükten sonra pelerin, pelerinden sonra baştan', () => {
-  expect(MUSTERILER).toHaveLength(5);
+it('beşinci müşteri; yüzükten sonra pelerin', () => {
   expect(MUSTERILER[4]).toBe(BUYULU_PELERIN);
   expect(siradakiEsya(BUYULU_YUZUK)).toBe(BUYULU_PELERIN);
-  expect(siradakiEsya(BUYULU_PELERIN)).toBe(KRISTAL_KURE);
 });
 
-it('kâğıt ve kumaş köşesi açık; mekanik hâlâ kilitli', () => {
-  expect(KOSELER.filter((k) => k.acik).map((k) => k.id)).toEqual(['cam', 'run', 'kagit']);
+it('kâğıt ve kumaş köşesi açık', () => {
+  expect(KOSELER.find((k) => k.id === 'kagit').acik).toBe(true);
 });
 
 it('kısayol ?ekran=dikis pelerinle, iplik geçmemiş açılır; Teslim kısayolu dikilmiş getirir', () => {

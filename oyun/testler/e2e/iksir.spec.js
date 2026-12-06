@@ -28,7 +28,7 @@ test('pencerede beş müşteri; şişe raftan alınınca cam köşesi İncele’
   const hatalar = [];
   page.on('pageerror', (e) => hatalar.push(e.message));
   await oyunuAc(page, '/');
-  expect((await durum(page)).dukkan.pencere).toEqual(['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin']);
+  expect((await durum(page)).dukkan.pencere).toEqual(['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan']);
   await esyayiAl(page, 'iksir-sisesi');
   expect((await durum(page)).esya.id).toBe('iksir-sisesi');
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').fisYazilari))

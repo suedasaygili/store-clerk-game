@@ -27,7 +27,7 @@ test('kristal küre teslim edilince tepsi boşalır, pencerede tılsım bekler; 
   const hatalar = await tilsimTezgahta(page);
   const d = await durum(page);
   expect(d.esya).toBe(null);
-  expect(d.dukkan.pencere).toEqual(['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin']);
+  expect(d.dukkan.pencere).toEqual(['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan']);
   await kaymaBitti(page, 'pencere'); // teslimden sonra pencere görünümü
   await esyayiAl(page, 'koruyucu-tilsim');
   expect(await sahne(page, 'Tezgah', 'adimDurumlari')).toEqual(['etkin', 'bekliyor', 'bekliyor']);
@@ -82,6 +82,6 @@ test('tılsım teslimde: mutlu söz ve satırlar tılsımdan; dükkân boşalın
   await sahneyeGec(page, 'Tezgah');
   // Kısayolda kristal küre, iksir şişesi, yüzük ve pelerin pencerede bekliyordu: tılsım teslim edilince onlar kalır
   expect((await durum(page)).esya).toBe(null);
-  expect((await durum(page)).dukkan.pencere).toEqual(['kristal-kure', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin']);
+  expect((await durum(page)).dukkan.pencere).toEqual(['kristal-kure', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan']);
   expect(hatalar).toEqual([]);
 });

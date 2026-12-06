@@ -1,17 +1,17 @@
 // Deneme kısayolları: bir ekranı, önceki adımlar bitmiş hâlde doğrudan açmak için hazır durumlar
 // (Sueda: "her seferinde baştan denemek yerine direkt konunun olduğu kısmı test edebilir miyim").
-import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle, doldurGuncelle, tasGuncelle, dikisGuncelle } from './oyunDurumu.js';
+import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle, doldurGuncelle, tasGuncelle, dikisGuncelle, cekicGuncelle } from './oyunDurumu.js';
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
-import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, MUSTERILER } from '../veri/esyalar.js';
+import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, MUSTERILER } from '../veri/esyalar.js';
 
 export const EKRANLAR = {
-  incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis',
+  incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic',
 };
 
-/** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, diğerleri → kristal küre. */
-const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK, dikis: BUYULU_PELERIN };
+/** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, diğerleri → kristal küre. */
+const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK, dikis: BUYULU_PELERIN, cekic: BUYULU_KALKAN };
 export const ekranEsyasi = (ekran) => KISAYOL_ESYASI[ekran] ?? KRISTAL_KURE;
 const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
 
@@ -33,6 +33,7 @@ const BITMIS = {
   },
   Doldur: (d) => doldurGuncelle(d, { seviye: 0.85, huni: true }),
   Tas: (d) => tasGuncelle(d, { yuvada: true, kapali: [0, 2, 1, 3] }),
+  Cekic: (d) => cekicGuncelle(d, { duzelenler: [0, 1, 2, 3, 4, 5] }),
   Dikis: (d) => dikisGuncelle(d, { iplik: true, dikilenler: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
 };
 

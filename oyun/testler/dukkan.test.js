@@ -3,7 +3,7 @@ import { KRISTAL_KURE, KORUYUCU_TILSIM, esyaBul } from '../src/veri/esyalar.js';
 import { baslangicDurumu, yeniDukkan, penceredenAl, raftanSec, teslimEt, tezgahIletisi, koseHedefi, aletHedefi, hazirla } from '../src/tezgah/dukkan.js';
 import { gelenGuncelle } from '../src/durum/oyunDurumu.js';
 
-const hepsiRafta = () => [1, 2, 3, 4, 5].reduce((d) => penceredenAl(d), baslangicDurumu());
+const hepsiRafta = () => [1, 2, 3, 4, 5, 6].reduce((d) => penceredenAl(d), baslangicDurumu());
 
 test('eşyalar kimliğiyle bulunur', () => {
   expect(esyaBul('kristal-kure')).toBe(KRISTAL_KURE);
@@ -14,15 +14,15 @@ test('başlangıç: müşteriler pencerede sırayla, raf ve tepsi boş', () => {
   const d = baslangicDurumu();
   expect(d.esya).toBe(null);
   expect(d.gelen.alindi).toBe(false);
-  expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin'], raf: [] });
+  expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'], raf: [] });
   expect(yeniDukkan()).toEqual(d.dukkan);
 });
 
 test('pencereden almak: ilk müşterinin eşyası rafa konur, sıradaki müşteri pencereye gelir', () => {
   const d = penceredenAl(baslangicDurumu());
-  expect(d.dukkan).toEqual({ pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin'], raf: ['kristal-kure'] });
-  const d2 = penceredenAl(penceredenAl(penceredenAl(penceredenAl(d))));
-  expect(d2.dukkan).toEqual({ pencere: [], raf: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin'] });
+  expect(d.dukkan).toEqual({ pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'], raf: ['kristal-kure'] });
+  const d2 = [1, 2, 3, 4, 5].reduce((x) => penceredenAl(x), d);
+  expect(d2.dukkan).toEqual({ pencere: [], raf: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'] });
   expect(penceredenAl(d2)).toBe(d2); // pencere boş: değişmez
 });
 
@@ -32,7 +32,7 @@ test('raftan seçmek: eşya tepsiye gelir, raftan çıkar, eşyanın kendi durum
   expect(ileti).toBe(null);
   expect(durum.esya).toBe(KORUYUCU_TILSIM);
   expect(durum.gelen).toEqual({ alindi: true, basladi: false, hazir: false, sonSahne: null });
-  expect(durum.dukkan).toEqual({ pencere: [], raf: ['kristal-kure', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin'] });
+  expect(durum.dukkan).toEqual({ pencere: [], raf: ['kristal-kure', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'] });
   expect(durum.run).toEqual({ dolanlar: [] });
 });
 
@@ -40,7 +40,7 @@ test('tepsideki eşyaya başlanmadıysa raftan başka eşya seçilebilir: eski e
   const d = hepsiRafta();
   const { durum } = raftanSec(raftanSec(d, 'kristal-kure').durum, 'koruyucu-tilsim');
   expect(durum.esya).toBe(KORUYUCU_TILSIM);
-  expect(durum.dukkan.raf).toEqual(['iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'kristal-kure']);
+  expect(durum.dukkan.raf).toEqual(['iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'kristal-kure']);
 });
 
 test('tepsideki eşyaya başlandıysa başka eşya seçilmez, ileti yönlendirir', () => {
@@ -55,8 +55,8 @@ test('teslim: tepsi boşalır, raftaki eşyalar kalır; pencere ve raf boşsa ye
   const d = hepsiRafta();
   const t1 = teslimEt(raftanSec(d, 'kristal-kure').durum);
   expect(t1.esya).toBe(null);
-  expect(t1.dukkan).toEqual({ pencere: [], raf: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin'] });
-  const t2 = ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin'].reduce((d, id) => teslimEt(raftanSec(d, id).durum), t1);
+  expect(t1.dukkan).toEqual({ pencere: [], raf: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'] });
+  const t2 = ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'].reduce((d, id) => teslimEt(raftanSec(d, id).durum), t1);
   expect(t2.dukkan).toEqual(yeniDukkan());
 });
 

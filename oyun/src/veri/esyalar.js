@@ -93,7 +93,21 @@ export const BUYULU_PELERIN = {
   kusurlar: [],
 };
 
-export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN];
+// Metal ve mekanik köşesinin ilk eşyası (listeden 15: Shields). Tek adımı Çekiç: göçüğün kenarındaki noktalara doğru güçte vur.
+export const BUYULU_KALKAN = {
+  id: 'buyulu-kalkan',
+  ad: 'Büyülü kalkan',
+  adDe: 'Büyülü kalkanda',
+  kose: 'mekanik',
+  cizim: 'kalkan',
+  musteriSozu: '"Ortası göçtü."',
+  mutluSoz: 'Pürüzsüz! Ejderha nefesine bile hazırım.',
+  teslimSatirlari: ['✓ Göçük düzeldi', '✓ Kalkan yine yuvarlak'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Cekic', ad: 'Çekiç' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+
+export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN];
 
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);
