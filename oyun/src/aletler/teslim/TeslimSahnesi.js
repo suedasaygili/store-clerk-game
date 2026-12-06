@@ -8,7 +8,7 @@ import { alaniCiz, kureSanati, kusurTuvali, PIKSEL } from '../incele/kureCiz.js'
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
-import { teslimEt, musteriOf } from '../../tezgah/dukkan.js';
+import { teslimEt, musteriOf, sabirsizMi } from '../../tezgah/dukkan.js';
 import { musteriyiBoya } from '../../musteri/musteriCiz.js';
 import { titizlik, ton } from '../../veri/musteriTipleri.js';
 
@@ -81,7 +81,8 @@ export class TeslimSahnesi extends AletEkrani {
     const tip = musteriOf(this.durum, this.durum.esya?.id).tip;
     this.musteriTitizligi = titizlik(tip);
     this.musteriTonu = ton(tip);
-    const tepki = musteriTepkisi(this.durum.hasarlar, this.durum.esya, this.musteriTitizligi, this.musteriTonu);
+    this.musteriSabirsiz = sabirsizMi(this.durum, this.durum.esya?.id);
+    const tepki = musteriTepkisi(this.durum.hasarlar, this.durum.esya, this.musteriTitizligi, this.musteriTonu, this.musteriSabirsiz);
     this.ruh = tepki.ruh;
     this.balonYazisi = tepki.sozler.join(' ');
     const kutu = { x: alan.x + 16, y: alan.y + 12, w: alan.w - 32, h: 0 };

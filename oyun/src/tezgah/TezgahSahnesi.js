@@ -8,9 +8,9 @@ import { AletEkrani } from '../kalip/AletEkrani.js';
 import { GENISLIK, YUKSEKLIK, RENK, YAZI } from '../ayarlar.js';
 import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
-import { tezgahCiz } from './tezgahCiz.js';
+import { tezgahCiz, musteriDokusu } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
-import { musteriOf, fisSozu, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
+import { musteriOf, sabirsizMi, fisSozu, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
 import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas } from './bakis.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -55,8 +55,12 @@ export class TezgahSahnesi extends AletEkrani {
     const sahibiBekliyor = this.alindi && this.hazir;
     const penceredeki = sahibiBekliyor ? esya.id : dukkan.pencere[0];
     this.musteriTipi = penceredeki ? musteriOf(this.durum, penceredeki) : null;
+    this.penceredeki = penceredeki ?? null;
+    this.musteriIfadesi = this.penceredekiIfade();
+    this.sabirSayaci = 0;
     this.dk = tezgahCiz(this, this.dunya, KOSELER, {
       musteri: this.musteriTipi,
+      musteriIfadesi: this.musteriIfadesi,
       sira: sahibiBekliyor ? dukkan.pencere.length : Math.max(0, dukkan.pencere.length - 1),
       // Eşya hazırsa pencerede onun sahibi bekler; sıradaki müşteri eşyasını sonra uzatır
       pencere: dukkan.pencere.length && !sahibiBekliyor ? esyaBul(dukkan.pencere[0]) : null,
@@ -153,8 +157,23 @@ export class TezgahSahnesi extends AletEkrani {
    * Her karede kamera fareye göre yana yaklaşır (yalnız pencere görünümünde; yalnız scrollX; yukarı-aşağı kaymayı tween yapar).
    * Testler `window.__fareBakisiKapali` ile kapatır: fare bir kutuya giderken kamera kayıp tıklama ıskalamasın.
    */
+  /** Penceredeki müşterinin yüzü: sabır süresi dolduysa sabırsız (Claude'un önerisi, 6. adım). */
+  penceredekiIfade() {
+    return this.penceredeki && sabirsizMi(this.durum, this.penceredeki) ? 'sabirsiz' : 'normal';
+  }
+
   update(_zaman, dt) {
     if (!this.dk) return;
+    // Sabır: saniyede bir bakılır; yüz değiştiyse yalnız müşteri dokusu değişir
+    this.sabirSayaci += dt;
+    if (this.sabirSayaci >= 1000) {
+      this.sabirSayaci = 0;
+      const ifade = this.penceredekiIfade();
+      if (ifade !== this.musteriIfadesi && this.dk.musteriResmi) {
+        this.musteriIfadesi = ifade;
+        this.dk.musteriResmi.setTexture(musteriDokusu(this, this.musteriTipi, ifade));
+      }
+    }
     // Sueda: tezgâhta yana kayma yok (fare sola gidince aletler kayıyordu); yalnız pencere görünümünde bakılır
     const kapali = window.__fareBakisiKapali || this.bakis === 'tezgah';
     this.bakmaHedefi = kapali ? 0 : bakmaHedefi(this.fareX, GENISLIK);

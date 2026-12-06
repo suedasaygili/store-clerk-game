@@ -149,3 +149,17 @@ test('normal ve gizemli müşteri (İnsan · Cadı): fişte yalnız ton başı +
   const fis = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').fisYazilari);
   expect(fis[1]).toBe('Kader beni buraya getirdi… "Düşürdüm, artık geleceği bulanık gösteriyor."');
 });
+
+test('sabır: penceredeki müşteri süresi dolunca sabırsız yüz; kayıtsız müşteri normal', async ({ page }) => {
+  await oyunuAc(page);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').musteriIfadesi)).toBe('normal');
+  await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, musteriler: { ...durum.dukkan.musteriler, 'kristal-kure': { tip: 'insan-postaci', varyant: 0 } }, gelis: { ...durum.dukkan.gelis, 'kristal-kure': Date.now() - 119000 } } };`);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').musteriIfadesi)).toBe('normal');
+  // süre pencere açıkken dolar: yüz kendiliğinden değişir
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah').musteriIfadesi === 'sabirsiz', null, { timeout: 4000 });
+  const hatalar = [];
+  page.on('pageerror', (e) => hatalar.push(e.message));
+  await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, gelis: undefined } };`);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').musteriIfadesi)).toBe('normal');
+  expect(hatalar).toEqual([]);
+});

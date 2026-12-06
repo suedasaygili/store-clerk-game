@@ -165,3 +165,21 @@ test('ton: kaydı olmayan müşteri neşeli, mutlu cümlesi "Oleey!" ile başlar
   expect(await sahne(page, 'musteriTonu')).toBe('neseli');
   expect((await sahne(page, 'balonYazisi')).startsWith('Oleey!')).toBe(true);
 });
+
+test('sabır: 10 dk önce gelen postacı Teslim\'de "Nihayet…" der; 3 dk önce gelen gezgin demez', async ({ page }) => {
+  await teslimeGit(page);
+  const kur = (m, dk) => page.evaluate(({ m, dk }) => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    const d = s.registry.get('durum');
+    s.registry.set('durum', { ...d, hasarlar: [], dukkan: { ...d.dukkan, musteriler: { 'kristal-kure': m }, gelis: { 'kristal-kure': Date.now() - dk * 60000 } } });
+    s.scene.restart();
+  }, { m, dk });
+  await kur({ tip: 'insan-postaci', varyant: 0 }, 10);
+  await page.waitForTimeout(200);
+  expect(await sahne(page, 'musteriSabirsiz')).toBe(true);
+  expect((await sahne(page, 'balonYazisi')).startsWith('Nihayet… Harika, hemen gidiyorum!')).toBe(true);
+  expect(await sahne(page, 'ruh')).toBe('mutlu'); // ceza yok
+  await kur({ tip: 'insan-gezgin', varyant: 0 }, 3);
+  await page.waitForTimeout(200);
+  expect(await sahne(page, 'musteriSabirsiz')).toBe(false);
+});
