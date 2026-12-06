@@ -113,3 +113,43 @@ test('Teslim: müşteri kaydı olmayan durumda varsayılan müşteri, konsol tem
   expect(await sahne(page, 'musteriTipi')).toEqual({ tip: 'insan-gezgin', varyant: 0 });
   expect(hatalar).toEqual([]);
 });
+
+// Müşteri titizliği: eşikler eşyayı getiren müşteriden
+async function musteriyleTeslim(page, musteri, hasarlar) {
+  await teslimeGit(page);
+  await page.evaluate(({ m, h }) => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    const d = s.registry.get('durum');
+    const musteriler = m ? { ...d.dukkan.musteriler, 'kristal-kure': m } : undefined;
+    s.registry.set('durum', { ...d, hasarlar: h, dukkan: { pencere: d.dukkan.pencere, raf: [], ...(musteriler ? { musteriler } : {}) } });
+    s.scene.restart();
+  }, { m: musteri, h: hasarlar });
+  await page.waitForTimeout(200);
+}
+const ikiIz = [{ tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }];
+
+test('titizlik: titiz müşteri (İnsan · Soylu) 2 izde üzgün', async ({ page }) => {
+  await musteriyleTeslim(page, { tip: 'insan-soylu', varyant: 0 }, ikiIz);
+  expect(await sahne(page, 'musteriTitizligi')).toBe('titiz');
+  expect(await sahne(page, 'musteriIfadesi')).toBe('uzgun');
+});
+
+test('titizlik: rahat müşteri (İnsan · Gezgin) 2 izde mutlu; kaydı olmayan müşteri de rahat', async ({ page }) => {
+  await musteriyleTeslim(page, { tip: 'insan-gezgin', varyant: 1 }, ikiIz);
+  expect(await sahne(page, 'musteriTitizligi')).toBe('rahat');
+  expect(await sahne(page, 'musteriIfadesi')).toBe('mutlu');
+  await musteriyleTeslim(page, null, ikiIz);
+  expect(await sahne(page, 'musteriIfadesi')).toBe('mutlu');
+});
+
+test('titizlik: tepki penceredeki değil, eşyayı getiren müşteriden', async ({ page }) => {
+  await teslimeGit(page);
+  await page.evaluate((h) => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    const d = s.registry.get('durum');
+    s.registry.set('durum', { ...d, hasarlar: h, dukkan: { ...d.dukkan, musteriler: { 'kristal-kure': { tip: 'insan-soylu', varyant: 0 }, 'koruyucu-tilsim': { tip: 'insan-gezgin', varyant: 0 } } } });
+    s.scene.restart();
+  }, ikiIz);
+  await page.waitForTimeout(200);
+  expect(await sahne(page, 'musteriTitizligi')).toBe('titiz');
+});

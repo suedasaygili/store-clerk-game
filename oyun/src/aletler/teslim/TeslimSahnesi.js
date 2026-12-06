@@ -10,6 +10,7 @@ import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
 import { teslimEt, musteriOf } from '../../tezgah/dukkan.js';
 import { musteriyiBoya } from '../../musteri/musteriCiz.js';
+import { titizlik } from '../../veri/musteriTipleri.js';
 
 // Balonda müşterinin yalnız başı: 40 × 46 müşteriden x 7–32, ilk 32 satır (2× = 52 × 64 px, yazıya değmez)
 const BAS_KIRP = { x: 7, w: 26, h: 32 };
@@ -77,7 +78,8 @@ export class TeslimSahnesi extends AletEkrani {
   }
 
   balonuKur(alan) {
-    const tepki = musteriTepkisi(this.durum.hasarlar, this.durum.esya);
+    this.musteriTitizligi = titizlik(musteriOf(this.durum, this.durum.esya?.id).tip);
+    const tepki = musteriTepkisi(this.durum.hasarlar, this.durum.esya, this.musteriTitizligi);
     this.ruh = tepki.ruh;
     this.balonYazisi = tepki.sozler.join(' ');
     const kutu = { x: alan.x + 16, y: alan.y + 12, w: alan.w - 32, h: 0 };

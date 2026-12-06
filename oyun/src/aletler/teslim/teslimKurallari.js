@@ -8,12 +8,16 @@ const GOZLEMLER = [
   ['cizik', 'Yüzeyde ince çizikler görüyorum.'],
 ];
 
-/** hasarlar → { ruh: 'mutlu' | 'memnun' | 'uzgun', sozler: [ana cümle, ...gözlemler] } */
-export function musteriTepkisi(hasarlar, esya) {
-  if (hasarlar.length === 0) return { ruh: 'mutlu', sozler: [esya.mutluSoz] };
+// Titizliğe göre eşikler (Sueda, müşteri tipleri 2. adım): en çok kaç izde mutlu, en çok kaç izde memnun
+const ESIKLER = { rahat: { mutlu: 2, memnun: 4 }, normal: { mutlu: 0, memnun: 2 }, titiz: { mutlu: 0, memnun: 1 } };
+
+/** hasarlar, titizlik ('rahat'|'normal'|'titiz') → { ruh: 'mutlu' | 'memnun' | 'uzgun', sozler: [ana cümle, ...gözlemler] } */
+export function musteriTepkisi(hasarlar, esya, titizlik = 'normal') {
+  const e = ESIKLER[titizlik] ?? ESIKLER.normal;
+  if (hasarlar.length <= e.mutlu) return { ruh: 'mutlu', sozler: [esya.mutluSoz] };
   const turler = new Set(hasarlar.map(turu));
   const gozlemler = GOZLEMLER.filter(([t]) => turler.has(t)).map(([, s]) => s);
-  if (hasarlar.length <= 2) return { ruh: 'memnun', sozler: ['Güzel olmuş, teşekkürler. Ama…', ...gozlemler] };
+  if (hasarlar.length <= e.memnun) return { ruh: 'memnun', sozler: ['Güzel olmuş, teşekkürler. Ama…', ...gozlemler] };
   return { ruh: 'uzgun', sozler: ['Hmm… Berrak ama pek iç açıcı değil.', ...gozlemler] };
 }
 
