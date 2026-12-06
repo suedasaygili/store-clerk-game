@@ -4,7 +4,7 @@
 export const KOSELER = [
   { id: 'cam', ad: 'Cam ve kristal', acik: true },
   { id: 'run', ad: 'Büyü ve rün', acik: true },
-  { id: 'kagit', ad: 'Kâğıt ve kumaş', acik: false },
+  { id: 'kagit', ad: 'Kâğıt ve kumaş', acik: true }, // Büyülü pelerinle açıldı (Dikiş)
   { id: 'mekanik', ad: 'Mekanik', acik: false },
 ];
 

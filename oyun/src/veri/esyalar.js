@@ -79,7 +79,21 @@ export const BUYULU_YUZUK = {
   kusurlar: [],
 };
 
-export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK];
+// Kâğıt ve kumaş köşesinin ilk eşyası (listeden 19: Cloaks). Tek adımı Dikiş: iğneye iplik geçir, yırtığı zikzak dik.
+export const BUYULU_PELERIN = {
+  id: 'buyulu-pelerin',
+  ad: 'Büyülü pelerin',
+  adDe: 'Büyülü pelerinde',
+  kose: 'kagit',
+  cizim: 'pelerin',
+  musteriSozu: '"Yırtıldı, görünmezlik yarım çalışıyor."',
+  mutluSoz: 'Dikiş izi bile görünmüyor… ben de görünmüyorum!',
+  teslimSatirlari: ['✓ İğneye iplik geçti', '✓ Yırtık zikzak dikildi'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Dikis', ad: 'Dikiş' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+
+export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN];
 
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);

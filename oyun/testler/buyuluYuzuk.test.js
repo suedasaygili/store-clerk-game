@@ -16,11 +16,9 @@ it('yüzük verisi: rün köşesi, Gelen › Taş yuvası › Hazır, kusursuz',
   expect(BUYULU_YUZUK.teslimSatirlari).toEqual(['✓ Taş yuvaya oturdu', '✓ Tırnaklar karşılıklı kapandı']);
 });
 
-it('dördüncü müşteri; şişeden sonra yüzük, yüzükten sonra baştan', () => {
-  expect(MUSTERILER).toHaveLength(4);
+it('dördüncü müşteri; şişeden sonra yüzük', () => {
   expect(MUSTERILER[3]).toBe(BUYULU_YUZUK);
   expect(siradakiEsya(IKSIR_SISESI)).toBe(BUYULU_YUZUK);
-  expect(siradakiEsya(BUYULU_YUZUK)).toBe(KRISTAL_KURE);
 });
 
 it('kısayol ?ekran=tas yüzükle, taş yuvada değil açılır', () => {
@@ -29,7 +27,7 @@ it('kısayol ?ekran=tas yüzükle, taş yuvada değil açılır', () => {
   expect(ekranEsyasi('tas')).toBe(BUYULU_YUZUK);
   const d = hazirDurum('tas', BUYULU_YUZUK);
   expect(d.tas).toEqual({ yuvada: false, kapali: [] });
-  expect(d.dukkan.pencere).toEqual(['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi']);
+  expect(d.dukkan.pencere).toEqual(['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-pelerin']);
 });
 
 it('Teslim kısayolu yüzükte taşı oturmuş, tırnakları karşılıklı kapalı getirir', () => {
