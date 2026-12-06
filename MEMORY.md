@@ -127,6 +127,8 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Köşeye nereden tıklanırsa tıklansın işin kaldığı adımı (ilk kez: ilk adımı) açmak | ❌ KÖTÜ | Sueda: "her zaman ilkine giriyor, tıkladığım istasyona girebileyim" |
 | 2026-12-06 | Her alet kendi ekranını açar (büyüteç İncele, kıskaç Sabitle, alev Onar, parlatma tablası Parlat; rün aletleri Rün); işin en ileri gelinen adımına kadar açık, sonrası "Sırası gelmedi: önce …" (yönlendirme); köşenin boş yerine tıklamak eskisi gibi kaldığı adım | 🧪 Sueda'nın denemesi bekleniyor | Claude'un yorumu: "istasyon" = alet. Durumda `gelen.enIleri` |
 | 2026-12-06 | Fareyle etrafa bakma (Sueda 4) | ⏸️ İLERİDE | Kamera kodu `scrollX`'e de hazır; kenara gelince bakma ayrı adımda denenecek (yanlışlıkla tetiklenme riski) |
+| 2026-12-06 | Depo / sandık, anahtar, para (konsept klasöründeki "storage") | ⏸️ İLERİDE | Sueda: "hoş olabilir bi noktada, şu an eklemene gerek yok" |
+| 2026-12-06 | Kalan 48 eşyanın piksel çizimi (konsept klasöründeki tarz: kalın kontur, üç ton, ışık sol üstten) + köşe, bozukluk, iş akışı kataloğu; 4. köşenin adı "Metal ve mekanik" önerisi | ✅ İYİ | Sueda: "eşyalar hoş olmuş, burdan devam edebilirsin". `docs/esya-tasarim/` (esyalar.png, esya-katalogu.md, esya_cizim.py). Oyun koduna dokunulmadı |
 
 ## Test sonuçları
 
@@ -216,6 +218,8 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Alete tıklayınca kendi ekranı (`aletHedefi`, `aletKutulari`) | Vitest 1 test önce kırmızı, sonra yeşil; bilerek bozma (sıra kontrolü yok) yakalandı. 2 tarayıcı testi (kıskaç sırası gelmeden yönlendirir, büyüteç İncele'yi açar; Onar'a gelinmişse kıskaç Sabitle'yi açar) | ✅ Vitest 243/243, Playwright 176/176 | — |
 | 2026-12-06 | Ana ekran iki görünüm · bakış kuralları (`bakis.js`, `dukkan.js`) | Vitest 7 test önce kırmızı ("modül yok"), sonra yeşil; `yeniOyunDurumu` testi yeni `bakis` alanıyla güncellendi. Bilerek bozma (raftanSec bakışı değiştirmesin) 3 testi kırdı | ✅ Vitest 242/242 | — |
 | 2026-12-06 | Ana ekran iki görünüm · tarayıcıda | 5 yeni tarayıcı testi + eski Tezgâh/kısayol/akış/kalıp testleri iki görünüme uyarlandı (yardımcı `bakisaGec`, `kaymaBitti`). ⚠️ Bu görevde testleri kodun ilk taslağından SONRA yazdım (kural: önce test); eski kodla kırmızılığını ayrıca göremedim. Testler 2 gerçek hata yakaladı: işten dönünce kamera boşuna kayıyordu (Phaser, veri verilmeden açılan sahnede eski `settings.data`'yı tutuyor → veri bir kez okunup sıfırlanıyor); gök rengi testi pencere çerçevesine denk geliyordu (test noktası). "Kayarken tıklama" testinin ilk sürümü bozmayı yakalamadı (kayan kamera tıklamayı zaten eşyadan kaçırıyordu) → kayma başladığı karede eşyanın o anki yerine tıklayan sürüm bozmayı yakaladı | ✅ Vitest 242/242, Playwright 173/173. Görüntüler `kontroller/pencere-gorunumu.png`, `kontroller/tezgah-gorunumu.png`. Deneme bağlantısı güncellendi (sürüm "Ana ekran iki görünüm"), 39 dosyanın özeti yerelle aynı | Phaser'da `scene.start(key)` veri vermeden çağrılınca önceki `restart({…})` verisi kalır: tek seferlik veriyi okuyunca sıfırla. Hareketli kamerada "tıklama boşa gitmeli" testini zamanlamaya bırakma, aynı karede tetikle. Arka planda `git stash` ile test çalıştırma: bitmeden dosyalar geri gelmez, bekle |
+| 2026-12-06 | Büyülü aynayı "yeni mekanik yok, dört aleti yeniden kullanır" diye ilk sıraya koymak | ❌ YANLIŞ | Kodu okuyunca: İncele, Sabitle, Onar, Parlat küre geometrisine (boylam/enlem, döndürme) bağlı (~200 yerde `kure`). Düz eşya bu aletlerde çalışmaz | Bir eşyanın "aleti yeniden kullanır" demeden önce aletin koduna bak: şekle bağlı mı? |
+| 2026-12-06 | Eşya çizimlerinin okunurluğu | 48 eşyayı tek PNG'de 4 kat büyütüp baktım; betik köşe listesinin eşyalarla birebir uyuştuğunu `assert` ile denetliyor | ✅ 48/48 çizildi, liste tam. İlk sürümde etiketler kesiliyordu → iki satıra bölündü | Çok sayıda küçük çizimi tek tek değil, tek bir katalog görüntüsünde karşılaştır; tutarsız olan hemen göze batar |
 
 ## Öğrenilen mekanikler
 
@@ -383,6 +387,11 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Müşteri fişi ana ekranda gelen tepsisinin solunda kâğıt (`fisYazilari = [ad, söz]`); iş ekranlarının paneli değişmedi.
 - Fareyle bakma için: kamera kodu `scrollX` alacak şekilde; dünya ileride genişleyebilir.
 
+### Eşya çizimi için hızlı piksel yöntemi — `docs/esya-tasarim/esya_cizim.py`
+- Eşya 32×32 sanat pikseli; şekiller (dikdörtgen, elips, halka, çokgen, çizgi) **bölge** olarak çizilir, her bölgeye bir malzeme (açık/ana/koyu üç ton) verilir.
+- Gölge kendiliğinden: bölgenin sağ/alt kenarı koyu, sol/üst kenarı açık, içi ana renk. Kontur: dolu piksele komşu boş piksel koyu mor-siyah. Parıltı tek beyaz piksel.
+- Böylece yeni bir eşya 5-10 satırla çizilir; oyunda kullanılacak eşya bu çizimden alınıp kürede olduğu gibi JS'e taşınabilir.
+
 ### İleride eklenecek (Sueda'nın notu, 2026-12-06) — şimdilik uygulanmadı
 - Bazı müşteriler eşyasını bırakıp gider ve birkaç saat sonra döner; bazıları hemen halledilmesini bekler.
 
@@ -526,3 +535,9 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda'nın 1. geri bildirimi: tepsilere "Gelen" / "Hazır" etiketi (önce test, Playwright tezgah 21/21).
 - Sueda'nın 2. geri bildirimi: tıklanan alet kendi ekranını açar (önce test).
 - Sıradaki adım: Sueda'nın denemesi (ana ekran: müşteriden eşyayı al → raftan seç → kamera iner → köşeye gir → bitir → hazır eşyayı al, yukarı bak, müşteriye ver). Sonra geri bildirime göre düzeltmeler; ardından istenirse fareyle etrafa bakma (ayrı adım).
+
+### 2026-12-06 — Oturum 9: Kalan eşyaların tasarımı
+- Dal: `claude/project-thread-970woh`. Sueda: "geriye kalan eşyaların tasarımlarını yap", konsept çizimler `C:\Users\sueda\Desktop\store_clerk\esya_storage_design` (14 piksel eşya sayfası).
+- Yapıldı: 48 eşyanın piksel çizimi (`docs/esya-tasarim/esyalar.png`), her eşyanın köşesi, müşteri sözü, iş akışı ve 14 yeni mekaniğin listesi (`docs/esya-tasarim/esya-katalogu.md`). Dağılım: cam 12, rün 14, kâğıt-kumaş 10, metal-mekanik 12.
+- Sueda'ya soruldu: klasör adındaki "storage" ve görsellerdeki sandık/anahtar/para dükkânda görünecek mi?
+- Sıradaki adım: Sueda kataloğa bakar; beğenmediği eşya/köşe/mekanik ❌ işaretlenir. Sonra önerilen sırayla tek eşya: 1 Büyülü ayna (yeni mekanik yok), 2 İksir şişesi (Doldur), 3 Dikiş ile kâğıt-kumaş köşesi, 4 Çekiç ile metal köşesi.
