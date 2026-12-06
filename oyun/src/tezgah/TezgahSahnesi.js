@@ -10,7 +10,7 @@ import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
-import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
+import { musteriOf, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
 import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas } from './bakis.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -51,15 +51,22 @@ export class TezgahSahnesi extends AletEkrani {
     this.ileti = veri.ileti ?? null; // yeniden çizimden önceki ileti
     const { esya, dukkan } = this.durum;
     this.dunya = this.add.container(0, 0);
+    // Pencerede hep tek müşteri (Sueda): eşya hazırsa onun sahibi, değilse sıradaki; diğerleri "+N" rozetinde
+    const sahibiBekliyor = this.alindi && this.hazir;
+    const penceredeki = sahibiBekliyor ? esya.id : dukkan.pencere[0];
+    this.musteriTipi = penceredeki ? musteriOf(this.durum, penceredeki) : null;
     this.dk = tezgahCiz(this, this.dunya, KOSELER, {
+      musteri: this.musteriTipi,
+      sira: sahibiBekliyor ? dukkan.pencere.length : Math.max(0, dukkan.pencere.length - 1),
       // Eşya hazırsa pencerede onun sahibi bekler; sıradaki müşteri eşyasını sonra uzatır
-      pencere: dukkan.pencere.length && !(this.alindi && this.hazir) ? esyaBul(dukkan.pencere[0]) : null,
+      pencere: dukkan.pencere.length && !sahibiBekliyor ? esyaBul(dukkan.pencere[0]) : null,
       raf: dukkan.raf.map(esyaBul),
       tepsi: this.alindi && !this.hazir ? esya : null,
       hazir: this.alindi && this.hazir ? esya : null,
     });
     for (const a of DUNYA_KUTULARI) Object.defineProperty(this, a, { get: () => this.ek(this.dk[a]), configurable: true });
     this.hazirResmi = this.dk.hazirResmi;
+    this.siraYazisi = this.dk.siraYazisi;
     this.elResmi = this.dk.elResmi;
     this.fisiKur();
     this.tepsiEtiketleriniKur();
