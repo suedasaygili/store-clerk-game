@@ -110,8 +110,8 @@ Her biri ayrı bir adım olarak, sırayla öğrenilir (kural 2). Ne kadar çok e
 
 ## Önerilen sıra (Claude'un önerisi)
 
-1. **Büyülü ayna** (cam): yeni mekanik yok, var olan dört aleti yeniden kullanır. Eşya eklemenin ne kadar kolay olduğunu sınar.
-2. **İksir şişesi** (cam): tek yeni mekanik, **Doldur**. 6 eşyanın yolunu açar.
+1. **İksir şişesi** (cam): gövdesi yuvarlak, kürenin aletleri (İncele, Onar) neredeyse aynen çalışır; tek yeni mekanik **Doldur**, 6 eşyanın yolunu açar.
+2. **Büyülü ayna** (cam): ❌ ilk sıradan çıktı. Aletler küreye göre yazılmış, düz eşyada çalışmıyor; önce aletlerin düz eşyayı (ön/arka yüz) da tanıması gerekiyor.
 3. **Kâğıt ve kumaş köşesini açmak** için **Büyü parşömeni** ya da **Büyülü pelerin**: **Dikiş** 8 eşyayı tek başına açar.
 4. **Metal ve mekanik köşesini açmak** için **Büyülü kalkan**: **Çekiç**, Sabitle'deki güç çubuğuna yakın, öğrenmesi kolay.
 
