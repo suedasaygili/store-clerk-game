@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { YASLI_ORIN, ORIN_MUSTERI } from '../src/veri/ozelMusteriler.js';
-import { yeniDukkan, yeniHikaye, baslangicDurumu, fisSozu, musteriOf } from '../src/tezgah/dukkan.js';
+import { yeniDukkan, yeniHikaye, baslangicDurumu, fisSozu, musteriOf, teslimEt, ozelSoz, penceredenAl, raftanSec } from '../src/tezgah/dukkan.js';
 import { musteriPikselleri } from '../src/musteri/musteriCiz.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
 
@@ -15,7 +15,7 @@ describe('Yaşlı Orin: gelir', () => {
     const dk = yeniDukkan(() => 0, 0, yeniHikaye());
     expect(dk.musteriler['kristal-kure']).toEqual(ORIN_MUSTERI);
     expect(dk.musteriler['koruyucu-tilsim']).toEqual({ tip: 'insan-cadi', varyant: 0 });
-    expect(dk.hikaye).toEqual(yeniHikaye());
+    expect(dk.hikaye).toEqual({ ...yeniHikaye(), kehanet: { tip: 'insan-cadi', varyant: 0 } }); // kürede görülen, önceden belli
   });
   test('2. dalgada Orin gelmez; 3 ziyaretten sonra gelmez; hikâyesiz dükkânda gelmez', () => {
     expect(yeniDukkan(() => 0, 0, { ...yeniHikaye(), dalga: 2, orin: 1 }).musteriler['kristal-kure'].tip).toBe('insan-cadi');
@@ -41,5 +41,40 @@ describe('Yaşlı Orin: gelir', () => {
     const sirali = musteriPikselleri({ tip: 'insan-buyucu', varyant: 2 });
     expect(JSON.stringify(orin)).not.toBe(JSON.stringify(sirali));
     expect(orin[12][36]).toBe('#8fd0f0'); // asa ucunda parlayan küre
+  });
+});
+
+describe('Yaşlı Orin: kehanet', () => {
+  // Bir eşyayı teslim edilmiş say: tepsiye al, teslim et
+  const teslim = (d, id, r) => teslimEt(raftanSec(penceredenAl(penceredenAl(d)), id).durum, r, 0);
+  test('Teslim balonuna kehanet; Orin teslim edilince sayılır, dalga bitince kehanet kürenin müşterisi olur', () => {
+    let d = baslangicDurumu(yeniDukkan(() => 0.5, 0, yeniHikaye()));
+    const kehanet = d.dukkan.hikaye.kehanet;
+    d = { ...d, esya: KRISTAL_KURE };
+    const ad = 'Kürede yakında gelecek birini görüyorum: bir ';
+    expect(ozelSoz(d).startsWith(ad)).toBe(true);
+    d = teslim(d, 'kristal-kure', () => 0);
+    expect(d.dukkan.hikaye).toMatchObject({ dalga: 1, orin: 1 });
+    d = teslim(d, 'koruyucu-tilsim', () => 0); // dalga biter
+    expect(d.dukkan.hikaye).toMatchObject({ dalga: 2, orin: 1, kehanet: null });
+    expect(d.dukkan.musteriler['kristal-kure']).toEqual(kehanet);
+    expect(d.dukkan.musteriler['koruyucu-tilsim']).toEqual({ tip: 'insan-cadi', varyant: 0 });
+  });
+  test('önce tılsım teslim edilirse hikâye bozulmaz; sıradan müşteride özel söz yok', () => {
+    let d = baslangicDurumu(yeniDukkan(() => 0.5, 0, yeniHikaye()));
+    d = teslim(d, 'koruyucu-tilsim', () => 0);
+    expect(d.dukkan.hikaye).toMatchObject({ dalga: 1, orin: 0 });
+    expect(ozelSoz({ ...d, esya: { id: 'koruyucu-tilsim' } })).toBe(null);
+    d = teslim(d, 'kristal-kure', () => 0);
+    expect(d.dukkan.hikaye).toMatchObject({ dalga: 2, orin: 1 });
+  });
+  test('kehanet sözü tipin adını küçük harfle söyler', () => {
+    const d = { esya: KRISTAL_KURE, dukkan: { ...yeniDukkan(() => 0, 0, yeniHikaye()), hikaye: { ...yeniHikaye(), kehanet: { tip: 'cuce-demirci', varyant: 0 } } } };
+    expect(ozelSoz(d)).toBe('Kürede yakında gelecek birini görüyorum: bir cüce demirci.');
+  });
+  test('üçüncü dalgada Orin yine gelir (2. ziyaret sözü)', () => {
+    const h = { dalga: 3, orin: 1, kehanet: null, hatiralar: [] };
+    const d = { esya: KRISTAL_KURE, dukkan: yeniDukkan(() => 0, 0, h) };
+    expect(fisSozu(d).startsWith(YASLI_ORIN.fisSozleri[1])).toBe(true);
   });
 });

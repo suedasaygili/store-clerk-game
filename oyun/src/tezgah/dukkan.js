@@ -3,7 +3,7 @@
 import { MUSTERILER, esyaBul } from '../veri/esyalar.js';
 import { yeniOyunDurumu, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { KOSELER } from './tezgahKurallari.js';
-import { musteriSec, VARSAYILAN_MUSTERI, titizlik, titizlikSozu, ton, tonSozleri, sabir, SABIR_SURESI } from '../veri/musteriTipleri.js';
+import { musteriSec, tipBul, TURLER, meslekBul, VARSAYILAN_MUSTERI, titizlik, titizlikSozu, ton, tonSozleri, sabir, SABIR_SURESI } from '../veri/musteriTipleri.js';
 
 import { YASLI_ORIN, ORIN_MUSTERI, orinGelirMi } from '../veri/ozelMusteriler.js';
 
@@ -12,7 +12,15 @@ const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('t
 /** Pencerede bütün eşyalar; her eşyayı getiren müşteri rastgele bir tip (Sueda: 130 müşteri tipi). */
 export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = undefined) {
   const musteriler = Object.fromEntries(MUSTERILER.map((e) => [e.id, musteriSec(rastgele)]));
-  if (orinGelirMi(hikaye)) musteriler[YASLI_ORIN.esya] = ORIN_MUSTERI; // özel müşteri (7. adım)
+  if (orinGelirMi(hikaye)) {
+    musteriler[YASLI_ORIN.esya] = ORIN_MUSTERI; // özel müşteri (7. adım)
+    // Orin'in kürede göreceği müşteri önceden belli: bir sonraki dalgada küreyi o getirir
+    const kehanetVar = hikaye.orin + 1 < YASLI_ORIN.ziyaretSayisi;
+    hikaye = { ...hikaye, kehanet: kehanetVar ? musteriSec(rastgele) : null };
+  } else if (hikaye?.kehanet) {
+    musteriler[MUSTERILER[0].id] = hikaye.kehanet; // kehanet gerçekleşir
+    hikaye = { ...hikaye, kehanet: null };
+  }
   return {
     pencere: MUSTERILER.map((e) => e.id),
     raf: [],
@@ -70,9 +78,22 @@ export function raftanSec(durum, id) {
 }
 
 /** Eşya müşteriye verildi: tepsi boşalır; pencere ve raf da boşsa yeni müşteriler gelir. */
-export function teslimEt(durum) {
+export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   const { pencere, raf } = durum.dukkan;
-  return baslangicDurumu(pencere.length || raf.length ? durum.dukkan : yeniDukkan());
+  let { hikaye } = durum.dukkan;
+  if (hikaye && durum.esya && musteriOf(durum, durum.esya.id).ozel === YASLI_ORIN.id) hikaye = { ...hikaye, orin: hikaye.orin + 1 };
+  if (pencere.length || raf.length) return baslangicDurumu(hikaye ? { ...durum.dukkan, hikaye } : durum.dukkan);
+  return baslangicDurumu(yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined));
+}
+
+/** Özel müşterinin Teslim'de ekleyeceği söz (Orin: kehanet ya da hatıra); sıradan müşteride null. */
+export function ozelSoz(durum) {
+  if (musteriOf(durum, durum.esya?.id).ozel !== YASLI_ORIN.id) return null;
+  const { kehanet } = durum.dukkan.hikaye ?? {};
+  if (!kehanet) return YASLI_ORIN.hatiraSozu;
+  const tip = tipBul(kehanet.tip);
+  const ad = `${TURLER.find((t) => t.id === tip.tur).ad} ${meslekBul(tip.meslek).ad}`.toLocaleLowerCase('tr');
+  return YASLI_ORIN.kehanetSozu(ad);
 }
 
 /** Ana ekranda bakılan yer (Sueda: pencere üstte, tezgâh altta). */

@@ -183,3 +183,15 @@ test('sabır: 10 dk önce gelen postacı Teslim\'de "Nihayet…" der; 3 dk önce
   await page.waitForTimeout(200);
   expect(await sahne(page, 'musteriSabirsiz')).toBe(false);
 });
+
+test('Yaşlı Orin: Teslim balonunun sonunda kehanet', async ({ page }) => {
+  await teslimeGit(page);
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    const d = s.registry.get('durum');
+    s.registry.set('durum', { ...d, hasarlar: [], dukkan: { ...d.dukkan, musteriler: { 'kristal-kure': { tip: 'insan-buyucu', varyant: 2, ozel: 'yasli-orin' } }, hikaye: { dalga: 1, orin: 0, kehanet: { tip: 'cuce-demirci', varyant: 0 }, hatiralar: [] } } });
+    s.scene.restart();
+  });
+  await page.waitForTimeout(200);
+  expect((await sahne(page, 'balonYazisi')).endsWith('Kürede yakında gelecek birini görüyorum: bir cüce demirci.')).toBe(true);
+});
