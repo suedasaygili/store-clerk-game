@@ -14,6 +14,13 @@ export function tusBakisi(tus) {
   return null;
 }
 
+/** Fare tekerleği (Sueda): aşağı çevirmek tezgâha, yukarı çevirmek pencereye bakar. */
+export function tekerBakisi(deltaY) {
+  if (deltaY > 0) return 'tezgah';
+  if (deltaY < 0) return 'pencere';
+  return null;
+}
+
 /** Dünyadaki kutunun ekrandaki yeri (kamera scrollY, fareyle bakınca scrollX kadar kaymışken). */
 export const ekranda = (k, scrollY, scrollX = 0) => ({ x: k.x - scrollX, y: GORUS.y + k.y - scrollY, w: k.w, h: k.h });
 

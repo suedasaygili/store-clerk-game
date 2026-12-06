@@ -11,7 +11,7 @@ import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
 import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
-import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, ekranda, bakmaHedefi, yaklas } from './bakis.js';
+import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas } from './bakis.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
@@ -81,6 +81,7 @@ export class TezgahSahnesi extends AletEkrani {
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
     this.input.keyboard?.on('keydown', (e) => { const b = tusBakisi(e.key); if (b) this.bak(b); });
+    this.input.on('wheel', (_p, _nesneler, _dx, dy) => { const b = tekerBakisi(dy); if (b) this.bak(b); }); // Sueda: tekerlek de
   }
 
   /** Tezgâhtaki müşteri fişi: gelen tepsisinin yanında kâğıt (panel kalktı). */

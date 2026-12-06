@@ -105,3 +105,13 @@ test('ekranda: kamera yana kaymışken kutu ters yöne kayar', () => {
   expect(ekranda(k, 520, -64)).toEqual({ x: 164, y: 152, w: 20, h: 30 });
   expect(ekranda(k, 520, 64)).toEqual({ x: 36, y: 152, w: 20, h: 30 });
 });
+
+// --- Fare tekerleğiyle bakış (Sueda, 2026-12-06): düğmelere ve ↑↓/W S'ye ek ---
+import { tekerBakisi } from '../src/tezgah/bakis.js';
+
+test('tekerBakisi: aşağı çevirmek (deltaY > 0) tezgâha, yukarı (deltaY < 0) pencereye; 0 hiçbir şey', () => {
+  expect(tekerBakisi(100)).toBe('tezgah');
+  expect(tekerBakisi(3)).toBe('tezgah'); // dokunmatik yüzeyin küçük adımları da sayılır
+  expect(tekerBakisi(-100)).toBe('pencere');
+  expect(tekerBakisi(0)).toBe(null);
+});

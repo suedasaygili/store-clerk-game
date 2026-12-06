@@ -111,3 +111,25 @@ test('yukarı-aşağı bakış değişirken yan bakış korunur; kayma bitince s
   });
   expect(await scrollX(page)).toBe(64);
 });
+
+test('Sueda: fare tekerleği aşağı → tezgâha bakar, yukarı → pencereye; kayarken gelen tekerlek boşa gider', async ({ page }) => {
+  await oyunuAc(page);
+  await fare(page, GENISLIK / 2);
+  await page.mouse.wheel(0, 120);
+  await page.waitForFunction(() => {
+    const s = window.__oyun.scene.getScene('Tezgah');
+    return s.kayiyor === false && s.cameras.main.scrollY === 520;
+  });
+  expect((await durum(page)).bakis).toBe('tezgah');
+  await page.mouse.wheel(0, 120); // zaten tezgâhta: değişmez
+  await page.waitForTimeout(100);
+  expect((await durum(page)).bakis).toBe('tezgah');
+  await page.mouse.wheel(0, -120);
+  await page.waitForTimeout(50);
+  await page.mouse.wheel(0, 120); // kayarken: yok sayılır
+  await page.waitForFunction(() => {
+    const s = window.__oyun.scene.getScene('Tezgah');
+    return s.kayiyor === false && s.cameras.main.scrollY === 0;
+  });
+  expect((await durum(page)).bakis).toBe('pencere');
+});
