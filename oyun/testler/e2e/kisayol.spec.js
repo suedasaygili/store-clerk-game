@@ -29,7 +29,7 @@ test('adreste ekran yoksa oyun her zamanki gibi Tezgâh’ta açılır', async (
 });
 
 test('Tezgâh’taki deneme kısayollarıyla her ekran önceki adımlar hazır açılır', async ({ page }) => {
-  for (const [ad, sahne] of [['İncele', 'Incele'], ['Sabitle', 'Sabitle'], ['Onar', 'Onar'], ['Parlat', 'Parlat'], ['Ayak', 'Ayak'], ['Teslim', 'Teslim']]) {
+  for (const [ad, sahne] of [['İncele', 'Incele'], ['Sabitle', 'Sabitle'], ['Onar', 'Onar'], ['Parlat', 'Parlat'], ['Ayak', 'Ayak'], ['Teslim', 'Teslim'], ['Rün', 'Run']]) {
     await oyunuAc(page);
     const kutu = await page.evaluate((a) => window.__oyun.scene.getScene('Tezgah').kisayollar.find((k) => k.ad === a).kutu, ad);
     expect(kutu.h).toBeGreaterThanOrEqual(44);
@@ -37,7 +37,7 @@ test('Tezgâh’taki deneme kısayollarıyla her ekran önceki adımlar hazır a
     await page.mouse.click(p.x, p.y);
     await sahneyeGec(page, sahne);
   }
-  expect((await durum(page)).ayak.dolanlar.length).toBeGreaterThan(0);
+  expect((await durum(page)).esya.id).toBe('koruyucu-tilsim');
 });
 
 test('kısayol düğmeleri sağ panelde, düğmelerle çakışmadan', async ({ page }) => {
@@ -46,7 +46,7 @@ test('kısayol düğmeleri sağ panelde, düğmelerle çakışmadan', async ({ p
     const s = window.__oyun.scene.getScene('Tezgah');
     return { kutular: s.kisayollar.map((k) => k.kutu), geri: s.dugmeler.ileri.kutu };
   });
-  expect(kutular.length).toBe(6);
+  expect(kutular.length).toBe(7);
   for (const k of kutular) {
     expect(k.x).toBeGreaterThanOrEqual(PANEL.x);
     expect(k.x + k.w).toBeLessThanOrEqual(PANEL.x + PANEL.w);

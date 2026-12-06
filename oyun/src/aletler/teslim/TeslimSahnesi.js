@@ -8,6 +8,9 @@ import { alaniCiz, kureSanati, kusurTuvali, PIKSEL } from '../incele/kureCiz.js'
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
+import { siradakiEsya } from '../../veri/esyalar.js';
+import { runCiz } from '../run/runCiz.js';
+import { RUNLER, runParcalari } from '../run/runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const IZ_YARICAP = 14;
@@ -18,14 +21,21 @@ export class TeslimSahnesi extends AletEkrani {
     super({
       key: 'Teslim',
       adim: 7,
-      geri: { etiket: '‹ Ayak', sahne: 'Ayak' },
-      ileri: { etiket: 'Yeni müşteri ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', yeniOyunDurumu(s.durum.esya)) },
+      geri: 'akis',
+      // Yeni müşteri sıradaki eşyayı getirir (küre → tılsım → küre …)
+      ileri: { etiket: 'Yeni müşteri ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', yeniOyunDurumu(siradakiEsya(s.durum.esya))) },
     });
   }
 
   get aci() { return this.durum.parlat.aci ?? this.durum.sabitle.aci; }
 
   calismaAlaniniKur(alan) {
+    if (!this.durum.esya.kure) { // tılsım: bütün rünler yanmış
+      const parcalar = runParcalari(RUNLER);
+      runCiz(this, alan, { kalem: false, anahtar: 'teslim-run' }).runleriCiz(parcalar, parcalar.map((_, i) => i));
+      this.balonuKur(alan);
+      return;
+    }
     this.kure = this.durum.esya.kure;
     alaniCiz(this, alan, this.kure);
     this.kureResmi = kureSanati(this, alan, this.kure);

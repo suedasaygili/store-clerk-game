@@ -46,8 +46,8 @@ test('kilitli köşeye tıklayınca hangi köşe olduğu söylenir', async ({ pa
   await oyunuAc(page);
   const koseler = await sahne(page, 'koseKutulari');
   expect(koseler.map((k) => k.id)).toEqual(['cam', 'run', 'kagit', 'mekanik']);
-  await tikla(page, orta(koseler[1].kutu));
-  expect(await ileti(page)).toBe('Büyü ve rün köşesi henüz kilitli');
+  await tikla(page, orta(koseler[2].kutu));
+  expect(await ileti(page)).toBe('Kâğıt ve kumaş köşesi henüz kilitli');
   await tikla(page, orta(koseler[3].kutu));
   expect(await ileti(page)).toBe('Mekanik köşesi henüz kilitli');
 });

@@ -55,7 +55,7 @@ test('onarılmış küre ayağında görünür: balon açık renk, ayak ahşap',
   expect(['90,56,32', '122,78,44', '59,36,22', '42,24,14']).toContain(String(ayak));
 });
 
-test('Yeni müşteri: oyun baştan başlar, Tezgâh açılır', async ({ page }) => {
+test('Yeni müşteri: sıradaki eşya (tılsım) ile oyun baştan başlar, Tezgâh açılır', async ({ page }) => {
   await teslimeGit(page, ['catlak-buyudu']);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Tezgah');
@@ -65,6 +65,7 @@ test('Yeni müşteri: oyun baştan başlar, Tezgâh açılır', async ({ page })
   expect(d.ayak.dolanlar).toEqual([]);
   expect(d.adim).toBe(1);
   expect(d.gelen.alindi).toBe(false); // yeni müşteri pencerede bekliyor
+  expect(d.esya.id).toBe('koruyucu-tilsim');
 });
 
 test('Geri ‹ Ayak', async ({ page }) => {

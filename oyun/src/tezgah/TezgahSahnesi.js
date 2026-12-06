@@ -13,19 +13,20 @@ const icinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= 
 
 export class TezgahSahnesi extends AletEkrani {
   constructor() {
-    super({ key: 'Tezgah', adim: 1, geri: null, ileri: { etiket: 'İncele ›', sahne: 'Incele' } });
+    super({ key: 'Tezgah', adim: 1, geri: null, ileri: 'akis' });
   }
 
   get alindi() { return this.durum.gelen.alindi; }
 
   calismaAlaniniKur(alan) {
     this.ileti = null;
-    this.tezgah = tezgahCiz(this, alan, KOSELER);
+    this.tezgah = tezgahCiz(this, alan, KOSELER, this.durum.esya);
     this.tezgah.esyayiKoy(this.alindi ? 'tepsi' : 'pencere');
     Object.assign(this, {
       pencereKutusu: this.tezgah.pencereKutusu,
       gelenTepsisi: this.tezgah.gelenTepsisi,
       koseKutulari: this.tezgah.koseKutulari,
+      runAletIsareti: this.tezgah.runAletIsareti,
     });
     this.esyaKutusu = this.tezgah.esyaKutusu;
     this.input.on('pointerdown', (p) => this.bas(p));

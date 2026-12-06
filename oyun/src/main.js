@@ -7,6 +7,7 @@ import { OnarSahnesi } from './aletler/onar/OnarSahnesi.js';
 import { ParlatSahnesi } from './aletler/parlat/ParlatSahnesi.js';
 import { AyakSahnesi } from './aletler/ayak/AyakSahnesi.js';
 import { TeslimSahnesi } from './aletler/teslim/TeslimSahnesi.js';
+import { RunSahnesi } from './aletler/run/RunSahnesi.js';
 import { yeniOyunDurumu } from './durum/oyunDurumu.js';
 import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi } from './durum/hazirDurumlar.js';
 import { KRISTAL_KURE } from './veri/esyalar.js';
@@ -27,6 +28,7 @@ const sahneler = [
   new ParlatSahnesi(),
   new AyakSahnesi(),
   new TeslimSahnesi(),
+  new RunSahnesi(),
 ];
 
 await yaziTipleriniBekle();
