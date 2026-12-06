@@ -18,6 +18,7 @@ export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
     parlat: yeniParlat(),
     ayak: { dolanlar: [] },
     run: { dolanlar: [] }, // Rün: sırayla yanan rün parçaları (koruyucu tılsım)
+    doldur: { seviye: esya?.seviye ?? 1, huni: false }, // Doldur: şişenin dolu oranı, huni ağzında mı
     hasarlar: [],
   };
 }
@@ -46,12 +47,16 @@ export function ayakGuncelle(durum, degisiklik) {
   return { ...durum, ayak: { ...durum.ayak, ...degisiklik } };
 }
 
+export function doldurGuncelle(durum, degisiklik) {
+  return { ...durum, doldur: { ...durum.doldur, ...degisiklik } };
+}
+
 export function runGuncelle(durum, degisiklik) {
   return { ...durum, run: { ...durum.run, ...degisiklik } };
 }
 
 // hasar: 'catlak-buyudu' (fazla sıkma) ya da { tur: 'asiri-isi', boylam, enlem } (Onar'da aşırı ısı)
-// ya da { tur: 'cizik', boylam, enlem } (Parlat'ta fazla ovma)
+// ya da { tur: 'cizik', boylam, enlem } (Parlat'ta fazla ovma) ya da { tur: 'tasma' } (Doldur'da taşırma)
 export function hasarEkle(durum, hasar) {
   return { ...durum, hasarlar: [...durum.hasarlar, hasar] };
 }
