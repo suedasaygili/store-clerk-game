@@ -57,6 +57,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Müşterilerin yalnızca görünüşte farklı olması — KULLANILMAYACAK | "Müşteriler oyunda da farklı olsun" |
 | Sabırsız yüzde başın yanında beyaz "buhar" pikselleri — KÖTÜ | 40 px büstte okunmuyor; yerine "…" balonu ✅ |
 | `document.fonts.check()` ile yazı tipi testi — YANLIŞ | Tanımsız yazı tipinde de `true` döner |
+| Tezgâh görünümünde fareyle yana kayma — KÖTÜ | "Mouse'u sola götürünce mercek falan kayıyor, hoş değil"; tezgâhta kamera sabit, pencerede kalır |
 | Phaser'da `setDepth(-1)` ile "arkaya at" — YANLIŞ | Her şeyin (panelin de) arkasına düşer; arkadakini önce ekle |
 
 ## ✅ Kesinleşen kararlar (kısa)
@@ -77,7 +78,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
 - 🧪 Her alet kendi ekranını açar (sırası gelmemişse "Sırası gelmedi: önce …").
-- 🧪 Fareyle etrafa bakma A (kenara yaklaşınca en çok 64 px yana kayma) + tekerlekle bakış. Ayar `BAKMA` (`bakis.js`).
+- 🧪 Fareyle etrafa bakma A (kenara yaklaşınca en çok 64 px yana kayma) **yalnız pencere görünümünde** + tekerlekle bakış ✅ (Sueda: "iyi olmuş"). Ayar `BAKMA` (`bakis.js`).
 - 🧪 Raf, rün çizgisinin iki ucu, büyük/dağınık aletler, hazır tepsisinden elle teslim.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - ⏸️ Depo / sandık, anahtar, para ("bi noktada hoş olabilir").
@@ -158,3 +159,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ### 2026-12-06 — Oturum 11: MEMORY.md kısaltma
 - Sueda: dosya çok uzadı, her konu başında token harcıyor. 109 KB'lık dosya `docs/hafiza/arsiv-1-oturum-1-9.md`'ye değiştirilmeden taşındı; burası tek satırlık özet oldu. KURAL 9 (dosya kısa kalır) eklendi; CLAUDE.md güncellendi.
 - Sıradaki adım: açık dallar (970woh, w2teby) birleşirken MEMORY.md çakışmasında **bu kısa sürümü** tut, o dalın yeni satırlarını tek satır olarak ekle.
+
+### 2026-12-06 — Oturum 9c: Tezgâhta yana kayma kaldırıldı
+- Sueda: tezgâhta fare sola gidince aletler kayıyor, hoş değil → tezgâh görünümünde yana kayma yok, pencerede kalır (önce kırmızı Playwright testi). Bakma + tezgah 32/32, Vitest 251/251. Deneme bağlantısında **müşteri dalının** TezgahSahnesi.js'i vardı; ana daldaki dosyayı yüklemek onu silerdi, bu yüzden yalnız o satır yerinde düzeltildi (edit_version). Ders: yayından önce yayındaki dosyanın özetini ana dalla karşılaştır.
+- Sıradaki adım: Sueda'nın denemesi.

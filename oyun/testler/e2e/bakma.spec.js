@@ -59,7 +59,7 @@ test('fare oyundan çıkınca kamera ortaya döner', async ({ page }) => {
   await durdu(page, 0);
 });
 
-test('yana bakınca dünyanın kenarı çizili: pencerede raf devam eder, tezgâhta yan tahta görünür', async ({ page }) => {
+test('yana bakınca dünyanın kenarı çizili: pencerede raf devam eder', async ({ page }) => {
   await oyunuAc(page);
   await bakmayiAc(page);
   await fare(page, 0, GORUS.y + 100);
@@ -67,13 +67,20 @@ test('yana bakınca dünyanın kenarı çizili: pencerede raf devam eder, tezgâ
   const zemin = hex('#120f1c');
   const rafta = await gorunenRenk(page, { x: 20, y: GORUS.y + 150 });
   expect(rafta).not.toEqual(zemin); // ekranın solunda boşluk yok, raf var
-  await bakisaGec(page, 'tezgah');
-  await fare(page, 0, GORUS.y + 300);
+});
+
+test('Sueda: tezgâh görünümünde fare kenarda olsa da kamera yana kaymaz; pencereden inince ortaya döner', async ({ page }) => {
+  await oyunuAc(page);
+  await bakmayiAc(page);
+  await fare(page, 0);
   await durdu(page, -64);
-  expect(await gorunenRenk(page, { x: 20, y: GORUS.y + 300 })).toEqual(hex(TEZGAH_RENK.yanTahta));
-  await fare(page, GENISLIK - 1, GORUS.y + 300);
-  await durdu(page, 64);
-  expect(await gorunenRenk(page, { x: GENISLIK - 20, y: GORUS.y + 300 })).toEqual(hex(TEZGAH_RENK.yanTahta));
+  await bakisaGec(page, 'tezgah');
+  await durdu(page, 0);
+  for (const x of [0, GENISLIK - 1, 0]) { await fare(page, x, GORUS.y + 300); await page.waitForTimeout(150); }
+  expect(await scrollX(page)).toBe(0);
+  await bakisaGec(page, 'pencere');
+  await fare(page, GENISLIK - 1);
+  await durdu(page, 64); // pencerede yine çalışır
 });
 
 test('yana bakarken kutular ekrandaki gerçek yerleriyle verilir; raftaki eşyaya tıklamak çalışır', async ({ page }) => {
@@ -99,7 +106,7 @@ test('yana bakarken kutular ekrandaki gerçek yerleriyle verilir; raftaki eşyay
   expect((await durum(page)).esya.id).toBe('kristal-kure');
 });
 
-test('yukarı-aşağı bakış değişirken yan bakış korunur; kayma bitince scrollY tam yerinde', async ({ page }) => {
+test('pencereye geri çıkınca yan bakış fareye göre yeniden başlar; kayma bitince scrollY tam yerinde', async ({ page }) => {
   await oyunuAc(page);
   await bakmayiAc(page);
   await fare(page, GENISLIK - 1);
@@ -109,7 +116,13 @@ test('yukarı-aşağı bakış değişirken yan bakış korunur; kayma bitince s
     const s = window.__oyun.scene.getScene('Tezgah');
     return s.kayiyor === false && s.cameras.main.scrollY === 520;
   });
-  expect(await scrollX(page)).toBe(64);
+  await durdu(page, 0);
+  await page.keyboard.press('ArrowUp');
+  await page.waitForFunction(() => {
+    const s = window.__oyun.scene.getScene('Tezgah');
+    return s.kayiyor === false && s.cameras.main.scrollY === 0;
+  });
+  await durdu(page, 64);
 });
 
 test('Sueda: fare tekerleği aşağı → tezgâha bakar, yukarı → pencereye; kayarken gelen tekerlek boşa gider', async ({ page }) => {
