@@ -10,7 +10,7 @@ import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
-import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
+import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
 import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, ekranda } from './bakis.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -33,6 +33,8 @@ export class TezgahSahnesi extends AletEkrani {
   ek(k) { return k ? ekranda(k, this.cameras.main.scrollY) : null; }
 
   get rafKutulari() { return (this.dk?.rafKutulari ?? []).map((r) => ({ id: r.id, kutu: this.ek(r.kutu) })); }
+
+  get aletKutulari() { return (this.dk?.aletKutulari ?? []).map((a) => ({ ...a, kutu: this.ek(a.kutu) })); }
 
   get koseKutulari() { return (this.dk?.koseKutulari ?? []).map((r) => ({ id: r.id, kutu: this.ek(r.kutu) })); }
 
@@ -71,7 +73,7 @@ export class TezgahSahnesi extends AletEkrani {
       const d = this.dunyaNoktasi(p);
       const k = this.dk;
       const tiklanir = d && (icinde(d, k.hazirKutusu) || icinde(d, k.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(d, k.pencereKutusu))
-        || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
+        || k.aletKutulari.some((a) => icinde(d, a.kutu)) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
     this.input.keyboard?.on('keydown', (e) => { const b = tusBakisi(e.key); if (b) this.bak(b); });
@@ -192,6 +194,14 @@ export class TezgahSahnesi extends AletEkrani {
       const { durum, ileti } = raftanSec(this.durum, raftaki.id);
       if (ileti) { this.ileti = ileti; this.paneliGuncelle(); return; }
       this.yenidenCiz(durum); // eşya gelen tepsisine, kamera tezgâha iner
+      return;
+    }
+    const alet = k.aletKutulari.find((a) => icinde(d, a.kutu));
+    if (alet) { // tıklanan aletin kendi ekranı (Sueda)
+      const hedef = aletHedefi(this.durum, alet.kose, alet.sahne);
+      if (hedef.sahne) { this.input.setDefaultCursor('default'); this.scene.start(hedef.sahne); return; }
+      this.ileti = hedef.ileti;
+      this.paneliGuncelle();
       return;
     }
     const kose = k.koseKutulari.find((r) => icinde(d, r.kutu));

@@ -45,7 +45,9 @@ export class AletEkrani extends Phaser.Scene {
     // Tezgâh'tan sonraki bir adıma geçildiyse eşyaya başlanmıştır (raftan başka eşya artık seçilmez).
     // sonSahne: köşeye yeniden tıklanınca iş kaldığı yerden sürer.
     if (esya && !['Tezgah', 'Teslim'].includes(this.scene.key) && this.durum.gelen?.alindi) {
-      this.registry.set('durum', gelenGuncelle(this.durum, { basladi: true, sonSahne: this.scene.key }));
+      const sira = (k) => esya.akis.findIndex((a) => a.sahne === k);
+      const enIleri = sira(this.scene.key) > sira(this.durum.gelen.enIleri) ? this.scene.key : this.durum.gelen.enIleri;
+      this.registry.set('durum', gelenGuncelle(this.durum, { basladi: true, sonSahne: this.scene.key, enIleri }));
     }
 
     this.zeminCiz();

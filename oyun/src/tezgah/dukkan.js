@@ -58,6 +58,20 @@ export function koseHedefi(durum, koseId) {
   return { sahne: gelen.sonSahne ?? esya.akis[1].sahne };
 }
 
+/**
+ * Tezgâhta bir alete tıklandı (Sueda: tıkladığım istasyona gireyim). Köşe kuralları koseHedefi'ninkiyle aynı;
+ * alet, işin en ileri gelinen adımına kadar açılır, sonrası yönlendirir (ceza yok). -> { sahne } | { ileti }
+ */
+export function aletHedefi(durum, koseId, sahne) {
+  const kose = koseHedefi(durum, koseId);
+  if (kose.ileti) return kose;
+  const { akis } = durum.esya;
+  const sira = (s) => akis.findIndex((a) => a.sahne === s);
+  const enIleri = Math.max(sira(akis[1].sahne), sira(durum.gelen.enIleri ?? akis[1].sahne), sira(durum.gelen.sonSahne ?? akis[1].sahne));
+  if (sira(sahne) > enIleri) return { ileti: `Sırası gelmedi: önce ${akis[enIleri].ad}` };
+  return { sahne };
+}
+
 export function tezgahIletisi(durum, eldeki = false) {
   const { esya, gelen, dukkan } = durum;
   const tezgahta = durum.bakis === 'tezgah';

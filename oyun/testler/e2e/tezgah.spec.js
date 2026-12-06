@@ -302,3 +302,33 @@ test('Sueda: iki tepsinin ne olduğu yazar (solda Gelen, sağda Hazır)', async 
   expect(etiketler[0].y).toBeGreaterThan(gelen.y); // tepsinin altında
   expect(etiketler[1].x).toBeGreaterThan(etiketler[0].x);
 });
+
+async function aleteTikla(page, sahneAdi) {
+  await bakisaGec(page, 'tezgah');
+  const k = await page.evaluate((s) => window.__oyun.scene.getScene('Tezgah').aletKutulari.find((a) => a.sahne === s).kutu, sahneAdi);
+  await tikla(page, orta(k));
+}
+
+test('Sueda: tıklanan alet kendi ekranını açar; sırası gelmemiş alet yönlendirir', async ({ page }) => {
+  await oyunuAc(page);
+  await esyayiAl(page, 'kristal-kure');
+  await aleteTikla(page, 'Sabitle'); // kıskaç
+  expect(await ileti(page)).toBe('Sırası gelmedi: önce İncele');
+  await aleteTikla(page, 'Incele'); // büyüteç
+  await sahneyeGec(page, 'Incele');
+});
+
+test('Onar’a kadar gelinmişse kıskaca tıklamak Sabitle’yi açar', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=onar');
+  await sahneyeGec(page, 'Onar');
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Onar');
+    s.registry.set('durum', { ...s.registry.get('durum'), bakis: 'tezgah' });
+    s.scene.start('Tezgah');
+  });
+  await sahneyeGec(page, 'Tezgah');
+  await aleteTikla(page, 'Parlat');
+  expect(await ileti(page)).toBe('Sırası gelmedi: önce Onar');
+  await aleteTikla(page, 'Sabitle');
+  await sahneyeGec(page, 'Sabitle');
+});

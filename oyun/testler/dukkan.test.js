@@ -87,3 +87,19 @@ test('hazırla: iş bitti, eşya hazır tepsisinde; raftan yenisi alınmaz', () 
   expect(h.gelen.hazir).toBe(true);
   expect(raftanSec(h, 'koruyucu-tilsim').ileti).toBe('Önce hazır Kristal küre müşterisine verilsin');
 });
+
+test('Sueda: alete tıklayınca o aletin ekranı açılır; sırası gelmemiş alet yönlendirir', async () => {
+  const { aletHedefi } = await import('../src/tezgah/dukkan.js');
+  const r = penceredenAl(penceredenAl(baslangicDurumu()));
+  const kure = raftanSec(r, 'kristal-kure').durum;
+  expect(aletHedefi(kure, 'cam', 'Incele')).toEqual({ sahne: 'Incele' });
+  expect(aletHedefi(kure, 'cam', 'Sabitle')).toEqual({ ileti: 'Sırası gelmedi: önce İncele' });
+  expect(aletHedefi(kure, 'run', 'Run')).toEqual({ ileti: 'Kristal küre cam ve kristal köşesinde onarılır' });
+  // Onar'a kadar gelinmiş: önceki aletler ve Onar açılır, Parlat açılmaz
+  const onarda = gelenGuncelle(kure, { basladi: true, sonSahne: 'Incele', enIleri: 'Onar' });
+  expect(aletHedefi(onarda, 'cam', 'Sabitle')).toEqual({ sahne: 'Sabitle' });
+  expect(aletHedefi(onarda, 'cam', 'Onar')).toEqual({ sahne: 'Onar' });
+  expect(aletHedefi(onarda, 'cam', 'Parlat')).toEqual({ ileti: 'Sırası gelmedi: önce Onar' });
+  expect(aletHedefi(raftanSec(r, 'koruyucu-tilsim').durum, 'run', 'Run')).toEqual({ sahne: 'Run' });
+  expect(aletHedefi(hazirla(kure), 'cam', 'Incele')).toEqual({ ileti: 'Kristal küre hazır: tepsiden al, müşteriye ver' });
+});
