@@ -17,8 +17,8 @@ Müşteriler oyunda da farklı olsun (Sueda). İlk oyun özelliği: aynı onarı
 - Rahat müşteri izli ama mutluysa gözlem söylemez (mutlu sözü yeter).
 - Ceza yok ilkesi değişmez: titizlik yalnız sözü ve yüzü etkiler.
 
-## Hedef değil
-Para, bahşiş, yıldız; konuşma tonu (3. adım); titizliği sonradan değiştirmek.
+## Bu adımda değil (ileride olabilir)
+Para sistemi ve bahşiş (Sueda: ileride hedef olabilir; titizlik o zaman bahşişe de bağlanabilir), yıldız; konuşma tonu (3. adım); titizliği sonradan değiştirmek.
 
 ## Builder'a kalanlar
 Söz cümlelerinin son biçimi; fişte cümlenin satır kırılması.

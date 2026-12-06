@@ -11,8 +11,8 @@ Pencereye gelen müşteriler şu an tek bir siyah siluet. Sueda en az 100-150 fa
 - MEMORY'deki not: bazı müşteriler eşyasını bırakıp sonra döner, bazıları başında bekler.
 - Yeni tip eklemek = veriye tek satır.
 
-## Hedef değil (şimdilik)
-Para, yıldız, müşteri animasyonu, ses.
+## Bu adımlarda değil (ileride olabilir)
+Para sistemi (Sueda: ileride hedef olabilir), yıldız, müşteri animasyonu, ses.
 
 ## Kaçınılacaklar (ilkeler)
 - **Ceza yok, yönlendirme var** (MEMORY kuralı): sabrı biten müşteri gitmez, eşya kaybolmaz; yalnızca sözü ve yüzü değişir.
