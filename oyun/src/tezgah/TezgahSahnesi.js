@@ -143,12 +143,14 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   /**
-   * Her karede kamera fareye göre yana yaklaşır (yalnız scrollX; yukarı-aşağı kaymayı tween yapar).
+   * Her karede kamera fareye göre yana yaklaşır (yalnız pencere görünümünde; yalnız scrollX; yukarı-aşağı kaymayı tween yapar).
    * Testler `window.__fareBakisiKapali` ile kapatır: fare bir kutuya giderken kamera kayıp tıklama ıskalamasın.
    */
   update(_zaman, dt) {
     if (!this.dk) return;
-    this.bakmaHedefi = window.__fareBakisiKapali ? 0 : bakmaHedefi(this.fareX, GENISLIK);
+    // Sueda: tezgâhta yana kayma yok (fare sola gidince aletler kayıyordu); yalnız pencere görünümünde bakılır
+    const kapali = window.__fareBakisiKapali || this.bakis === 'tezgah';
+    this.bakmaHedefi = kapali ? 0 : bakmaHedefi(this.fareX, GENISLIK);
     const ana = this.cameras.main;
     if (ana.scrollX !== this.bakmaHedefi) ana.scrollX = yaklas(ana.scrollX, this.bakmaHedefi, dt);
   }
