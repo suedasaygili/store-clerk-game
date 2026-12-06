@@ -120,6 +120,13 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | İş bitince "Hazır tepsisine ›": eşya Tezgâh'ta hazır tepsisinde, sahibi pencerede; müşteriye tıklayınca Teslim; Teslim'de Geri yok, "Tezgâha dön ›" | 🧪 Sueda'nın denemesi bekleniyor | Sueda'nın geri bildirimi |
 | 2026-12-06 | Müşteriye tıklayınca hazır eşyanın kendiliğinden teslim edilmesi | ❌ KULLANILMAYACAK | Sueda: hazır eşya elle alınıp müşteriye verilsin |
 | 2026-12-06 | Hazır eşyayı tepsiden ele al (fareyi izler), müşteriye tıkla → Teslim; eli boşken müşteri yönlendirir; tepsiye tıklayınca geri konur | 🧪 Sueda'nın denemesi bekleniyor | Sueda: "sonra PR 4'ü birleştireceğim" |
+| 2026-12-06 | Ana ekranı tek karede göstermek (pencere, raf, tepsiler, 4 köşe + sağda 512 px panel) | ❌ KÖTÜ | Sueda: "her şey tek ekranda biraz sıkışık duruyor" |
+| 2026-12-06 | Ana ekran iki bakış: üstte pencere (müşteri, raflar iki kenardan yarım), altta tezgâh (tepsiler, fiş kâğıdı, 4 köşe); geçiş **tek sahne, kamera 400 ms aşağı/yukarı kayar** ("kafayı aşağı çevirme"); panel yok, alt şeritte ileti + "Tezgâha bak ▼ / Pencereye bak ▲" + ↑↓/W S | 🧪 Sueda'nın denemesi bekleniyor | Sueda kartta kamera kaymasını seçti (iki ayrı ekran + kararma, kenara gelince bakma seçilmedi). Tasarım `docs/superpowers/specs/2026-12-06-ana-ekran-iki-gorunum-design.md` |
+| 2026-12-06 | Raftan eşya seçince kamera kendiliğinden tezgâha iner; işten dönüş tezgâhta, Teslim'den dönüş ("Pencereye dön ›") pencerede; hazır eşya eldeyken bakış değişse de elde kalır | 🧪 Sueda'nın denemesi bekleniyor | Claude'un kararları, Sueda tasarımı onayladı ("planı beğendim") |
+| 2026-12-06 | Tezgâhta etiketsiz iki tepsi | ❌ KÖTÜ | Sueda: "burda iki yer var ama iki eşya konulmuyor" (sağdaki hazır tepsisi boş yer sandı). Kartta **etiket ekle, tek eşya kalsın** seçti (iki eşya aynı anda / tek tepsi seçilmedi) → tepsilerin altında "Gelen" / "Hazır" ✅ uygulandı (önce kırmızı test) |
+| 2026-12-06 | Köşeye nereden tıklanırsa tıklansın işin kaldığı adımı (ilk kez: ilk adımı) açmak | ❌ KÖTÜ | Sueda: "her zaman ilkine giriyor, tıkladığım istasyona girebileyim" |
+| 2026-12-06 | Her alet kendi ekranını açar (büyüteç İncele, kıskaç Sabitle, alev Onar, parlatma tablası Parlat; rün aletleri Rün); işin en ileri gelinen adımına kadar açık, sonrası "Sırası gelmedi: önce …" (yönlendirme); köşenin boş yerine tıklamak eskisi gibi kaldığı adım | 🧪 Sueda'nın denemesi bekleniyor | Claude'un yorumu: "istasyon" = alet. Durumda `gelen.enIleri` |
+| 2026-12-06 | Fareyle etrafa bakma (Sueda 4) | ⏸️ İLERİDE | Kamera kodu `scrollX`'e de hazır; kenara gelince bakma ayrı adımda denenecek (yanlışlıkla tetiklenme riski) |
 
 ## Test sonuçları
 
@@ -206,6 +213,9 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Raf ve tezgâh testleri tarayıcıda | 59 test kırıldı: Onar/Parlat testleri oyunu açıp kristal küreyi varsayıyordu, artık tepsi boş başlıyor | ✅ Testler `oyunuAc(page, '/?ekran=incele')` ile küre tepside açılıyor → 164/164 | Başlangıç durumu değişince "oyunu aç, sonra durumu elle kur" yapan testler kırılır; hazır durumla aç |
 | 2026-12-06 | İstasyona tıklama, hazır tepsisi, müşteriye teslim, gizli kısayollar | Tarayıcı testleri önce güncellendi/yazıldı; İncele'de 1 test kırıldı: köşeye tıklayan fare çalışma alanında kalıyor, sonraki hareket küreden geçip kusur buluyordu (kod doğru, test fareyi panelden başlatacak şekilde düzeltildi) | ✅ Vitest 234/234, Playwright 166/166. Görüntüler: `kontroller/tezgah-raf.png`, `kontroller/tezgah-hazir.png` | Hazır tepsisi görüntüsünde pencerede sıradaki müşterinin eşyası da görünüyordu (kafa karıştırır) → eşya hazırken pencerede yalnız sahibi |
 | 2026-12-06 | Hazır eşyayı elle verme | Tarayıcı 2 test önce kırmızı, sonra yeşil; `belirtme` (Türkçe -ı/-yi eki) Vitest. İlk denemede `belirtme`yi Phaser sahnesi dosyasına koydum, Vitest "window is not defined" verdi → saf `dukkan.js`'e taşındı | ✅ Vitest 235/235, Playwright 168/168 | Vitest'te test edilecek yardımcıyı Phaser içe aktaran dosyaya koyma |
+| 2026-12-06 | Alete tıklayınca kendi ekranı (`aletHedefi`, `aletKutulari`) | Vitest 1 test önce kırmızı, sonra yeşil; bilerek bozma (sıra kontrolü yok) yakalandı. 2 tarayıcı testi (kıskaç sırası gelmeden yönlendirir, büyüteç İncele'yi açar; Onar'a gelinmişse kıskaç Sabitle'yi açar) | ✅ Vitest 243/243, Playwright 176/176 | — |
+| 2026-12-06 | Ana ekran iki görünüm · bakış kuralları (`bakis.js`, `dukkan.js`) | Vitest 7 test önce kırmızı ("modül yok"), sonra yeşil; `yeniOyunDurumu` testi yeni `bakis` alanıyla güncellendi. Bilerek bozma (raftanSec bakışı değiştirmesin) 3 testi kırdı | ✅ Vitest 242/242 | — |
+| 2026-12-06 | Ana ekran iki görünüm · tarayıcıda | 5 yeni tarayıcı testi + eski Tezgâh/kısayol/akış/kalıp testleri iki görünüme uyarlandı (yardımcı `bakisaGec`, `kaymaBitti`). ⚠️ Bu görevde testleri kodun ilk taslağından SONRA yazdım (kural: önce test); eski kodla kırmızılığını ayrıca göremedim. Testler 2 gerçek hata yakaladı: işten dönünce kamera boşuna kayıyordu (Phaser, veri verilmeden açılan sahnede eski `settings.data`'yı tutuyor → veri bir kez okunup sıfırlanıyor); gök rengi testi pencere çerçevesine denk geliyordu (test noktası). "Kayarken tıklama" testinin ilk sürümü bozmayı yakalamadı (kayan kamera tıklamayı zaten eşyadan kaçırıyordu) → kayma başladığı karede eşyanın o anki yerine tıklayan sürüm bozmayı yakaladı | ✅ Vitest 242/242, Playwright 173/173. Görüntüler `kontroller/pencere-gorunumu.png`, `kontroller/tezgah-gorunumu.png`. Deneme bağlantısı güncellendi (sürüm "Ana ekran iki görünüm"), 39 dosyanın özeti yerelle aynı | Phaser'da `scene.start(key)` veri vermeden çağrılınca önceki `restart({…})` verisi kalır: tek seferlik veriyi okuyunca sıfırla. Hareketli kamerada "tıklama boşa gitmeli" testini zamanlamaya bırakma, aynı karede tetikle. Arka planda `git stash` ile test çalıştırma: bitmeden dosyalar geri gelmez, bekle |
 
 ## Öğrenilen mekanikler
 
@@ -365,6 +375,14 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Kısayollar `kisayollariKur(sahne, bolge, dugme)`: gizli, "Deneme kısayolları ▸" ile açılır.
 - Testlerde: `esyayiAl(page, id)`, `penceredenAl`, `raftanSec`, `koseyeGir(page, 'cam'|'run')`, `musteriyeTikla`.
 
+### Ana ekran: iki bakış ve kamera kayması — `src/tezgah/bakis.js`, `TezgahSahnesi.js`, `tezgahCiz.js` (Sueda, 2026-12-06)
+- Dünya 1320 × 1040 (sanat tuvali 330 × 260): üst yarı pencere görünümü, alt yarı tezgâh görünümü. Ana kamera görüş alanı `GORUS` (0, 72, 1320, 520); `scrollY` 0 = pencere, 520 = tezgâh (`BAKIS_Y`), geçiş `GECIS_MS` 400, `Sine.easeInOut`; kayarken tıklama yok sayılır.
+- **İki kamera:** dünyadaki her şey `this.dunya` kabında (ana kamera); adım çubuğu, alt şerit, kısayollar ve eldeki eşya ikinci `ui` kamerasında. `ana.ignore(diğerleri)`, `ui.ignore(dunya)`. `AletEkrani({ panel: false })` yalnız üst çubuk ve alt şerit zeminini çizer, ortayı kameraya açık bırakır.
+- Tıklama: `cameras.main.getWorldPoint(p.x, p.y)`, yalnız görüş alanı içinde. Kutular içeride dünya koordinatında (`this.dk`), dışarıya getter'larla **o anki ekran yerinde** verilir (`ekranda(kutu, scrollY)`); testler tıklamadan önce `bakisaGec(page, 'pencere'|'tezgah')`.
+- Durumda `bakis`; `raftanSec` ve `hazirla` → `'tezgah'`, `teslimEt` → `'pencere'`. Yeniden çizimde `restart({ ileti, oncekiBakis })`: önceki bakıştan yenisine kayar (raftan seçince iner). İletiler bakışa göre (`tezgahIletisi(durum, eldeki)`, `musteriIletisi`).
+- Müşteri fişi ana ekranda gelen tepsisinin solunda kâğıt (`fisYazilari = [ad, söz]`); iş ekranlarının paneli değişmedi.
+- Fareyle bakma için: kamera kodu `scrollX` alacak şekilde; dünya ileride genişleyebilir.
+
 ### İleride eklenecek (Sueda'nın notu, 2026-12-06) — şimdilik uygulanmadı
 - Bazı müşteriler eşyasını bırakıp gider ve birkaç saat sonra döner; bazıları hemen halledilmesini bekler.
 
@@ -500,3 +518,11 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Vitest 234/234, Playwright 166/166. Deneme bağlantısı güncellendi (sürüm "Raftan seçme, istasyona tıklama, müşteriye teslim").
 - Sueda: hazır eşya elle alınıp müşteriye verilsin → yapıldı (önce test). Deneme bağlantısı güncellendi.
 - Sıradaki adım: Sueda PR 4'ü birleştirecek, sonra yeni işlere başlanacak (yeni konuşma; önce bu dosyayı oku).
+
+### 2026-12-06 — Oturum 8: Ana ekranı iki görünüme ayırma
+- Dal: `claude/project-thread-fissb8`. Sueda: ana ekran sıkışık; 1 pencere görünümü (raflar kenardan yarım), 2 çalışırken aşağı bakınca tezgâh görünümü, 3 eşya ve raf düzgün bağlansın, 4 fareyle bakma göz önünde.
+- Taslak çizildi (`kontroller/ana-ekran-taslak.png`); Sueda kartta **kamera aşağı kayar (tek sahne)** seçti. Tasarım ve plan yazıldı (`docs/superpowers/specs/2026-12-06-ana-ekran-iki-gorunum-design.md`, `docs/superpowers/plans/2026-12-06-ana-ekran-iki-gorunum.md`); Sueda onayladı.
+- Yapıldı: bakış kuralları, panelsiz kalıp, iki görünümlü Tezgâh (pencere + yarım raflar 12 yuva, tezgâh + fiş + köşeler), kamera kayması, ↑↓/W S, Teslim'de "Pencereye dön ›". Vitest 242/242, Playwright 173/173. Deneme bağlantısı güncellendi.
+- Sueda'nın 1. geri bildirimi: tepsilere "Gelen" / "Hazır" etiketi (önce test, Playwright tezgah 21/21).
+- Sueda'nın 2. geri bildirimi: tıklanan alet kendi ekranını açar (önce test).
+- Sıradaki adım: Sueda'nın denemesi (ana ekran: müşteriden eşyayı al → raftan seç → kamera iner → köşeye gir → bitir → hazır eşyayı al, yukarı bak, müşteriye ver). Sonra geri bildirime göre düzeltmeler; ardından istenirse fareyle etrafa bakma (ayrı adım).

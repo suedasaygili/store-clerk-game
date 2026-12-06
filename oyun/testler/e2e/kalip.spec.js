@@ -14,9 +14,11 @@ test('adım çubuğu etkin adımı gösterir (eşya seçilince eşyanın akış�
   expect(durumlar).toEqual(['etkin', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor']);
 });
 
-test('müşteri fişinde eşyanın adı ve sözü yazar', async ({ page }) => {
+test('müşteri fişinde eşyanın adı ve sözü yazar (iş ekranının panelinde)', async ({ page }) => {
   await oyunuAc(page);
   await esyayiAl(page);
+  await koseyeGir(page);
+  await sahneyeGec(page, 'Incele');
   const fis = await page.evaluate(() => window.__oyun.scene.getScenes(true)[0].fisYazilari);
   expect(fis).toEqual(['MÜŞTERİ FİŞİ', 'Kristal küre', '"Düşürdüm, artık geleceği bulanık gösteriyor."']);
 });
@@ -71,7 +73,7 @@ test('kalıp ekranının görüntüsü', async ({ page }) => {
 });
 
 test('müşteri fişinin kâğıt zemini görünür (yazıların arkasında kalmaz)', async ({ page }) => {
-  await oyunuAc(page);
+  await oyunuAc(page, '/?ekran=incele'); // ana ekranda panel yok; fiş iş ekranlarının panelinde
   await page.waitForTimeout(150);
   // Fişin sol üst köşesine yakın, yazı olmayan bir nokta: PANEL_IC (828, 92) + 4 px.
   const renk = await page.evaluate(() => new Promise((coz) => {

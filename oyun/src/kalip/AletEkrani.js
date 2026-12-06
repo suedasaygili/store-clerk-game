@@ -6,6 +6,7 @@ import { GENISLIK, ALAN, PANEL, RENK, YAZI, SAYI } from '../ayarlar.js';
 import { ADIMLAR, adimDurumlari, akisAdlari, akisKomsulari } from './adimCubugu.js';
 import { PANEL_IC, dugmeKutulari } from './duzen.js';
 import { adimaGec, gelenGuncelle } from '../durum/oyunDurumu.js';
+import { GORUS } from '../tezgah/bakis.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
@@ -15,8 +16,9 @@ export class AletEkrani extends Phaser.Scene {
    * 'akis': düğme eşyanın akışındaki önceki/sonraki adıma gider (Tezgâh ve Teslim her eşyada çalışsın diye).
    * Sahne eşyanın akışındaysa adım numarası ve adım çubuğu akıştan gelir.
    */
-  constructor({ key, adim, geri, ileri }) {
+  constructor({ key, adim, geri, ileri, panel = true }) {
     super(key);
+    this.panelli = panel; // false: sağ panel, fiş ve Geri/İleri yok; çalışma alanı tam genişlik (ana ekran)
     this.adim = adim;
     this.geriAyar = geri;
     this.ileriAyar = ileri;
@@ -43,11 +45,19 @@ export class AletEkrani extends Phaser.Scene {
     // Tezgâh'tan sonraki bir adıma geçildiyse eşyaya başlanmıştır (raftan başka eşya artık seçilmez).
     // sonSahne: köşeye yeniden tıklanınca iş kaldığı yerden sürer.
     if (esya && !['Tezgah', 'Teslim'].includes(this.scene.key) && this.durum.gelen?.alindi) {
-      this.registry.set('durum', gelenGuncelle(this.durum, { basladi: true, sonSahne: this.scene.key }));
+      const sira = (k) => esya.akis.findIndex((a) => a.sahne === k);
+      const enIleri = sira(this.scene.key) > sira(this.durum.gelen.enIleri) ? this.scene.key : this.durum.gelen.enIleri;
+      this.registry.set('durum', gelenGuncelle(this.durum, { basladi: true, sonSahne: this.scene.key, enIleri }));
     }
 
     this.zeminCiz();
     this.adimCubugunuCiz();
+    if (!this.panelli) {
+      this.dugmeler = { geri: null, ileri: null };
+      this.calismaAlaniniKur(GORUS);
+      this.ileriyiGuncelle();
+      return;
+    }
     const fisAlti = this.fisiCiz();
     this.dugmeler = { geri: this.dugmeYap('geri', geri), ileri: this.dugmeYap('ileri', ileri) };
 
@@ -60,6 +70,11 @@ export class AletEkrani extends Phaser.Scene {
 
   zeminCiz() {
     const g = this.add.graphics();
+    if (!this.panelli) { // yalnız üst çubuk ve alt şerit; ortası dünyaya (kameraya) açık kalır
+      g.fillStyle(sayiRenk(RENK.panel)).fillRect(0, 0, GENISLIK, GORUS.y).fillRect(0, GORUS.y + GORUS.h, GENISLIK, 640 - GORUS.y - GORUS.h);
+      g.fillStyle(sayiRenk(RENK.cizgi)).fillRect(0, 64, GENISLIK, 4);
+      return;
+    }
     g.fillStyle(sayiRenk(RENK.panel)).fillRect(0, 0, GENISLIK, 640);
     g.fillStyle(sayiRenk(RENK.zemin)).fillRect(ALAN.x, ALAN.y, ALAN.w, ALAN.h);
     g.fillStyle(sayiRenk(RENK.cizgi));

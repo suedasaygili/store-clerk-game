@@ -7,6 +7,7 @@ export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
   return {
     esya,
     dukkan,
+    bakis: 'pencere', // ana ekranda nereye bakılıyor: 'pencere' | 'tezgah'
     adim: 2,
     // alindi: eşya tepside; basladi: üstünde çalışılmaya başlandı; hazir: iş bitti, hazır tepsisinde;
     // sonSahne: yarıda bırakılan iş (köşeye tıklayınca oradan sürer)

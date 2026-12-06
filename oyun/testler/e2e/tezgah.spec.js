@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { oyunuAc, oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, penceredenAl, raftanSec, musteriyeTikla, koseyeGir } from './yardimci.js';
-import { ALAN, PANEL, GENISLIK } from '../../src/ayarlar.js';
+import { oyunuAc, oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, penceredenAl, raftanSec, musteriyeTikla, koseyeGir, bakisaGec, kaymaBitti } from './yardimci.js';
+import { ALAN, GENISLIK } from '../../src/ayarlar.js';
+import { GORUS } from '../../src/tezgah/bakis.js';
 
 const sahne = (page, a) => page.evaluate((x) => window.__oyun.scene.getScene('Tezgah')[x], a);
 const ileti = (page) => page.evaluate(() => window.__oyun.scene.getScene('Tezgah').iletiYazisi.text);
@@ -16,7 +17,7 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
   expect(d.esya).toBe(null);
   expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim'], raf: [] });
   expect(await ileti(page)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
-  expect(await sahne(page, 'fisYazilari')).toEqual(['MÜŞTERİ FİŞİ', 'Tepsi boş', 'Raftan bir eşya seç.']);
+  expect(await sahne(page, 'fisYazilari')).toBe(null); // tepsi boş: fiş kâğıdı yok
   const e = await sahne(page, 'pencereEsyaKutusu');
   const p = await sahne(page, 'pencereKutusu');
   expect(e.x + e.w / 2).toBeGreaterThan(p.x);
@@ -101,6 +102,7 @@ test('eşyanın dışına (duvara, tezgâha) tıklamak hiçbir şey almaz', asyn
 
 test('kilitli köşeye tıklayınca hangi köşe olduğu söylenir', async ({ page }) => {
   await oyunuAc(page);
+  await bakisaGec(page, 'tezgah');
   const koseler = await sahne(page, 'koseKutulari');
   expect(koseler.map((k) => k.id)).toEqual(['cam', 'run', 'kagit', 'mekanik']);
   await tikla(page, orta(koseler[2].kutu));
@@ -112,8 +114,9 @@ test('kilitli köşeye tıklayınca hangi köşe olduğu söylenir', async ({ pa
 test('sahne çizili: pencerede gece göğü, tezgâhın cam köşesi ahşap', async ({ page }) => {
   await oyunuAc(page);
   const p = await sahne(page, 'pencereKutusu');
-  const gok = await gorunenRenk(page, { x: p.x + 10, y: p.y + p.h - 30 });
+  const gok = await gorunenRenk(page, { x: p.x + 20, y: p.y + p.h - 30 }); // çerçeve 12 px
   expect(['47,90,138', '38,72,112']).toContain(String(gok));
+  await bakisaGec(page, 'tezgah');
   const cam = (await sahne(page, 'koseKutulari'))[0].kutu;
   const ahsap = await gorunenRenk(page, { x: cam.x + 6, y: cam.y + cam.h - 10 });
   expect(['138,90,48', '122,78,40']).toContain(String(ahsap));
@@ -137,8 +140,10 @@ test('yazılar taşmıyor', async ({ page }) => {
   const kutular = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').children.list
     .filter((c) => c.type === 'Text' && c.text).map((c) => { const b = c.getBounds(); return { t: c.text, x: b.x, r: b.right }; }));
   for (const k of kutular) expect(k.r, k.t).toBeLessThanOrEqual(GENISLIK);
-  for (const k of kutular.filter((q) => q.x >= PANEL.x)) expect(k.r, k.t).toBeLessThanOrEqual(PANEL.x + PANEL.w);
-  for (const k of kutular.filter((q) => q.x < PANEL.x)) expect(k.r, k.t).toBeLessThanOrEqual(ALAN.x + ALAN.w);
+  // İleti şeridindeki yazı, şeritteki düğmelere taşmıyor
+  const ileti = kutular.find((k) => k.t.startsWith('Müşteri pencerede'));
+  const kisayol = await sahne(page, 'kisayolDugmesi');
+  expect(ileti.r).toBeLessThanOrEqual(kisayol.x);
 });
 
 test('tepsi boşken köşeye tıklamak raftan eşya seçmeyi söyler; deneme kısayolları gizli, düğmeyle açılır', async ({ page }) => {
@@ -154,6 +159,7 @@ test('tepsi boşken köşeye tıklamak raftan eşya seçmeyi söyler; deneme kı
 
 test('alet simgeleri büyük ve köşelere dağınık: kalem ve mürekkep şişesi rün köşesinde', async ({ page }) => {
   await oyunuAc(page);
+  await bakisaGec(page, 'tezgah');
   const isaret = await sahne(page, 'runAletIsareti');
   const run = (await sahne(page, 'koseKutulari'))[1].kutu;
   expect(isaret.x).toBeGreaterThan(run.x);
@@ -180,9 +186,14 @@ test('Sueda: hazır eşya elle alınıp müşteriye verilir; eli boşken müşte
   await musteriyeTikla(page);
   await page.waitForTimeout(80);
   expect(await sahne(page, 'scene').then(() => page.evaluate(() => window.__oyun.scene.getScenes(true)[0].scene.key))).toBe('Tezgah');
-  expect(await ileti(page)).toBe('Önce hazır tepsisindeki Koruyucu tılsım’ı al');
+  expect(await ileti(page)).toBe('Önce hazır tepsisindeki Koruyucu tılsım’ı al: tezgâha bak');
+  await bakisaGec(page, 'tezgah');
   const h = await sahne(page, 'hazirKutusu');
   await tikla(page, orta(h));
+  expect(await sahne(page, 'eldeki')).toBe('koruyucu-tilsim');
+  expect(await ileti(page)).toBe('Koruyucu tılsım elinde: yukarı bak, müşteriye ver');
+  // Eşya elindeyken yukarı bakınca elde kalır (ekrana sabit)
+  await bakisaGec(page, 'pencere');
   expect(await sahne(page, 'eldeki')).toBe('koruyucu-tilsim');
   expect(await ileti(page)).toBe('Koruyucu tılsım elinde: müşteriye tıkla, ver');
   // El, fareyi izler
@@ -194,9 +205,130 @@ test('Sueda: hazır eşya elle alınıp müşteriye verilir; eli boşken müşte
 
 test('eldeki hazır eşya tepsiye geri tıklanınca yerine konur', async ({ page }) => {
   await hazirTilsim(page);
+  await bakisaGec(page, 'tezgah');
   const h = await sahne(page, 'hazirKutusu');
   await tikla(page, orta(h));
   await tikla(page, orta(h));
   expect(await sahne(page, 'eldeki')).toBe(null);
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hazirResmi.visible)).toBe(true);
+});
+
+// --- İki görünüm (Sueda): pencere üstte, tezgâh altta, kamera kayar ---
+const kamera = (page) => page.evaluate(() => {
+  const s = window.__oyun.scene.getScene('Tezgah');
+  return { y: s.cameras.main.scrollY, kayiyor: s.kayiyor, dugme: s.bakisDugmesi.yazi.text };
+});
+
+test('oyun pencere görünümünde başlar: sağ panel yok, dünya tam genişlik', async ({ page }) => {
+  await oyunuAc(page);
+  await kaymaBitti(page, 'pencere');
+  expect((await durum(page)).bakis).toBe('pencere');
+  expect((await kamera(page)).dugme).toBe('Tezgâha bak ▼');
+  expect(await sahne(page, 'dugmeler')).toEqual({ geri: null, ileri: null });
+  // Eskiden panelin olduğu yerde artık sağdaki raf görünür (panel rengi değil)
+  expect(String(await gorunenRenk(page, { x: 1200, y: GORUS.y + 200 }))).not.toBe('26,21,40');
+  // Raflar iki kenarda: yuvaların bir kısmı solda, bir kısmı sağda
+  for (let i = 0; i < 2; i++) await penceredenAl(page);
+  const raf = await sahne(page, 'rafKutulari');
+  expect(raf[0].kutu.x).toBeLessThan(300);
+});
+
+test('Tezgâha bak düğmesi kamerayı 400 ms içinde aşağı kaydırır; ↑ ile geri döner', async ({ page }) => {
+  await oyunuAc(page);
+  await kaymaBitti(page, 'pencere');
+  const d = await sahne(page, 'bakisDugmesi');
+  await tikla(page, orta(d.kutu));
+  const ara = await kamera(page);
+  expect(ara.kayiyor).toBe(true);
+  expect(ara.y).toBeLessThan(520);
+  await kaymaBitti(page, 'tezgah');
+  expect((await kamera(page)).dugme).toBe('Pencereye bak ▲');
+  expect((await durum(page)).bakis).toBe('tezgah');
+  await page.keyboard.press('ArrowUp');
+  await kaymaBitti(page, 'pencere');
+});
+
+test('raftan eşya seçince kamera kendiliğinden tezgâha iner, eşya tepside ve fişi yanında', async ({ page }) => {
+  await oyunuAc(page);
+  await penceredenAl(page);
+  await raftanSec(page, 'kristal-kure');
+  expect((await kamera(page)).kayiyor).toBe(true); // kayarak iner, atlamaz
+  await kaymaBitti(page, 'tezgah');
+  const e = await sahne(page, 'tepsiKutusu');
+  expect(e.y).toBeGreaterThan(GORUS.y);
+  expect(e.y + e.h).toBeLessThan(GORUS.y + GORUS.h);
+  expect(await sahne(page, 'fisYazilari')).toEqual(['Kristal küre', '"Düşürdüm, artık geleceği bulanık gösteriyor."']);
+  const f = await sahne(page, 'fisKutusu');
+  expect(String(await gorunenRenk(page, { x: f.x + 4, y: f.y + f.h - 8 }))).toBe('239,227,196'); // kâğıt
+});
+
+test('işten dönünce tezgâh görünümü kaymadan açılır; kilitli raf seçiminde kamera inmez', async ({ page }) => {
+  await oyunuAc(page);
+  await esyayiAl(page, 'kristal-kure');
+  await koseyeGir(page, 'cam');
+  await sahneyeGec(page, 'Incele');
+  await dugmeyeTikla(page, 'geri');
+  await sahneyeGec(page, 'Tezgah');
+  await page.waitForTimeout(30);
+  expect(await kamera(page)).toMatchObject({ y: 520, kayiyor: false });
+  await penceredenAl(page); // yukarı bakar, tılsım rafa
+  await raftanSec(page, 'koruyucu-tilsim');
+  expect(await ileti(page)).toBe('Önce tepsideki Kristal küre bitsin, sonra raftan yenisini al');
+  expect(await kamera(page)).toMatchObject({ y: 0, kayiyor: false });
+});
+
+test('kamera kayarken tıklamak hiçbir şey yapmaz', async ({ page }) => {
+  await oyunuAc(page);
+  await kaymaBitti(page, 'pencere');
+  // Kayma başlar başlamaz, eşyanın tam o anki yerine "tıkla" (aynı karede: konum kesin)
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Tezgah');
+    s.bak('tezgah');
+    const k = s.pencereEsyaKutusu;
+    s.bas({ x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  });
+  await kaymaBitti(page, 'tezgah');
+  expect((await durum(page)).dukkan.raf).toEqual([]);
+});
+
+test('Sueda: iki tepsinin ne olduğu yazar (solda Gelen, sağda Hazır)', async ({ page }) => {
+  await oyunuAc(page);
+  await bakisaGec(page, 'tezgah');
+  const etiketler = await sahne(page, 'tepsiEtiketleri');
+  expect(etiketler.map((e) => e.yazi)).toEqual(['Gelen', 'Hazır']);
+  const gelen = await sahne(page, 'gelenTepsisi');
+  expect(etiketler[0].x).toBeGreaterThanOrEqual(gelen.x - 20);
+  expect(etiketler[0].x).toBeLessThanOrEqual(gelen.x + gelen.w + 20);
+  expect(etiketler[0].y).toBeGreaterThan(gelen.y); // tepsinin altında
+  expect(etiketler[1].x).toBeGreaterThan(etiketler[0].x);
+});
+
+async function aleteTikla(page, sahneAdi) {
+  await bakisaGec(page, 'tezgah');
+  const k = await page.evaluate((s) => window.__oyun.scene.getScene('Tezgah').aletKutulari.find((a) => a.sahne === s).kutu, sahneAdi);
+  await tikla(page, orta(k));
+}
+
+test('Sueda: tıklanan alet kendi ekranını açar; sırası gelmemiş alet yönlendirir', async ({ page }) => {
+  await oyunuAc(page);
+  await esyayiAl(page, 'kristal-kure');
+  await aleteTikla(page, 'Sabitle'); // kıskaç
+  expect(await ileti(page)).toBe('Sırası gelmedi: önce İncele');
+  await aleteTikla(page, 'Incele'); // büyüteç
+  await sahneyeGec(page, 'Incele');
+});
+
+test('Onar’a kadar gelinmişse kıskaca tıklamak Sabitle’yi açar', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=onar');
+  await sahneyeGec(page, 'Onar');
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Onar');
+    s.registry.set('durum', { ...s.registry.get('durum'), bakis: 'tezgah' });
+    s.scene.start('Tezgah');
+  });
+  await sahneyeGec(page, 'Tezgah');
+  await aleteTikla(page, 'Parlat');
+  expect(await ileti(page)).toBe('Sırası gelmedi: önce Onar');
+  await aleteTikla(page, 'Sabitle');
+  await sahneyeGec(page, 'Sabitle');
 });
