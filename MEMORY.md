@@ -86,8 +86,15 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 Her alet kendi ekranını açar (sırası gelmemişse "Sırası gelmedi: önce …").
 - 🧪 Fareyle etrafa bakma A (kenara yaklaşınca en çok 64 px yana kayma) **yalnız pencere görünümünde** + tekerlekle bakış ✅ (Sueda: "iyi olmuş"). Ayar `BAKMA` (`bakis.js`).
 - 🧪 Raf, rün çizgisinin iki ucu, büyük/dağınık aletler, hazır tepsisinden elle teslim.
+- 🧪 Büyülü yüzük + Taş yuvası: taşı yuvaya oturt, 4 tırnağı karşılıklı kapat; yan yana kapatınca taş eğri (kalıcı). Kısayol `?ekran=tas`; tezgâhta rün köşesinde kuyumcu pensesi.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - ⏸️ Depo / sandık, anahtar, para ("bi noktada hoş olabilir").
+
+## 🌙 Sabah bakılacak (Sueda yokken Claude'un kendi önerisiyle verdiği kararlar)
+- Yüzük: alttaki yardım satırı "Tırnakları karşılıklı kapat" diye ipucu veriyor (kural bilinsin, beceri uygulamakta).
+- Yüzük: ilk tırnak kapanınca taş yuvadan geri alınamaz (kilitli); hiç kapanmadıysa alınır.
+- Yüzük: müşteri sözleri "Taş yerinden çıktı." / "Taş yerinde, ışıl ışıl! Tam parmağıma göre."; eğri gözlemi "Taş biraz eğri duruyor."
+- Yüzük 4. müşteri (küre, tılsım, şişe, yüzük sırası).
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
@@ -131,17 +138,19 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **MEMORY.md'ye birden çok oturum yazıyor:** yazmadan önce `git pull`/main ile birleştir, yazdıktan sonra `git diff` ile satırların gerçekten eklendiğini kontrol et. Çakışmada iki tarafın girdilerini birlikte tut.
 - Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et; yanlış soruya verilen cevap yanlış işe götürür.
 
+- Yeni müşteri eklemek, pencere listesini sabit yazan ~10 testi kırar (Vitest dukkan/hazirDurumlar/esyaAkisi, e2e tezgah/esyaAkisi/run/teslim/iksir/kisayol); hepsini aynı görevde güncelle.
+
 ## Kod haritası (mekanikler nerede)
 Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `npm run e2e` (Playwright). Oyun `window.__oyun` olarak testlere açık. Ekran 1320×640, sanat pikseli 4×.
 - `src/ayarlar.js` ölçü/renk/yazı · `src/main.js` sahneler · `src/durum/oyunDurumu.js` durum (her fonksiyon yeni nesne döner) · `src/durum/hazirDurumlar.js` kısayollar.
 - `src/kalip/AletEkrani.js`, `adimCubugu.js` (akış), `duzen.js` · `src/veri/esyalar.js` (eşya: `akis`, `kose`, kusurlar `{boylam, enlem}`).
 - `src/mekanik/dondurme.js` döndürme (`kusurKonumu`, `ekrandanKureye`, `kureUstundeMi`; 1 px = 0,8°) · `catlakSekli.js` · `pikselSanat.js` + `kureCiz.js` küre boyama.
-- `src/aletler/incele|sabitle|onar|parlat|ayak|run|doldur|teslim/` → her biri `…Kurallari.js` (saf, Vitest) + `…Ciz.js` + `…Sahnesi.js`. Ortak sıkma `sabitle/sikma.js`. Zorluk sabitleri: `PARLAT`, `AYAK`, `RUN`, Onar ısı eşikleri 0,40/0,70.
+- `src/aletler/incele|sabitle|onar|parlat|ayak|run|doldur|tas|teslim/` → her biri `…Kurallari.js` (saf, Vitest) + `…Ciz.js` + `…Sahnesi.js`. Ortak sıkma `sabitle/sikma.js`. Zorluk sabitleri: `PARLAT`, `AYAK`, `RUN`, Onar ısı eşikleri 0,40/0,70.
 - `src/tezgah/` → `dukkan.js` (raf, tepsiler, `koseHedefi`, `teslimEt`), `bakis.js` (iki bakış, `BAKMA`, `tekerBakisi`), `tezgahCiz.js`, `TezgahSahnesi.js` (iki kamera: dünya + ui). `src/sahneler/kisayollar.js`.
 - Test yardımcıları: `testler/e2e/temel.js`, `yardimci.js` (`esyayiAl`, `penceredenAl`, `raftanSec`, `koseyeGir`, `musteriyeTikla`, `bakisaGec`).
 - Yeni eşya eklemek: veri + akış → kendi sahne(ler)i → `main.js` → `hazirDurumlar` → Tezgâh küçük resmi → Teslim çizimi. Eşya çizimi için hızlı yöntem: `docs/esya-tasarim/esya_cizim.py` (bölge + malzeme, 3 ton, kendiliğinden gölge).
 - Tasarım ve planlar: `docs/superpowers/specs/`, `docs/superpowers/plans/`. Ekran görüntüleri: proje klasörü `kontroller/`.
-- Son test sayıları (Oturum 12, iksir şişesi, main ile birleşik): Vitest 281/281, Playwright 204/204 (Sueda'nın iki Doldur düzeltmesiyle).
+- Son test sayıları (Oturum 13, büyülü yüzük): Vitest 297/297, Playwright 214/214.
 
 ## Verimlilik önerileri (Sueda için)
 - Ekranı denerken baştan oynama: "Deneme kısayolları ▸" ya da `?ekran=…`.
@@ -152,14 +161,6 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
 - **Oturum 1-8 (2026-12-05/06)**: kurulum, mağaza tasarımı, Phaser altyapısı, cam köşesinin 6 ekranı (İncele, Sabitle, Onar, Parlat, Ayak, Teslim), Tezgâh, rün köşesi + tılsım, raf ve müşteriye teslim, ana ekran iki bakış. Ayrıntı: arşiv.
-
-### 2026-12-06 — Oturum 9: Fareyle etrafa bakma
-- Dal `claude/project-thread-srn8tv` (PR 7, birleşti). Sueda A'yı seçti (kenara yakınken hafif kayma); tekerlekle bakış eklendi. Vitest 251/251, Playwright 183/183. Deneme bağlantısı güncellendi.
-- Sıradaki adım: Sueda'nın denemesi (kenarlarda kayma, raflara tıklama rahat mı).
-
-### 2026-12-06 — Oturum 9b: Kalan eşyaların tasarımı (dal `claude/project-thread-970woh`)
-- 48 eşyanın piksel çizimi ve kataloğu (`docs/esya-tasarim/`); Sueda beğendi. Büyülü ayna ilk sıradan çıktı (aletler küreye bağlı); iksir şişesi tasarım taslağı; Görev 1: kusur bayrakları.
-- Sıradaki adım: o dalın kendi planı (iksir şişesi, Doldur mekaniği) → Oturum 12.
 
 ### 2026-12-06 — Oturum 10: Müşteri tipleri (dal `claude/project-thread-w2teby`, PR 8)
 - Taslak (20 örnek) ve tam örnek (İnsan × Cadı) çizildi; tasarım onaylandı.
@@ -174,7 +175,11 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Deneme bağlantısı ayrı açıldı (ana bağlantı müşteri dalının sürümünü gösteriyordu, üstüne yazılmadı): https://claude.ai/artifact/Qw4jpxjQpPkVXp3DVC5U4T · yerelde konsol hatasız, 42 dosyanın özeti aynı.
 - Sueda denedi: %91'de takıldı (ölü bölge) → `birakinca` kuralı; huni ağza girmiş görünsün → koni kırpılır (`setCrop`), boru boyunda yarı saydam. Her ikisinde önce kırmızı test.
 - Sueda iki düzeltmeyi beğendi ("devam edebilirsin") → iksir ✅.
-- Sıradaki adım: katalogdaki sıradaki eşya (Sueda karttan seçer).
+- Sıradaki adım: katalogdaki sıradaki eşya (Sueda karttan seçer) → Oturum 13.
+
+### 2026-12-06 — Oturum 13: Büyülü yüzük + Taş yuvası (aynı dal, PR 6)
+- Sueda kartta yüzüğü ve "çapraz sırayla kapat"ı seçti, tasarımı onayladı. Tasarım/plan `docs/superpowers/*/2026-12-06-buyulu-yuzuk*`. 4 görev, her birinde önce kırmızı test + bilerek boz. Deneme bağlantısı aynı (45 dosyanın özeti aynı, yerelde konsol temiz).
+- Sueda sabaha kadar yok: kararlar Claude'un önerisiyle ("Sabah bakılacak" listesi). Sıradaki adım: katalogdaki sıradaki eşya (Claude seçer).
 ### 2026-12-06 — Oturum 9c: Tezgâhta yana kayma kaldırıldı
 - Sueda: tezgâhta fare sola gidince aletler kayıyor, hoş değil → tezgâh görünümünde yana kayma yok, pencerede kalır (önce kırmızı Playwright testi). Bakma + tezgah 32/32, Vitest 251/251. Deneme bağlantısında **müşteri dalının** TezgahSahnesi.js'i vardı; ana daldaki dosyayı yüklemek onu silerdi, bu yüzden yalnız o satır yerinde düzeltildi (edit_version). Ders: yayından önce yayındaki dosyanın özetini ana dalla karşılaştır.
 - Sıradaki adım: Sueda'nın denemesi.
