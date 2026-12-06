@@ -149,3 +149,18 @@ test('fiş sözü: ton başı + eşyanın sözü + getiren müşterinin titizlik
   expect(fisSozu(d('insan-cadi'))).toBe(`Kader beni buraya getirdi… ${KRISTAL_KURE.musteriSozu}`);
   expect(fisSozu({ esya: KRISTAL_KURE, dukkan: { pencere: [], raf: [] } })).toBe(`Merhaba merhaba! ${KRISTAL_KURE.musteriSozu} Ufak bir iz dert değil.`);
 });
+
+test('sabır: müşteri pencereye geldiği an bekleyiş başlar; süresi dolunca sabırsız', async () => {
+  const { sabirsizMi } = await import('../src/tezgah/dukkan.js');
+  const dk = yeniDukkan(() => 0, 1000);
+  expect(dk.gelis).toEqual({ 'kristal-kure': 1000, 'koruyucu-tilsim': 1000 });
+  const d = { ...baslangicDurumu(dk), dukkan: { ...dk, musteriler: { ...dk.musteriler, 'kristal-kure': { tip: 'insan-postaci', varyant: 0 } } } };
+  expect(sabirsizMi(d, 'kristal-kure', 1000 + 119999)).toBe(false);
+  expect(sabirsizMi(d, 'kristal-kure', 1000 + 120001)).toBe(true);
+  expect(sabirsizMi(d, 'koruyucu-tilsim', 1000 + 120001)).toBe(false); // İnsan · Cadı: orta (4 dk)
+  // rafa koyma ve seçme bekleyişi sıfırlamaz
+  const secildi = raftanSec(penceredenAl(d), 'kristal-kure').durum;
+  expect(sabirsizMi(secildi, 'kristal-kure', 1000 + 120001)).toBe(true);
+  // kaydı olmayan müşteri sabırsızlanmaz
+  expect(sabirsizMi({ dukkan: { pencere: [], raf: [] } }, 'kristal-kure', 1e12)).toBe(false);
+});

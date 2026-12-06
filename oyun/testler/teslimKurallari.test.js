@@ -63,3 +63,10 @@ test('ton: huysuz memnun, gizemli üzgün, telaşlı mutlu', () => {
 test('ton verilmezse eski cümleler', () => {
   expect(musteriTepkisi(iz(1), KRISTAL_KURE).sozler[0]).toBe('Güzel olmuş, teşekkürler. Ama…');
 });
+
+test('sabırsız müşteri: ilk cümle "Nihayet… " ile başlar, ruh değişmez', () => {
+  const t = musteriTepkisi(iz(1), KRISTAL_KURE, 'normal', 'huysuz', true);
+  expect(t.ruh).toBe('memnun');
+  expect(t.sozler).toEqual(['Nihayet… İdare eder. Ama…', 'Yüzeyde ince çizikler görüyorum.']);
+  expect(musteriTepkisi([], KRISTAL_KURE, 'normal', 'neseli', false).sozler[0].startsWith('Oleey!')).toBe(true);
+});

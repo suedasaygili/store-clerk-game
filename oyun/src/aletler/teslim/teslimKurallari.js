@@ -13,8 +13,15 @@ const GOZLEMLER = [
 const ESIKLER = { rahat: { mutlu: 2, memnun: 4 }, normal: { mutlu: 0, memnun: 2 }, titiz: { mutlu: 0, memnun: 1 } };
 
 /** hasarlar, titizlik ('rahat'|'normal'|'titiz'), ton (verilmezse eski cümleler)
+ *  sabirsiz: ilk cümle "Nihayet…" ile başlar
  *  → { ruh: 'mutlu' | 'memnun' | 'uzgun', sozler: [ana cümle, ...gözlemler] } */
-export function musteriTepkisi(hasarlar, esya, titizlik = 'normal', ton = null) {
+export function musteriTepkisi(hasarlar, esya, titizlik = 'normal', ton = null, sabirsiz = false) {
+  const t = tepki(hasarlar, esya, titizlik, ton);
+  if (sabirsiz) t.sozler[0] = `Nihayet… ${t.sozler[0]}`; // sabır (6. adım): ruh değişmez
+  return t;
+}
+
+function tepki(hasarlar, esya, titizlik, ton) {
   const e = ESIKLER[titizlik] ?? ESIKLER.normal;
   const s = ton ? tonSozleri(ton) : null;
   if (hasarlar.length <= e.mutlu) return { ruh: 'mutlu', sozler: [s ? `${s.mutluBasi} ${esya.mutluSoz}` : esya.mutluSoz] };

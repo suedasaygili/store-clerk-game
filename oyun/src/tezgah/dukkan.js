@@ -3,19 +3,27 @@
 import { MUSTERILER, esyaBul } from '../veri/esyalar.js';
 import { yeniOyunDurumu, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { KOSELER } from './tezgahKurallari.js';
-import { musteriSec, VARSAYILAN_MUSTERI, titizlik, titizlikSozu, ton, tonSozleri } from '../veri/musteriTipleri.js';
+import { musteriSec, VARSAYILAN_MUSTERI, titizlik, titizlikSozu, ton, tonSozleri, sabir, SABIR_SURESI } from '../veri/musteriTipleri.js';
 
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
 
 /** Pencerede bütün eşyalar; her eşyayı getiren müşteri rastgele bir tip (Sueda: 130 müşteri tipi). */
-export const yeniDukkan = (rastgele = Math.random) => ({
+export const yeniDukkan = (rastgele = Math.random, simdi = Date.now()) => ({
   pencere: MUSTERILER.map((e) => e.id),
   raf: [],
   musteriler: Object.fromEntries(MUSTERILER.map((e) => [e.id, musteriSec(rastgele)])),
+  gelis: Object.fromEntries(MUSTERILER.map((e) => [e.id, simdi])), // müşterinin pencereye geldiği an (sabır)
 });
 
 /** Eşyayı getiren müşteri { tip, varyant }; kayıt yoksa (eski durum, kısayol) varsayılan. */
 export const musteriOf = (durum, esyaId) => durum.dukkan?.musteriler?.[esyaId] ?? VARSAYILAN_MUSTERI;
+
+/** Müşteri sabır süresinden uzun bekledi mi (geldiği andan beri)? Geliş kaydı yoksa hiç sabırsızlanmaz. */
+export function sabirsizMi(durum, esyaId, simdi = Date.now()) {
+  const gelis = durum.dukkan?.gelis?.[esyaId];
+  if (gelis == null) return false;
+  return simdi - gelis > SABIR_SURESI[sabir(musteriOf(durum, esyaId).tip)];
+}
 
 /** Fişteki söz: müşterinin ton başı + eşyanın sözü + titizlik cümlesi (varsa). */
 export function fisSozu(durum) {
