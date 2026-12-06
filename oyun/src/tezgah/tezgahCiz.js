@@ -146,7 +146,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     if (ad) resimler[ad] = r;
     return oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
   };
-  const api = { pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), koseKutulari };
+  const api = { pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
   if (runIsareti) api.runAletIsareti = { x: (runIsareti.x + 0.5) * PIKSEL, y: (runIsareti.y + 0.5) * PIKSEL };
   api.pencereEsyaKutusu = pencere ? koy(pencere, kx - ESYA.w / 2, P.y + P.h - ESYA.h - 1) : null;
   api.tepsiKutusu = tepsi ? koy(tepsi, GELEN.x + (GELEN.w - ESYA.w) / 2, GELEN.y - ESYA.h + 2) : null;

@@ -290,3 +290,15 @@ test('kamera kayarken tıklamak hiçbir şey yapmaz', async ({ page }) => {
   await kaymaBitti(page, 'tezgah');
   expect((await durum(page)).dukkan.raf).toEqual([]);
 });
+
+test('Sueda: iki tepsinin ne olduğu yazar (solda Gelen, sağda Hazır)', async ({ page }) => {
+  await oyunuAc(page);
+  await bakisaGec(page, 'tezgah');
+  const etiketler = await sahne(page, 'tepsiEtiketleri');
+  expect(etiketler.map((e) => e.yazi)).toEqual(['Gelen', 'Hazır']);
+  const gelen = await sahne(page, 'gelenTepsisi');
+  expect(etiketler[0].x).toBeGreaterThanOrEqual(gelen.x - 20);
+  expect(etiketler[0].x).toBeLessThanOrEqual(gelen.x + gelen.w + 20);
+  expect(etiketler[0].y).toBeGreaterThan(gelen.y); // tepsinin altında
+  expect(etiketler[1].x).toBeGreaterThan(etiketler[0].x);
+});

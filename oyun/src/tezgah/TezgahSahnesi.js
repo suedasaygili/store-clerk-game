@@ -60,6 +60,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.hazirResmi = this.dk.hazirResmi;
     this.elResmi = this.dk.elResmi;
     this.fisiKur();
+    this.tepsiEtiketleriniKur();
     this.eldeki = null; // elde taşınan hazır eşyanın kimliği
     this.seridiKur();
     this.kameralariKur(veri.oncekiBakis ?? this.bakis);
@@ -87,6 +88,19 @@ export class TezgahSahnesi extends AletEkrani {
     });
     this.dunya.add([ad, soz]);
     this.fisYazilari = [ad.text, soz.text];
+  }
+
+  /** Tepsilerin altında ne oldukları (Sueda: iki yer var ama ikinci eşya konmuyordu, sağdaki hazır tepsisi). */
+  tepsiEtiketleriniKur() {
+    this.etiketler = [['Gelen', this.dk.gelenTepsisi], ['Hazır', this.dk.hazirTepsisi]].map(([yazi, k]) => {
+      const t = this.add.text(k.x + k.w / 2, k.y + k.h + 2, yazi, { fontFamily: YAZI, fontSize: '14px', color: '#5a3820' }).setOrigin(0.5, 0);
+      this.dunya.add(t);
+      return { yazi, t };
+    });
+  }
+
+  get tepsiEtiketleri() {
+    return (this.etiketler ?? []).map(({ yazi, t }) => ({ yazi, x: t.x, y: GORUS.y + t.y - this.cameras.main.scrollY }));
   }
 
   /** Alt şerit: ileti, deneme kısayolları, bakış düğmesi. */

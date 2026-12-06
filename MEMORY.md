@@ -123,6 +123,7 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Ana ekranı tek karede göstermek (pencere, raf, tepsiler, 4 köşe + sağda 512 px panel) | ❌ KÖTÜ | Sueda: "her şey tek ekranda biraz sıkışık duruyor" |
 | 2026-12-06 | Ana ekran iki bakış: üstte pencere (müşteri, raflar iki kenardan yarım), altta tezgâh (tepsiler, fiş kâğıdı, 4 köşe); geçiş **tek sahne, kamera 400 ms aşağı/yukarı kayar** ("kafayı aşağı çevirme"); panel yok, alt şeritte ileti + "Tezgâha bak ▼ / Pencereye bak ▲" + ↑↓/W S | 🧪 Sueda'nın denemesi bekleniyor | Sueda kartta kamera kaymasını seçti (iki ayrı ekran + kararma, kenara gelince bakma seçilmedi). Tasarım `docs/superpowers/specs/2026-12-06-ana-ekran-iki-gorunum-design.md` |
 | 2026-12-06 | Raftan eşya seçince kamera kendiliğinden tezgâha iner; işten dönüş tezgâhta, Teslim'den dönüş ("Pencereye dön ›") pencerede; hazır eşya eldeyken bakış değişse de elde kalır | 🧪 Sueda'nın denemesi bekleniyor | Claude'un kararları, Sueda tasarımı onayladı ("planı beğendim") |
+| 2026-12-06 | Tezgâhta etiketsiz iki tepsi | ❌ KÖTÜ | Sueda: "burda iki yer var ama iki eşya konulmuyor" (sağdaki hazır tepsisi boş yer sandı). Kartta **etiket ekle, tek eşya kalsın** seçti (iki eşya aynı anda / tek tepsi seçilmedi) → tepsilerin altında "Gelen" / "Hazır" ✅ uygulandı (önce kırmızı test) |
 | 2026-12-06 | Fareyle etrafa bakma (Sueda 4) | ⏸️ İLERİDE | Kamera kodu `scrollX`'e de hazır; kenara gelince bakma ayrı adımda denenecek (yanlışlıkla tetiklenme riski) |
 
 ## Test sonuçları
@@ -519,4 +520,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Dal: `claude/project-thread-fissb8`. Sueda: ana ekran sıkışık; 1 pencere görünümü (raflar kenardan yarım), 2 çalışırken aşağı bakınca tezgâh görünümü, 3 eşya ve raf düzgün bağlansın, 4 fareyle bakma göz önünde.
 - Taslak çizildi (`kontroller/ana-ekran-taslak.png`); Sueda kartta **kamera aşağı kayar (tek sahne)** seçti. Tasarım ve plan yazıldı (`docs/superpowers/specs/2026-12-06-ana-ekran-iki-gorunum-design.md`, `docs/superpowers/plans/2026-12-06-ana-ekran-iki-gorunum.md`); Sueda onayladı.
 - Yapıldı: bakış kuralları, panelsiz kalıp, iki görünümlü Tezgâh (pencere + yarım raflar 12 yuva, tezgâh + fiş + köşeler), kamera kayması, ↑↓/W S, Teslim'de "Pencereye dön ›". Vitest 242/242, Playwright 173/173. Deneme bağlantısı güncellendi.
+- Sueda'nın 1. geri bildirimi: tepsilere "Gelen" / "Hazır" etiketi (önce test, Playwright tezgah 21/21).
 - Sıradaki adım: Sueda'nın denemesi (ana ekran: müşteriden eşyayı al → raftan seç → kamera iner → köşeye gir → bitir → hazır eşyayı al, yukarı bak, müşteriye ver). Sonra geri bildirime göre düzeltmeler; ardından istenirse fareyle etrafa bakma (ayrı adım).
