@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './temel.js';
 import { durum, sahneyeGec, gorunenRenk, dugmeyeTikla } from './yardimci.js';
 import { PANEL, GENISLIK, ALAN } from '../../src/ayarlar.js';
 

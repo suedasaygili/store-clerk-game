@@ -127,6 +127,7 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Köşeye nereden tıklanırsa tıklansın işin kaldığı adımı (ilk kez: ilk adımı) açmak | ❌ KÖTÜ | Sueda: "her zaman ilkine giriyor, tıkladığım istasyona girebileyim" |
 | 2026-12-06 | Her alet kendi ekranını açar (büyüteç İncele, kıskaç Sabitle, alev Onar, parlatma tablası Parlat; rün aletleri Rün); işin en ileri gelinen adımına kadar açık, sonrası "Sırası gelmedi: önce …" (yönlendirme); köşenin boş yerine tıklamak eskisi gibi kaldığı adım | 🧪 Sueda'nın denemesi bekleniyor | Claude'un yorumu: "istasyon" = alet. Durumda `gelen.enIleri` |
 | 2026-12-06 | Fareyle etrafa bakma (Sueda 4) | ⏸️ İLERİDE | Kamera kodu `scrollX`'e de hazır; kenara gelince bakma ayrı adımda denenecek (yanlışlıkla tetiklenme riski) |
+| 2026-12-06 | Fareyle etrafa bakma A: fare ortadaki yarıdayken kamera durur, sağ/sol kenara yaklaştıkça kamera yumuşakça en fazla 64 px o yana kayar (yalnız yatay, iki bakışta da); dünya iki yanda 64 px genişledi (rafların dış uçları, tezgâhın koyu yan tahtası) | 🧪 Sueda'nın denemesi bekleniyor | Sueda kartta A'yı seçti. B (kenarda geniş kaydırma: raflar kenarda olduğu için tıklarken kayar) ve C (sağ tık sürükleme) seçilmedi. Tasarım `docs/superpowers/specs/2026-12-06-fareyle-bakma-design.md` |
 
 ## Test sonuçları
 
@@ -216,6 +217,7 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Alete tıklayınca kendi ekranı (`aletHedefi`, `aletKutulari`) | Vitest 1 test önce kırmızı, sonra yeşil; bilerek bozma (sıra kontrolü yok) yakalandı. 2 tarayıcı testi (kıskaç sırası gelmeden yönlendirir, büyüteç İncele'yi açar; Onar'a gelinmişse kıskaç Sabitle'yi açar) | ✅ Vitest 243/243, Playwright 176/176 | — |
 | 2026-12-06 | Ana ekran iki görünüm · bakış kuralları (`bakis.js`, `dukkan.js`) | Vitest 7 test önce kırmızı ("modül yok"), sonra yeşil; `yeniOyunDurumu` testi yeni `bakis` alanıyla güncellendi. Bilerek bozma (raftanSec bakışı değiştirmesin) 3 testi kırdı | ✅ Vitest 242/242 | — |
 | 2026-12-06 | Ana ekran iki görünüm · tarayıcıda | 5 yeni tarayıcı testi + eski Tezgâh/kısayol/akış/kalıp testleri iki görünüme uyarlandı (yardımcı `bakisaGec`, `kaymaBitti`). ⚠️ Bu görevde testleri kodun ilk taslağından SONRA yazdım (kural: önce test); eski kodla kırmızılığını ayrıca göremedim. Testler 2 gerçek hata yakaladı: işten dönünce kamera boşuna kayıyordu (Phaser, veri verilmeden açılan sahnede eski `settings.data`'yı tutuyor → veri bir kez okunup sıfırlanıyor); gök rengi testi pencere çerçevesine denk geliyordu (test noktası). "Kayarken tıklama" testinin ilk sürümü bozmayı yakalamadı (kayan kamera tıklamayı zaten eşyadan kaçırıyordu) → kayma başladığı karede eşyanın o anki yerine tıklayan sürüm bozmayı yakaladı | ✅ Vitest 242/242, Playwright 173/173. Görüntüler `kontroller/pencere-gorunumu.png`, `kontroller/tezgah-gorunumu.png`. Deneme bağlantısı güncellendi (sürüm "Ana ekran iki görünüm"), 39 dosyanın özeti yerelle aynı | Phaser'da `scene.start(key)` veri vermeden çağrılınca önceki `restart({…})` verisi kalır: tek seferlik veriyi okuyunca sıfırla. Hareketli kamerada "tıklama boşa gitmeli" testini zamanlamaya bırakma, aynı karede tetikle. Arka planda `git stash` ile test çalıştırma: bitmeden dosyalar geri gelmez, bekle |
+| 2026-12-06 | Fareyle etrafa bakma (kurallar + kamera + dünyanın yanları) | Vitest 7 yeni test önce kırmızı (7/7); Playwright `bakma.spec.js` 7 test, 5'i kırmızı (2'si "kamera kıpırdamaz" testi, zaten yeşildi). İlk hâlde fare en kenar piksele (1319) gelince hedef 63,99 kalıyordu, test 64'te bekliyordu → kenardaki 20 px tam bakış (oyuncuya da kolaylık). 2 bilerek bozma (oyundan çıkınca ortaya dönmüyor; kutular scrollX'siz) ikisi de yakalandı | ✅ Vitest 250/250, Playwright 183/183. Görüntüler `kontroller/bakma-pencere-sol.png`, `kontroller/bakma-tezgah-sag.png`. Deneme bağlantısı güncellendi (3 dosya, özetler aynı) | Fareye bağlı kamera bütün tarayıcı testlerini bozar (fare kutuya giderken kamera kayar, tıklama ıskalar): testlerde kapat (`testler/e2e/temel.js` → `window.__fareBakisiKapali`), yalnız bakma testlerinde aç. Yeni spec dosyaları `test`'i `./temel.js`'den almalı |
 
 ## Öğrenilen mekanikler
 
@@ -383,6 +385,13 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Müşteri fişi ana ekranda gelen tepsisinin solunda kâğıt (`fisYazilari = [ad, söz]`); iş ekranlarının paneli değişmedi.
 - Fareyle bakma için: kamera kodu `scrollX` alacak şekilde; dünya ileride genişleyebilir.
 
+### Fareyle etrafa bakma — `bakis.js` (`BAKMA`, `bakmaHedefi`, `yaklas`), `TezgahSahnesi.update` (Sueda A, 2026-12-06)
+- `BAKMA = { en: 64, olu: 0.5, kenar: 20, sure: 120 }`: fare x'i ekranın orta yarısındaysa hedef 0; dış bölgelerde smoothstep ile kenara doğru artar, en kenardaki 20 px'de ±64 (sol → `scrollX` eksi). Fare yoksa (`null`, açılışta ya da `gameout`) 0.
+- Her karede `yaklas(scrollX, hedef, dt)`: üstel yaklaşma (zaman sabiti 120 ms), 0,5 px kalınca oturur. Yalnız `scrollX`; `scrollY`'yi yukarı-aşağı tween'i yönetir, birbirine karışmaz.
+- Kutular dışarıya `ekranda(k, scrollY, scrollX)` ile verilir; tıklama `getWorldPoint` ile hep o anki kameraya göre. Yeniden çizimde (`restart`) `oncekiX` ve `oncekiFareX` taşınır, yan bakış sıçramaz.
+- Dünya tuvali `DUNYA_SANAT.yan = 16` sanat pikseli iki yanda geniş: tuval `w + 2·yan`, çizimde `translate(yan, 0)` ile eski koordinatlar aynı kaldı; resim `x = -yan·PIKSEL`'de. Yeni raf yuvası yok.
+- Testler: `testler/e2e/temel.js` bütün sayfalarda bakmayı kapatır; `bakmayiAc(page)` açar.
+
 ### İleride eklenecek (Sueda'nın notu, 2026-12-06) — şimdilik uygulanmadı
 - Bazı müşteriler eşyasını bırakıp gider ve birkaç saat sonra döner; bazıları hemen halledilmesini bekler.
 
@@ -526,3 +535,9 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda'nın 1. geri bildirimi: tepsilere "Gelen" / "Hazır" etiketi (önce test, Playwright tezgah 21/21).
 - Sueda'nın 2. geri bildirimi: tıklanan alet kendi ekranını açar (önce test).
 - Sıradaki adım: Sueda'nın denemesi (ana ekran: müşteriden eşyayı al → raftan seç → kamera iner → köşeye gir → bitir → hazır eşyayı al, yukarı bak, müşteriye ver). Sonra geri bildirime göre düzeltmeler; ardından istenirse fareyle etrafa bakma (ayrı adım).
+
+### 2026-12-06 — Oturum 9: Fareyle etrafa bakma
+- Dal: `claude/project-thread-srn8tv`. Sueda "onu başlat" dedi (Oturum 8'in sıradaki adımı).
+- Üç yol kartta soruldu; Sueda **A · kenara yakınken hafif kayma** seçti. Kısa tasarım: `docs/superpowers/specs/2026-12-06-fareyle-bakma-design.md`.
+- Yapıldı (önce test): bakma kuralları, kamera her karede fareye yaklaşır, dünyanın iki yanı çizildi, testlerde bakmayı kapatan ortak `temel.js`. Vitest 250/250, Playwright 183/183. Deneme bağlantısı güncellendi.
+- Sıradaki adım: Sueda'nın denemesi (fareyi sol/sağ kenara götür, ortada kamera durur mu, raflara tıklamak rahat mı). Gerekirse ayar: kayma miktarı (64 px), ölü bölge (orta yarı), yumuşaklık (120 ms) `BAKMA`'da.

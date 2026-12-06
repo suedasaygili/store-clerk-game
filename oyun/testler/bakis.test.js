@@ -57,3 +57,51 @@ test('iletiler bakışa göre', () => {
   expect(tezgahIletisi(baslangicDurumu())).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
   expect(musteriIletisi(h)).toBe('Önce hazır tepsisindeki Kristal küre’yi al: tezgâha bak');
 });
+
+// --- Fareyle etrafa bakma (Sueda, 2026-12-06; tasarım A: kenara yakınken hafif kayma) ---
+import { BAKMA, bakmaHedefi, yaklas } from '../src/tezgah/bakis.js';
+
+test('bakma ölçüleri: en fazla 64 px, orta yarı ölü bölge, kenardaki 20 px tam bakış, 120 ms yumuşaklık', () => {
+  expect(BAKMA).toEqual({ en: 64, olu: 0.5, kenar: 20, sure: 120 });
+});
+
+test('bakmaHedefi: fare ortadaki yarıda iken kamera kaymaz', () => {
+  for (const x of [340, 500, 660, 800, 980]) expect(bakmaHedefi(x, 1320)).toBe(0);
+});
+
+test('bakmaHedefi: sol kenar sola (-64), sağ kenar sağa (+64), arada yumuşak ve tek yönlü artar', () => {
+  expect(bakmaHedefi(0, 1320)).toBe(-64);
+  expect(bakmaHedefi(20, 1320)).toBe(-64); // en kenara tam denk getirmek gerekmesin
+  expect(bakmaHedefi(1300, 1320)).toBe(64);
+  expect(bakmaHedefi(1320, 1320)).toBe(64);
+  const sol = [300, 200, 100, 0].map((x) => bakmaHedefi(x, 1320));
+  for (let i = 1; i < sol.length; i++) expect(sol[i]).toBeLessThan(sol[i - 1]);
+  expect(bakmaHedefi(180, 1320)).toBeCloseTo(-32, 5); // dış bölgenin tam ortası: yarısı
+  expect(bakmaHedefi(1140, 1320)).toBeCloseTo(32, 5);
+});
+
+test('bakmaHedefi: ekran dışı değerler sınırda kalır; fare yoksa (null) 0', () => {
+  expect(bakmaHedefi(-50, 1320)).toBe(-64);
+  expect(bakmaHedefi(5000, 1320)).toBe(64);
+  expect(bakmaHedefi(null, 1320)).toBe(0);
+});
+
+test('yaklas: hedefe sıçramaz, zamanla yaklaşır, hedefi aşmaz', () => {
+  const bir = yaklas(0, 64, 16);
+  expect(bir).toBeGreaterThan(0);
+  expect(bir).toBeLessThan(16);
+  expect(yaklas(0, 64, 120)).toBeCloseTo(64 * (1 - Math.exp(-1)), 5);
+  expect(yaklas(0, 64, 5000)).toBeCloseTo(64, 3);
+  expect(yaklas(64, 0, 16)).toBeLessThan(64);
+  expect(yaklas(10, 10, 16)).toBe(10);
+});
+
+test('yaklas: hedefe 0,5 px kalınca tam hedefe oturur (kamera titremesin)', () => {
+  expect(yaklas(63.7, 64, 16)).toBe(64);
+});
+
+test('ekranda: kamera yana kaymışken kutu ters yöne kayar', () => {
+  const k = { x: 100, y: 600, w: 20, h: 30 };
+  expect(ekranda(k, 520, -64)).toEqual({ x: 164, y: 152, w: 20, h: 30 });
+  expect(ekranda(k, 520, 64)).toEqual({ x: 36, y: 152, w: 20, h: 30 });
+});
