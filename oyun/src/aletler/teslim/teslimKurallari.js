@@ -7,6 +7,7 @@ const GOZLEMLER = [
   ['asiri-isi', 'Camda küçük bir yanık izi var.'],
   ['cizik', 'Yüzeyde ince çizikler görüyorum.'],
   ['tasma', 'Şişenin dışı biraz yapış yapış.'],
+  ['egri', 'Taş biraz eğri duruyor.'],
 ];
 
 /** hasarlar → { ruh: 'mutlu' | 'memnun' | 'uzgun', sozler: [ana cümle, ...gözlemler] } */

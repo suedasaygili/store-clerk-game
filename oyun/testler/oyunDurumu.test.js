@@ -14,6 +14,7 @@ test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık baş
     ayak: { dolanlar: [] },
     run: { dolanlar: [] },
     doldur: { seviye: 1, huni: false },
+    tas: { yuvada: false, kapali: [] },
     hasarlar: [],
   });
 });
