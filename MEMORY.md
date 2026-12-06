@@ -87,6 +87,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 Fareyle etrafa bakma A (kenara yaklaşınca en çok 64 px yana kayma) **yalnız pencere görünümünde** + tekerlekle bakış ✅ (Sueda: "iyi olmuş"). Ayar `BAKMA` (`bakis.js`).
 - 🧪 Raf, rün çizgisinin iki ucu, büyük/dağınık aletler, hazır tepsisinden elle teslim.
 - 🧪 Büyülü yüzük + Taş yuvası: taşı yuvaya oturt, 4 tırnağı karşılıklı kapat; yan yana kapatınca taş eğri (kalıcı). Kısayol `?ekran=tas`; tezgâhta rün köşesinde kuyumcu pensesi.
+- 🧪 Büyülü pelerin + Dikiş: iğneyi al, makaraya tıkla (iplik), deliklere zikzak (Sol1, Sağ1, Sol2…); delik atlamak gevşek dikiş (kalıcı). Kâğıt ve kumaş köşesi açıldı (iğne yastığı). Kısayol `?ekran=dikis`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - ⏸️ Depo / sandık, anahtar, para ("bi noktada hoş olabilir").
 
@@ -95,6 +96,10 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Yüzük: ilk tırnak kapanınca taş yuvadan geri alınamaz (kilitli); hiç kapanmadıysa alınır.
 - Yüzük: müşteri sözleri "Taş yerinden çıktı." / "Taş yerinde, ışıl ışıl! Tam parmağıma göre."; eğri gözlemi "Taş biraz eğri duruyor."
 - Yüzük 4. müşteri (küre, tılsım, şişe, yüzük sırası).
+- Yüzükten sonra **Büyülü pelerin + Dikiş** seçildi (katalog önerisi 3: kâğıt ve kumaş köşesini açar, 8 eşyaya yol). Pelerin 5. müşteri.
+- Dikiş: yalnız ilk delik parlar; aynı tarafa/yukarı tık ceza değil yönlendirme; delik atlamak kalıcı "gevşek" iz.
+- Dikiş: iğne elde değilken deliğe tık → "Önce iğneyi al"; iplik makaraya tıklayınca geçer, iğne elde kalır.
+- Teslim'de pelerinin üst yakası müşteri balonunun altında kalıyor (küçük görsel kusur, sonra bakılabilir).
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
@@ -138,6 +143,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **MEMORY.md'ye birden çok oturum yazıyor:** yazmadan önce `git pull`/main ile birleştir, yazdıktan sonra `git diff` ile satırların gerçekten eklendiğini kontrol et. Çakışmada iki tarafın girdilerini birlikte tut.
 - Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et; yanlış soruya verilen cevap yanlış işe götürür.
 
+- Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
 - Yeni müşteri eklemek, pencere listesini sabit yazan ~10 testi kırar (Vitest dukkan/hazirDurumlar/esyaAkisi, e2e tezgah/esyaAkisi/run/teslim/iksir/kisayol); hepsini aynı görevde güncelle.
 
 ## Kod haritası (mekanikler nerede)
@@ -145,12 +151,12 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - `src/ayarlar.js` ölçü/renk/yazı · `src/main.js` sahneler · `src/durum/oyunDurumu.js` durum (her fonksiyon yeni nesne döner) · `src/durum/hazirDurumlar.js` kısayollar.
 - `src/kalip/AletEkrani.js`, `adimCubugu.js` (akış), `duzen.js` · `src/veri/esyalar.js` (eşya: `akis`, `kose`, kusurlar `{boylam, enlem}`).
 - `src/mekanik/dondurme.js` döndürme (`kusurKonumu`, `ekrandanKureye`, `kureUstundeMi`; 1 px = 0,8°) · `catlakSekli.js` · `pikselSanat.js` + `kureCiz.js` küre boyama.
-- `src/aletler/incele|sabitle|onar|parlat|ayak|run|doldur|tas|teslim/` → her biri `…Kurallari.js` (saf, Vitest) + `…Ciz.js` + `…Sahnesi.js`. Ortak sıkma `sabitle/sikma.js`. Zorluk sabitleri: `PARLAT`, `AYAK`, `RUN`, Onar ısı eşikleri 0,40/0,70.
+- `src/aletler/incele|sabitle|onar|parlat|ayak|run|doldur|tas|dikis|teslim/` → her biri `…Kurallari.js` (saf, Vitest) + `…Ciz.js` + `…Sahnesi.js`. Ortak sıkma `sabitle/sikma.js`. Zorluk sabitleri: `PARLAT`, `AYAK`, `RUN`, Onar ısı eşikleri 0,40/0,70.
 - `src/tezgah/` → `dukkan.js` (raf, tepsiler, `koseHedefi`, `teslimEt`), `bakis.js` (iki bakış, `BAKMA`, `tekerBakisi`), `tezgahCiz.js`, `TezgahSahnesi.js` (iki kamera: dünya + ui). `src/sahneler/kisayollar.js`.
 - Test yardımcıları: `testler/e2e/temel.js`, `yardimci.js` (`esyayiAl`, `penceredenAl`, `raftanSec`, `koseyeGir`, `musteriyeTikla`, `bakisaGec`).
 - Yeni eşya eklemek: veri + akış → kendi sahne(ler)i → `main.js` → `hazirDurumlar` → Tezgâh küçük resmi → Teslim çizimi. Eşya çizimi için hızlı yöntem: `docs/esya-tasarim/esya_cizim.py` (bölge + malzeme, 3 ton, kendiliğinden gölge).
 - Tasarım ve planlar: `docs/superpowers/specs/`, `docs/superpowers/plans/`. Ekran görüntüleri: proje klasörü `kontroller/`.
-- Son test sayıları (Oturum 13, büyülü yüzük): Vitest 297/297, Playwright 214/214.
+- Son test sayıları (Oturum 13, yüzük + pelerin): Vitest 311/311, Playwright 222/222.
 
 ## Verimlilik önerileri (Sueda için)
 - Ekranı denerken baştan oynama: "Deneme kısayolları ▸" ya da `?ekran=…`.
@@ -179,7 +185,9 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-06 — Oturum 13: Büyülü yüzük + Taş yuvası (aynı dal, PR 6)
 - Sueda kartta yüzüğü ve "çapraz sırayla kapat"ı seçti, tasarımı onayladı. Tasarım/plan `docs/superpowers/*/2026-12-06-buyulu-yuzuk*`. 4 görev, her birinde önce kırmızı test + bilerek boz. Deneme bağlantısı aynı (45 dosyanın özeti aynı, yerelde konsol temiz).
-- Sueda sabaha kadar yok: kararlar Claude'un önerisiyle ("Sabah bakılacak" listesi). Sıradaki adım: katalogdaki sıradaki eşya (Claude seçer).
+- Sueda sabaha kadar yok: kararlar Claude'un önerisiyle ("Sabah bakılacak" listesi).
+- Sonra Büyülü pelerin + Dikiş (tasarım+plan `docs/superpowers/specs/2026-12-06-buyulu-pelerin-design.md`), kâğıt ve kumaş köşesi açıldı. Deneme bağlantısı güncel (48 dosya, özetler aynı).
+- Sıradaki adım: sabah Sueda'nın denemesi (yüzük, pelerin) ve PR 6 birleştirme; gece sürerse metal köşesi için Büyülü kalkan + Çekiç.
 ### 2026-12-06 — Oturum 9c: Tezgâhta yana kayma kaldırıldı
 - Sueda: tezgâhta fare sola gidince aletler kayıyor, hoş değil → tezgâh görünümünde yana kayma yok, pencerede kalır (önce kırmızı Playwright testi). Bakma + tezgah 32/32, Vitest 251/251. Deneme bağlantısında **müşteri dalının** TezgahSahnesi.js'i vardı; ana daldaki dosyayı yüklemek onu silerdi, bu yüzden yalnız o satır yerinde düzeltildi (edit_version). Ders: yayından önce yayındaki dosyanın özetini ana dalla karşılaştır.
 - Sıradaki adım: Sueda'nın denemesi.
