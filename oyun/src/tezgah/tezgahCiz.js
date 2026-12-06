@@ -160,23 +160,16 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     dunya.add([g, siraYazisi]);
   }
 
-  // Özel müşterilerin hatıraları duvarda (Yaşlı Orin: yıldız haritası, pencerenin solunda)
-  let hatiraKutusu = null;
-  if (hatiralar.includes('yildiz-haritasi')) {
-    const H = { x: P.x - 36, y: P.y + 34, w: 26, h: 20 };
+  // Özel müşterilerin hatıraları duvarda, pencerenin iki yanında (son ziyarette bırakılır)
+  const hatiraKutulari = {};
+  for (const id of hatiralar) {
+    const h = HATIRALAR[id];
+    if (!h) continue;
+    const H = { x: P.x + h.x, y: P.y + h.y, w: h.w, h: h.h };
     const g = sahne.add.graphics();
-    const px = (renk, x, y, w = 1, h = 1) => g.fillStyle(renk).fillRect((H.x + x) * PIKSEL, (H.y + y) * PIKSEL, w * PIKSEL, h * PIKSEL);
-    px(0x5a3820, 0, 0, H.w, H.h); // çerçeve
-    px(0x1c2a48, 2, 2, H.w - 4, H.h - 4); // gece kâğıdı
-    const yildizlar = [[5, 5], [9, 8], [14, 6], [18, 10], [21, 5], [7, 13], [12, 15], [19, 14]];
-    for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [5, 6], [6, 7], [7, 3]]) { // takımyıldız çizgileri
-      const [x1, y1] = yildizlar[a]; const [x2, y2] = yildizlar[b];
-      for (let i = 1; i < 6; i++) px(0x4a6a9a, Math.round(x1 + (x2 - x1) * i / 6), Math.round(y1 + (y2 - y1) * i / 6));
-    }
-    for (const [x, y] of yildizlar) px(0xf0e070, x, y);
-    px(0x5a3820, 12, -2, 2, 2); // çivi
+    h.ciz((renk, x, y, w = 1, yk = 1) => g.fillStyle(renk).fillRect((H.x + x) * PIKSEL, (H.y + y) * PIKSEL, w * PIKSEL, yk * PIKSEL), H);
     dunya.add(g);
-    hatiraKutusu = oyun(H);
+    hatiraKutulari[id] = oyun(H);
   }
 
   const dokuAnahtari = (e) => {
@@ -195,7 +188,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     if (ad) resimler[ad] = r;
     return oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
   };
-  const api = { musteriKutusu, musteriResmi, siraYazisi, hatiraKutusu, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
+  const api = { musteriKutusu, musteriResmi, siraYazisi, hatiraKutulari, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
   // Her alet kendi ekranını açar (Sueda: tıkladığım istasyona gireyim); sanat pikseli kutuları, 2 px pay
   const aletler = [
     ['cam', 'Incele', { x: 8, y: 178, w: 20, h: 20 }], ['cam', 'Sabitle', { x: 50, y: 180, w: 23, h: 19 }],
@@ -319,3 +312,35 @@ export function musteriDokusu(sahne, musteri, ifade = 'normal') {
   }
   return anahtar;
 }
+
+// Hatıraların yeri (pencereye göre, sanat pikseli) ve çizimi. px(renk, x, y, w, h) kutunun içine boyar.
+const CERCEVE = 0x5a3820;
+const HATIRALAR = {
+  'yildiz-haritasi': { x: -36, y: 34, w: 26, h: 20, ciz(px) { // Yaşlı Orin
+    px(CERCEVE, 0, 0, 26, 20); px(0x1c2a48, 2, 2, 22, 16);
+    const yildizlar = [[5, 5], [9, 8], [14, 6], [18, 10], [21, 5], [7, 13], [12, 15], [19, 14]];
+    for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [5, 6], [6, 7], [7, 3]]) {
+      const [x1, y1] = yildizlar[a]; const [x2, y2] = yildizlar[b];
+      for (let i = 1; i < 6; i++) px(0x4a6a9a, Math.round(x1 + (x2 - x1) * i / 6), Math.round(y1 + (y2 - y1) * i / 6));
+    }
+    for (const [x, y] of yildizlar) px(0xf0e070, x, y);
+    px(CERCEVE, 12, -2, 2, 2); // çivi
+  } },
+  'gumus-tuy': { x: -30, y: 62, w: 14, h: 22, ciz(px) { // Lirael
+    px(CERCEVE, 0, 0, 14, 22); px(0x2c3a2c, 2, 2, 10, 18);
+    for (let i = 0; i < 14; i++) px(0xc8d4e0, 4 + Math.floor(i / 3), 17 - i); // tüyün sapı
+    for (let i = 2; i < 13; i += 2) { px(0xe8eef4, 2 + Math.floor(i / 3), 17 - i, 2, 1); px(0xe8eef4, 6 + Math.floor(i / 3), 16 - i, 2, 1); }
+    px(CERCEVE, 6, -2, 2, 2);
+  } },
+  nal: { x: 98, y: 30, w: 14, h: 14, ciz(px) { // Grimsa
+    px(0x8a8a94, 1, 1, 3, 11); px(0x8a8a94, 10, 1, 3, 11); px(0x8a8a94, 3, 11, 8, 3); // U biçimi
+    px(0xb8b8c4, 1, 1, 1, 10); px(0xb8b8c4, 10, 1, 1, 10); // parlama
+    for (const y of [3, 7]) { px(0x3a3a44, 2, y); px(0x3a3a44, 11, y); } // çivi delikleri
+    px(CERCEVE, 6, 0, 2, 2);
+  } },
+  'bakir-para': { x: 98, y: 80, w: 14, h: 14, ciz(px) { // Pip
+    px(CERCEVE, 0, 0, 14, 14); px(0x2a2030, 2, 2, 10, 10);
+    px(0xc87a3a, 4, 3, 6, 8); px(0xc87a3a, 3, 4, 8, 6); px(0xe8a060, 4, 4, 2, 2); // bakır para
+    px(0x8a4a20, 6, 6, 2, 2); // ortası
+  } },
+};

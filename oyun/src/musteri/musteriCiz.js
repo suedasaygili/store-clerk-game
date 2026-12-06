@@ -31,6 +31,17 @@ function disCizgi(t) {
   }
 }
 
+// Özel müşterilerin aksesuarları (Claude'un önerisi): tipin üstüne küçük, tanıtıcı bir parça
+const OZEL_PARCA = {
+  'yasli-orin': (t) => { elips(t, '#8fd0f0', 36, 12, 2.5); kutu(t, '#ffffff', 35, 11); }, // asasında parlayan küre
+  grimsa: (t) => { kutu(t, '#f0c040', 19, 24, 2, 1); kutu(t, '#f0c040', 19, 27, 2, 1); }, // sakal örgüsünde altın halkalar
+  lirael: (t) => { for (let i = 0; i < 5; i++) kutu(t, i === 4 ? '#ffffff' : '#c8d4e0', 11 + i, 12 - i); }, // saçında gümüş tüy
+  pip: (t) => { // omzunda hurda dişli
+    kutu(t, '#9098a0', 26, 31, 3, 3); kutu(t, '#9098a0', 27, 30); kutu(t, '#9098a0', 27, 34); kutu(t, '#9098a0', 25, 32); kutu(t, '#9098a0', 29, 32);
+    kutu(t, '#3a3a44', 27, 32);
+  },
+};
+
 /** musteri: { tip, varyant } → 46 satır × 40 sütun; hücre '#rrggbb' ya da null (saydam). */
 export function musteriPikselleri(musteri, ifade = 'normal') {
   const tip = tipBul(musteri?.tip) ?? tipBul(VARSAYILAN_MUSTERI.tip);
@@ -45,7 +56,7 @@ export function musteriPikselleri(musteri, ifade = 'normal') {
   yuz(t, tip.tur, ifade);
   if (tip.tur === 'cuce') sakal(t, v.sac, 12);
   parca.on(t, v, tip.tur, varyant);
-  if (musteri?.ozel === 'yasli-orin') { elips(t, '#8fd0f0', 36, 12, 2.5); kutu(t, '#ffffff', 35, 11); } // Orin: asasında parlayan küre
+  OZEL_PARCA[musteri?.ozel]?.(t); // özel müşterinin kendine özgü aksesuarı
   if (tip.tur === 'kedi' && KULAK_USTTE.has(tip.meslek)) kediKulaklari(t, 3);
   disCizgi(t);
   if (ifade === 'sabirsiz') balon(t);

@@ -175,12 +175,18 @@ test('Yaşlı Orin: oyun başında kürenin müşterisi o; fişte kendi sözü, 
   expect(fis[1].startsWith('"Ben Orin.')).toBe(true);
 });
 
-test('Yaşlı Orin hatırası: yıldız haritası pencerenin solunda duvarda; hikâye yoksa yok', async ({ page }) => {
+test('hatıralar: dört hatıra duvarda, pencerenin iki yanında, üst üste binmez; hikâye yoksa yok', async ({ page }) => {
   await oyunuAc(page);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutusu)).toBe(null);
-  await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, hikaye: { ...durum.dukkan.hikaye, hatiralar: ['yildiz-haritasi'] } } };`);
-  const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutusu);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutulari)).toEqual({});
+  await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, hikaye: { ...durum.dukkan.hikaye, hatiralar: ['yildiz-haritasi', 'nal', 'gumus-tuy', 'bakir-para'] } } };`);
+  const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutulari);
   const p = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pencereKutusu);
-  expect(k.x + k.w).toBeLessThan(p.x);
-  expect(String(await gorunenRenk(page, { x: k.x + 4, y: k.y + 4 }))).toBe('90,56,32'); // çerçeve #5a3820
+  expect(Object.keys(k).sort()).toEqual(['bakir-para', 'gumus-tuy', 'nal', 'yildiz-haritasi']);
+  for (const id of ['yildiz-haritasi', 'gumus-tuy']) expect(k[id].x + k[id].w).toBeLessThan(p.x);
+  for (const id of ['nal', 'bakir-para']) expect(k[id].x).toBeGreaterThan(p.x + p.w);
+  const ust = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const liste = Object.values(k);
+  for (let i = 0; i < liste.length; i++) for (let j = i + 1; j < liste.length; j++) expect(ust(liste[i], liste[j])).toBe(false);
+  // "+N" rozetiyle çakışmama ekran görüntüsüyle denetlendi (kontroller/hatiralar.png)
+  expect(String(await gorunenRenk(page, { x: k['yildiz-haritasi'].x + 4, y: k['yildiz-haritasi'].y + 4 }))).toBe('90,56,32'); // çerçeve #5a3820
 });

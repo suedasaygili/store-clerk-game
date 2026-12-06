@@ -5,21 +5,24 @@ import { yeniOyunDurumu, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { KOSELER } from './tezgahKurallari.js';
 import { musteriSec, tipBul, TURLER, meslekBul, VARSAYILAN_MUSTERI, titizlik, titizlikSozu, ton, tonSozleri, sabir, SABIR_SURESI } from '../veri/musteriTipleri.js';
 
-import { YASLI_ORIN, ORIN_MUSTERI, orinGelirMi } from '../veri/ozelMusteriler.js';
+import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
 
 /** Pencerede bütün eşyalar; her eşyayı getiren müşteri rastgele bir tip (Sueda: 130 müşteri tipi). */
 export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = undefined) {
   const musteriler = Object.fromEntries(MUSTERILER.map((e) => [e.id, musteriSec(rastgele)]));
-  if (orinGelirMi(hikaye)) {
-    musteriler[YASLI_ORIN.esya] = ORIN_MUSTERI; // özel müşteri (7. adım)
-    // Orin'in kürede göreceği müşteri önceden belli: bir sonraki dalgada küreyi o getirir
-    const kehanetVar = hikaye.orin + 1 < YASLI_ORIN.ziyaretSayisi;
-    hikaye = { ...hikaye, kehanet: kehanetVar ? musteriSec(rastgele) : null };
-  } else if (hikaye?.kehanet) {
-    musteriler[MUSTERILER[0].id] = hikaye.kehanet; // kehanet gerçekleşir
-    hikaye = { ...hikaye, kehanet: null };
+  if (hikaye) {
+    const ozeller = dalganinOzelleri(hikaye.dalga);
+    // Önceki dalgada kürede görülen müşteri gelir (yerinde özel müşteri yoksa)
+    if (hikaye.kehanet && !ozeller.some((o) => o.esya === MUSTERILER[0].id)) musteriler[MUSTERILER[0].id] = hikaye.kehanet;
+    let kehanet = null;
+    for (const o of ozeller) {
+      musteriler[o.esya] = ozelMusterisi(o); // özel müşteri (7. adım)
+      // Kehanet önceden belli: son ziyaret değilse bir sonraki dalgada küreyi o getirir
+      if (o.kehanet && ziyaretSirasi(o, hikaye.dalga) < o.dalgalar.length - 1) kehanet = musteriSec(rastgele);
+    }
+    hikaye = { ...hikaye, kehanet };
   }
   return {
     pencere: MUSTERILER.map((e) => e.id),
@@ -30,8 +33,16 @@ export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = 
   };
 }
 
-/** Oyunun hikâyesi: kaçıncı dalga, Orin kaç kez geldi, kürede görülen müşteri, duvardaki hatıralar. */
-export const yeniHikaye = () => ({ dalga: 1, orin: 0, kehanet: null, hatiralar: [] });
+/** Oyunun hikâyesi: kaçıncı dalga, kürede görülen (sonraki dalgada gelecek) müşteri, duvardaki hatıralar. */
+export const yeniHikaye = () => ({ dalga: 1, kehanet: null, hatiralar: [] });
+
+/** Eşyayı getiren özel müşteri ve bu dalgadaki ziyaret sırası; sıradan müşteride null. */
+function ozelZiyaret(durum, esyaId) {
+  const o = ozelBul(musteriOf(durum, esyaId).ozel);
+  const dalga = durum.dukkan?.hikaye?.dalga;
+  if (!o) return null;
+  return { o, sira: Math.max(0, ziyaretSirasi(o, dalga)) };
+}
 
 /** Eşyayı getiren müşteri { tip, varyant }; kayıt yoksa (eski durum, kısayol) varsayılan. */
 export const musteriOf = (durum, esyaId) => durum.dukkan?.musteriler?.[esyaId] ?? VARSAYILAN_MUSTERI;
@@ -47,7 +58,8 @@ export function sabirsizMi(durum, esyaId, simdi = Date.now()) {
 export function fisSozu(durum) {
   const musteri = musteriOf(durum, durum.esya.id);
   const tz = titizlikSozu(titizlik(musteri.tip));
-  if (musteri.ozel === YASLI_ORIN.id) return [YASLI_ORIN.fisSozleri[durum.dukkan.hikaye?.orin ?? 0], tz].filter(Boolean).join(' ');
+  const oz = ozelZiyaret(durum, durum.esya.id);
+  if (oz) return [oz.o.fisSozleri[oz.sira], tz].filter(Boolean).join(' ');
   return [tonSozleri(ton(musteri.tip)).fisBasi, durum.esya.musteriSozu, tz].filter(Boolean).join(' ');
 }
 
@@ -81,23 +93,26 @@ export function raftanSec(durum, id) {
 export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   const { pencere, raf } = durum.dukkan;
   let { hikaye } = durum.dukkan;
-  if (hikaye && durum.esya && musteriOf(durum, durum.esya.id).ozel === YASLI_ORIN.id) {
-    const orin = hikaye.orin + 1;
-    const sonZiyaret = orin === YASLI_ORIN.ziyaretSayisi && !hikaye.hatiralar.includes(YASLI_ORIN.hatira);
-    hikaye = { ...hikaye, orin, hatiralar: sonZiyaret ? [...hikaye.hatiralar, YASLI_ORIN.hatira] : hikaye.hatiralar };
+  const oz = hikaye && durum.esya ? ozelZiyaret(durum, durum.esya.id) : null;
+  if (oz && oz.sira === oz.o.dalgalar.length - 1 && !hikaye.hatiralar.includes(oz.o.hatira)) {
+    hikaye = { ...hikaye, hatiralar: [...hikaye.hatiralar, oz.o.hatira] }; // son ziyaret: hatıra bırakır
   }
   if (pencere.length || raf.length) return baslangicDurumu(hikaye ? { ...durum.dukkan, hikaye } : durum.dukkan);
   return baslangicDurumu(yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined));
 }
 
-/** Özel müşterinin Teslim'de ekleyeceği söz (Orin: kehanet ya da hatıra); sıradan müşteride null. */
+/** Özel müşterinin Teslim'de ekleyeceği söz (ziyaret sözü, Orin'de kehanet, son ziyarette hatıra); sıradan müşteride null. */
 export function ozelSoz(durum) {
-  if (musteriOf(durum, durum.esya?.id).ozel !== YASLI_ORIN.id) return null;
+  const oz = ozelZiyaret(durum, durum.esya?.id);
+  if (!oz) return null;
+  const { o, sira } = oz;
+  if (sira === o.dalgalar.length - 1) return o.hatiraSozu;
   const { kehanet } = durum.dukkan.hikaye ?? {};
-  if (!kehanet) return YASLI_ORIN.hatiraSozu;
-  const tip = tipBul(kehanet.tip);
-  const ad = `${TURLER.find((t) => t.id === tip.tur).ad} ${meslekBul(tip.meslek).ad}`.toLocaleLowerCase('tr');
-  return YASLI_ORIN.kehanetSozu(ad);
+  if (o.kehanet && kehanet) {
+    const tip = tipBul(kehanet.tip);
+    return o.kehanetSozu(`${TURLER.find((t) => t.id === tip.tur).ad} ${meslekBul(tip.meslek).ad}`.toLocaleLowerCase('tr'));
+  }
+  return o.teslimSozleri[sira];
 }
 
 /** Ana ekranda bakılan yer (Sueda: pencere üstte, tezgâh altta). */

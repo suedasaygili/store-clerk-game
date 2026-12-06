@@ -25,3 +25,15 @@
 - `musteri/musteriCiz.js`: `ozel: 'yasli-orin'` → asa ucunda küre.
 - `aletler/teslim`: `ozelSoz(durum)` Teslim balonuna eklenir.
 - `tezgah/tezgahCiz.js`: `hatiralar` → duvarda yıldız haritası.
+
+## Ek (aynı gece): sistem genelleşti, 3 özel müşteri daha
+Hikâye artık `{ dalga, kehanet, hatiralar }`; her özel müşteri veride kendi dalgalarını, eşyasını, 3 fiş ve 3 Teslim sözünü, hatırasını taşır (`veri/ozelMusteriler.js`). Ziyaret sırası dalga numarasından okunur.
+
+| Ad | Tip | Eşya | Dalgalar | Aksesuar | Hatıra (duvarda) |
+|---|---|---|---|---|---|
+| Yaşlı Orin | İnsan · Büyücü (Ak) | küre | 1, 3, 5 | asasında küre | yıldız haritası (sol üst) |
+| Grimsa | Cüce · Demirci | tılsım | 2, 4, 6 | sakalda altın halkalar | nal (sağ üst) |
+| Lirael | Elf · Okçu | küre | 7, 9, 11 | saçta gümüş tüy | gümüş tüy (sol alt) |
+| Pip | Goblin · Tüccar | tılsım | 8, 10, 12 | omzunda dişli | bakır para (sağ alt) |
+
+Kalan 6 özel müşteri (Morla Teyze, Ser Tüylü, Soluk Hanım, Mırnav, Bay Tak, Yabancı) kendi eşyalarını (süpürge, kalkan, kolye, fener, miğfer, telefon) getirir; eşya tasarımı dalı bu eşyaları ekleyince yapılır.
