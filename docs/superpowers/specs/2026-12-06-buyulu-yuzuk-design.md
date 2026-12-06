@@ -1,6 +1,6 @@
 # Büyülü yüzük + Taş yuvası (kısa tasarım)
 
-Tarih: 2026-12-06 · Durum: 🧪 Sueda'nın onayı bekleniyor · Boyut: küçük değişiklik (tek yeni mekanik).
+Tarih: 2026-12-06 · Durum: ✅ Sueda onayladı ("gayet iyi devam edebilirsin") · Boyut: küçük değişiklik (tek yeni mekanik).
 
 ## Neden
 Katalogdaki sıradaki eşya (Sueda kartta seçti). Taş yuvası mekaniği sonra değnek, muska, bilezik ve ruh bağı yüzüğünde de kullanılacak; şimdi tek taşlı en sade hâli öğrenilir.
