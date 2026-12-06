@@ -7,7 +7,7 @@ import { catlakParcalari, ONARILACAKLAR } from '../aletler/onar/onarKurallari.js
 import { KRISTAL_KURE, KORUYUCU_TILSIM, MUSTERILER } from '../veri/esyalar.js';
 import { yeniDukkan } from '../tezgah/dukkan.js';
 
-export const EKRANLAR = { incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run' };
+export const EKRANLAR = { incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', musteriler: 'Galeri' };
 
 // Kristal kürenin sırası (önceki adımlar bu sırayla bitmiş sayılır). Rün tılsımın ekranı, ayrı.
 const SIRA = ['incele', 'sabitle', 'onar', 'parlat', 'ayak', 'teslim'];

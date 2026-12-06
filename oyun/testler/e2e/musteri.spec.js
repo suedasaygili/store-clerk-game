@@ -68,3 +68,61 @@ test('müşteri kaydı olmayan eski durumda varsayılan müşteri (İnsan · Gez
   await durumuKur(page, `return { ...durum, dukkan: { pencere: durum.dukkan.pencere, raf: [] } };`);
   expect(await sahne(page, 'musteriTipi')).toEqual({ tip: 'insan-gezgin', varyant: 0 });
 });
+
+// --- Deneme galerisi: Sueda 130 tipe tek yerden baksın ---
+const galeri = (page, a) => page.evaluate((x) => window.__oyun.scene.getScene('Galeri')[x], a);
+async function galeriDugmesi(page, ad) {
+  const { oyunNoktasi } = await import('./yardimci.js');
+  const k = await page.evaluate((a) => window.__oyun.scene.getScene('Galeri').dugmeKutulari[a], ad);
+  const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await page.waitForTimeout(150);
+}
+
+test('galeri: ?ekran=musteriler 65 müşteriyle açılır, sonraki sayfada kalan 65', async ({ page }) => {
+  const hatalar = [];
+  page.on('pageerror', (e) => hatalar.push(e.message));
+  await oyunuAc(page, '/?ekran=musteriler');
+  const { sahneyeGec } = await import('./yardimci.js');
+  await sahneyeGec(page, 'Galeri');
+  let kartlar = await galeri(page, 'kartlar');
+  expect(kartlar).toHaveLength(65);
+  expect(kartlar[0]).toEqual({ tip: 'insan-cadi', ad: 'İnsan · Cadı' });
+  await galeriDugmesi(page, 'sonraki');
+  kartlar = await galeri(page, 'kartlar');
+  expect(kartlar).toHaveLength(65);
+  expect(kartlar[64]).toEqual({ tip: 'kedi-yabanci', ad: 'Kedi · Yabancı' });
+  await galeriDugmesi(page, 'onceki');
+  expect((await galeri(page, 'kartlar'))[0].tip).toBe('insan-cadi');
+  expect(hatalar).toEqual([]);
+});
+
+test('galeri: ifade ve renk düğmeleri sırayla döner', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=musteriler');
+  const { sahneyeGec } = await import('./yardimci.js');
+  await sahneyeGec(page, 'Galeri');
+  const ifadeler = [];
+  for (let i = 0; i < 5; i++) { ifadeler.push(await galeri(page, 'ifade')); await galeriDugmesi(page, 'ifade'); }
+  expect(ifadeler).toEqual(['normal', 'mutlu', 'memnun', 'uzgun', 'sabirsiz']);
+  expect(await galeri(page, 'ifade')).toBe('normal');
+  const varyantlar = [];
+  for (let i = 0; i < 3; i++) { varyantlar.push(await galeri(page, 'varyant')); await galeriDugmesi(page, 'renk'); }
+  expect(varyantlar).toEqual([0, 1, 2]);
+  expect(await galeri(page, 'varyant')).toBe(0);
+});
+
+test('galeri: Tezgâh’taki "Müşteriler ›" kısayolu açar, "Tezgâha dön ›" geri götürür', async ({ page }) => {
+  const { oyunNoktasi, sahneyeGec } = await import('./yardimci.js');
+  await oyunuAc(page);
+  const d = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').kisayolDugmesi);
+  let p = await oyunNoktasi(page, { x: d.x + d.w / 2, y: d.y + d.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await page.waitForTimeout(50);
+  const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').kisayollar.find((x) => x.ad === 'Müşteriler').kutu);
+  p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await sahneyeGec(page, 'Galeri');
+  await galeriDugmesi(page, 'don');
+  await sahneyeGec(page, 'Tezgah');
+  expect((await durum(page)).esya).toBe(null);
+});
