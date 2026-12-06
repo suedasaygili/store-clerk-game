@@ -83,6 +83,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
 - 🧪 Müşteriler: pencerede tek müşteri (2× büyük) + "+N" rozeti, Teslim'de müşterinin başı, galeri `?ekran=musteriler` (sayfa, ifade, renk).
 - 🧪 Titizlik: fişte titiz/rahat sözü, Teslim'de titiz müşteri 1 izde üzülür, rahat 2 izde hâlâ mutlu.
+- 🧪 Sabır: uzun bekleyen pencerede "…" yüzü, Teslim'de "Nihayet…" (görüntü `kontroller/pencere-sabirsiz.png`).
 - 🧪 Ton: fişte "Hıh." / "Şey…" gibi başlar, Teslim'de tona göre mutlu/memnun/üzgün cümle.
 - 🧪 Her alet kendi ekranını açar (sırası gelmemişse "Sırası gelmedi: önce …").
 - 🧪 Fareyle etrafa bakma A (kenara yaklaşınca en çok 64 px yana kayma) **yalnız pencere görünümünde** + tekerlekle bakış ✅ (Sueda: "iyi olmuş"). Ayar `BAKMA` (`bakis.js`).
@@ -91,7 +92,9 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ⏸️ Depo / sandık, anahtar, para ("bi noktada hoş olabilir"; Sueda 2026-12-06: para sistemi ileride hedef olabilir).
 
 ## 🌙 Sabah bakılacak (Sueda gece yokken Claude'un kendi önerisiyle verdiği kararlar)
-- (henüz yok)
+- Sabır (6. adım) bırakıp dönmeden (5.) önce yapıldı: 5. adım sürekli müşteri akışı + aynı eşyadan iki tane ister, eşya tasarımı dalı bitince.
+- Sabır değerleri: kısa postacı/simyacı/soylu/tüccar, uzun bahçıvan/gezgin/büyücü/okçu; elf/iskelet/hayalet +1, goblin/ork −1; süreler 2/4/6 dk.
+- Sabırsız müşteri: pencerede "…" yüz, Teslim'de "Nihayet… " + cümle; ruh/ceza değişmez, sayaç gösterilmez.
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
@@ -143,8 +146,8 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Test yardımcıları: `testler/e2e/temel.js`, `yardimci.js` (`esyayiAl`, `penceredenAl`, `raftanSec`, `koseyeGir`, `musteriyeTikla`, `bakisaGec`).
 - Yeni eşya eklemek: veri + akış → kendi sahne(ler)i → `main.js` → `hazirDurumlar` → Tezgâh küçük resmi → Teslim çizimi. Eşya çizimi için hızlı yöntem: `docs/esya-tasarim/esya_cizim.py` (bölge + malzeme, 3 ton, kendiliğinden gölge).
 - Tasarım ve planlar: `docs/superpowers/specs/`, `docs/superpowers/plans/`. Ekran görüntüleri: proje klasörü `kontroller/`.
-- `src/veri/musteriTipleri.js` (130 tip, `musteriSec`) · `src/musteri/` → `parcalar.js` (tür başı, meslek başlıkları, ifadeler), `musteriCiz.js` (saf; `musteriPikselleri`, `musteriyiBoya`), `GaleriSahnesi.js`. Eşyanın müşterisi `dukkan.musteriler`, okuma `musteriOf`. Titizlik `titizlik(tipId)` + `titizlikSozu`; fiş metni `fisSozu(durum)` (dukkan.js); eşikler `teslimKurallari.ESIKLER`. Ton `ton(tipId)` + `tonSozleri(ton)`; `musteriTepkisi(hasarlar, esya, titizlik, ton)`.
-- Son test sayıları (Oturum 10): Vitest 281/281, Playwright 203/203.
+- `src/veri/musteriTipleri.js` (130 tip, `musteriSec`) · `src/musteri/` → `parcalar.js` (tür başı, meslek başlıkları, ifadeler), `musteriCiz.js` (saf; `musteriPikselleri`, `musteriyiBoya`), `GaleriSahnesi.js`. Eşyanın müşterisi `dukkan.musteriler`, okuma `musteriOf`. Titizlik `titizlik(tipId)` + `titizlikSozu`; fiş metni `fisSozu(durum)` (dukkan.js); eşikler `teslimKurallari.ESIKLER`. Ton `ton(tipId)` + `tonSozleri(ton)`; `musteriTepkisi(hasarlar, esya, titizlik, ton, sabirsiz)`. Sabır `sabir(tipId)`, `SABIR_SURESI`; `dukkan.gelis[esyaId]` + `sabirsizMi(durum, esyaId, simdi)`; pencere yüzü `musteriDokusu` (tezgahCiz), Tezgâh saniyede bir bakar.
+- Son test sayıları (Oturum 10): Vitest 285/285, Playwright 205/205.
 
 ## Verimlilik önerileri (Sueda için)
 - Ekranı denerken baştan oynama: "Deneme kısayolları ▸" ya da `?ekran=…`.
@@ -169,7 +172,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Sueda tam örneğe "bayıldım"; kararlar: 2-3 müşteri sonra dönme, pencerede tek müşteri + "+N", 10 özel müşteri. Plan `docs/superpowers/plans/2026-12-06-musteri-gorunus.md` (7 görev). Sıradaki adım: Sueda'nın uygulama yolu seçimi → Görev 1.
 - 1. adım (görünüş) yapıldı, önce test: 130 tip veri + parçalardan çizim, pencerede tek müşteri + "+N", Teslim'de müşterinin başı/ifadesi, deneme galerisi `?ekran=musteriler`. Son inceleme: kedi kulakları başlık altında kayboluyordu → düzeltildi. Deneme bağlantısı güncellendi.
 - 2. adım (titizlik) yapıldı, önce test: tip→rahat/normal/titiz, fişte söz, Teslim eşikleri. main birleştirildi (PR 10), deneme bağlantısı güncellendi. 
-- 3. adım (konuşma tonu) yapıldı, önce test; deneme bağlantısı güncellendi. Sueda gece için yönetimi Claude'a bıraktı (kararlar "Sabah bakılacak"ta, PR'ları sabah kendisi birleştirir). Sıradaki adım: 5. bırakıp dönme (4. eşya ailesi eşya tasarımı konusunu bekliyor).
+- 3. adım (konuşma tonu) yapıldı, önce test; deneme bağlantısı güncellendi. Sueda gece için yönetimi Claude'a bıraktı (kararlar "Sabah bakılacak"ta, PR'ları sabah kendisi birleştirir). - 6. adım (sabır) yapıldı (önce test), deneme bağlantısı güncellendi. Sıradaki adım: 7. özel müşteri Yaşlı Orin; 4 ve 5 eşya tasarımı dalını bekliyor.
 
 ### 2026-12-06 — Oturum 11: MEMORY.md kısaltma
 - Sueda: dosya çok uzadı, her konu başında token harcıyor. 109 KB'lık dosya `docs/hafiza/arsiv-1-oturum-1-9.md`'ye değiştirilmeden taşındı; burası tek satırlık özet oldu. KURAL 9 (dosya kısa kalır) eklendi; CLAUDE.md güncellendi.
