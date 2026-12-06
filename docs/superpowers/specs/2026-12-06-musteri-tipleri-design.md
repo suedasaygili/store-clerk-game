@@ -81,7 +81,10 @@ Sıradan 130 tipin dışında, adı ve küçük hikâyesi olan, tekrar tekrar ge
 6. Sabır.
 7. Özel müşteriler (önce bir tanesi, Yaşlı Orin; sonra diğerleri).
 
-## Açık noktalar (builder'a / Sueda'ya)
-- **"Birkaç saat sonra döner"**: oyunda henüz saat yok. *Claude'un kararı:* ilk sürümde bırakan müşteri, sonraki 2-3 müşteri geldikten sonra döner; oyun saati (gün/saat) eklenince bu oyun saatine çevrilir. Sueda isterse oyun saati önce ayrı adım olarak yapılır.
-- Aynı anda pencerede kaç müşteri olabileceği bugünkü raf düzenine (12 yuva) bağlı; değişmiyor.
+## Sueda'nın kararları (2026-12-06)
+- **Bırakıp dönme:** bırakan müşteri 2-3 müşteri sonra döner ✅ (oyun saati eklenince saate çevrilebilir).
+- **Pencerede hep tek müşteri:** sırada bekleyen varsa pencerenin kenarında sayı yazar (ör. "+3").
+- Tasarım onaylandı ("böyle devam edelim"). **130 tipe başlamadan önce bir tam örnek** (tek tipin bütün hâlleri) gösterilecek; Sueda beğenince devam.
+
+## Builder'a kalanlar
 - Hangi tipin hangi özellik değerini aldığı tablo olarak veri dosyasında; ilk değerleri Claude doldurur, Sueda düzeltir.

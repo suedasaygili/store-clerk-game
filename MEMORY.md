@@ -129,7 +129,7 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Fareyle etrafa bakma (Sueda 4) | ⏸️ İLERİDE | Kamera kodu `scrollX`'e de hazır; kenara gelince bakma ayrı adımda denenecek (yanlışlıkla tetiklenme riski) |
 | 2026-12-06 | Müşterileri parçalardan kodla çizmek (tür × meslek × aksesuar, 40 × 46 sanat pikseli büst, pencerede 4×); 20 örnekli taslak `musteriler/musteri-taslak.png` | ✅ İYİ / KULLANILACAK | Sueda: "güzel olmuş, yapıları beğendim". 130 tipi elle tek tek çizmek elendi (uzun, tutarsız) |
 | 2026-12-06 | Müşterilerin yalnızca görünüşte farklı olması | ❌ KULLANILMAYACAK | Sueda: "müşteriler oyunda da farklı olsun" |
-| 2026-12-06 | Müşteri farkı: her tipe özellik seti (bekleme, sabır, titizlik, eşya ailesi, konuşma tonu, nadirlik) + 10 hikâyeli özel müşteri | ✅ KULLANILACAK (tasarım onayı bekleniyor) | Sueda kartta seçti ("Özellik seti + özel müşteriler"). Seçilmeyen: yalnızca özellik seti, 5-6 kişilik ailesi. Tasarım `docs/superpowers/specs/2026-12-06-musteri-tipleri-design.md` |
+| 2026-12-06 | Müşteri farkı: her tipe özellik seti (bekleme, sabır, titizlik, eşya ailesi, konuşma tonu, nadirlik) + 10 hikâyeli özel müşteri | ✅ KULLANILACAK | Sueda kartta seçti ("Özellik seti + özel müşteriler"). Seçilmeyen: yalnızca özellik seti, 5-6 kişilik ailesi. Tasarım `docs/superpowers/specs/2026-12-06-musteri-tipleri-design.md` |
 
 ## Test sonuçları
 
@@ -540,4 +540,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Dal: `claude/project-thread-w2teby`, [PR 8](https://github.com/suedasaygili/store-clerk-game/pull/8) (yalnız tasarım). Konseptler: Sueda'nın `musteri_design` klasörü (24 çizim: cadılar, büyücüler, şövalyeler, iskeletler, ork/goblin, elf, cüce, kertenkele, hayalet, veba doktoru, ninja, prenses, bahçıvan, modern genç).
 - Taslak görsel (20 örnek, parçalardan) çizildi; Sueda yapıyı beğendi, tiplerin oyunda da farklı olmasını istedi, kartta "özellik seti + özel müşteriler"i seçti.
 - Tasarım yazıldı: `docs/superpowers/specs/2026-12-06-musteri-tipleri-design.md`. Claude'un kararı: oyunda saat olmadığı için bırakan müşteri ilk sürümde 2-3 müşteri sonra döner.
-- Sıradaki adım: Sueda'nın tasarım onayı → plan (`writing-plans`) → 1. mekanik: müşteri verisi + parçalardan çizim + pencerede rastgele tip (yalnız görünüş).
+- Sueda'nın cevapları: 2-3 müşteri sonra dönme ✅; pencerede hep tek müşteri, sıra varsa kenarda sayı ("+3") ✅; tasarım onaylandı ("böyle devam edelim"); 130'a başlamadan önce bir tam örnek istedi.
+- Tam örnek çizildi: İnsan × Cadı (pencerede + sıra sayısı, 3 renk varyantı, 5 yüz ifadesi, özellikler, sözler) → `musteriler/musteri-tam-ornek.png`.
+- Sıradaki adım: Sueda'nın tam örneğe geri bildirimi → plan (`writing-plans`) → 1. mekanik: müşteri verisi + parçalardan çizim + pencerede tek müşteri ve sıra sayısı (yalnız görünüş).
