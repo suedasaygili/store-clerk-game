@@ -81,7 +81,11 @@ export function raftanSec(durum, id) {
 export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   const { pencere, raf } = durum.dukkan;
   let { hikaye } = durum.dukkan;
-  if (hikaye && durum.esya && musteriOf(durum, durum.esya.id).ozel === YASLI_ORIN.id) hikaye = { ...hikaye, orin: hikaye.orin + 1 };
+  if (hikaye && durum.esya && musteriOf(durum, durum.esya.id).ozel === YASLI_ORIN.id) {
+    const orin = hikaye.orin + 1;
+    const sonZiyaret = orin === YASLI_ORIN.ziyaretSayisi && !hikaye.hatiralar.includes(YASLI_ORIN.hatira);
+    hikaye = { ...hikaye, orin, hatiralar: sonZiyaret ? [...hikaye.hatiralar, YASLI_ORIN.hatira] : hikaye.hatiralar };
+  }
   if (pencere.length || raf.length) return baslangicDurumu(hikaye ? { ...durum.dukkan, hikaye } : durum.dukkan);
   return baslangicDurumu(yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined));
 }

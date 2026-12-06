@@ -174,3 +174,13 @@ test('Yaşlı Orin: oyun başında kürenin müşterisi o; fişte kendi sözü, 
   const fis = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').fisYazilari);
   expect(fis[1].startsWith('"Ben Orin.')).toBe(true);
 });
+
+test('Yaşlı Orin hatırası: yıldız haritası pencerenin solunda duvarda; hikâye yoksa yok', async ({ page }) => {
+  await oyunuAc(page);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutusu)).toBe(null);
+  await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, hikaye: { ...durum.dukkan.hikaye, hatiralar: ['yildiz-haritasi'] } } };`);
+  const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutusu);
+  const p = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pencereKutusu);
+  expect(k.x + k.w).toBeLessThan(p.x);
+  expect(String(await gorunenRenk(page, { x: k.x + 4, y: k.y + 4 }))).toBe('90,56,32'); // çerçeve #5a3820
+});

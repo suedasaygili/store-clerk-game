@@ -78,3 +78,19 @@ describe('Yaşlı Orin: kehanet', () => {
     expect(fisSozu(d).startsWith(YASLI_ORIN.fisSozleri[1])).toBe(true);
   });
 });
+
+describe('Yaşlı Orin: hatıra', () => {
+  test('3. ziyaret teslim edilince duvara yıldız haritası; sonra Orin gelmez, hatıra bir kez', () => {
+    const h = { dalga: 5, orin: 2, kehanet: null, hatiralar: [] };
+    let d = baslangicDurumu(yeniDukkan(() => 0, 0, h));
+    expect(d.dukkan.hikaye.kehanet).toBe(null); // son ziyarette kehanet yok
+    d = { ...d, esya: KRISTAL_KURE };
+    expect(ozelSoz(d)).toBe(YASLI_ORIN.hatiraSozu);
+    d = teslimEt(raftanSec(penceredenAl(penceredenAl(d)), 'kristal-kure').durum, () => 0, 0);
+    expect(d.dukkan.hikaye).toMatchObject({ orin: 3, hatiralar: ['yildiz-haritasi'] });
+    d = teslimEt(raftanSec(d, 'koruyucu-tilsim').durum, () => 0, 0);
+    expect(d.dukkan.hikaye).toMatchObject({ dalga: 6, orin: 3, hatiralar: ['yildiz-haritasi'] });
+    const yedinci = yeniDukkan(() => 0, 0, { ...d.dukkan.hikaye, dalga: 7 });
+    expect(yedinci.musteriler['kristal-kure'].ozel).toBe(undefined);
+  });
+});
