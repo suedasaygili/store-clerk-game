@@ -1,5 +1,5 @@
 // Eşyaya özel akış: müşteri sırası (küre → tılsım → küre), adım çubuğu, Tezgâh ve Teslim eşyaya göre.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './temel.js';
 import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, koseyeGir, bakisaGec, kaymaBitti } from './yardimci.js';
 
 async function ac(page, adres) {

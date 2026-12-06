@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './temel.js';
 import { oyunuAc, etkinSahne, durum, dugmeyeTikla, sahneyeGec, esyayiAl, koseyeGir } from './yardimci.js';
 
 test('oyun Gelen (Tezgâh) adımında açılır', async ({ page }) => {

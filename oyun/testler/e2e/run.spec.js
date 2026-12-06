@@ -1,5 +1,5 @@
 // Rün ekranı: rün kalemiyle tılsımın sönük rünlerini sırayla yeniden çizmek.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './temel.js';
 import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, koseyeGir, musteriyeTikla, musteriyeVer } from './yardimci.js';
 import { ALAN, PANEL, GENISLIK } from '../../src/ayarlar.js';
 import { RUNLER, runParcalari } from '../../src/aletler/run/runKurallari.js';

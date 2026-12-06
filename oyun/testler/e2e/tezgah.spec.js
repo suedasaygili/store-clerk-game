@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './temel.js';
 import { oyunuAc, oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, penceredenAl, raftanSec, musteriyeTikla, koseyeGir, bakisaGec, kaymaBitti } from './yardimci.js';
 import { ALAN, GENISLIK } from '../../src/ayarlar.js';
 import { GORUS } from '../../src/tezgah/bakis.js';

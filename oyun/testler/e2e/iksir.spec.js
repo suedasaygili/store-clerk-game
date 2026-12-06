@@ -1,5 +1,5 @@
 // İksir şişesi: raftan seçilir, cam köşesinde İncele / Sabitle / Onar gövdeyi küre gibi kullanır; boyun ve tıpa görünür.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './temel.js';
 import { oyunuAc, durum, sahneyeGec, gorunenRenk, esyayiAl, koseyeGir } from './yardimci.js';
 import { IKSIR_SISESI, KRISTAL_KURE } from '../../src/veri/esyalar.js';
 import { ALAN } from '../../src/ayarlar.js';

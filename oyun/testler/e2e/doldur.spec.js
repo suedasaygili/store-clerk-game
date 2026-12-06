@@ -1,5 +1,5 @@
 // Doldur: huniyi şişenin ağzına tak, iksir kabını basılı tutup dök, seviye yeşil bantta bırak (Sueda onayladı).
-import { test, expect } from '@playwright/test';
+import { test, expect } from './temel.js';
 import { oyunuAc, oyunNoktasi, durum, sahneyeGec, dugmeyeTikla } from './yardimci.js';
 
 const sahne = (page, a) => page.evaluate((x) => window.__oyun.scene.getScene('Doldur')[x], a);

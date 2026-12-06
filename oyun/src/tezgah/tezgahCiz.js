@@ -8,6 +8,7 @@ export const TEZGAH_RENK = {
   duvar: '#2a2440', harc: '#1c1730', tugla: '#332b4a',
   cerceve: '#a0683a', cerceveKoyu: '#5a3820', gok: '#2f5a8a', gokKoyu: '#264870', yildiz: '#cfe8f0', siluet: '#120f1c',
   tezgahUst: '#c08040', tezgahAcik: '#e0a060', golge: '#3b2416',
+  yanTahta: '#4a2e1a', yanTahtaAcik: '#6a4428', // fareyle yana bakınca görünen tezgâh ucu
   cam: '#8a5a30', camKoyu: '#7a4e28', kilitli: '#3b2a20', kilitliKoyu: '#2e2118', ayrac: '#1c1410',
   kilit: '#8a8299', kilitKoyu: '#5a5466', tepsi: '#7a5a2a', tepsiKenar: '#b08a4a',
   raf: '#5a3820', rafAcik: '#7a4e2c', kure: '#9fd0f0', kureKoyu: '#4a7aa8', kureAcik: '#ffffff', ayak: '#5a3820',
@@ -15,7 +16,8 @@ export const TEZGAH_RENK = {
 const R = TEZGAH_RENK;
 
 // Sanat pikseli cinsinden yerler. Dünya 330×260 (×4 = 1320×1040): üst yarı pencere görünümü, alt yarı tezgâh görünümü.
-export const DUNYA_SANAT = { w: 330, h: 260, ayrim: 130 };
+// Fareyle yana bakınca (Sueda) iki yanda `yan` sanat pikseli daha görünür: tuval x = -yan … w + yan.
+export const DUNYA_SANAT = { w: 330, h: 260, ayrim: 130, yan: 16 };
 const PENCERE = { x: 121, y: 6, w: 88, h: 106 };
 const TEZGAH_UST = 118; // pencere görünümünün altında tezgâhın üst kenarı görünür
 const ON = 170; // köşelerin başladığı satır (tezgâh görünümü)
@@ -51,25 +53,29 @@ function rafCiz(c, x0, x1, dikme) {
  * Kutular DÜNYA koordinatında (0..1320 × 0..1040).
  */
 export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
-  const { w, h, ayrim } = DUNYA_SANAT;
+  const { w, h, ayrim, yan } = DUNYA_SANAT;
   const oyun = (k, pay = 0) => ({
     x: (k.x - pay) * PIKSEL, y: (k.y - pay) * PIKSEL, w: (k.w + 2 * pay) * PIKSEL, h: (k.h + 2 * pay) * PIKSEL,
   });
-  const t = tuval(sahne, 'tezgah-sahne', w, h);
+  const t = tuval(sahne, 'tezgah-sahne', w + 2 * yan, h);
   const c = t.context;
+  c.save();
+  c.translate(yan, 0); // çizim koordinatları değişmesin: 0..w eskisi gibi, yanlar eksi ve w'nin ötesi
 
   // --- Pencere görünümü (0..ayrim) ---
-  nokta(c, R.duvar, 0, 0, w, TEZGAH_UST);
+  nokta(c, R.duvar, -yan, 0, w + 2 * yan, TEZGAH_UST);
   for (let y = 0; y < TEZGAH_UST; y += 7) {
-    nokta(c, R.harc, 0, y, w, 1);
+    nokta(c, R.harc, -yan, y, w + 2 * yan, 1);
     const kay = (y / 7) % 2 ? 6 : 0;
-    for (let x = -kay; x < w; x += 12) {
+    for (let x = -kay - 24; x < w + yan; x += 12) {
       nokta(c, R.harc, x, y, 1, 7);
       if (((x * 7 + y * 3) >>> 0) % 5 === 0) nokta(c, R.tugla, x + 1, y + 1, 11, 1);
     }
   }
-  rafCiz(c, 0, 66, 66);
-  rafCiz(c, 264, w, 260);
+  rafCiz(c, -yan, 66, 66);
+  rafCiz(c, 264, w + yan, 260);
+  // Rafların dış uçları: yalnız yana bakınca görünür (Sueda: kenardan yarım görünen raflar)
+  for (const x of [-yan, w + yan - 4]) { nokta(c, R.cerceveKoyu, x, 8, 4, TEZGAH_UST - 8); nokta(c, R.raf, x + 1, 8, 2, TEZGAH_UST - 8); }
 
   // Pencere: kemer, gece göğü, yıldızlar, müşteri silueti
   const P = PENCERE;
@@ -94,12 +100,15 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   nokta(c, R.yildiz, kx - 6, 41, 2, 2); nokta(c, R.yildiz, kx + 4, 41, 2, 2); // gözler
   nokta(c, R.cerceveKoyu, P.x - 3, P.y + P.h - 1, P.w + 6, 3); // pencere eşiği
   // Tezgâhın üst kenarı (aşağıda tezgâh olduğu belli olsun)
-  nokta(c, R.tezgahUst, 0, TEZGAH_UST, w, ON - TEZGAH_UST);
-  nokta(c, R.tezgahAcik, 0, TEZGAH_UST, w, 1);
+  nokta(c, R.tezgahUst, -yan, TEZGAH_UST, w + 2 * yan, ON - TEZGAH_UST);
+  nokta(c, R.tezgahAcik, -yan, TEZGAH_UST, w + 2 * yan, 1);
 
   // --- Tezgâh görünümü (ayrim..h) ---
-  nokta(c, R.golge, 0, ayrim, w, 1); // iki görünümün sınırı: tezgâhın ön kenarına bakış
-  nokta(c, R.golge, 0, ON - 1, w, 1);
+  nokta(c, R.golge, -yan, ayrim, w + 2 * yan, 1); // iki görünümün sınırı: tezgâhın ön kenarına bakış
+  nokta(c, R.golge, -yan, ON - 1, w + 2 * yan, 1);
+  // Köşelerin iki yanında tezgâhın koyu yan tahtası (yalnız yana bakınca görünür)
+  for (const x of [-yan, w]) nokta(c, R.yanTahta, x, ON, yan, h - ON);
+  nokta(c, R.yanTahtaAcik, -1, ON, 1, h - ON); nokta(c, R.yanTahtaAcik, w, ON, 1, h - ON);
   for (const tp of [GELEN, HAZIR]) { nokta(c, R.tepsiKenar, tp.x - 1, tp.y, tp.w + 2, tp.h); nokta(c, R.tepsi, tp.x, tp.y + 1, tp.w, tp.h - 2); }
 
   const koseKutulari = koseler.map((k, i) => {
@@ -127,8 +136,9 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     nokta(c, '#c8b890', FIS.x, FIS.y + FIS.h - 1, FIS.w, 1);
     nokta(c, '#a0683a', FIS.x + FIS.w / 2 - 1, FIS.y, 2, 2); // raptiye
   }
+  c.restore();
   t.refresh();
-  dunya.add(sahne.add.image(0, 0, 'tezgah-sahne').setOrigin(0).setScale(PIKSEL));
+  dunya.add(sahne.add.image(-yan * PIKSEL, 0, 'tezgah-sahne').setOrigin(0).setScale(PIKSEL));
 
   const dokuAnahtari = (e) => {
     const anahtar = `tezgah-esya-${e.id}`;
