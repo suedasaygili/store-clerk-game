@@ -9,6 +9,7 @@ import { AyakSahnesi } from './aletler/ayak/AyakSahnesi.js';
 import { TeslimSahnesi } from './aletler/teslim/TeslimSahnesi.js';
 import { RunSahnesi } from './aletler/run/RunSahnesi.js';
 import { DoldurSahnesi } from './aletler/doldur/DoldurSahnesi.js';
+import { TasSahnesi } from './aletler/tas/TasSahnesi.js';
 import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi } from './durum/hazirDurumlar.js';
 import { baslangicDurumu } from './tezgah/dukkan.js';
 
@@ -30,6 +31,7 @@ const sahneler = [
   new TeslimSahnesi(),
   new RunSahnesi(),
   new DoldurSahnesi(),
+  new TasSahnesi(),
 ];
 
 await yaziTipleriniBekle();
