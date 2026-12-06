@@ -292,7 +292,7 @@ function tilsimiCiz(c) {
 
 /** Müşterinin pencere dokusu (ifadeye göre ayrı anahtar); yoksa çizilir. -> doku anahtarı */
 export function musteriDokusu(sahne, musteri, ifade = 'normal') {
-  const anahtar = `musteri-${musteri.tip}-${musteri.varyant}-${ifade}`;
+  const anahtar = `musteri-${musteri.tip}-${musteri.varyant}${musteri.ozel ? `-${musteri.ozel}` : ''}-${ifade}`;
   if (!sahne.textures.exists(anahtar)) {
     const mt = sahne.textures.createCanvas(anahtar, MUSTERI_BOYUT.w, MUSTERI_BOYUT.h);
     musteriyiBoya(mt.context, musteri, ifade);

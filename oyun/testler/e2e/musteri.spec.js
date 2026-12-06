@@ -163,3 +163,14 @@ test('sabır: penceredeki müşteri süresi dolunca sabırsız yüz; kayıtsız 
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').musteriIfadesi)).toBe('normal');
   expect(hatalar).toEqual([]);
 });
+
+test('Yaşlı Orin: oyun başında kürenin müşterisi o; fişte kendi sözü, dokusu sıradan büyücüyle karışmaz', async ({ page }) => {
+  const { esyayiAl } = await import('./yardimci.js');
+  await oyunuAc(page);
+  const m = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').musteriTipi);
+  expect(m).toEqual({ tip: 'insan-buyucu', varyant: 2, ozel: 'yasli-orin' });
+  expect(await page.evaluate(() => window.__oyun.textures.exists('musteri-insan-buyucu-2-yasli-orin-normal'))).toBe(true);
+  await esyayiAl(page);
+  const fis = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').fisYazilari);
+  expect(fis[1].startsWith('"Ben Orin.')).toBe(true);
+});

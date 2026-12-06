@@ -5,15 +5,25 @@ import { yeniOyunDurumu, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { KOSELER } from './tezgahKurallari.js';
 import { musteriSec, VARSAYILAN_MUSTERI, titizlik, titizlikSozu, ton, tonSozleri, sabir, SABIR_SURESI } from '../veri/musteriTipleri.js';
 
+import { YASLI_ORIN, ORIN_MUSTERI, orinGelirMi } from '../veri/ozelMusteriler.js';
+
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
 
 /** Pencerede bütün eşyalar; her eşyayı getiren müşteri rastgele bir tip (Sueda: 130 müşteri tipi). */
-export const yeniDukkan = (rastgele = Math.random, simdi = Date.now()) => ({
-  pencere: MUSTERILER.map((e) => e.id),
-  raf: [],
-  musteriler: Object.fromEntries(MUSTERILER.map((e) => [e.id, musteriSec(rastgele)])),
-  gelis: Object.fromEntries(MUSTERILER.map((e) => [e.id, simdi])), // müşterinin pencereye geldiği an (sabır)
-});
+export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = undefined) {
+  const musteriler = Object.fromEntries(MUSTERILER.map((e) => [e.id, musteriSec(rastgele)]));
+  if (orinGelirMi(hikaye)) musteriler[YASLI_ORIN.esya] = ORIN_MUSTERI; // özel müşteri (7. adım)
+  return {
+    pencere: MUSTERILER.map((e) => e.id),
+    raf: [],
+    musteriler,
+    gelis: Object.fromEntries(MUSTERILER.map((e) => [e.id, simdi])), // müşterinin pencereye geldiği an (sabır)
+    ...(hikaye ? { hikaye } : {}),
+  };
+}
+
+/** Oyunun hikâyesi: kaçıncı dalga, Orin kaç kez geldi, kürede görülen müşteri, duvardaki hatıralar. */
+export const yeniHikaye = () => ({ dalga: 1, orin: 0, kehanet: null, hatiralar: [] });
 
 /** Eşyayı getiren müşteri { tip, varyant }; kayıt yoksa (eski durum, kısayol) varsayılan. */
 export const musteriOf = (durum, esyaId) => durum.dukkan?.musteriler?.[esyaId] ?? VARSAYILAN_MUSTERI;
@@ -27,12 +37,14 @@ export function sabirsizMi(durum, esyaId, simdi = Date.now()) {
 
 /** Fişteki söz: müşterinin ton başı + eşyanın sözü + titizlik cümlesi (varsa). */
 export function fisSozu(durum) {
-  const tip = musteriOf(durum, durum.esya.id).tip;
-  return [tonSozleri(ton(tip)).fisBasi, durum.esya.musteriSozu, titizlikSozu(titizlik(tip))].filter(Boolean).join(' ');
+  const musteri = musteriOf(durum, durum.esya.id);
+  const tz = titizlikSozu(titizlik(musteri.tip));
+  if (musteri.ozel === YASLI_ORIN.id) return [YASLI_ORIN.fisSozleri[durum.dukkan.hikaye?.orin ?? 0], tz].filter(Boolean).join(' ');
+  return [tonSozleri(ton(musteri.tip)).fisBasi, durum.esya.musteriSozu, tz].filter(Boolean).join(' ');
 }
 
 /** Tepsi boş, müşteriler pencerede. */
-export const baslangicDurumu = (dukkan = yeniDukkan()) => yeniOyunDurumu(null, dukkan);
+export const baslangicDurumu = (dukkan = yeniDukkan(Math.random, Date.now(), yeniHikaye())) => yeniOyunDurumu(null, dukkan);
 
 /** Penceredeki ilk müşterinin eşyası rafa konur; pencere boşsa değişmez. */
 export function penceredenAl(durum) {
