@@ -561,4 +561,6 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Tasarım yazıldı: `docs/superpowers/specs/2026-12-06-musteri-tipleri-design.md`. Claude'un kararı: oyunda saat olmadığı için bırakan müşteri ilk sürümde 2-3 müşteri sonra döner.
 - Sueda'nın cevapları: 2-3 müşteri sonra dönme ✅; pencerede hep tek müşteri, sıra varsa kenarda sayı ("+3") ✅; tasarım onaylandı ("böyle devam edelim"); 130'a başlamadan önce bir tam örnek istedi.
 - Tam örnek çizildi: İnsan × Cadı (pencerede + sıra sayısı, 3 renk varyantı, 5 yüz ifadesi, özellikler, sözler) → `musteriler/musteri-tam-ornek.png`.
-- Sıradaki adım: Sueda'nın tam örneğe geri bildirimi → plan (`writing-plans`) → 1. mekanik: müşteri verisi + parçalardan çizim + pencerede tek müşteri ve sıra sayısı (yalnız görünüş).
+- Sueda tam örneğe: "çok iyi olmuş bayıldımm" ✅ (sabırsızdaki buhar ❌, yerine "…" balonu ✅).
+- Plan yazıldı: `docs/superpowers/plans/2026-12-06-musteri-gorunus.md` (7 görev: veri, çizim, dükkân eşleşmesi, pencere + "+N", Teslim büstü, deneme galerisi, yayın). Python taslakları `docs/superpowers/taslak/`.
+- Sıradaki adım: Sueda planı onaylayınca Görev 1'den başla (önce test).
