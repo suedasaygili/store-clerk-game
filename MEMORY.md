@@ -132,6 +132,7 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Müşterileri parçalardan kodla çizmek (tür × meslek × aksesuar, 40 × 46 sanat pikseli büst, pencerede 4×); 20 örnekli taslak `musteriler/musteri-taslak.png` | ✅ İYİ / KULLANILACAK | Sueda: "güzel olmuş, yapıları beğendim". 130 tipi elle tek tek çizmek elendi (uzun, tutarsız) |
 | 2026-12-06 | Müşterilerin yalnızca görünüşte farklı olması | ❌ KULLANILMAYACAK | Sueda: "müşteriler oyunda da farklı olsun" |
 | 2026-12-06 | Müşteri farkı: her tipe özellik seti (bekleme, sabır, titizlik, eşya ailesi, konuşma tonu, nadirlik) + 10 hikâyeli özel müşteri | ✅ KULLANILACAK | Sueda kartta seçti ("Özellik seti + özel müşteriler"). Seçilmeyen: yalnızca özellik seti, 5-6 kişilik ailesi. Tasarım `docs/superpowers/specs/2026-12-06-musteri-tipleri-design.md` |
+| 2026-12-06 | Sabırsız yüzde başın yanında küçük beyaz "buhar" pikselleri | ❌ KÖTÜ | Sueda: "o şey ne"; 40 px büstte buhar okunmuyor, dama deseni gibi. Yerine "…" konuşma balonu ✅ |
 
 ## Test sonuçları
 
