@@ -54,6 +54,28 @@ export async function gorunenRenk(page, { x, y }) {
   }, png.toString('base64'));
 }
 
+/**
+ * Ana ekranda bakışı değiştirir (↑ pencere, ↓ tezgâh) ve kamera kaymasının bitmesini bekler.
+ * Kutular o anki ekran yerleriyle okunduğu için tıklamadan önce doğru bakışta olmak gerekir.
+ */
+export async function bakisaGec(page, bakis) {
+  await page.waitForFunction(() => {
+    const s = window.__oyun.scene.getScene('Tezgah');
+    return s?.sys.isActive() && s.kayiyor === false;
+  });
+  const simdi = await page.evaluate(() => window.__oyun.registry.get('durum').bakis);
+  if (simdi !== bakis) await page.keyboard.press(bakis === 'pencere' ? 'ArrowUp' : 'ArrowDown');
+  await kaymaBitti(page, bakis);
+}
+
+/** Kamera istenen bakışta durdu. */
+export async function kaymaBitti(page, bakis) {
+  await page.waitForFunction((b) => {
+    const s = window.__oyun.scene.getScene('Tezgah');
+    return s?.sys.isActive() && s.kayiyor === false && s.cameras.main.scrollY === (b === 'pencere' ? 0 : 520);
+  }, bakis);
+}
+
 async function tezgahKutusunaTikla(page, ad) {
   const k = await page.evaluate((a) => window.__oyun.scene.getScene('Tezgah')[a], ad);
   const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
@@ -62,6 +84,7 @@ async function tezgahKutusunaTikla(page, ad) {
 
 /** Tezgâh'ta penceredeki müşterinin eşyasını rafa alır. */
 export async function penceredenAl(page) {
+  await bakisaGec(page, 'pencere');
   const once = await page.evaluate(() => window.__oyun.registry.get('durum').dukkan.raf.length);
   await tezgahKutusunaTikla(page, 'pencereEsyaKutusu');
   await page.waitForFunction((n) => window.__oyun.registry.get('durum').dukkan.raf.length === n + 1, once);
@@ -73,6 +96,7 @@ export async function penceredenAl(page) {
 
 /** Raftaki eşyaya tıklar (gelen tepsisine geçer). */
 export async function raftanSec(page, id) {
+  await bakisaGec(page, 'pencere');
   await page.waitForFunction((i) => window.__oyun.scene.getScene('Tezgah')?.rafKutulari?.some((r) => r.id === i), id);
   const k = await page.evaluate((i) => window.__oyun.scene.getScene('Tezgah').rafKutulari.find((r) => r.id === i).kutu, id);
   const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
@@ -92,12 +116,13 @@ export async function esyayiAl(page, id = 'kristal-kure') {
     const d = window.__oyun.registry.get('durum');
     return d.esya?.id === i && d.gelen.alindi === true;
   }, id);
-  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive());
   await page.waitForTimeout(50);
+  await kaymaBitti(page, 'tezgah'); // raftan seçilen eşya tepsiye konur, kamera tezgâha iner
 }
 
 /** Tezgâh'ta bir köşeye (istasyona) tıklar: tepsideki eşyanın köşesiyse işi açar. */
 export async function koseyeGir(page, kose = 'cam') {
+  await bakisaGec(page, 'tezgah');
   const k = await page.evaluate((id) => window.__oyun.scene.getScene('Tezgah').koseKutulari.find((x) => x.id === id).kutu, kose);
   const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h - 8 });
   await page.mouse.click(p.x, p.y);
@@ -105,6 +130,7 @@ export async function koseyeGir(page, kose = 'cam') {
 
 /** Hazır tepsisindeki eşyayı ele alır, sonra müşterisine (pencereye) tıklar: Teslim açılır. */
 export async function musteriyeVer(page) {
+  await bakisaGec(page, 'tezgah');
   const h = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hazirKutusu);
   const p = await oyunNoktasi(page, { x: h.x + h.w / 2, y: h.y + h.h / 2 });
   await page.mouse.click(p.x, p.y);
@@ -114,6 +140,7 @@ export async function musteriyeVer(page) {
 
 /** Pencereye (müşteriye) tıklar. */
 export async function musteriyeTikla(page) {
+  await bakisaGec(page, 'pencere');
   const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pencereKutusu);
   const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
   await page.mouse.click(p.x, p.y);

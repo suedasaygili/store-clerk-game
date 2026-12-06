@@ -14,12 +14,16 @@ const ARA = 10;
  * düğmenin kutusu. Kısayollar başta gizli (Sueda: oyunda müşteriye tıklamadan eşya gelmesin).
  * Kısayol listesini döner; her birinin gorunur() işlevi var.
  */
-export function kisayollariKur(sahne, bolge, dugme, sutun = 4) {
+export function kisayollariKur(sahne, bolge, dugme, sutun = 4, { zemin = false } = {}) {
   const ekranlar = Object.keys(EKRANLAR);
   const satir = Math.ceil(ekranlar.length / sutun);
   const w = (bolge.w - (sutun - 1) * ARA) / sutun;
   const ust = bolge.alt - satir * H - (satir - 1) * ARA;
   const parcalar = [];
+  if (zemin) { // sahnenin üstünde açılınca arkası okunaklı olsun
+    parcalar.push(sahne.add.graphics().fillStyle(sayiRenk(RENK.panel)).fillRoundedRect(bolge.x - 14, ust - 44, bolge.w + 28, bolge.alt - ust + 58, 6)
+      .lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(bolge.x - 14, ust - 44, bolge.w + 28, bolge.alt - ust + 58, 6));
+  }
   parcalar.push(sahne.add.text(bolge.x, ust - 10, 'Deneme kısayolları (yalnızca denemek için):', { fontFamily: YAZI, fontSize: '15px', color: RENK.bekleyenYazi }).setOrigin(0, 1));
   const liste = ekranlar.map((ekran, i) => {
     const ad = ADLAR[ekran];

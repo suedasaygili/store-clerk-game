@@ -1,86 +1,188 @@
-// Tezgâh (1 · Gelen): dükkânın tezgâh arkasından görünüşü. Müşteri pencereden eşyasını uzatır; tıklayınca
-// eşya soldaki rafa konur ve sıradaki müşteri gelir. Raftaki bir eşyaya tıklayınca eşya gelen tepsisine geçer
-// ve İleri o eşyanın akışını açar (Sueda: müşterilerden gelen eşyalar rafa konsun, oradan seçilsin).
-// Kilitli köşeler yönlendirir. Sağ panelde deneme kısayolları.
+// Ana ekran (1 · Gelen), iki bakışlı (Sueda): üstte PENCERE görünümü (müşteri, iki kenarda yarım görünen raflar),
+// altta TEZGÂH görünümü (tepsiler, müşteri fişi, dört köşe). Aralarında kamera aşağı-yukarı kayar
+// ("kafayı aşağı çevirme"). Sağ panel yok; ileti ve bakış düğmesi alttaki şeritte.
+// Dünyadaki her şey `dunya` kabında ve ana kamerada; adım çubuğu, şerit ve eldeki eşya ikinci (ui) kamerada.
+// Kutular içeride dünya koordinatında tutulur; dışarıya (testlere) o anki ekrandaki yerleriyle verilir.
+import Phaser from 'phaser';
 import { AletEkrani } from '../kalip/AletEkrani.js';
-import { RENK, YAZI } from '../ayarlar.js';
-import { dugmeKutulari } from '../kalip/duzen.js';
+import { GENISLIK, YUKSEKLIK, RENK, YAZI } from '../ayarlar.js';
 import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
-import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi, belirtme } from './dukkan.js';
+import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
+import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, ekranda } from './bakis.js';
 
+const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
+const SERIT = { x: 16, y: GORUS.y + GORUS.h + 6, w: GENISLIK - 32, h: 40 };
+const DUNYA_KUTULARI = ['pencereKutusu', 'pencereEsyaKutusu', 'gelenTepsisi', 'tepsiKutusu', 'hazirKutusu', 'fisKutusu'];
 
 export class TezgahSahnesi extends AletEkrani {
   constructor() {
-    super({ key: 'Tezgah', adim: 1, geri: null, ileri: null }); // istasyonlara tıklanarak girilir (Sueda)
+    super({ key: 'Tezgah', adim: 1, geri: null, ileri: null, panel: false }); // istasyonlara tıklanarak girilir (Sueda)
   }
 
   get alindi() { return Boolean(this.durum.esya) && this.durum.gelen.alindi; }
 
   get hazir() { return Boolean(this.durum.gelen.hazir); }
 
-  calismaAlaniniKur(alan) {
-    this.ileti = this.sys.settings.data?.ileti ?? null; // yeniden çizimden önceki ileti
+  get bakis() { return this.durum.bakis ?? 'pencere'; }
+
+  // --- Testlere ve imlece: dünya kutularının o anki ekran yerleri ---
+  ek(k) { return k ? ekranda(k, this.cameras.main.scrollY) : null; }
+
+  get rafKutulari() { return (this.dk?.rafKutulari ?? []).map((r) => ({ id: r.id, kutu: this.ek(r.kutu) })); }
+
+  get koseKutulari() { return (this.dk?.koseKutulari ?? []).map((r) => ({ id: r.id, kutu: this.ek(r.kutu) })); }
+
+  get runAletIsareti() {
+    const n = this.dk?.runAletIsareti;
+    return n ? { x: n.x, y: GORUS.y + n.y - this.cameras.main.scrollY } : null;
+  }
+
+  calismaAlaniniKur() {
+    // Yeniden çizimden gelen veri bir kez kullanılır: Phaser, veri verilmeden açılan sahnede eskisini tutar
+    // (işten dönüşte eski "oncekiBakis" yüzünden kamera boşuna kayıyordu).
+    const veri = this.sys.settings.data ?? {};
+    this.sys.settings.data = {};
+    this.ileti = veri.ileti ?? null; // yeniden çizimden önceki ileti
     const { esya, dukkan } = this.durum;
-    this.tezgah = tezgahCiz(this, alan, KOSELER, {
+    this.dunya = this.add.container(0, 0);
+    this.dk = tezgahCiz(this, this.dunya, KOSELER, {
       // Eşya hazırsa pencerede onun sahibi bekler; sıradaki müşteri eşyasını sonra uzatır
       pencere: dukkan.pencere.length && !(this.alindi && this.hazir) ? esyaBul(dukkan.pencere[0]) : null,
       raf: dukkan.raf.map(esyaBul),
       tepsi: this.alindi && !this.hazir ? esya : null,
       hazir: this.alindi && this.hazir ? esya : null,
     });
+    for (const a of DUNYA_KUTULARI) Object.defineProperty(this, a, { get: () => this.ek(this.dk[a]), configurable: true });
+    this.hazirResmi = this.dk.hazirResmi;
+    this.elResmi = this.dk.elResmi;
+    this.fisiKur();
     this.eldeki = null; // elde taşınan hazır eşyanın kimliği
-    for (const a of ['pencereKutusu', 'gelenTepsisi', 'koseKutulari', 'runAletIsareti', 'pencereEsyaKutusu', 'tepsiKutusu', 'hazirKutusu', 'hazirResmi', 'elResmi', 'rafKutulari']) {
-      this[a] = this.tezgah[a];
-    }
+    this.seridiKur();
+    this.kameralariKur(veri.oncekiBakis ?? this.bakis);
+
     this.input.on('pointerdown', (p) => this.bas(p));
     this.input.on('pointermove', (p) => {
       if (this.eldeki) this.elResmi.setPosition(p.x, p.y);
-      const tiklanir = icinde(p, this.hazirKutusu) || icinde(p, this.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(p, this.pencereKutusu))
-        || this.rafKutulari.some((r) => icinde(p, r.kutu)) || this.koseKutulari.some((k) => icinde(p, k.kutu));
+      const d = this.dunyaNoktasi(p);
+      const k = this.dk;
+      const tiklanir = d && (icinde(d, k.hazirKutusu) || icinde(d, k.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(d, k.pencereKutusu))
+        || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
+    });
+    this.input.keyboard?.on('keydown', (e) => { const b = tusBakisi(e.key); if (b) this.bak(b); });
+  }
+
+  /** Tezgâhtaki müşteri fişi: gelen tepsisinin yanında kâğıt (panel kalktı). */
+  fisiKur() {
+    const k = this.dk.fisKutusu;
+    if (!k) { this.fisYazilari = null; return; }
+    const { esya } = this.durum;
+    const ad = this.add.text(k.x + 10, k.y + 6, esya.ad, { fontFamily: YAZI, fontSize: '16px', fontStyle: 'bold', color: RENK.fisYazi });
+    const soz = this.add.text(k.x + 10, ad.y + ad.height + 2, esya.musteriSozu, {
+      fontFamily: YAZI, fontSize: '13px', color: RENK.fisYazi, wordWrap: { width: k.w - 20 }, lineSpacing: 1,
+    });
+    this.dunya.add([ad, soz]);
+    this.fisYazilari = [ad.text, soz.text];
+  }
+
+  /** Alt şerit: ileti, deneme kısayolları, bakış düğmesi. */
+  seridiKur() {
+    const g = this.add.graphics();
+    g.fillStyle(sayiRenk(RENK.zemin)).fillRoundedRect(SERIT.x, SERIT.y, SERIT.w, SERIT.h, 4);
+    g.lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(SERIT.x, SERIT.y, SERIT.w, SERIT.h, 4);
+    this.iletiYazisi = this.add.text(SERIT.x + 14, SERIT.y + SERIT.h / 2, '', { fontFamily: YAZI, fontSize: '17px', color: '#cfc6dc' }).setOrigin(0, 0.5);
+
+    const bw = 220;
+    const kutu = { x: SERIT.x + SERIT.w - bw - 4, y: SERIT.y + 2, w: bw, h: SERIT.h - 4 };
+    this.bakisDugmesi = { kutu, g: this.add.graphics() };
+    this.bakisDugmesi.yazi = this.add.text(kutu.x + kutu.w / 2, kutu.y + kutu.h / 2, '', { fontFamily: YAZI, fontSize: '17px', color: RENK.vurgu }).setOrigin(0.5);
+    this.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true })
+      .on('pointerup', () => this.bak(this.bakis === 'pencere' ? 'tezgah' : 'pencere'));
+
+    this.kisayolDugmesi = { x: kutu.x - 186, y: kutu.y, w: 176, h: kutu.h };
+    this.kisayollar = kisayollariKur(this, { x: GENISLIK - 620, alt: SERIT.y - 24, w: 590 }, this.kisayolDugmesi, 4, { zemin: true });
+    this.paneliGuncelle();
+  }
+
+  /** Ana kamera dünyayı görüş alanında gösterir; ui kamerası sabit parçaları (çubuk, şerit, eldeki eşya). */
+  kameralariKur(baslangic) {
+    const ana = this.cameras.main;
+    ana.setViewport(GORUS.x, GORUS.y, GORUS.w, GORUS.h);
+    ana.setScroll(0, BAKIS_Y[baslangic]);
+    this.ui = this.cameras.add(0, 0, GENISLIK, YUKSEKLIK);
+    this.ui.ignore(this.dunya);
+    ana.ignore(this.children.list.filter((o) => o !== this.dunya));
+    this.kayiyor = false;
+    if (baslangic !== this.bakis) this.kay(this.bakis); // ör. raftan seçince pencereden tezgâha iner
+  }
+
+  /** Görüş alanındaki ekran noktasının dünyadaki yeri; görüş alanı dışındaysa null. */
+  dunyaNoktasi(p) {
+    if (p.y < GORUS.y || p.y > GORUS.y + GORUS.h) return null;
+    return this.cameras.main.getWorldPoint(p.x, p.y);
+  }
+
+  /** Bakışı değiştir (düğme, tuş): durum güncellenir, kamera kayar. */
+  bak(bakis) {
+    if (this.kayiyor || bakis === this.bakis) return;
+    this.registry.set('durum', bakisaGec(this.durum, bakis));
+    this.ileti = null;
+    this.kay(bakis);
+  }
+
+  kay(bakis) {
+    this.kayiyor = true;
+    this.paneliGuncelle();
+    this.tweens.add({
+      targets: this.cameras.main,
+      scrollY: BAKIS_Y[bakis],
+      duration: GECIS_MS,
+      ease: 'Sine.easeInOut',
+      onComplete: () => { this.kayiyor = false; },
     });
   }
 
   /** Durum değişince sahne baştan çizilir (raf, tepsi, fiş, adım çubuğu birlikte güncellensin). */
   yenidenCiz(durum, ileti = null) {
+    const oncekiBakis = this.bakis;
     this.registry.set('durum', durum);
     this.input.setDefaultCursor('default');
-    this.scene.restart({ ileti });
+    this.scene.restart({ ileti, oncekiBakis });
   }
 
   bas(p) {
-    if (this.alindi && this.hazir && icinde(p, this.hazirKutusu)) { // hazır eşyayı ele al ya da geri koy
+    if (this.kayiyor || this.kisayollar.some((k) => k.gorunur())) return;
+    const d = this.dunyaNoktasi(p);
+    if (!d) return; // şerit ya da adım çubuğu: dünyaya tıklama değil
+    const k = this.dk;
+    if (this.alindi && this.hazir && icinde(d, k.hazirKutusu)) { // hazır eşyayı ele al ya da geri koy
       this.eldekiDegistir(this.eldeki ? null : this.durum.esya.id, p);
       return;
     }
-    if (this.alindi && this.hazir && icinde(p, this.pencereKutusu)) { // müşteriye ver (Sueda: elle)
-      if (!this.eldeki) {
-        this.ileti = `Önce hazır tepsisindeki ${belirtme(this.durum.esya.ad)} al`;
-        this.paneliGuncelle();
-        return;
-      }
+    if (this.alindi && this.hazir && icinde(d, k.pencereKutusu)) { // müşteriye ver (Sueda: elle)
+      if (!this.eldeki) { this.ileti = musteriIletisi(this.durum); this.paneliGuncelle(); return; }
       this.input.setDefaultCursor('default');
       this.scene.start('Teslim');
       return;
     }
-    if (icinde(p, this.pencereEsyaKutusu)) {
+    if (icinde(d, k.pencereEsyaKutusu)) {
       this.yenidenCiz(penceredenAl(this.durum));
       return;
     }
-    const raftaki = this.rafKutulari.find((r) => icinde(p, r.kutu));
+    const raftaki = k.rafKutulari.find((r) => icinde(d, r.kutu));
     if (raftaki) {
       const { durum, ileti } = raftanSec(this.durum, raftaki.id);
       if (ileti) { this.ileti = ileti; this.paneliGuncelle(); return; }
-      this.yenidenCiz(durum);
+      this.yenidenCiz(durum); // eşya gelen tepsisine, kamera tezgâha iner
       return;
     }
-    const kose = this.koseKutulari.find((k) => icinde(p, k.kutu));
+    const kose = k.koseKutulari.find((r) => icinde(d, r.kutu));
     if (kose) {
-      const kilit = koseIletisi(KOSELER.find((k) => k.id === kose.id));
+      const kilit = koseIletisi(KOSELER.find((x) => x.id === kose.id));
       const hedef = kilit ? { ileti: kilit } : koseHedefi(this.durum, kose.id);
       if (hedef.sahne) { this.input.setDefaultCursor('default'); this.scene.start(hedef.sahne); return; }
       this.ileti = hedef.ileti;
@@ -92,23 +194,15 @@ export class TezgahSahnesi extends AletEkrani {
     this.eldeki = id;
     this.hazirResmi.setVisible(!id);
     this.elResmi.setVisible(Boolean(id)).setPosition(p.x, p.y);
-    this.ileti = id ? `${this.durum.esya.ad} elinde: müşteriye tıkla, ver` : null;
-    this.paneliGuncelle();
-  }
-
-  bilgiPaneliniKur(bolge) {
-    this.add.text(bolge.x, bolge.y, this.alindi && this.hazir ? 'HAZIR' : 'GELEN', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
-    this.iletiYazisi = this.add.text(bolge.x, bolge.y + 28, '', {
-      fontFamily: YAZI, fontSize: '18px', color: '#cfc6dc', wordWrap: { width: bolge.w }, lineSpacing: 4,
-    });
-    const alt = dugmeKutulari().geri;
-    this.kisayolDugmesi = { x: alt.x, y: alt.y, w: bolge.w, h: alt.h };
-    this.kisayollar = kisayollariKur(this, { x: bolge.x, alt: alt.y - 20, w: bolge.w }, this.kisayolDugmesi);
+    this.ileti = null;
     this.paneliGuncelle();
   }
 
   paneliGuncelle() {
-    this.iletiYazisi.setText(this.ileti ?? tezgahIletisi(this.durum));
+    this.iletiYazisi.setText(this.ileti ?? tezgahIletisi(this.durum, Boolean(this.eldeki)));
+    const { kutu, g, yazi } = this.bakisDugmesi;
+    g.clear().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);
+    yazi.setText(this.bakis === 'pencere' ? 'Tezgâha bak ▼' : 'Pencereye bak ▲');
   }
 
   bittiMi() { return false; }

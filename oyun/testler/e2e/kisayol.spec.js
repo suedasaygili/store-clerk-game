@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { oyunuAc, oyunNoktasi, durum, sahneyeGec, etkinSahne } from './yardimci.js';
-import { PANEL } from '../../src/ayarlar.js';
+import { GENISLIK } from '../../src/ayarlar.js';
 
 async function acVeBekle(page, adres) {
   await page.goto(adres);
@@ -49,7 +49,7 @@ test('Tezgâh’taki deneme kısayollarıyla her ekran önceki adımlar hazır a
   expect((await durum(page)).esya.id).toBe('koruyucu-tilsim');
 });
 
-test('kısayol düğmeleri sağ panelde, düğmelerle çakışmadan', async ({ page }) => {
+test('kısayol düğmeleri ekranın içinde, açma düğmesinin üstünde, çakışmadan', async ({ page }) => {
   await oyunuAc(page);
   const { kutular, geri } = await page.evaluate(() => {
     const s = window.__oyun.scene.getScene('Tezgah');
@@ -57,8 +57,8 @@ test('kısayol düğmeleri sağ panelde, düğmelerle çakışmadan', async ({ p
   });
   expect(kutular.length).toBe(7);
   for (const k of kutular) {
-    expect(k.x).toBeGreaterThanOrEqual(PANEL.x);
-    expect(k.x + k.w).toBeLessThanOrEqual(PANEL.x + PANEL.w);
+    expect(k.x).toBeGreaterThanOrEqual(0);
+    expect(k.x + k.w).toBeLessThanOrEqual(GENISLIK);
     expect(k.y + k.h).toBeLessThanOrEqual(geri.y - 8);
   }
 });
