@@ -39,8 +39,30 @@ export const KORUYUCU_TILSIM = {
   kusurlar: [],
 };
 
+// Cam köşesinin ikinci eşyası (listeden 21: Potion bottles). Gövde küre gibi döner (aynı aletler);
+// ayak yerine boyun + mantar tıpa, içinde seviyeye kadar kırmızı iksir (seviye: gövde yüksekliğinin dolu oranı).
+export const IKSIR_SISESI = {
+  id: 'iksir-sisesi',
+  ad: 'İksir şişesi',
+  kose: 'cam',
+  cizim: 'sise',
+  seviye: 0.5,
+  musteriSozu: '"Sızdırıyor, yarısı gitti."',
+  mutluSoz: 'Tek damla kaçmıyor, üstelik ağzına kadar dolu!',
+  teslimSatirlari: ['✓ Çatlaklar bulundu', '✓ Çatlaklar kapandı'],
+  akis: [
+    { sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Incele', ad: 'İncele' }, { sahne: 'Sabitle', ad: 'Sabitle' },
+    { sahne: 'Onar', ad: 'Onar' }, { sahne: 'Teslim', ad: 'Hazır' },
+  ],
+  kure: { x: 420, y: 280, r: 148 }, // boyun için küreden biraz aşağıda ve küçük
+  kusurlar: [
+    { id: 'boyun-catlak', ad: 'Boyun dibinde çatlak', kisaAd: 'Boyun çatlağı', boylam: 10, enlem: 50, r: 36, onarilir: true, sikincaBuyur: true },
+    { id: 'arka-catlak', ad: 'Küçük çatlak (arkada)', kisaAd: 'Arka çatlak', boylam: 170, enlem: -10, r: 30, onarilir: true },
+  ],
+};
+
 /** Pencereye sırayla gelen müşterilerin eşyaları; sonuncudan sonra başa döner. */
-export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM];
+export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI];
 
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);

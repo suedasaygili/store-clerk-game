@@ -6,7 +6,7 @@ import { RENK, YAZI, ALAN } from '../../ayarlar.js';
 import { sabitleGuncelle } from '../../durum/oyunDurumu.js';
 import { sikmayiUygula, SIKMA_ILETILERI } from './sikma.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
-import { alaniCiz, kureSanati, kusurTuvali } from '../incele/kureCiz.js';
+import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali } from '../incele/kureCiz.js';
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { kiskacCiz } from './kiskacCiz.js';
 import { guvenliMi, kolCekilebilirMi, bittiMi, kolGucu, buyumusKusurlar, YESIL } from './sabitleKurallari.js';
@@ -20,8 +20,8 @@ export class SabitleSahnesi extends AletEkrani {
     super({
       key: 'Sabitle',
       adim: 3,
-      geri: { etiket: '‹ İncele', sahne: 'Incele' },
-      ileri: { etiket: 'Onar ›', sahne: 'Onar' },
+      geri: 'akis',
+      ileri: 'akis',
     });
   }
 
@@ -39,9 +39,9 @@ export class SabitleSahnesi extends AletEkrani {
     this.kolTutuluyor = false;
     this.ileti = null;
 
-    alaniCiz(this, alan, this.kure, { ayak: false });
+    alaniCiz(this, alan, this.kure, { ayak: false, ...esyaSecenegi(this.durum) });
     this.kiskac = kiskacCiz(this, alan, this.kure);
-    this.kureResmi = kureSanati(this, alan, this.kure);
+    this.kureResmi = kureSanati(this, alan, this.kure, esyaSecenegi(this.durum));
     // Ayaktaki kusur (boylamı yok) kıskaçta gösterilmez: ayak yok.
     this.bulunanKusurlar = kusurTuvali(this, alan, 'sabitle-kusurlar');
     this.kureyiCiz();

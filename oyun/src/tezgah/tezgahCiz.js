@@ -134,7 +134,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
       et.refresh();
     }
     return anahtar;
@@ -245,6 +245,20 @@ function kureyiCiz(c) {
   }
   nokta(c, R.kureAcik, 3, 3, 2, 2);
   nokta(c, R.siluet, 2, 10, 8, 4); nokta(c, R.ayak, 3, 11, 6, 2); nokta(c, '#b08a4a', 3, 10, 6, 1);
+}
+
+/** Küçük iksir şişesi (ESYA boyutunda): tıpa, boyun, yuvarlak gövde, yarısına kadar kırmızı iksir. */
+function siseyiCiz(c) {
+  nokta(c, '#6a4424', 5, 0, 2, 2); // tıpa
+  nokta(c, R.siluet, 4, 2, 4, 3); nokta(c, R.kure, 5, 2, 2, 3); // boyun
+  for (let y = 4; y < 14; y++) {
+    for (let x = 0; x < 12; x++) {
+      const u = Math.hypot(x + 0.5 - 6, y + 0.5 - 9);
+      if (u > 5.2) continue;
+      nokta(c, u > 4.3 ? R.siluet : y >= 9 ? (x + y < 15 ? '#b8323f' : '#8a2036') : x + y < 11 ? R.kure : R.kureKoyu, x, y);
+    }
+  }
+  nokta(c, R.kureAcik, 3, 6, 1, 2);
 }
 
 /** Küçük koruyucu tılsım (ESYA boyutunda): kordon, bronz disk, sönük rün izleri. Ortası bronz. */

@@ -194,7 +194,7 @@ test('çizgi bitince aynı basışta sonraki çizgiye geçilmez; ileti kalemi ka
   expect((await durum(page)).run.dolanlar.length).toBe(c0.length + c1.length);
 });
 
-test('tam tur: küre teslim → tılsım pencerede → rafa → tepsiye → rün köşesi → çiz → hazır tepsisi → müşteriye tıkla → Teslim (mutlu) → dükkân boş, yeni müşteriler', async ({ page }) => {
+test('tam tur: küre teslim → tılsım pencerede → rafa → tepsiye → rün köşesi → çiz → hazır tepsisi → müşteriye tıkla → Teslim (mutlu) → pencerede sıradaki (iksir şişesi)', async ({ page }) => {
   const hatalar = [];
   page.on('pageerror', (e) => hatalar.push(e.message));
   await page.goto('/?ekran=teslim');
@@ -218,6 +218,6 @@ test('tam tur: küre teslim → tılsım pencerede → rafa → tepsiye → rün
   await sahneyeGec(page, 'Tezgah');
   const d = await durum(page);
   expect(d.esya).toBe(null);
-  expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim'], raf: [] });
+  expect(d.dukkan).toEqual({ pencere: ['iksir-sisesi'], raf: [] }); // sırada iksir şişesi bekliyor
   expect(hatalar).toEqual([]);
 });

@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { parlatGuncelle } from '../../durum/oyunDurumu.js';
-import { alaniCiz, kureSanati, kusurTuvali, PIKSEL } from '../incele/kureCiz.js';
+import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali, PIKSEL } from '../incele/kureCiz.js';
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
@@ -37,8 +37,8 @@ export class TeslimSahnesi extends AletEkrani {
       return;
     }
     this.kure = this.durum.esya.kure;
-    alaniCiz(this, alan, this.kure);
-    this.kureResmi = kureSanati(this, alan, this.kure);
+    alaniCiz(this, alan, this.kure, esyaSecenegi(this.durum));
+    this.kureResmi = kureSanati(this, alan, this.kure, esyaSecenegi(this.durum));
     this.kusurKatmani = kusurTuvali(this, alan, 'teslim-kusurlar');
     this.kureyiCiz();
     this.balonuKur(alan);

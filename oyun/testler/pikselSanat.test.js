@@ -79,6 +79,9 @@ describe('kureyiBoya', () => {
     const renkler = new Set([0, 45, 90, 180, 270].flatMap((a) => [...kureyiBoya(R, a)]));
     renkler.delete(0);
     expect(renkler.size).toBeLessThanOrEqual(16);
-    expect(PALET.length).toBeLessThanOrEqual(17); // 0 saydam + 16 renk
+    // Palet eşyalar arasında ortak (küre + iksir şişesi); kural her çizimin kendi renk sayısı için
+    const sise = new Set([0, 90, 180].flatMap((a) => [...kureyiBoya(R, a, { sise: { seviye: 0.5 } })]));
+    sise.delete(0);
+    expect(sise.size).toBeLessThanOrEqual(16);
   });
 });

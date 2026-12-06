@@ -15,7 +15,7 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
   await oyunuAc(page);
   const d = await durum(page);
   expect(d.esya).toBe(null);
-  expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim'], raf: [] });
+  expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi'], raf: [] });
   expect(await ileti(page)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
   expect(await sahne(page, 'fisYazilari')).toBe(null); // tepsi boş: fiş kâğıdı yok
   const e = await sahne(page, 'pencereEsyaKutusu');
@@ -26,14 +26,15 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
   expect(hatalar).toEqual([]);
 });
 
-test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; ikisi de alınınca pencere boş', async ({ page }) => {
+test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; hepsi alınınca pencere boş', async ({ page }) => {
   await oyunuAc(page);
   await penceredenAl(page);
-  expect((await durum(page)).dukkan).toEqual({ pencere: ['koruyucu-tilsim'], raf: ['kristal-kure'] });
+  expect((await durum(page)).dukkan).toEqual({ pencere: ['koruyucu-tilsim', 'iksir-sisesi'], raf: ['kristal-kure'] });
   await penceredenAl(page);
-  expect((await durum(page)).dukkan).toEqual({ pencere: [], raf: ['kristal-kure', 'koruyucu-tilsim'] });
+  await penceredenAl(page);
+  expect((await durum(page)).dukkan).toEqual({ pencere: [], raf: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi'] });
   expect(await sahne(page, 'pencereEsyaKutusu')).toBe(null);
-  expect((await sahne(page, 'rafKutulari')).map((r) => r.id)).toEqual(['kristal-kure', 'koruyucu-tilsim']);
+  expect((await sahne(page, 'rafKutulari')).map((r) => r.id)).toEqual(['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi']);
   expect(await ileti(page)).toBe('Raftan bir eşya seç: gelen tepsisine konur');
 });
 

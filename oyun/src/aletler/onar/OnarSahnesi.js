@@ -5,7 +5,7 @@ import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, ALAN } from '../../ayarlar.js';
 import { sabitleGuncelle, onarGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
-import { alaniCiz, kureSanati, kusurTuvali } from '../incele/kureCiz.js';
+import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali } from '../incele/kureCiz.js';
 import { gorunenKusurlar, kusurKonumu, surukle, kureUstundeMi, ekrandanKureye } from '../../mekanik/dondurme.js';
 import { kiskacCiz } from '../sabitle/kiskacCiz.js';
 import { guvenliMi, buyumusKusurlar, kolCekilebilirMi, kolGucu, YESIL } from '../sabitle/sabitleKurallari.js';
@@ -25,8 +25,8 @@ export class OnarSahnesi extends AletEkrani {
     super({
       key: 'Onar',
       adim: 4,
-      geri: { etiket: '‹ Sabitle', sahne: 'Sabitle' },
-      ileri: { etiket: 'Parlat ›', sahne: 'Parlat' },
+      geri: 'akis',
+      ileri: 'akis', // şişede: Hazır tepsisine
     });
   }
 
@@ -56,17 +56,19 @@ export class OnarSahnesi extends AletEkrani {
     this.kolTutuluyor = false;
     this.guc = this.sabitle.sikildi ? ORTA_GUC : 0;
 
-    alaniCiz(this, alan, this.kure, { ayak: false });
+    alaniCiz(this, alan, this.kure, { ayak: false, ...esyaSecenegi(this.durum) });
     this.kiskac = kiskacCiz(this, alan, this.kure);
-    this.kureResmi = kureSanati(this, alan, this.kure);
+    this.kureResmi = kureSanati(this, alan, this.kure, esyaSecenegi(this.durum));
     this.kusurKatmani = kusurTuvali(this, alan, 'onar-kusurlar');
-    this.onar = onarCiz(this, alan);
+    this.onar = onarCiz(this, alan, { parcalar: Boolean(this.eksikParcali) });
     this.kiskac.pedleriGoster(this.sabitle.pedler);
     this.kiskac.kol.ciz(this.guc);
     this.gevsetDugmesiniKur(alan);
     this.kureyiCiz();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Basılı tut: alevle ısıt · Tepsiye tıkla, sonra dal çatlağa: parça tak', {
+    const ipucu = this.eksikParcali ? 'Basılı tut: alevle ısıt · Tepsiye tıkla, sonra dal çatlağa: parça tak'
+      : 'Basılı tut: alevle ısıt · Arkadaki çatlak için kıskacı gevşet, çevir';
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, ipucu, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
