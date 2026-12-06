@@ -13,7 +13,7 @@ Müşteriler oyunda da farklı olsun (Sueda). İlk oyun özelliği: aynı onarı
 - **Kimin ne olduğu** *(Claude'un önerisi)*: meslekten taban, tür bir basamak kaydırır.
   - Titiz meslekler: soylu, simyacı, büyücü, demirci. Rahat meslekler: gezgin, bahçıvan, okçu, yabancı. Diğerleri normal.
   - Ork ve goblin bir basamak rahata, cüce ve elf bir basamak titize kayar (sınırda kalır).
-- **Oyuncunun bilmesi:** *Sueda'nın kartta seçimi bekleniyor; taslak "sözünden anlaşılsın" seçeneğine göre.* Fişteki söze bir cümle eklenir: titiz "İz istemem, lütfen dikkatli ol!", rahat "Ufak bir iz dert değil."; normal müşteri bir şey eklemez.
+- **Oyuncunun bilmesi:** Sueda kartta **sözünden anlaşılsın**ı seçti (fişte açıkça yazması ve gizli kalması seçilmedi). Fişteki söze bir cümle eklenir: titiz "İz istemem, lütfen dikkatli ol!", rahat "Ufak bir iz dert değil."; normal müşteri bir şey eklemez.
 - Rahat müşteri izli ama mutluysa gözlem söylemez (mutlu sözü yeter).
 - Ceza yok ilkesi değişmez: titizlik yalnız sözü ve yüzü etkiler.
 
