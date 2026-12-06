@@ -127,6 +127,9 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Köşeye nereden tıklanırsa tıklansın işin kaldığı adımı (ilk kez: ilk adımı) açmak | ❌ KÖTÜ | Sueda: "her zaman ilkine giriyor, tıkladığım istasyona girebileyim" |
 | 2026-12-06 | Her alet kendi ekranını açar (büyüteç İncele, kıskaç Sabitle, alev Onar, parlatma tablası Parlat; rün aletleri Rün); işin en ileri gelinen adımına kadar açık, sonrası "Sırası gelmedi: önce …" (yönlendirme); köşenin boş yerine tıklamak eskisi gibi kaldığı adım | 🧪 Sueda'nın denemesi bekleniyor | Claude'un yorumu: "istasyon" = alet. Durumda `gelen.enIleri` |
 | 2026-12-06 | Fareyle etrafa bakma (Sueda 4) | ⏸️ İLERİDE | Kamera kodu `scrollX`'e de hazır; kenara gelince bakma ayrı adımda denenecek (yanlışlıkla tetiklenme riski) |
+| 2026-12-06 | Müşterileri parçalardan kodla çizmek (tür × meslek × aksesuar, 40 × 46 sanat pikseli büst, pencerede 4×); 20 örnekli taslak `musteriler/musteri-taslak.png` | ✅ İYİ / KULLANILACAK | Sueda: "güzel olmuş, yapıları beğendim". 130 tipi elle tek tek çizmek elendi (uzun, tutarsız) |
+| 2026-12-06 | Müşterilerin yalnızca görünüşte farklı olması | ❌ KULLANILMAYACAK | Sueda: "müşteriler oyunda da farklı olsun" |
+| 2026-12-06 | Müşteri farkı: her tipe özellik seti (bekleme, sabır, titizlik, eşya ailesi, konuşma tonu, nadirlik) + 10 hikâyeli özel müşteri | ✅ KULLANILACAK (tasarım onayı bekleniyor) | Sueda kartta seçti ("Özellik seti + özel müşteriler"). Seçilmeyen: yalnızca özellik seti, 5-6 kişilik ailesi. Tasarım `docs/superpowers/specs/2026-12-06-musteri-tipleri-design.md` |
 
 ## Test sonuçları
 
@@ -216,6 +219,7 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Alete tıklayınca kendi ekranı (`aletHedefi`, `aletKutulari`) | Vitest 1 test önce kırmızı, sonra yeşil; bilerek bozma (sıra kontrolü yok) yakalandı. 2 tarayıcı testi (kıskaç sırası gelmeden yönlendirir, büyüteç İncele'yi açar; Onar'a gelinmişse kıskaç Sabitle'yi açar) | ✅ Vitest 243/243, Playwright 176/176 | — |
 | 2026-12-06 | Ana ekran iki görünüm · bakış kuralları (`bakis.js`, `dukkan.js`) | Vitest 7 test önce kırmızı ("modül yok"), sonra yeşil; `yeniOyunDurumu` testi yeni `bakis` alanıyla güncellendi. Bilerek bozma (raftanSec bakışı değiştirmesin) 3 testi kırdı | ✅ Vitest 242/242 | — |
 | 2026-12-06 | Ana ekran iki görünüm · tarayıcıda | 5 yeni tarayıcı testi + eski Tezgâh/kısayol/akış/kalıp testleri iki görünüme uyarlandı (yardımcı `bakisaGec`, `kaymaBitti`). ⚠️ Bu görevde testleri kodun ilk taslağından SONRA yazdım (kural: önce test); eski kodla kırmızılığını ayrıca göremedim. Testler 2 gerçek hata yakaladı: işten dönünce kamera boşuna kayıyordu (Phaser, veri verilmeden açılan sahnede eski `settings.data`'yı tutuyor → veri bir kez okunup sıfırlanıyor); gök rengi testi pencere çerçevesine denk geliyordu (test noktası). "Kayarken tıklama" testinin ilk sürümü bozmayı yakalamadı (kayan kamera tıklamayı zaten eşyadan kaçırıyordu) → kayma başladığı karede eşyanın o anki yerine tıklayan sürüm bozmayı yakaladı | ✅ Vitest 242/242, Playwright 173/173. Görüntüler `kontroller/pencere-gorunumu.png`, `kontroller/tezgah-gorunumu.png`. Deneme bağlantısı güncellendi (sürüm "Ana ekran iki görünüm"), 39 dosyanın özeti yerelle aynı | Phaser'da `scene.start(key)` veri vermeden çağrılınca önceki `restart({…})` verisi kalır: tek seferlik veriyi okuyunca sıfırla. Hareketli kamerada "tıklama boşa gitmeli" testini zamanlamaya bırakma, aynı karede tetikle. Arka planda `git stash` ile test çalıştırma: bitmeden dosyalar geri gelmez, bekle |
+| 2026-12-06 | Müşteri taslağı (parçalardan çizim) | Python/PIL ile 20 örnek, PNG'ye baktım | ✅ Türler ve meslekler ayırt ediliyor; ⚠️ kertenkele başı yandan profil gibi duruyor, oyunda düzeltilecek | Büst 40 × 46 pikselde yüz ayrıntısı az: tür farkını kulak, ten rengi ve başlıkla ver |
 
 ## Öğrenilen mekanikler
 
@@ -384,7 +388,12 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Fareyle bakma için: kamera kodu `scrollX` alacak şekilde; dünya ileride genişleyebilir.
 
 ### İleride eklenecek (Sueda'nın notu, 2026-12-06) — şimdilik uygulanmadı
-- Bazı müşteriler eşyasını bırakıp gider ve birkaç saat sonra döner; bazıları hemen halledilmesini bekler.
+- Bazı müşteriler eşyasını bırakıp gider ve birkaç saat sonra döner; bazıları hemen halledilmesini bekler. → Müşteri tipleri tasarımında "Bekleme" özelliği olarak yer aldı.
+
+### Müşteri tipleri (tasarım, 2026-12-06)
+- 9 tür × 16 meslek = 144, anlamsız 14 birleşim çıkınca **130 tip**. Katmanlar: gövde → baş (tür) → saç/başlık (meslek) → aksesuar → 1 px koyu dış çizgi. Her tipe 2-3 renk varyantı; yüz ifadeleri normal/mutlu/memnun/üzgün/sabırsız.
+- Özellikler: bekleme (bekler/bırakır), sabır, titizlik (Teslim eşikleri), eşya ailesi, konuşma tonu, nadirlik. Sabrı biten müşteri gitmez (ceza yok).
+- 10 özel müşteri (Yaşlı Orin, Morla Teyze, Ser Tüylü, Pip, Soluk Hanım, Grimsa, Lirael, Mırnav, Bay Tak, Yabancı), 3-5 ziyaretlik hikâye, hatıra bırakır.
 
 
 ## Verimlilik önerileri (Sueda için)
@@ -526,3 +535,9 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Sueda'nın 1. geri bildirimi: tepsilere "Gelen" / "Hazır" etiketi (önce test, Playwright tezgah 21/21).
 - Sueda'nın 2. geri bildirimi: tıklanan alet kendi ekranını açar (önce test).
 - Sıradaki adım: Sueda'nın denemesi (ana ekran: müşteriden eşyayı al → raftan seç → kamera iner → köşeye gir → bitir → hazır eşyayı al, yukarı bak, müşteriye ver). Sonra geri bildirime göre düzeltmeler; ardından istenirse fareyle etrafa bakma (ayrı adım).
+
+### 2026-12-06 — Oturum 9: Müşteri tiplerini tasarlama
+- Dal: `claude/project-thread-w2teby`, [PR 8](https://github.com/suedasaygili/store-clerk-game/pull/8) (yalnız tasarım). Konseptler: Sueda'nın `musteri_design` klasörü (24 çizim: cadılar, büyücüler, şövalyeler, iskeletler, ork/goblin, elf, cüce, kertenkele, hayalet, veba doktoru, ninja, prenses, bahçıvan, modern genç).
+- Taslak görsel (20 örnek, parçalardan) çizildi; Sueda yapıyı beğendi, tiplerin oyunda da farklı olmasını istedi, kartta "özellik seti + özel müşteriler"i seçti.
+- Tasarım yazıldı: `docs/superpowers/specs/2026-12-06-musteri-tipleri-design.md`. Claude'un kararı: oyunda saat olmadığı için bırakan müşteri ilk sürümde 2-3 müşteri sonra döner.
+- Sıradaki adım: Sueda'nın tasarım onayı → plan (`writing-plans`) → 1. mekanik: müşteri verisi + parçalardan çizim + pencerede rastgele tip (yalnız görünüş).

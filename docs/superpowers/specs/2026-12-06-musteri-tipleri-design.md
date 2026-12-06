@@ -12,7 +12,7 @@ Pencereye gelen müşteriler şu an tek bir siyah siluet. Sueda en az 100-150 fa
 - Yeni tip eklemek = veriye tek satır.
 
 ## Hedef değil (şimdilik)
-Para, yıldız, müşteri animasyonu, ses, tekrar gelen hikâyeli "özel müşteriler" (seçenek olarak kartta; seçilmezse ileride).
+Para, yıldız, müşteri animasyonu, ses.
 
 ## Kaçınılacaklar (ilkeler)
 - **Ceza yok, yönlendirme var** (MEMORY kuralı): sabrı biten müşteri gitmez, eşya kaybolmaz; yalnızca sözü ve yüzü değişir.
@@ -23,7 +23,7 @@ Para, yıldız, müşteri animasyonu, ses, tekrar gelen hikâyeli "özel müşte
 2. Birkaç kişilik ailesi (5-6 kişilik, her tipe biri): basit ama tipler arası fark sığ.
 3. Özellik seti + ~10 hikâyeli özel müşteri: en zengini, daha çok iş.
 
-Seçilen: *Sueda'nın kartta seçimi bekleniyor; bu doküman 1'e göre yazıldı.*
+Seçilen: **3 · Özellik seti + özel müşteriler** (Sueda, kartta, 2026-12-06).
 
 ## Görünüş: parçalardan kurma
 Kristal küre gibi kodla boyanır (`pikselSanat` yöntemi). Sprite 40 × 46 sanat pikseli, pencerede 4× büyür.
@@ -54,6 +54,24 @@ Liste ileride Sueda'nın isteğiyle büyüyebilir (yeni tür ya da meslek = 9-16
 | **Konuşma tonu** | neşeli, resmî, huysuz, gizemli, utangaç, telaşlı | Fiş sözü, pencere iletisi ve Teslim cümleleri bu tondan seçilir. | Tür + meslek |
 | **Nadirlik** | sık / ara sıra / nadir | Ne sıklıkla geldiği. Hayalet ve kedi nadir, insan sık. | Tür |
 
+## Özel müşteriler (10)
+Sıradan 130 tipin dışında, adı ve küçük hikâyesi olan, tekrar tekrar gelen müşteriler. Her biri bir tipin üstüne kurulur (aynı parçalar + kendine özgü bir aksesuar ya da renk), 3-5 ziyaretlik bir hikâyesi vardır; her ziyarette bir eşya getirir ve hikâye bir adım ilerler. Son ziyarette dükkâna küçük bir hatıra bırakır (rafta ya da duvarda görünen süs). *Hepsi Claude'un önerisi; Sueda beğenmediğini değiştirir.*
+
+| # | Ad | Tip | Hikâye (kısaca) |
+|---|---|---|---|
+| 1 | Yaşlı Orin | İnsan × Büyücü | Oyundaki ilk kristal kürenin sahibi. Her gelişinde kürede gördüğü bir sonraki müşteriyi söyler (ipucu). Hatıra: küçük bir yıldız haritası. |
+| 2 | Morla Teyze | İnsan × Cadı (kedili) | Süpürgesini her seferinde başka bir yerinden kırar; kedisi Mırmır pencereye atlar. Son gelişte yeni süpürge alır, eskisini hatıra bırakır. |
+| 3 | Ser Tüylü | İnsan × Şövalye | Hep aynı kalkanı aynı ejderhadan kaçarken kırar; son ziyarette ejderhayı yener (kalkan bu kez sağlam döner). Hatıra: ejderha pulu. |
+| 4 | Pip | Goblin × Tüccar (hurdacı) | Bulduğu kırık şeyleri getirir, tamir edilince satacak. Titizlik yok, çok rahat; hep pazarlık eder gibi konuşur. |
+| 5 | Soluk Hanım | Hayalet × Soylu | Hayattayken bıraktığı kolyeyi tamir ettirmek ister; tamir bitince huzur bulup kaybolur. Nadir, bir kez gelir. |
+| 6 | Grimsa | Cüce × Demirci | Komşu usta; çok titiz, tamiri inceler, iyi işe "Fena değil" der. Ona mutlu ettirmek ayrı bir başarı. |
+| 7 | Lirael | Elf × Okçu | Kayıp kardeşini arıyor; her gelişinde bir ipucu söyler. Son ziyarette kardeşiyle birlikte gelir. |
+| 8 | Mırnav | Kedi × Postacı | Diğer müşterilerin notlarını getirir (bırakıp giden müşterinin "yarın uğrarım" notu gibi); arada kendi kırık fenerini. |
+| 9 | Kemikçi Bay Tak | İskelet × Muhafız | Unutulmuş bir kalenin son muhafızı; armalı kalkan ve miğfer getirir, sabırsızlık nedir bilmez (sonsuz sabır). |
+| 10 | Yabancı | İnsan × Yabancı (kulaklıklı genç) | Başka bir dünyadan düşmüş; "telefon" denen tuhaf bir eşya getirir, kimse tamir edemez. Son ziyarette eve dönüş tılsımını tamir ettirip gider. |
+
+Özel müşteri zamanlaması *(Claude'un kararı)*: ilk sürümde her biri belli sayıda sıradan müşteriden sonra gelir; oyun saati eklenince güne bağlanır.
+
 ## Uygulama sırası (her biri ayrı adım)
 1. Müşteri verisi (130 tip) + parçalardan çizim + pencerede rastgele tip görünmesi. *Yalnız görünüş.*
 2. Titizlik → Teslim tepkisi (mevcut `teslimKurallari` eşikleri tipten gelir).
@@ -61,6 +79,7 @@ Liste ileride Sueda'nın isteğiyle büyüyebilir (yeni tür ya da meslek = 9-16
 4. Eşya ailesi → müşteri kendi ailesinden eşya getirir (eşya tasarımı konusundan sonra; şimdilik yalnız küre ve tılsım var).
 5. Bırakıp dönme (bekleme).
 6. Sabır.
+7. Özel müşteriler (önce bir tanesi, Yaşlı Orin; sonra diğerleri).
 
 ## Açık noktalar (builder'a / Sueda'ya)
 - **"Birkaç saat sonra döner"**: oyunda henüz saat yok. *Claude'un kararı:* ilk sürümde bırakan müşteri, sonraki 2-3 müşteri geldikten sonra döner; oyun saati (gün/saat) eklenince bu oyun saatine çevrilir. Sueda isterse oyun saati önce ayrı adım olarak yapılır.
