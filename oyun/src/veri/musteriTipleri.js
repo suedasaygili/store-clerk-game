@@ -112,3 +112,6 @@ export function titizlik(tipId) {
   const taban = TITIZ_MESLEKLER.has(tip.meslek) ? 2 : RAHAT_MESLEKLER.has(tip.meslek) ? 0 : 1;
   return TITIZLIKLER[Math.max(0, Math.min(2, taban + (TUR_KAYMASI[tip.tur] ?? 0)))];
 }
+
+/** Müşteri titizliğini fişteki sözüyle belli eder (Sueda: "sözünden anlaşılsın"); normalde cümle yok. */
+export const titizlikSozu = (t) => ({ titiz: 'İz istemem, lütfen dikkatli ol!', rahat: 'Ufak bir iz dert değil.' }[t] ?? null);

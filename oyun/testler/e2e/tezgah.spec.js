@@ -257,7 +257,9 @@ test('raftan eşya seçince kamera kendiliğinden tezgâha iner, eşya tepside v
   const e = await sahne(page, 'tepsiKutusu');
   expect(e.y).toBeGreaterThan(GORUS.y);
   expect(e.y + e.h).toBeLessThan(GORUS.y + GORUS.h);
-  expect(await sahne(page, 'fisYazilari')).toEqual(['Kristal küre', '"Düşürdüm, artık geleceği bulanık gösteriyor."']);
+  const fis = await sahne(page, 'fisYazilari');
+  expect(fis[0]).toBe('Kristal küre');
+  expect(fis[1].startsWith('"Düşürdüm, artık geleceği bulanık gösteriyor."')).toBe(true); // + rastgele müşterinin titizlik cümlesi olabilir
   const f = await sahne(page, 'fisKutusu');
   expect(String(await gorunenRenk(page, { x: f.x + 4, y: f.y + f.h - 8 }))).toBe('239,227,196'); // kâğıt
 });

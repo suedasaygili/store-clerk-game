@@ -63,3 +63,10 @@ describe('titizlik', async () => {
     for (const k of TITIZLIKLER) expect(say[k], k).toBeGreaterThanOrEqual(20);
   });
 });
+
+test('titizlik sözü: titiz ve rahat bir cümle ekler, normal eklemez', async () => {
+  const { titizlikSozu } = await import('../src/veri/musteriTipleri.js');
+  expect(titizlikSozu('titiz')).toBe('İz istemem, lütfen dikkatli ol!');
+  expect(titizlikSozu('rahat')).toBe('Ufak bir iz dert değil.');
+  expect(titizlikSozu('normal')).toBe(null);
+});

@@ -126,3 +126,26 @@ test('galeri: Tezgâh’taki "Müşteriler ›" kısayolu açar, "Tezgâha dön 
   await sahneyeGec(page, 'Tezgah');
   expect((await durum(page)).esya).toBe(null);
 });
+
+// Titizlik: müşteri fişteki sözüyle belli eder (Sueda: "sözünden anlaşılsın")
+test('titiz müşterinin fişinde "İz istemem, lütfen dikkatli ol!" (Tezgâh fişi ve İncele fişi)', async ({ page }) => {
+  const { esyayiAl, koseyeGir, sahneyeGec } = await import('./yardimci.js');
+  await oyunuAc(page);
+  await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, musteriler: { ...durum.dukkan.musteriler, 'kristal-kure': { tip: 'insan-soylu', varyant: 0 } } } };`);
+  await esyayiAl(page);
+  const tezgahFisi = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').fisYazilari);
+  expect(tezgahFisi[1].endsWith('İz istemem, lütfen dikkatli ol!')).toBe(true);
+  await koseyeGir(page);
+  await sahneyeGec(page, 'Incele');
+  const inceleFisi = await page.evaluate(() => window.__oyun.scene.getScene('Incele').fisYazilari);
+  expect(inceleFisi[2].endsWith('İz istemem, lütfen dikkatli ol!')).toBe(true);
+});
+
+test('normal müşterinin (İnsan · Cadı) fiş sözü değişmez', async ({ page }) => {
+  const { esyayiAl } = await import('./yardimci.js');
+  await oyunuAc(page);
+  await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, musteriler: { ...durum.dukkan.musteriler, 'kristal-kure': { tip: 'insan-cadi', varyant: 0 } } } };`);
+  await esyayiAl(page);
+  const fis = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').fisYazilari);
+  expect(fis[1]).toBe('"Düşürdüm, artık geleceği bulanık gösteriyor."');
+});

@@ -139,3 +139,11 @@ test('müşterisi kayıtlı olmayan eşya varsayılan müşteriyle gelir', () =>
   expect(musteriOf({ dukkan: { pencere: [], raf: [] } }, 'x')).toEqual(VARSAYILAN_MUSTERI);
   expect(musteriOf({ dukkan: { pencere: [], raf: [], musteriler: {} } }, 'x')).toEqual(VARSAYILAN_MUSTERI);
 });
+
+test('fiş sözü: eşyanın sözü + getiren müşterinin titizlik cümlesi', async () => {
+  const { fisSozu } = await import('../src/tezgah/dukkan.js');
+  const d = (tip) => ({ esya: KRISTAL_KURE, dukkan: { pencere: [], raf: [], musteriler: { 'kristal-kure': { tip, varyant: 0 } } } });
+  expect(fisSozu(d('insan-soylu'))).toBe(`${KRISTAL_KURE.musteriSozu} İz istemem, lütfen dikkatli ol!`);
+  expect(fisSozu(d('insan-gezgin'))).toBe(`${KRISTAL_KURE.musteriSozu} Ufak bir iz dert değil.`);
+  expect(fisSozu(d('insan-cadi'))).toBe(KRISTAL_KURE.musteriSozu);
+});
