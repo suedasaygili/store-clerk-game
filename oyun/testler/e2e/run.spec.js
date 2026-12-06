@@ -1,6 +1,6 @@
 // Rün ekranı: rün kalemiyle tılsımın sönük rünlerini sırayla yeniden çizmek.
 import { test, expect } from '@playwright/test';
-import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla } from './yardimci.js';
+import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl } from './yardimci.js';
 import { ALAN, PANEL, GENISLIK } from '../../src/ayarlar.js';
 import { RUNLER, runParcalari } from '../../src/aletler/run/runKurallari.js';
 
@@ -179,4 +179,30 @@ test('çizgi bitince aynı basışta sonraki çizgiye geçilmez; ileti kalemi ka
   expect(await ileti(page)).toBe('Çizgi tamam: kalemi kaldır, parlayan noktaya bas');
   await basiliYol(page, kose(c1));
   expect((await durum(page)).run.dolanlar.length).toBe(c0.length + c1.length);
+});
+
+test('tam tur: küre teslim → tılsım pencerede → al → Rün → çiz → Teslim (mutlu) → yeni müşteri kristal küre', async ({ page }) => {
+  const hatalar = [];
+  page.on('pageerror', (e) => hatalar.push(e.message));
+  await page.goto('/?ekran=teslim');
+  await page.waitForFunction(() => window.__oyun?.isBooted === true && window.__oyun.scene.getScenes(true).length > 0);
+  await sahneyeGec(page, 'Teslim');
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Tezgah');
+  await esyayiAl(page);
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Run');
+  await page.waitForTimeout(100);
+  await kalemiAl(page);
+  for (let i = 0; i < 6; i++) await basiliYol(page, kose(cizgi(i)));
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Teslim');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Teslim').ruh)).toBe('mutlu');
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Tezgah');
+  const d = await durum(page);
+  expect(d.esya.id).toBe('kristal-kure');
+  expect(d.run.dolanlar).toEqual([]);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').dugmeler.ileri.yazi.text)).toBe('İncele ›');
+  expect(hatalar).toEqual([]);
 });
