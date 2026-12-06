@@ -28,8 +28,8 @@ describe('iksir şişesi verisi', () => {
   test('akış: Gelen › İncele › Sabitle › Onar › Doldur › Hazır', () => {
     expect(akisAdlari(IKSIR_SISESI)).toEqual(['Gelen', 'İncele', 'Sabitle', 'Onar', 'Doldur', 'Hazır']);
   });
-  test('müşteriler: küre, tılsım, iksir şişesi', () => {
-    expect(MUSTERILER.map((e) => e.id)).toEqual(['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi']);
+  test('müşteriler: küre, tılsım, iksir şişesi (sonra yüzük)', () => {
+    expect(MUSTERILER.map((e) => e.id)).toEqual(['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk']);
   });
 });
 

@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, MUSTERILER, siradakiEsya } from '../src/veri/esyalar.js';
+import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, MUSTERILER, siradakiEsya } from '../src/veri/esyalar.js';
 import { adimDurumlari, akisAdlari, akisKomsulari } from '../src/kalip/adimCubugu.js';
 
 test('kristal kürenin akışı yedi adım, sahneleriyle', () => {
@@ -27,9 +27,10 @@ test('adım durumları adet alır (varsayılan 7)', () => {
   expect(adimDurumlari(2)).toHaveLength(7);
 });
 
-test('müşteri sırası: küre, tılsım, iksir şişesi, sonra başa döner', () => {
-  expect(MUSTERILER).toEqual([KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI]);
+test('müşteri sırası: küre, tılsım, iksir şişesi, yüzük, sonra başa döner', () => {
+  expect(MUSTERILER).toEqual([KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK]);
   expect(siradakiEsya(KRISTAL_KURE)).toBe(KORUYUCU_TILSIM);
   expect(siradakiEsya(KORUYUCU_TILSIM)).toBe(IKSIR_SISESI);
-  expect(siradakiEsya(IKSIR_SISESI)).toBe(KRISTAL_KURE);
+  expect(siradakiEsya(IKSIR_SISESI)).toBe(BUYULU_YUZUK);
+  expect(siradakiEsya(BUYULU_YUZUK)).toBe(KRISTAL_KURE);
 });

@@ -63,7 +63,7 @@ export function koseHedefi(durum, koseId) {
  * alet, işin en ileri gelinen adımına kadar açılır, sonrası yönlendirir (ceza yok). -> { sahne } | { ileti }
  */
 // Tezgâhtaki aletlerin adları (yönlendirme iletisi için)
-const ALET_ADI = { Incele: 'büyüteç', Sabitle: 'kıskaç', Onar: 'alev lambası', Parlat: 'parlatma tablası', Doldur: 'huni', Run: 'rün kalemi' };
+const ALET_ADI = { Incele: 'büyüteç', Sabitle: 'kıskaç', Onar: 'alev lambası', Parlat: 'parlatma tablası', Doldur: 'huni', Run: 'rün kalemi', Tas: 'kuyumcu pensesi' };
 
 export function aletHedefi(durum, koseId, sahne) {
   const kose = koseHedefi(durum, koseId);

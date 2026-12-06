@@ -65,7 +65,21 @@ export const IKSIR_SISESI = {
 };
 
 /** Pencereye sırayla gelen müşterilerin eşyaları; sonuncudan sonra başa döner. */
-export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI];
+// Rün köşesinin ikinci eşyası (listeden 9: Enchanted rings). Tek adımı Taş yuvası: taşı oturt, tırnakları karşılıklı kapat.
+export const BUYULU_YUZUK = {
+  id: 'buyulu-yuzuk',
+  ad: 'Büyülü yüzük',
+  adDe: 'Büyülü yüzükte',
+  kose: 'run',
+  cizim: 'yuzuk',
+  musteriSozu: '"Taş yerinden çıktı."',
+  mutluSoz: 'Taş yerinde, ışıl ışıl! Tam parmağıma göre.',
+  teslimSatirlari: ['✓ Taş yuvaya oturdu', '✓ Tırnaklar karşılıklı kapandı'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Tas', ad: 'Taş yuvası' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+
+export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK];
 
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);

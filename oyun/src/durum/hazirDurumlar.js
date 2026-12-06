@@ -1,17 +1,18 @@
 // Deneme kısayolları: bir ekranı, önceki adımlar bitmiş hâlde doğrudan açmak için hazır durumlar
 // (Sueda: "her seferinde baştan denemek yerine direkt konunun olduğu kısmı test edebilir miyim").
-import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle, doldurGuncelle } from './oyunDurumu.js';
+import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle, doldurGuncelle, tasGuncelle } from './oyunDurumu.js';
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
-import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, MUSTERILER } from '../veri/esyalar.js';
+import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, MUSTERILER } from '../veri/esyalar.js';
 
 export const EKRANLAR = {
-  incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur',
+  incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas',
 };
 
-/** Kısayolun hangi eşyayla açılacağı: Rün → koruyucu tılsım, Doldur → iksir şişesi, diğerleri → kristal küre. */
-export const ekranEsyasi = (ekran) => (ekran === 'run' ? KORUYUCU_TILSIM : ekran === 'doldur' ? IKSIR_SISESI : KRISTAL_KURE);
+/** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, diğerleri → kristal küre. */
+const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK };
+export const ekranEsyasi = (ekran) => KISAYOL_ESYASI[ekran] ?? KRISTAL_KURE;
 const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
 
 // Her iş adımının "doğru yapılmış" hâli. Kısayol, eşyanın akışında açılan ekrandan önceki adımları sırayla uygular.
@@ -31,6 +32,7 @@ const BITMIS = {
     return ayakGuncelle(d, { dolanlar: ayakParcalari(kilcal, esya.kure).map((_, i) => i) });
   },
   Doldur: (d) => doldurGuncelle(d, { seviye: 0.85, huni: true }),
+  Tas: (d) => tasGuncelle(d, { yuvada: true, kapali: [0, 2, 1, 3] }),
 };
 
 /** ekran: EKRANLAR'daki bir anahtar. Eşyanın akışında o ekrandan önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
