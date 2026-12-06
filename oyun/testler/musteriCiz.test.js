@@ -54,3 +54,11 @@ describe('müşteri çizimi', () => {
     expect(imza(musteriPikselleri({ tip: 'yok-boyle', varyant: 0 }))).toBe(imza(musteriPikselleri({ tip: 'insan-gezgin', varyant: 0 })));
   });
 });
+
+test('kedi kulakları kapüşonun ve şapkanın üstünde görünür (iç kulak pembesi)', () => {
+  for (const m of ['golge', 'kapusonlu', 'gezgin', 'muhafiz', 'postaci', 'okcu']) {
+    const p = musteriPikselleri({ tip: `kedi-${m}`, varyant: 0 });
+    const pembe = p.flat().filter((h) => h === '#f0b0a0').length;
+    expect(pembe, `kedi-${m}`).toBeGreaterThanOrEqual(8);
+  }
+});

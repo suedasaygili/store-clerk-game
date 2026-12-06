@@ -1,7 +1,7 @@
 // Müşteriyi parçalardan kurar: gövde → (meslek arkası) → baş (tür) → saç → yüz ifadesi → başlık/aksesuar → dış çizgi.
 // Phaser kullanmaz: pikseller dizi olarak döner (Vitest), musteriyiBoya bunları bir tuvale boyar.
 import { tipBul, meslekBul, VARSAYILAN_MUSTERI } from '../veri/musteriTipleri.js';
-import { TUR_RENK, KONTUR, MESLEK_PARCA, govde, bas, sac, sakal, yuz, balon } from './parcalar.js';
+import { TUR_RENK, KONTUR, MESLEK_PARCA, KULAK_USTTE, govde, bas, sac, sakal, yuz, balon, kediKulaklari } from './parcalar.js';
 
 export { IFADELER } from './parcalar.js';
 export const MUSTERI_BOYUT = { w: 40, h: 46 };
@@ -45,6 +45,7 @@ export function musteriPikselleri(musteri, ifade = 'normal') {
   yuz(t, tip.tur, ifade);
   if (tip.tur === 'cuce') sakal(t, v.sac, 12);
   parca.on(t, v, tip.tur, varyant);
+  if (tip.tur === 'kedi' && KULAK_USTTE.has(tip.meslek)) kediKulaklari(t, 3);
   disCizgi(t);
   if (ifade === 'sabirsiz') balon(t);
   return t.p;

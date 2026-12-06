@@ -39,10 +39,18 @@ export function govde(t, v) {
   }
 }
 
+/** Kedinin iki kulağı, üst kenarı y'de (4 × 4, iç kulak pembe). */
+export function kediKulaklari(t, y) {
+  const ten = TUR_RENK.kedi.ten;
+  kutu(t, ten, 12, y, 4, 4); kutu(t, ten, 24, y, 4, 4); kutu(t, '#f0b0a0', 13, y + 1, 2, 2); kutu(t, '#f0b0a0', 25, y + 1, 2, 2);
+}
+// Kapüşon ve şapkaların kulakları örttüğü meslekler: kedide kulaklar başlığın üstünden çıkar (inceleme bulgusu)
+export const KULAK_USTTE = new Set(['golge', 'kapusonlu', 'gezgin', 'muhafiz', 'postaci', 'okcu']) // kedi × veba yok;
+
 // --- Baş (tür); göz ve ağız ifadeyle çizilir ---
 export function bas(t, tur) {
   const r = TUR_RENK[tur];
-  if (tur === 'kedi') { kutu(t, r.ten, 12, 7, 4, 4); kutu(t, r.ten, 24, 7, 4, 4); kutu(t, '#f0b0a0', 13, 8, 2, 2); kutu(t, '#f0b0a0', 25, 8, 2, 2); }
+  if (tur === 'kedi') kediKulaklari(t, 7);
   if (tur === 'kertenkele') { for (const [x, y] of [[16, 8], [20, 7], [24, 8]]) kutu(t, r.koyu, x, y, 2, 2); }
   elips(t, r.ten, 20, 17, 8, 8.5);
   if (tur === 'elf' || tur === 'goblin') {
