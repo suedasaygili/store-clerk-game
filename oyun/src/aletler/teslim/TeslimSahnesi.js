@@ -1,0 +1,119 @@
+// Teslim ekranı: onarılmış küre ayağında; müşteri kalıcı izlere bakıp sözlü tepki verir (para/yıldız yok).
+// "Yeni müşteri ›" oyunu baştan başlatır. Eli boşken küre sürüklenerek çevrilebilir (beğenmek için).
+import Phaser from 'phaser';
+import { AletEkrani } from '../../kalip/AletEkrani.js';
+import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
+import { yeniOyunDurumu, parlatGuncelle } from '../../durum/oyunDurumu.js';
+import { alaniCiz, kureSanati, kusurTuvali, PIKSEL } from '../incele/kureCiz.js';
+import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
+import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
+import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
+
+const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
+const IZ_YARICAP = 14;
+const alanda = (p) => ({ x: p.x - ALAN.x, y: p.y - ALAN.y });
+
+export class TeslimSahnesi extends AletEkrani {
+  constructor() {
+    super({
+      key: 'Teslim',
+      adim: 7,
+      geri: { etiket: '‹ Ayak', sahne: 'Ayak' },
+      ileri: { etiket: 'Yeni müşteri ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', yeniOyunDurumu(s.durum.esya)) },
+    });
+  }
+
+  get aci() { return this.durum.parlat.aci ?? this.durum.sabitle.aci; }
+
+  calismaAlaniniKur(alan) {
+    this.kure = this.durum.esya.kure;
+    alaniCiz(this, alan, this.kure);
+    this.kureResmi = kureSanati(this, alan, this.kure);
+    this.kusurKatmani = kusurTuvali(this, alan, 'teslim-kusurlar');
+    this.kureyiCiz();
+    this.balonuKur(alan);
+
+    this.surukleniyor = false;
+    this.input.on('pointerdown', (p) => {
+      if (kureUstundeMi(alanda(p), this.kure)) { this.surukleniyor = true; this.sonX = p.x; }
+    });
+    this.input.on('pointermove', (p) => {
+      if (!this.surukleniyor) return;
+      this.registry.set('durum', parlatGuncelle(this.durum, { aci: surukle(this.aci, p.x - this.sonX) }));
+      this.sonX = p.x;
+      this.kureyiCiz();
+    });
+    const birak = () => { this.surukleniyor = false; };
+    this.input.on('pointerup', birak);
+    this.input.on('pointerupoutside', birak);
+    this.input.on('gameout', birak);
+  }
+
+  /** Bütün kusurlar onarılmış hâliyle (altın dikiş), sızıntı mühürlü (görünmez), kalıcı izlerle. */
+  kureyiCiz() {
+    const { aci } = this;
+    this.kureResmi.ciz(aci);
+    const kusurlar = buyumusKusurlar(this.durum.esya.kusurlar, this.durum.hasarlar)
+      .filter((k) => k.renk !== 'sizinti')
+      .map((k) => ({ ...k, renk: 'onarildi' }));
+    const izler = this.durum.hasarlar
+      .filter((h) => typeof h === 'object')
+      .map((h, i) => ({ id: `iz-${i}`, boylam: h.boylam, enlem: h.enlem, r: IZ_YARICAP, ...(h.tur === 'cizik' ? { renk: 'cizik' } : {}) }));
+    this.kusurKatmani.ciz(gorunenKusurlar([...kusurlar, ...izler], aci, this.kure), aci, this.kure);
+  }
+
+  balonuKur(alan) {
+    const tepki = musteriTepkisi(this.durum.hasarlar);
+    this.ruh = tepki.ruh;
+    this.balonYazisi = tepki.sozler.join(' ');
+    const kutu = { x: alan.x + 16, y: alan.y + 12, w: alan.w - 32, h: 0 };
+    const g = this.add.graphics().setDepth(5);
+    this.balon = this.add.text(kutu.x + 76, kutu.y + 14, this.balonYazisi, {
+      fontFamily: YAZI, fontSize: '17px', color: RENK.fisYazi, wordWrap: { width: kutu.w - 96 }, lineSpacing: 4,
+    }).setDepth(6);
+    kutu.h = Math.max(76, this.balon.height + 28);
+    g.fillStyle(sayiRenk(RENK.fisBaslik)).fillRoundedRect(kutu.x - 3, kutu.y - 3, kutu.w + 6, kutu.h + 6, 6);
+    g.fillStyle(sayiRenk(RENK.fisZemin)).fillRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 6);
+    // Balonun kuyruğu (küreye doğru)
+    g.fillStyle(sayiRenk(RENK.fisZemin)).fillTriangle(kutu.x + 300, kutu.y + kutu.h, kutu.x + 330, kutu.y + kutu.h, kutu.x + 320, kutu.y + kutu.h + 16);
+    this.balonKutusu = kutu;
+    this.yuzuCiz(kutu.x + 12, kutu.y + 14);
+  }
+
+  /** Müşterinin 12×12 piksel yüzü; ağız ruh hâline göre. */
+  yuzuCiz(x, y) {
+    const anahtar = 'teslim-yuz';
+    if (this.textures.exists(anahtar)) this.textures.remove(anahtar);
+    const t = this.textures.createCanvas(anahtar, 12, 12);
+    const c = t.context;
+    const n = (renk, px, py, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(px, py, w, h); };
+    n('#3b2516', 2, 0, 8, 12); n('#3b2516', 0, 2, 12, 8); n('#3b2516', 1, 1, 10, 10);
+    n('#f0c8a0', 2, 1, 8, 10); n('#f0c8a0', 1, 2, 10, 8);
+    n('#7a4e2c', 2, 1, 8, 2); // saç
+    n('#3b2516', 3, 5, 1, 2); n('#3b2516', 8, 5, 1, 2); // gözler
+    const agiz = {
+      mutlu: [[3, 8], [4, 9], [5, 9], [6, 9], [7, 9], [8, 8]],
+      memnun: [[4, 9], [5, 9], [6, 9], [7, 9]],
+      uzgun: [[3, 9], [4, 8], [5, 8], [6, 8], [7, 8], [8, 9]],
+    }[this.ruh];
+    for (const [ax, ay] of agiz) n('#3b2516', ax, ay);
+    t.refresh();
+    this.add.image(x, y, anahtar).setOrigin(0).setScale(PIKSEL).setDepth(6);
+  }
+
+  bilgiPaneliniKur(bolge) {
+    const { adimlar, izSayisi } = teslimSatirlari(this.durum.hasarlar);
+    let y = bolge.y;
+    const baslik = this.add.text(bolge.x, y, 'TESLİM', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
+    y += 28;
+    const satirlar = adimlar.map((s, i) => this.add.text(bolge.x, y + i * 28, s, { fontFamily: YAZI, fontSize: '18px', color: '#cfe8d8' }));
+    y += adimlar.length * 28 + 10;
+    const izYazi = this.add.text(bolge.x, y, 'Kalıcı iz:', { fontFamily: YAZI, fontSize: '18px', color: izSayisi ? RENK.sizinti : '#cfe8d8' });
+    const izSayi = this.add.text(izYazi.x + izYazi.width + 8, y + 3, String(izSayisi), {
+      fontFamily: SAYI, fontSize: '14px', color: izSayisi ? RENK.sizinti : '#cfe8d8',
+    });
+    this.panelYazilari = [baslik.text, ...satirlar.map((s) => s.text), izYazi.text, izSayi.text];
+  }
+
+  bittiMi() { return true; }
+}

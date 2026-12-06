@@ -113,3 +113,9 @@ describe('buyumusKusurlar: fazla sıkınca büyük çatlak kalıcı büyür (Sue
     expect(kusurlar[0].r).toBe(40);
   });
 });
+
+test("Parlat'taki çizik hasarı büyük çatlağı büyütmez", () => {
+  const kusurlar = KRISTAL_KURE.kusurlar.slice(0, 2);
+  const r = buyumusKusurlar(kusurlar, [{ tur: 'cizik', boylam: 0, enlem: 0 }]).map((k) => k.r);
+  expect(r).toEqual([40, 35]);
+});

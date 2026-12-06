@@ -52,3 +52,14 @@ export async function gorunenRenk(page, { x, y }) {
     return [r, g, b];
   }, png.toString('base64'));
 }
+
+/** Tezgâh'ta müşterinin uzattığı eşyaya tıklar (İleri açılır). */
+export async function esyayiAl(page) {
+  const orta = await page.evaluate(() => {
+    const k = window.__oyun.scene.getScene('Tezgah').esyaKutusu;
+    return { x: k.x + k.w / 2, y: k.y + k.h / 2 };
+  });
+  const p = await oyunNoktasi(page, orta);
+  await page.mouse.click(p.x, p.y);
+  await page.waitForFunction(() => window.__oyun.registry.get('durum').gelen.alindi === true);
+}

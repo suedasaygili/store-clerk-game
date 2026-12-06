@@ -1,0 +1,86 @@
+import { test, expect } from '@playwright/test';
+import { durum, sahneyeGec, gorunenRenk, dugmeyeTikla } from './yardimci.js';
+import { PANEL, GENISLIK, ALAN } from '../../src/ayarlar.js';
+
+async function teslimeGit(page, hasarlar = null) {
+  const hatalar = [];
+  page.on('pageerror', (e) => hatalar.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') hatalar.push(m.text()); });
+  await page.goto('/?ekran=teslim');
+  await page.waitForFunction(() => window.__oyun?.isBooted === true && window.__oyun.scene.getScenes(true).length > 0);
+  await sahneyeGec(page, 'Teslim');
+  if (hasarlar) {
+    await page.evaluate((h) => {
+      const s = window.__oyun.scene.getScene('Teslim');
+      s.registry.set('durum', { ...s.registry.get('durum'), hasarlar: h });
+      s.scene.restart();
+    }, hasarlar);
+    await page.waitForTimeout(200);
+    await sahneyeGec(page, 'Teslim');
+  }
+  await page.waitForTimeout(100);
+  return hatalar;
+}
+const sahne = (page, alan) => page.evaluate((a) => window.__oyun.scene.getScene('Teslim')[a], alan);
+
+test('Teslim açılınca adım 7, ‹ Ayak / Yeni müşteri › (açık), müşteri mutlu, panel, konsol temiz', async ({ page }) => {
+  const hatalar = await teslimeGit(page);
+  expect((await durum(page)).adim).toBe(7);
+  expect(await sahne(page, 'adimDurumlari')).toEqual(['bitti', 'bitti', 'bitti', 'bitti', 'bitti', 'bitti', 'etkin']);
+  const yazilar = await page.evaluate(() => ['geri', 'ileri'].map((h) => window.__oyun.scene.getScene('Teslim').dugmeler[h].yazi.text));
+  expect(yazilar).toEqual(['‹ Ayak', 'Yeni müşteri ›']);
+  expect(await sahne(page, 'ileriAcik')).toBe(true);
+  expect(await sahne(page, 'ruh')).toBe('mutlu');
+  expect(await sahne(page, 'balonYazisi')).toBe('Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!');
+  expect(await sahne(page, 'panelYazilari')).toEqual([
+    'TESLİM', '✓ Kusurlar bulundu', '✓ Çatlaklar kapandı', '✓ Sızıntı mühürlendi', '✓ Küre pırıl pırıl', '✓ Ayak sağlam', 'Kalıcı iz:', '0',
+  ]);
+  expect(hatalar).toEqual([]);
+});
+
+test('kalıcı izler varsa müşteri gözlemlerini söyler', async ({ page }) => {
+  await teslimeGit(page, ['catlak-buyudu', { tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }]);
+  expect(await sahne(page, 'ruh')).toBe('uzgun');
+  expect(await sahne(page, 'balonYazisi')).toBe('Hmm… Berrak ama pek iç açıcı değil. Çatlak sıkılırken biraz büyümüş. Yüzeyde ince çizikler görüyorum.');
+  expect((await sahne(page, 'panelYazilari')).at(-1)).toBe('3');
+});
+
+test('onarılmış küre ayağında görünür: balon açık renk, ayak ahşap', async ({ page }) => {
+  await teslimeGit(page);
+  const b = await sahne(page, 'balonKutusu');
+  expect(String(await gorunenRenk(page, { x: b.x + b.w - 20, y: b.y + 8 }))).toBe('239,227,196'); // fiş rengi #efe3c4
+  // Ayaktaki kılcal çatlak altın dikişle onarılmış (Ayak ekranı)
+  expect(String(await gorunenRenk(page, { x: ALAN.x + 430, y: ALAN.y + 440 }))).toBe('255,210,138');
+  const ayak = await gorunenRenk(page, { x: ALAN.x + 380, y: ALAN.y + 456 });
+  expect(['90,56,32', '122,78,44', '59,36,22', '42,24,14']).toContain(String(ayak));
+});
+
+test('Yeni müşteri: oyun baştan başlar, Tezgâh açılır', async ({ page }) => {
+  await teslimeGit(page, ['catlak-buyudu']);
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Tezgah');
+  const d = await durum(page);
+  expect(d.bulunanlar).toEqual([]);
+  expect(d.hasarlar).toEqual([]);
+  expect(d.ayak.dolanlar).toEqual([]);
+  expect(d.adim).toBe(1);
+  expect(d.gelen.alindi).toBe(false); // yeni müşteri pencerede bekliyor
+});
+
+test('Geri ‹ Ayak', async ({ page }) => {
+  await teslimeGit(page);
+  await dugmeyeTikla(page, 'geri');
+  await sahneyeGec(page, 'Ayak');
+});
+
+test('yazılar taşmıyor', async ({ page }) => {
+  await teslimeGit(page, ['catlak-buyudu', { tur: 'asiri-isi', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 0, enlem: 0 }]);
+  const kutular = await page.evaluate(() => window.__oyun.scene.getScene('Teslim').children.list
+    .filter((c) => c.type === 'Text' && c.text).map((c) => { const b = c.getBounds(); return { t: c.text, x: b.x, r: b.right, alt: b.bottom }; }));
+  for (const k of kutular) expect(k.r, k.t).toBeLessThanOrEqual(GENISLIK);
+  for (const k of kutular.filter((q) => q.x >= PANEL.x)) expect(k.r, k.t).toBeLessThanOrEqual(PANEL.x + PANEL.w);
+  for (const k of kutular.filter((q) => q.x < PANEL.x)) expect(k.r, k.t).toBeLessThanOrEqual(ALAN.x + ALAN.w);
+  const b = await sahne(page, 'balonKutusu');
+  const balon = await page.evaluate(() => window.__oyun.scene.getScene('Teslim').balon.getBounds().bottom);
+  expect(balon).toBeLessThanOrEqual(b.y + b.h);
+});

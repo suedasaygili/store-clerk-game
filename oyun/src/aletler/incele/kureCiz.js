@@ -50,6 +50,13 @@ export function alaniCiz(sahne, alan, kure, { ayak = true } = {}) {
     return sahne.add.image(alan.x, alan.y, 'incele-alan').setOrigin(0).setScale(PIKSEL);
   }
 
+  ayagiCiz(ctx, kure);
+  t.refresh();
+  return sahne.add.image(alan.x, alan.y, 'incele-alan').setOrigin(0).setScale(PIKSEL);
+}
+
+/** Ayak (gölge, pirinç beşik, oymalı gövde, taban), sanat pikseli olarak ctx'e. Ayak ekranı da kullanır. */
+export function ayagiCiz(ctx, kure) {
   // Ayağın keçedeki gölgesi
   const cx = Math.round(kure.x / PIKSEL);
   for (let y = 117; y < 121; y++) {
@@ -86,8 +93,6 @@ export function alaniCiz(sahne, alan, kure, { ayak = true } = {}) {
   nokta(ctx, '#2a180e', cx - 31, govdeAlt, 62, 5);
   nokta(ctx, '#4a2e1a', cx - 30, govdeAlt + 1, 60, 3);
   nokta(ctx, '#6b4423', cx - 30, govdeAlt + 1, 60, 1);
-  t.refresh();
-  return sahne.add.image(alan.x, alan.y, 'incele-alan').setOrigin(0).setScale(PIKSEL);
 }
 
 /** Küre görüntüsü: her dönüşte yeniden boyanır. */
@@ -133,6 +138,7 @@ export function kusurTuvali(sahne, alan, anahtar) {
       ctx.clearRect(0, 0, w, h);
       for (const k of kusurlar) {
         if (k.renk === 'sizinti') sizintiCiz(ctx, k, aci, kure, sp);
+        else if (k.renk === 'cizik') cizikCiz(ctx, k, aci, kure, sp);
         else if (k.renk === 'onarildi') catlakCiz(ctx, k, aci, kure, sp, DIKIS_RENGI, DIKIS_GOLGE);
         else catlakCiz(ctx, k, aci, kure, sp);
       }
@@ -152,6 +158,15 @@ function catlakCiz(ctx, k, aci, kure, sp, renk = CATLAK_RENGI, golge = CATLAK_GO
   nokta(ctx, renk, m.x, m.y);
 }
 
+/** Parlat'ta fazla ovmanın bıraktığı kalıcı ince çizik: kısa eğik çizgi, altında koyu gölge. */
+export const CIZIK_RENGI = '#f6f0ff';
+function cizikCiz(ctx, k, aci, kure, sp) {
+  const m = sp(kusurKonumu(k, aci, kure));
+  const cizgi = pikselCizgisi({ x: m.x - 3, y: m.y + 1 }, { x: m.x + 3, y: m.y - 1 });
+  for (const p of cizgi) nokta(ctx, '#4a4060', p.x, p.y + 1);
+  for (const p of cizgi) nokta(ctx, CIZIK_RENGI, p.x, p.y);
+}
+
 function sizintiCiz(ctx, k, aci, kure, sp) {
   // Mor damlalar küre üstünde; kenara yaklaştıkça yatayda daralır
   const derecePiksel = 180 / (Math.PI * kure.r);
@@ -162,7 +177,9 @@ function sizintiCiz(ctx, k, aci, kure, sp) {
     for (let y = -Math.ceil(d.r); y <= Math.ceil(d.r); y++) {
       for (let x = -Math.ceil(rx); x <= Math.ceil(rx); x++) {
         const u = (x / (rx + 0.3)) ** 2 + (y / (d.r + 0.3)) ** 2;
-        if (u <= 1) nokta(ctx, u > 0.55 ? SIZINTI_KOYU : RENK.sizinti, p.x + x, p.y + y);
+        if (u > 1) continue;
+        if (k.muhur && bayer(p.x + x, p.y + y) < k.muhur) continue; // Parlat: mühürlendikçe seyrelir
+        nokta(ctx, u > 0.55 ? SIZINTI_KOYU : RENK.sizinti, p.x + x, p.y + y);
       }
     }
   }

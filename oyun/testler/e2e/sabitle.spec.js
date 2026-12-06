@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { oyunuAc, oyunNoktasi, durum, dugmeyeTikla, sahneyeGec, gorunenRenk, etkinSahne } from './yardimci.js';
+import { oyunuAc, oyunNoktasi, durum, dugmeyeTikla, sahneyeGec, gorunenRenk, etkinSahne, esyayiAl } from './yardimci.js';
 import { KRISTAL_KURE } from '../../src/veri/esyalar.js';
 import { ALAN } from '../../src/ayarlar.js';
 import { DERECE_PIKSEL } from '../../src/mekanik/dondurme.js';
@@ -11,6 +11,7 @@ const YESIL = [0x5a, 0xd0, 0x7a];
 /** İncele'de dört kusur bulunmuş gibi başlatır ve "Sabitle ›" düğmesiyle Sabitle'ye geçer. */
 async function sabitleyeGit(page) {
   await oyunuAc(page);
+  await esyayiAl(page);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Incele');
   await page.evaluate((ids) => {

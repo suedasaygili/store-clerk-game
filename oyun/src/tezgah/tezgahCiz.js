@@ -1,0 +1,147 @@
+// Tezgâh sahnesi (tezgâh arkasından bakış, Sueda'nın seçtiği A görünümü), piksel sanat:
+// taş duvar, ortada kemerli pencere ve müşteri silueti, solda sıradaki eşyaların rafı,
+// pencerenin iki yanında gelen/hazır tepsileri, önde dört tamir köşesi (cam açık, üçü kilitli).
+import { PIKSEL } from '../aletler/incele/kureCiz.js';
+import { bayer } from '../aletler/incele/pikselSanat.js';
+
+export const TEZGAH_RENK = {
+  duvar: '#2a2440', harc: '#1c1730', tugla: '#332b4a',
+  cerceve: '#a0683a', cerceveKoyu: '#5a3820', gok: '#2f5a8a', gokKoyu: '#264870', yildiz: '#cfe8f0', siluet: '#120f1c',
+  tezgahUst: '#c08040', tezgahAcik: '#e0a060', golge: '#3b2416',
+  cam: '#8a5a30', camKoyu: '#7a4e28', kilitli: '#3b2a20', kilitliKoyu: '#2e2118', ayrac: '#1c1410',
+  kilit: '#8a8299', kilitKoyu: '#5a5466', tepsi: '#7a5a2a', tepsiKenar: '#b08a4a',
+  raf: '#5a3820', rafAcik: '#7a4e2c', kure: '#9fd0f0', kureKoyu: '#4a7aa8', kureAcik: '#ffffff', ayak: '#5a3820',
+};
+const R = TEZGAH_RENK;
+
+// Sanat pikseli cinsinden yerler (alan 200×140)
+const PENCERE = { x: 78, y: 8, w: 44, h: 50 };
+const TEZGAH_UST = 58;
+const ON = 64; // köşelerin başladığı satır
+export const KOSE_SINIRLARI = [[0, 68], [68, 112], [112, 156], [156, 200]];
+const GELEN = { x: 60, y: 54, w: 16, h: 4 };
+const HAZIR = { x: 124, y: 54, w: 16, h: 4 };
+const ESYA = { w: 12, h: 14 }; // küre + küçük ayak
+
+function tuval(sahne, anahtar, w, h) {
+  if (sahne.textures.exists(anahtar)) sahne.textures.remove(anahtar);
+  return sahne.textures.createCanvas(anahtar, w, h);
+}
+const nokta = (ctx, renk, x, y, w = 1, h = 1) => { ctx.fillStyle = renk; ctx.fillRect(x, y, w, h); };
+
+/** @returns {{ pencereKutusu, gelenTepsisi, koseKutulari, esyaKutusu, esyayiKoy(yer: 'pencere'|'tepsi') }} oyun koordinatında */
+export function tezgahCiz(sahne, alan, koseler) {
+  const w = alan.w / PIKSEL;
+  const h = alan.h / PIKSEL;
+  const oyun = (k, pay = 0) => ({
+    x: alan.x + (k.x - pay) * PIKSEL, y: alan.y + (k.y - pay) * PIKSEL, w: (k.w + 2 * pay) * PIKSEL, h: (k.h + 2 * pay) * PIKSEL,
+  });
+  const t = tuval(sahne, 'tezgah-sahne', w, h);
+  const c = t.context;
+
+  // Taş duvar: tuğla sıraları, harç, bazı tuğlaların üstü açık
+  nokta(c, R.duvar, 0, 0, w, TEZGAH_UST);
+  for (let y = 0; y < TEZGAH_UST; y += 7) {
+    nokta(c, R.harc, 0, y, w, 1);
+    const kay = (y / 7) % 2 ? 6 : 0;
+    for (let x = -kay; x < w; x += 12) {
+      nokta(c, R.harc, x, y, 1, 7);
+      if (((x * 7 + y * 3) >>> 0) % 5 === 0) nokta(c, R.tugla, x + 1, y + 1, 11, 1);
+    }
+  }
+  // Sol raf: sıradaki eşyalar (fener, iksir şişesi)
+  for (const ry of [26, 44]) { nokta(c, R.raf, 6, ry, 56, 3); nokta(c, R.rafAcik, 6, ry, 56, 1); nokta(c, R.golge, 6, ry + 3, 56, 1); }
+  nokta(c, '#1c1410', 14, 14, 8, 12); nokta(c, '#f0c060', 15, 16, 6, 8); nokta(c, '#ffe0a0', 16, 17, 2, 3); // fener
+  nokta(c, '#1c1410', 36, 34, 6, 10); nokta(c, '#4fd1c5', 37, 37, 4, 6); nokta(c, '#9a6a3c', 38, 32, 2, 3); // iksir
+  // Sağ dolap (kilitli köşelerin malzemesi, kapalı)
+  nokta(c, R.golge, 138, 8, 56, 38); nokta(c, R.kilitliKoyu, 140, 10, 52, 34); nokta(c, R.ayrac, 165, 10, 2, 34);
+
+  // Pencere: kemer, gece göğü, yıldızlar, müşteri silueti
+  const P = PENCERE;
+  const kemerR = P.w / 2;
+  const kx = P.x + kemerR;
+  for (let y = P.y; y < P.y + P.h; y++) {
+    for (let x = P.x; x < P.x + P.w; x++) {
+      const kemerde = y < P.y + kemerR && Math.hypot(x + 0.5 - kx, y + 0.5 - (P.y + kemerR)) > kemerR;
+      if (kemerde) continue;
+      const kenar = x < P.x + 2 || x >= P.x + P.w - 2 || (y < P.y + kemerR && Math.hypot(x + 0.5 - kx, y + 0.5 - (P.y + kemerR)) > kemerR - 2);
+      nokta(c, kenar ? R.cerceve : (bayer(x, y) < (y - P.y) / P.h * 0.5 ? R.gokKoyu : R.gok), x, y);
+    }
+  }
+  for (const [x, y] of [[88, 14], [110, 18], [94, 21], [116, 26]]) nokta(c, R.yildiz, x, y);
+  // Siluet: baş ve omuzlar
+  for (let y = 20; y < P.y + P.h; y++) {
+    for (let x = P.x + 2; x < P.x + P.w - 2; x++) {
+      const bas = Math.hypot(x + 0.5 - kx, y + 0.5 - 27) < 6;
+      const govde = y >= 36 && Math.abs(x + 0.5 - kx) < 8 + (y - 36) * 0.6 && Math.hypot((x + 0.5 - kx) / 1.6, y + 0.5 - 48) < 12.5;
+      if (bas || govde) nokta(c, R.siluet, x, y);
+    }
+  }
+  nokta(c, R.yildiz, kx - 3, 26); nokta(c, R.yildiz, kx + 2, 26); // gözler
+  nokta(c, R.cerceveKoyu, P.x - 2, P.y + P.h - 1, P.w + 4, 2); // pencere eşiği
+
+  // Tezgâhın üstü ve tepsiler
+  nokta(c, R.tezgahUst, 0, TEZGAH_UST, w, ON - TEZGAH_UST);
+  nokta(c, R.tezgahAcik, 0, TEZGAH_UST, w, 1);
+  nokta(c, R.golge, 0, ON - 1, w, 1);
+  for (const tp of [GELEN, HAZIR]) { nokta(c, R.tepsiKenar, tp.x - 1, tp.y, tp.w + 2, tp.h); nokta(c, R.tepsi, tp.x, tp.y + 1, tp.w, tp.h - 2); }
+
+  // Dört köşe: cam açık (aletler sırayla), diğerleri kilitli (asma kilit)
+  const koseKutulari = koseler.map((k, i) => {
+    const [x0, x1] = KOSE_SINIRLARI[i];
+    if (k.acik) {
+      for (let y = ON; y < h; y++) for (let x = x0; x < x1; x++) nokta(c, bayer(x, y) < Math.max(0, (y - ON) / (h - ON) - 0.5) ? R.camKoyu : R.cam, x, y);
+    } else {
+      nokta(c, R.kilitli, x0, ON, x1 - x0, h - ON);
+      const mx = Math.round((x0 + x1) / 2);
+      nokta(c, R.kilitKoyu, mx - 3, ON + 22, 6, 1); nokta(c, R.kilitKoyu, mx - 3, ON + 22, 1, 4); nokta(c, R.kilitKoyu, mx + 2, ON + 22, 1, 4);
+      nokta(c, R.kilit, mx - 4, ON + 26, 8, 7); nokta(c, R.kilitKoyu, mx, ON + 28, 1, 3);
+    }
+    if (i > 0) nokta(c, R.ayrac, x0, ON, 1, h - ON);
+    return { id: k.id, kutu: oyun({ x: x0, y: ON, w: x1 - x0, h: h - ON }) };
+  });
+  aletleriCiz(c);
+  t.refresh();
+  sahne.add.image(alan.x, alan.y, 'tezgah-sahne').setOrigin(0).setScale(PIKSEL);
+
+  // Eşya (kristal küre): ayrı doku, pencereden tepsiye taşınır
+  const et = tuval(sahne, 'tezgah-esya', ESYA.w, ESYA.h);
+  kureyiCiz(et.context);
+  et.refresh();
+  const esya = sahne.add.image(0, 0, 'tezgah-esya').setOrigin(0).setScale(PIKSEL).setDepth(2);
+  const api = { pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), koseKutulari };
+  api.esyayiKoy = (yer) => {
+    const sx = yer === 'tepsi' ? GELEN.x + (GELEN.w - ESYA.w) / 2 : kx - ESYA.w / 2;
+    const sy = yer === 'tepsi' ? GELEN.y - ESYA.h + 2 : P.y + P.h - ESYA.h - 1;
+    esya.setPosition(alan.x + sx * PIKSEL, alan.y + sy * PIKSEL);
+    api.esyaKutusu = oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
+  };
+  return api;
+}
+
+/** Cam köşesinin aletleri soldan sağa iş sırasıyla: büyüteç, kıskaç, alev, parlatma tablası; altında kesikli çizgi. */
+function aletleriCiz(c) {
+  const y = 80;
+  // büyüteç
+  nokta(c, R.ayrac, 6, y - 2, 8, 8); nokta(c, '#cfe8f0', 7, y - 1, 6, 6); nokta(c, '#7a9aa8', 8, y, 4, 4); nokta(c, R.golge, 12, y + 6, 2, 4);
+  // kıskaç
+  nokta(c, '#8a8299', 20, y, 12, 2); nokta(c, '#8a8299', 20, y, 2, 8); nokta(c, '#8a8299', 30, y, 2, 8); nokta(c, '#5a5466', 22, y + 6, 8, 2);
+  // alev
+  nokta(c, R.golge, 38, y + 6, 8, 2); nokta(c, '#f08a3a', 40, y + 1, 4, 5); nokta(c, '#ffe066', 41, y + 3, 2, 3); nokta(c, '#c9a6ff', 41, y - 1, 2, 2);
+  // parlatma tablası
+  nokta(c, R.golge, 52, y + 4, 12, 4); nokta(c, '#a77ad8', 53, y + 3, 10, 3); nokta(c, '#4fd1c5', 55, y, 3, 3);
+  for (let x = 4; x < 66; x += 4) nokta(c, '#e0c080', x, y + 12, 2, 1);
+}
+
+/** Küçük kristal küre ayağıyla (ESYA boyutunda). */
+function kureyiCiz(c) {
+  for (let y = 0; y < 11; y++) {
+    for (let x = 0; x < 12; x++) {
+      const u = Math.hypot(x + 0.5 - 6, y + 0.5 - 5.5);
+      if (u > 5.5) continue;
+      nokta(c, u > 4.6 ? R.siluet : x + y < 9 ? R.kure : R.kureKoyu, x, y);
+    }
+  }
+  nokta(c, R.kureAcik, 3, 3, 2, 2);
+  nokta(c, R.siluet, 2, 10, 8, 4); nokta(c, R.ayak, 3, 11, 6, 2); nokta(c, '#b08a4a', 3, 10, 6, 1);
+}
