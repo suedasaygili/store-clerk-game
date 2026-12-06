@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './temel.js';
 import { oyunuAc, oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla } from './yardimci.js';
 import { KRISTAL_KURE } from '../../src/veri/esyalar.js';
 import { ALAN, PANEL, SAYI } from '../../src/ayarlar.js';

@@ -11,7 +11,7 @@ import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
 import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
-import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, ekranda } from './bakis.js';
+import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas } from './bakis.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
@@ -30,7 +30,7 @@ export class TezgahSahnesi extends AletEkrani {
   get bakis() { return this.durum.bakis ?? 'pencere'; }
 
   // --- Testlere ve imlece: dünya kutularının o anki ekran yerleri ---
-  ek(k) { return k ? ekranda(k, this.cameras.main.scrollY) : null; }
+  ek(k) { return k ? ekranda(k, this.cameras.main.scrollY, this.cameras.main.scrollX) : null; }
 
   get rafKutulari() { return (this.dk?.rafKutulari ?? []).map((r) => ({ id: r.id, kutu: this.ek(r.kutu) })); }
 
@@ -40,7 +40,7 @@ export class TezgahSahnesi extends AletEkrani {
 
   get runAletIsareti() {
     const n = this.dk?.runAletIsareti;
-    return n ? { x: n.x, y: GORUS.y + n.y - this.cameras.main.scrollY } : null;
+    return n ? { x: n.x - this.cameras.main.scrollX, y: GORUS.y + n.y - this.cameras.main.scrollY } : null;
   }
 
   calismaAlaniniKur() {
@@ -65,10 +65,14 @@ export class TezgahSahnesi extends AletEkrani {
     this.tepsiEtiketleriniKur();
     this.eldeki = null; // elde taşınan hazır eşyanın kimliği
     this.seridiKur();
-    this.kameralariKur(veri.oncekiBakis ?? this.bakis);
+    // Fareyle etrafa bakma (Sueda): yeniden çizimde yan bakış korunur; başka ekrandan gelince ortadan başlar
+    this.fareX = veri.oncekiFareX ?? null;
+    this.kameralariKur(veri.oncekiBakis ?? this.bakis, veri.oncekiX ?? 0);
 
     this.input.on('pointerdown', (p) => this.bas(p));
+    this.input.on('gameout', () => { this.fareX = null; });
     this.input.on('pointermove', (p) => {
+      this.fareX = p.x;
       if (this.eldeki) this.elResmi.setPosition(p.x, p.y);
       const d = this.dunyaNoktasi(p);
       const k = this.dk;
@@ -77,6 +81,7 @@ export class TezgahSahnesi extends AletEkrani {
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
     this.input.keyboard?.on('keydown', (e) => { const b = tusBakisi(e.key); if (b) this.bak(b); });
+    this.input.on('wheel', (_p, _nesneler, _dx, dy) => { const b = tekerBakisi(dy); if (b) this.bak(b); }); // Sueda: tekerlek de
   }
 
   /** Tezgâhtaki müşteri fişi: gelen tepsisinin yanında kâğıt (panel kalktı). */
@@ -102,7 +107,8 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   get tepsiEtiketleri() {
-    return (this.etiketler ?? []).map(({ yazi, t }) => ({ yazi, x: t.x, y: GORUS.y + t.y - this.cameras.main.scrollY }));
+    const { scrollX, scrollY } = this.cameras.main;
+    return (this.etiketler ?? []).map(({ yazi, t }) => ({ yazi, x: t.x - scrollX, y: GORUS.y + t.y - scrollY }));
   }
 
   /** Alt şerit: ileti, deneme kısayolları, bakış düğmesi. */
@@ -125,15 +131,26 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   /** Ana kamera dünyayı görüş alanında gösterir; ui kamerası sabit parçaları (çubuk, şerit, eldeki eşya). */
-  kameralariKur(baslangic) {
+  kameralariKur(baslangic, x = 0) {
     const ana = this.cameras.main;
     ana.setViewport(GORUS.x, GORUS.y, GORUS.w, GORUS.h);
-    ana.setScroll(0, BAKIS_Y[baslangic]);
+    ana.setScroll(x, BAKIS_Y[baslangic]);
     this.ui = this.cameras.add(0, 0, GENISLIK, YUKSEKLIK);
     this.ui.ignore(this.dunya);
     ana.ignore(this.children.list.filter((o) => o !== this.dunya));
     this.kayiyor = false;
     if (baslangic !== this.bakis) this.kay(this.bakis); // ör. raftan seçince pencereden tezgâha iner
+  }
+
+  /**
+   * Her karede kamera fareye göre yana yaklaşır (yalnız scrollX; yukarı-aşağı kaymayı tween yapar).
+   * Testler `window.__fareBakisiKapali` ile kapatır: fare bir kutuya giderken kamera kayıp tıklama ıskalamasın.
+   */
+  update(_zaman, dt) {
+    if (!this.dk) return;
+    this.bakmaHedefi = window.__fareBakisiKapali ? 0 : bakmaHedefi(this.fareX, GENISLIK);
+    const ana = this.cameras.main;
+    if (ana.scrollX !== this.bakmaHedefi) ana.scrollX = yaklas(ana.scrollX, this.bakmaHedefi, dt);
   }
 
   /** Görüş alanındaki ekran noktasının dünyadaki yeri; görüş alanı dışındaysa null. */
@@ -167,7 +184,7 @@ export class TezgahSahnesi extends AletEkrani {
     const oncekiBakis = this.bakis;
     this.registry.set('durum', durum);
     this.input.setDefaultCursor('default');
-    this.scene.restart({ ileti, oncekiBakis });
+    this.scene.restart({ ileti, oncekiBakis, oncekiX: this.cameras.main.scrollX, oncekiFareX: this.fareX });
   }
 
   bas(p) {
