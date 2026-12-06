@@ -59,3 +59,17 @@ test('Teslim: taşma izi müşterinin gözünden kaçmaz', () => {
   expect(t.ruh).toBe('memnun');
   expect(t.sozler).toContain('Şişenin dışı biraz yapış yapış.');
 });
+
+// Sueda: "%91'e geldi ama hazır tepsisine geçemiyorum" → bandın üstü ile taşma arası çıkışsız kalıyordu.
+describe('birakinca: bandın üstünde bırakmak', () => {
+  test('bandın üstünde bırakınca tıpa takılırken taşar: seviye 0,88, bir kalıcı iz', async () => {
+    const { birakinca } = await import('../src/aletler/doldur/doldurKurallari.js');
+    expect(birakinca(0.91)).toEqual({ seviye: 0.88, tasti: true });
+    expect(birakinca(0.99)).toEqual({ seviye: 0.88, tasti: true });
+  });
+  test('bantta ya da altında bırakmak bir şey değiştirmez', async () => {
+    const { birakinca } = await import('../src/aletler/doldur/doldurKurallari.js');
+    expect(birakinca(0.9)).toEqual({ seviye: 0.9, tasti: false });
+    expect(birakinca(0.6)).toEqual({ seviye: 0.6, tasti: false });
+  });
+});

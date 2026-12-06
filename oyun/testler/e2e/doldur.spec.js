@@ -147,3 +147,40 @@ test('Teslim: dolu şişe, mutlu söz ve üç satır; taşırılmışsa müşter
   expect(await t('ruh')).toBe('memnun');
   expect(await t('balonYazisi')).toContain('Şişenin dışı biraz yapış yapış.');
 });
+
+test('Sueda: bandın üstünde (%91) bırakınca takılı kalmaz: fazlası taşar, 1 iz, İleri açılır', async ({ page }) => {
+  await ac(page);
+  await doldurDurumu(page, { seviye: 0.895, huni: true });
+  await kabaBas(page);
+  await expect.poll(() => seviye(page)).toBeGreaterThan(0.9);
+  await page.mouse.up();
+  const d = await durum(page);
+  expect(d.hasarlar).toEqual([{ tur: 'tasma' }]);
+  expect(d.doldur.seviye).toBe(0.88);
+  expect(await sahne(page, 'ileriAcik')).toBe(true);
+  expect(await sahne(page, 'ileti')).toBe('Fazla doldu: biraz taştı, şişenin dışı lekelendi');
+});
+
+test('Sueda: takılı huni şişenin içinde görünür (boru boyunda, huni ağız halkasına oturur)', async ({ page }) => {
+  await ac(page);
+  const huni = () => page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Doldur');
+    const h = s.aletler.huni;
+    return { kirpik: h.isCropped, kirpH: h._crop?.height, alt: h.y - h.displayHeight / 2 + (h.isCropped ? h._crop.height * 4 : h.displayHeight),
+      agizY: s.agizKutusu.y + 44, boru: s.aletler.boru.visible };
+  });
+  let h = await huni();
+  expect(h.kirpik).toBe(false); // masada tam görünür
+  expect(h.boru).toBe(false);
+  await tikla(page, 'huniKutusu');
+  await tikla(page, 'agizKutusu');
+  h = await huni();
+  expect(h.kirpik).toBe(true); // borusu şişenin içinde: dışarıda yalnız koni
+  expect(h.kirpH).toBe(10);
+  expect(h.alt).toBe(h.agizY - 8); // koni ağız halkasının üstüne oturur
+  expect(h.boru).toBe(true); // boru boyun camının ardından görünür
+  await tikla(page, 'huniKutusu'); // çıkarınca yine tam huni
+  h = await huni();
+  expect(h.kirpik).toBe(false);
+  expect(h.boru).toBe(false);
+});

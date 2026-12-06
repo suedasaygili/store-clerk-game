@@ -59,6 +59,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | `document.fonts.check()` ile yazı tipi testi — YANLIŞ | Tanımsız yazı tipinde de `true` döner |
 | Phaser'da `setDepth(-1)` ile "arkaya at" — YANLIŞ | Her şeyin (panelin de) arkasına düşer; arkadakini önce ekle |
 | Akışında olmayan alete tıklayınca o ekranı açmak — YANLIŞ | Şişede Parlat açılıyordu; artık "İksir şişesinde parlatma tablası kullanılmaz" |
+| Doldur'da bant üstü ile taşma arasında "ölü bölge" bırakmak — YANLIŞ | Sueda %91'de takıldı; bandın üstünde bırakınca fazlası taşar (kalıcı iz), İleri açılır |
+| Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)
 - **Ortak kalıp `AletEkrani`**: üstte adım çubuğu, solda çalışma alanı, sağda fiş + bilgi + Geri/İleri. Yeni alet yalnız `calismaAlaniniKur`, `bilgiPaneliniKur`, `bittiMi` yazar.
@@ -89,6 +91,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
 - Önce test, kırmızısını gör, sonra kod. Hata bildirimini önce **kırmızı yanan** testle yeniden üret; yeşil başlayan test hatayı kanıtlamaz.
+- Sürekli bir değerde "bitti" bandı varsa bandın iki yanındaki her aralığın bir çıkışı olmalı; sınır değerlerini (ör. %91) tek tek test et.
 - Her yeni kuralda "bilerek boz" denemesi yap; bozmadan sonra kodu geri al ve **tüm testleri yeniden çalıştır** (eski ekran görüntüsüyle yanlış alarm yaşandı). Kırılmayan bozma her zaman eksik test demek değil: davranış gerçekten değişti mi bak.
 - Konumları testte elle yazma; oyunun kendi fonksiyonundan hesapla (`kusurKonumu`, sahnedeki gerçek açı). Bulunanları sıra değil küme olarak karşılaştır (fare yolu sırayı değiştirir).
 - Zamana bağlı mekanikte gerçek süre (`game.loop.rawDelta`, en çok 100 ms); testte "şu kadar bekle" değil `expect.poll`. Birikimi (ısı, sürtünme) tarayıcı testinde dondur, hızı birim testte sına.
@@ -137,7 +140,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Test yardımcıları: `testler/e2e/temel.js`, `yardimci.js` (`esyayiAl`, `penceredenAl`, `raftanSec`, `koseyeGir`, `musteriyeTikla`, `bakisaGec`).
 - Yeni eşya eklemek: veri + akış → kendi sahne(ler)i → `main.js` → `hazirDurumlar` → Tezgâh küçük resmi → Teslim çizimi. Eşya çizimi için hızlı yöntem: `docs/esya-tasarim/esya_cizim.py` (bölge + malzeme, 3 ton, kendiliğinden gölge).
 - Tasarım ve planlar: `docs/superpowers/specs/`, `docs/superpowers/plans/`. Ekran görüntüleri: proje klasörü `kontroller/`.
-- Son test sayıları (Oturum 12, iksir şişesi, main ile birleşik): Vitest 279/279, Playwright 202/202.
+- Son test sayıları (Oturum 12, iksir şişesi, main ile birleşik): Vitest 281/281, Playwright 204/204 (Sueda'nın iki Doldur düzeltmesiyle).
 
 ## Verimlilik önerileri (Sueda için)
 - Ekranı denerken baştan oynama: "Deneme kısayolları ▸" ya da `?ekran=…`.
@@ -168,4 +171,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ### 2026-12-06 — Oturum 12: İksir şişesi + Doldur (dal `claude/project-thread-970woh`, PR 6)
 - Tasarım `docs/superpowers/specs/2026-12-06-iksir-sisesi-design.md` (Sueda onayladı), plan `docs/superpowers/plans/2026-12-06-iksir-sisesi.md`. 5 görev, her birinde önce test + bilerek boz.
 - Deneme bağlantısı ayrı açıldı (ana bağlantı müşteri dalının sürümünü gösteriyordu, üstüne yazılmadı): https://claude.ai/artifact/Qw4jpxjQpPkVXp3DVC5U4T · yerelde konsol hatasız, 42 dosyanın özeti aynı.
-- Sıradaki adım: Sueda'nın denemesi (şişeyi raftan al → İncele → Sabitle → Onar → Doldur → teslim). Sonra katalogdaki sıradaki eşya.
+- Sueda denedi: %91'de takıldı (ölü bölge) → `birakinca` kuralı; huni ağza girmiş görünsün → koni kırpılır (`setCrop`), boru boyunda yarı saydam. Her ikisinde önce kırmızı test.
+- Sıradaki adım: Sueda'nın yeniden denemesi (aynı bağlantı). Sonra katalogdaki sıradaki eşya.

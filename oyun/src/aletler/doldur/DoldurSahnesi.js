@@ -7,7 +7,7 @@ import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { doldurGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { alaniCiz, kureSanati, PIKSEL } from '../incele/kureCiz.js';
-import { DOLDUR, dok, doldurBittiMi } from './doldurKurallari.js';
+import { DOLDUR, dok, doldurBittiMi, birakinca } from './doldurKurallari.js';
 import { doldurAletleri, lekeCiz, HUNI, KAP, IKSIR_RENGI } from './doldurCiz.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -38,7 +38,8 @@ export class DoldurSahnesi extends AletEkrani {
     const agizX = alan.x + this.kure.x;
     const agizY = alan.y + this.kure.y - this.kure.r - 13 * PIKSEL; // boynun ağız halkası
     this.agizKutusu = { x: agizX - 48, y: agizY - 44, w: 96, h: 80 };
-    this.huniYeri = { takili: { x: agizX, y: agizY - 12 }, masada: { x: alan.x + 110, y: alan.y + 380 } };
+    // Takılıyken koni (ilk 10 satır) ağız halkasının üstüne oturur (koni altı = agizY - 8); boru boyunun içinde
+    this.huniYeri = { takili: { x: agizX, y: agizY - 16 }, boru: { x: agizX, y: agizY + 8 }, masada: { x: alan.x + 110, y: alan.y + 380 } };
     this.kapYeri = { masada: { x: alan.x + 660, y: alan.y + 400 }, dokum: { x: agizX + 92, y: agizY - 64 } };
 
     this.aletler = doldurAletleri(this);
@@ -62,6 +63,9 @@ export class DoldurSahnesi extends AletEkrani {
 
   huniyiYerlestir(p = null) {
     const h = this.aletler.huni;
+    const takili = this.doldur.huni && this.eldeki !== 'huni';
+    if (takili) h.setCrop(0, 0, HUNI.w, 10); else h.setCrop();
+    this.aletler.boru.setVisible(takili).setPosition(this.huniYeri.boru.x, this.huniYeri.boru.y);
     if (this.eldeki === 'huni' && p) h.setPosition(p.x, p.y);
     else if (this.doldur.huni) h.setPosition(this.huniYeri.takili.x, this.huniYeri.takili.y);
     else if (!this.huniMasada) h.setPosition(this.huniYeri.masada.x, this.huniYeri.masada.y);
@@ -131,6 +135,14 @@ export class DoldurSahnesi extends AletEkrani {
     this.basili = false;
     if (!this.dokuyor) return;
     this.dokuyor = false;
+    const { seviye, tasti } = birakinca(this.doldur.seviye);
+    if (tasti) { // bandın üstünde bırakıldı: fazlası taşar (beceri hatası, kalıcı iz)
+      this.registry.set('durum', hasarEkle(doldurGuncelle(this.durum, { seviye }), { tur: 'tasma' }));
+      this.ileti = 'Fazla doldu: biraz taştı, şişenin dışı lekelendi';
+      this.secenek.sise.seviye = seviye;
+      this.kureResmi.ciz(0);
+      this.lekeyiCiz();
+    }
     this.kabiYerlestir();
     this.yenile();
   }
@@ -199,7 +211,7 @@ export class DoldurSahnesi extends AletEkrani {
     this.isaretci.x = this.cubuk.x + this.cubuk.w * seviye;
     const varsayilan = this.bittiMi() ? 'Şişe doldu: hazır tepsisine koy'
       : !this.doldur.huni ? 'Huniye tıkla, sonra şişenin ağzına'
-      : seviye > DOLDUR.bant.ust ? 'Seviye yeşil bandın üstünde'
+      : seviye > DOLDUR.bant.ust ? 'Bandın üstünde: bırakırsan fazlası taşar'
       : 'Kaba basılı tut: seviye yeşil banda gelince bırak';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }

@@ -18,3 +18,12 @@ export function dok(seviye, { akiyor, huni }, dtSaniye) {
 export const bantta = (seviye) => seviye >= DOLDUR.bant.alt - 1e-9 && seviye <= DOLDUR.bant.ust + 1e-9;
 
 export const doldurBittiMi = ({ seviye, huni }) => huni && bantta(seviye);
+
+/**
+ * Kap bırakıldı. Seviye bandın üstündeyse (taşma sınırına gelmese de) fazlası tıpa takılırken taşar:
+ * beceri hatası, kalıcı iz; seviye bandın içine iner. Böylece bandın üstünde çıkışsız kalınmaz (Sueda: %91'de takıldı).
+ */
+export function birakinca(seviye) {
+  if (seviye > DOLDUR.bant.ust + 1e-9) return { seviye: DOLDUR.tasmaSonrasi, tasti: true };
+  return { seviye, tasti: false };
+}

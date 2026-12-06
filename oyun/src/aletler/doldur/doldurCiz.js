@@ -72,9 +72,14 @@ export function doldurAletleri(sahne) {
   const huni = sahne.add.image(0, 0, doku(sahne, 'doldur-huni', HUNI.w, HUNI.h, huniyiCiz)).setScale(PIKSEL).setDepth(3);
   const kap = sahne.add.image(0, 0, doku(sahne, 'doldur-kap', KAP.w, KAP.h, kabiCiz)).setScale(PIKSEL).setDepth(3);
   const dere = sahne.add.graphics().setDepth(2);
+  // Takılı huninin boyun camının ardından görünen borusu (yarı saydam); huni dışarıda yalnız koni olarak kalır
+  const boru = sahne.add.graphics().setDepth(2).setVisible(false);
+  boru.fillStyle(0x1b1020, 0.5).fillRect(-2 * PIKSEL, 0, 4 * PIKSEL, 6 * PIKSEL);
+  boru.fillStyle(0x9aa4b8, 0.55).fillRect(-PIKSEL, 0, 2 * PIKSEL, 6 * PIKSEL);
   return {
     huni,
     kap,
+    boru,
     /** a → b arasında 3 sanat pikseli kalınlığında kırmızı akış; a null ise siler. */
     dereCiz(a, b) {
       dere.clear();
