@@ -15,7 +15,7 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
   await oyunuAc(page);
   const d = await durum(page);
   expect(d.esya).toBe(null);
-  expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk'], raf: [] });
+  expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin'], raf: [] });
   expect(await ileti(page)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
   expect(await sahne(page, 'fisYazilari')).toBe(null); // tepsi boş: fiş kâğıdı yok
   const e = await sahne(page, 'pencereEsyaKutusu');
@@ -29,11 +29,12 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
 test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; hepsi alınınca pencere boş', async ({ page }) => {
   await oyunuAc(page);
   await penceredenAl(page);
-  expect((await durum(page)).dukkan).toEqual({ pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk'], raf: ['kristal-kure'] });
+  expect((await durum(page)).dukkan).toEqual({ pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin'], raf: ['kristal-kure'] });
   await penceredenAl(page);
   await penceredenAl(page);
   await penceredenAl(page);
-  const hepsi = ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk'];
+  await penceredenAl(page);
+  const hepsi = ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin'];
   expect((await durum(page)).dukkan).toEqual({ pencere: [], raf: hepsi });
   expect(await sahne(page, 'pencereEsyaKutusu')).toBe(null);
   expect((await sahne(page, 'rafKutulari')).map((r) => r.id)).toEqual(hepsi);
@@ -103,13 +104,13 @@ test('eşyanın dışına (duvara, tezgâha) tıklamak hiçbir şey almaz', asyn
   expect((await durum(page)).dukkan.raf).toEqual([]);
 });
 
-test('kilitli köşeye tıklayınca hangi köşe olduğu söylenir', async ({ page }) => {
+test('kilitli köşeye tıklayınca hangi köşe olduğu söylenir; kâğıt ve kumaş artık açık', async ({ page }) => {
   await oyunuAc(page);
   await bakisaGec(page, 'tezgah');
   const koseler = await sahne(page, 'koseKutulari');
   expect(koseler.map((k) => k.id)).toEqual(['cam', 'run', 'kagit', 'mekanik']);
   await tikla(page, orta(koseler[2].kutu));
-  expect(await ileti(page)).toBe('Kâğıt ve kumaş köşesi henüz kilitli');
+  expect(await ileti(page)).toBe('Önce raftan bir eşya seç'); // pelerinle açıldı
   await tikla(page, orta(koseler[3].kutu));
   expect(await ileti(page)).toBe('Mekanik köşesi henüz kilitli');
 });
@@ -378,4 +379,23 @@ test('rün köşesinde kuyumcu pensesi: yüzükte Taş yuvasını açar, tılsı
   expect(await ileti(page)).toBe('Büyülü yüzükte rün kalemi kullanılmaz');
   await aleteTikla(page, 'Tas');
   await sahneyeGec(page, 'Tas');
+});
+
+test('kâğıt ve kumaş köşesinde iğne: pelerinde Dikiş’i açar, yüzük başka köşeye yönlendirilir', async ({ page }) => {
+  for (const [ekran, sahneAdi] of [['tas', 'Tas'], ['dikis', 'Dikis']]) {
+    await oyunuAc(page, `/?ekran=${ekran}`);
+    await sahneyeGec(page, sahneAdi);
+    await page.evaluate((s) => {
+      const sh = window.__oyun.scene.getScene(s);
+      sh.registry.set('durum', { ...sh.registry.get('durum'), bakis: 'tezgah' });
+      sh.scene.start('Tezgah');
+    }, sahneAdi);
+    await sahneyeGec(page, 'Tezgah');
+    if (ekran === 'tas') {
+      await aleteTikla(page, 'Dikis');
+      expect(await ileti(page)).toBe('Büyülü yüzük büyü ve rün köşesinde onarılır'); // köşe kuralı önce gelir
+    }
+  }
+  await aleteTikla(page, 'Dikis');
+  await sahneyeGec(page, 'Dikis');
 });
