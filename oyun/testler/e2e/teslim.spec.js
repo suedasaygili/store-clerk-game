@@ -85,3 +85,31 @@ test('yazılar taşmıyor', async ({ page }) => {
   const balon = await page.evaluate(() => window.__oyun.scene.getScene('Teslim').balon.getBounds().bottom);
   expect(balon).toBeLessThanOrEqual(b.y + b.h);
 });
+
+// Müşteri tipleri (Sueda): Teslim'de 12×12 yüz yerine eşyayı getiren müşterinin kendisi, ruh hâline göre ifadeyle
+test('Teslim: eşyayı getiren müşteri (kısayolda İnsan · Cadı) mutlu yüzle', async ({ page }) => {
+  const hatalar = await teslimeGit(page);
+  expect(await sahne(page, 'musteriTipi')).toEqual({ tip: 'insan-cadi', varyant: 0 });
+  expect(await sahne(page, 'musteriIfadesi')).toBe('mutlu');
+  expect(hatalar).toEqual([]);
+});
+
+test('Teslim: 3 kalıcı izde müşteri üzgün, 1 izde memnun yüz', async ({ page }) => {
+  await teslimeGit(page, ['catlak-buyudu', { tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }]);
+  expect(await sahne(page, 'musteriIfadesi')).toBe('uzgun');
+  await teslimeGit(page, ['catlak-buyudu']);
+  expect(await sahne(page, 'musteriIfadesi')).toBe('memnun');
+});
+
+test('Teslim: müşteri kaydı olmayan durumda varsayılan müşteri, konsol temiz', async ({ page }) => {
+  const hatalar = await teslimeGit(page);
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    const d = s.registry.get('durum');
+    s.registry.set('durum', { ...d, dukkan: { pencere: d.dukkan.pencere, raf: [] } });
+    s.scene.restart();
+  });
+  await page.waitForTimeout(200);
+  expect(await sahne(page, 'musteriTipi')).toEqual({ tip: 'insan-gezgin', varyant: 0 });
+  expect(hatalar).toEqual([]);
+});
