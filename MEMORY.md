@@ -167,4 +167,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-06 — Oturum 12: İksir şişesi + Doldur (dal `claude/project-thread-970woh`, PR 6)
 - Tasarım `docs/superpowers/specs/2026-12-06-iksir-sisesi-design.md` (Sueda onayladı), plan `docs/superpowers/plans/2026-12-06-iksir-sisesi.md`. 5 görev, her birinde önce test + bilerek boz.
+- Deneme bağlantısı ayrı açıldı (ana bağlantı müşteri dalının sürümünü gösteriyordu, üstüne yazılmadı): https://claude.ai/artifact/Qw4jpxjQpPkVXp3DVC5U4T · yerelde konsol hatasız, 42 dosyanın özeti aynı.
 - Sıradaki adım: Sueda'nın denemesi (şişeyi raftan al → İncele → Sabitle → Onar → Doldur → teslim). Sonra katalogdaki sıradaki eşya.
