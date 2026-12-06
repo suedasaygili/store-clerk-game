@@ -30,10 +30,7 @@ test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; he
   await oyunuAc(page);
   await penceredenAl(page);
   expect((await durum(page)).dukkan).toEqual({ pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'], raf: ['kristal-kure'] });
-  await penceredenAl(page);
-  await penceredenAl(page);
-  await penceredenAl(page);
-  await penceredenAl(page);
+  for (let k = 0; k < 5; k++) await penceredenAl(page);
   const hepsi = ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'];
   expect((await durum(page)).dukkan).toEqual({ pencere: [], raf: hepsi });
   expect(await sahne(page, 'pencereEsyaKutusu')).toBe(null);
@@ -104,7 +101,7 @@ test('eşyanın dışına (duvara, tezgâha) tıklamak hiçbir şey almaz', asyn
   expect((await durum(page)).dukkan.raf).toEqual([]);
 });
 
-test('kilitli köşeye tıklayınca hangi köşe olduğu söylenir; kâğıt ve kumaş artık açık', async ({ page }) => {
+test('dört köşe de açık: eşya yokken köşeye tıklamak raftan seçmeye yönlendirir', async ({ page }) => {
   await oyunuAc(page);
   await bakisaGec(page, 'tezgah');
   const koseler = await sahne(page, 'koseKutulari');
@@ -112,7 +109,7 @@ test('kilitli köşeye tıklayınca hangi köşe olduğu söylenir; kâğıt ve 
   await tikla(page, orta(koseler[2].kutu));
   expect(await ileti(page)).toBe('Önce raftan bir eşya seç'); // pelerinle açıldı
   await tikla(page, orta(koseler[3].kutu));
-  expect(await ileti(page)).toBe('Mekanik köşesi henüz kilitli');
+  expect(await ileti(page)).toBe('Önce raftan bir eşya seç'); // kalkanla açıldı
 });
 
 test('sahne çizili: pencerede gece göğü, tezgâhın cam köşesi ahşap', async ({ page }) => {
@@ -398,4 +395,17 @@ test('kâğıt ve kumaş köşesinde iğne: pelerinde Dikiş’i açar, yüzük 
   }
   await aleteTikla(page, 'Dikis');
   await sahneyeGec(page, 'Dikis');
+});
+
+test('metal köşesinde çekiç: kalkanda Çekiç’i açar', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=cekic');
+  await sahneyeGec(page, 'Cekic');
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Cekic');
+    s.registry.set('durum', { ...s.registry.get('durum'), bakis: 'tezgah' });
+    s.scene.start('Tezgah');
+  });
+  await sahneyeGec(page, 'Tezgah');
+  await aleteTikla(page, 'Cekic');
+  await sahneyeGec(page, 'Cekic');
 });

@@ -31,6 +31,7 @@ const RAF_SATIRLARI = [44, 76, 108];
 const RAF_YUVALARI = [16, 42, 276, 302]; // ilk ikisi sol raf, son ikisi sağ raf
 // Aletlerin eski (tek ekran) çiziminden yeni köşelere kayması, alet alet (köşeye dağınık ve dolu dursun)
 const CAM_KAYMA = { buyutec: [3, 110], kiskac: [14, 110], lamba: [5, 133], tabla: [20, 119] };
+const ORS = { x: 272, y: 204 }; // metal ve mekanik köşesi: örs ve üstünde çekiç (Çekiç)
 const IGNE_YASTIGI = { x: 192, y: 196 }; // kâğıt ve kumaş köşesi: iğne yastığı + iplik makarası (Dikiş)
 const PENSE = { x: 132, y: 234 }; // kuyumcu pensesi: rün köşesinin sağ altı (Taş yuvası)
 const RUN_KAYMA = { kalem: [21, 114], sise: [41, 110], tabla: [28, 116] };
@@ -133,6 +134,8 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   if (runAcik) penseyiCiz(c);
   const kagitAcik = koseler.find((k) => k.id === 'kagit')?.acik;
   if (kagitAcik) dikisAletleriniCiz(c);
+  const metalAcik = koseler.find((k) => k.id === 'mekanik')?.acik;
+  if (metalAcik) cekicAletleriniCiz(c);
   const { pencere = null, raf = [], tepsi = null, hazir = null } = esyalar;
   const fisEsyasi = tepsi ?? hazir;
   if (fisEsyasi) { // fiş kâğıdı (yazıları sahne ekler)
@@ -149,7 +152,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
       et.refresh();
     }
     return anahtar;
@@ -170,6 +173,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   ];
   if (runAcik) aletler.push(['run', 'Tas', { x: PENSE.x, y: PENSE.y, w: 22, h: 12 }]);
   if (kagitAcik) aletler.push(['kagit', 'Dikis', { x: IGNE_YASTIGI.x, y: IGNE_YASTIGI.y, w: 30, h: 16 }]);
+  if (metalAcik) aletler.push(['mekanik', 'Cekic', { x: ORS.x, y: ORS.y - 6, w: 34, h: 24 }]);
   if (runAcik) aletler.push(['run', 'Run', { x: 95, y: 182, w: 19, h: 9 }], ['run', 'Run', { x: 140, y: 190, w: 12, h: 21 }], ['run', 'Run', { x: 100, y: 222, w: 24, h: 18 }]);
   api.aletKutulari = aletler.map(([kose, hedef, k]) => ({ kose, sahne: hedef, kutu: oyun(k, 2) }));
   if (runIsareti) api.runAletIsareti = { x: (runIsareti.x + 0.5) * PIKSEL, y: (runIsareti.y + 0.5) * PIKSEL };
@@ -295,6 +299,30 @@ function dikisAletleriniCiz(c) {
   nokta(c, R.siluet, m.x, m.y + 10, 10, 3); nokta(c, '#6a4424', m.x + 1, m.y + 11, 8, 1);
   nokta(c, R.siluet, m.x + 1, m.y + 3, 8, 7);
   for (let k = 0; k < 7; k++) nokta(c, k % 2 ? '#dfe6f4' : '#9aa4b8', m.x + 2, m.y + 3 + k, 6, 1);
+}
+
+/** Çekiç aletleri: koyu demir örs, üstüne yatırılmış ahşap saplı çekiç. */
+function cekicAletleriniCiz(c) {
+  const { x, y } = ORS;
+  nokta(c, R.golge, x + 2, y + 17, 30, 2);
+  nokta(c, R.siluet, x, y, 32, 6); nokta(c, '#6e6684', x + 1, y + 1, 30, 4); nokta(c, '#8a8299', x + 1, y + 1, 30, 1); // örs üstü
+  nokta(c, R.siluet, x - 4, y + 1, 5, 3); nokta(c, '#6e6684', x - 3, y + 2, 4, 1); // boynuz
+  nokta(c, R.siluet, x + 9, y + 6, 14, 7); nokta(c, '#4a4460', x + 10, y + 6, 12, 7); // gövde
+  nokta(c, R.siluet, x + 5, y + 13, 22, 4); nokta(c, '#6e6684', x + 6, y + 14, 20, 2); // taban
+  const cy = y - 6; // çekiç
+  nokta(c, R.siluet, x + 6, cy, 7, 7); nokta(c, '#5a6078', x + 7, cy + 1, 5, 5); nokta(c, '#9aa4b8', x + 7, cy + 1, 5, 1);
+  nokta(c, R.siluet, x + 12, cy + 2, 16, 3); nokta(c, '#7a4e2c', x + 13, cy + 3, 14, 1);
+}
+
+/** Küçük büyülü kalkan (ESYA boyutunda): altın kenarlı gümüş daire, ortasında göçük. */
+function kalkaniCiz(c) {
+  for (let y = 1; y < 13; y++) {
+    for (let x = 0; x < 12; x++) {
+      const u = Math.hypot(x + 0.5 - 6, y + 0.5 - 7);
+      if (u > 6) continue;
+      nokta(c, u > 5.2 ? R.siluet : u > 4.2 ? '#e0a83a' : u < 1.8 ? '#4a5268' : x + y < 12 ? '#e6ecf4' : '#b8c2d0', x, y);
+    }
+  }
 }
 
 /** Küçük büyülü pelerin (ESYA boyutunda): mor yaka, altın toka, koyu mavi gövde, ortada yırtık. */
