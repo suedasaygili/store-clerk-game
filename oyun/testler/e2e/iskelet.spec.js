@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './temel.js';
 
 test('oyun açılır, konsolda hata yok', async ({ page }) => {
   const hatalar = [];
