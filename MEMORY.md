@@ -57,6 +57,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Müşterilerin yalnızca görünüşte farklı olması — KULLANILMAYACAK | "Müşteriler oyunda da farklı olsun" |
 | Sabırsız yüzde başın yanında beyaz "buhar" pikselleri — KÖTÜ | 40 px büstte okunmuyor; yerine "…" balonu ✅ |
 | `document.fonts.check()` ile yazı tipi testi — YANLIŞ | Tanımsız yazı tipinde de `true` döner |
+| Tezgâh görünümünde fareyle yana kayma — KÖTÜ | "Mouse'u sola götürünce mercek falan kayıyor, hoş değil"; tezgâhta kamera sabit, pencerede kalır |
 | Phaser'da `setDepth(-1)` ile "arkaya at" — YANLIŞ | Her şeyin (panelin de) arkasına düşer; arkadakini önce ekle |
 | Akışında olmayan alete tıklayınca o ekranı açmak — YANLIŞ | Şişede Parlat açılıyordu; artık "İksir şişesinde parlatma tablası kullanılmaz" |
 | Doldur'da bant üstü ile taşma arasında "ölü bölge" bırakmak — YANLIŞ | Sueda %91'de takıldı; bandın üstünde bırakınca fazlası taşar (kalıcı iz), İleri açılır |
@@ -82,7 +83,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
 - 🧪 Her alet kendi ekranını açar (sırası gelmemişse "Sırası gelmedi: önce …").
-- 🧪 Fareyle etrafa bakma A (kenara yaklaşınca en çok 64 px yana kayma) + tekerlekle bakış. Ayar `BAKMA` (`bakis.js`).
+- 🧪 Fareyle etrafa bakma A (kenara yaklaşınca en çok 64 px yana kayma) **yalnız pencere görünümünde** + tekerlekle bakış ✅ (Sueda: "iyi olmuş"). Ayar `BAKMA` (`bakis.js`).
 - 🧪 Raf, rün çizgisinin iki ucu, büyük/dağınık aletler, hazır tepsisinden elle teslim.
 - 🧪 İksir şişesi + Doldur: huniyi ağza tak, kaba basılı tut, yeşil bantta (%80-90) bırak; taşarsa kalıcı leke (Teslim'de görülür). Kısayol `?ekran=doldur`; tezgâhta huni cam köşesinin ortasında.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
@@ -173,3 +174,6 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Deneme bağlantısı ayrı açıldı (ana bağlantı müşteri dalının sürümünü gösteriyordu, üstüne yazılmadı): https://claude.ai/artifact/Qw4jpxjQpPkVXp3DVC5U4T · yerelde konsol hatasız, 42 dosyanın özeti aynı.
 - Sueda denedi: %91'de takıldı (ölü bölge) → `birakinca` kuralı; huni ağza girmiş görünsün → koni kırpılır (`setCrop`), boru boyunda yarı saydam. Her ikisinde önce kırmızı test.
 - Sıradaki adım: Sueda'nın yeniden denemesi (aynı bağlantı). Sonra katalogdaki sıradaki eşya.
+### 2026-12-06 — Oturum 9c: Tezgâhta yana kayma kaldırıldı
+- Sueda: tezgâhta fare sola gidince aletler kayıyor, hoş değil → tezgâh görünümünde yana kayma yok, pencerede kalır (önce kırmızı Playwright testi). Bakma + tezgah 32/32, Vitest 251/251. Deneme bağlantısında **müşteri dalının** TezgahSahnesi.js'i vardı; ana daldaki dosyayı yüklemek onu silerdi, bu yüzden yalnız o satır yerinde düzeltildi (edit_version). Ders: yayından önce yayındaki dosyanın özetini ana dalla karşılaştır.
+- Sıradaki adım: Sueda'nın denemesi.
