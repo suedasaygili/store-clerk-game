@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, musteriyeTikla } from './yardimci.js';
+import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, musteriyeTikla, musteriyeVer } from './yardimci.js';
 import { KRISTAL_KURE } from '../../src/veri/esyalar.js';
 import { ALAN, PANEL, GENISLIK } from '../../src/ayarlar.js';
 import { catlakCizgileri } from '../../src/aletler/incele/catlakSekli.js';
@@ -113,8 +113,8 @@ test('her kolun üstünden basılı geçince çatlak dolar: %100, tutkal görün
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Tezgah');
   await page.waitForTimeout(80);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').iletiYazisi.text)).toBe('Kristal küre hazır: müşteriye tıkla, teslim et');
-  await musteriyeTikla(page);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').iletiYazisi.text)).toBe('Kristal küre hazır: tepsiden al, müşteriye ver');
+  await musteriyeVer(page);
   await sahneyeGec(page, 'Teslim');
 });
 

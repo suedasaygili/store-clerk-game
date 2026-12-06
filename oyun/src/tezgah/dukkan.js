@@ -50,16 +50,24 @@ export const hazirla = (durum) => gelenGuncelle(durum, { hazir: true });
 export function koseHedefi(durum, koseId) {
   const { esya, gelen } = durum;
   if (!esya || !gelen.alindi) return { ileti: 'Önce raftan bir eşya seç' };
-  if (gelen.hazir) return { ileti: `${esya.ad} hazır: müşteriye tıkla, teslim et` };
+  if (gelen.hazir) return { ileti: `${esya.ad} hazır: tepsiden al, müşteriye ver` };
   if (esya.kose !== koseId) return { ileti: `${esya.ad} ${koseAdi(esya.kose)} köşesinde onarılır` };
   return { sahne: gelen.sonSahne ?? esya.akis[1].sahne };
 }
 
 export function tezgahIletisi(durum) {
   const { esya, gelen, dukkan } = durum;
-  if (esya && gelen.alindi && gelen.hazir) return `${esya.ad} hazır: müşteriye tıkla, teslim et`;
+  if (esya && gelen.alindi && gelen.hazir) return `${esya.ad} hazır: tepsiden al, müşteriye ver`;
   if (esya && gelen.alindi) return `${esya.ad} gelen tepsisinde: ${koseAdi(esya.kose)} köşesine tıkla`;
   if (dukkan.pencere.length) return 'Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur';
   if (dukkan.raf.length) return 'Raftan bir eşya seç: gelen tepsisine konur';
   return 'Dükkân sakin';
+}
+
+/** Türkçe belirtme hâli: "Koruyucu tılsım" → "Koruyucu tılsım’ı", "Kristal küre" → "Kristal küre’yi". */
+export function belirtme(ad) {
+  const unluler = ad.match(/[aıoueiöü]/gi) ?? ['a'];
+  const son = unluler[unluler.length - 1].toLowerCase();
+  const ek = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[son];
+  return /[aıoueiöü]$/i.test(ad) ? `${ad}’y${ek}` : `${ad}’${ek}`;
 }

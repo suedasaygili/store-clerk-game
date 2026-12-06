@@ -1,6 +1,6 @@
 // Rün ekranı: rün kalemiyle tılsımın sönük rünlerini sırayla yeniden çizmek.
 import { test, expect } from '@playwright/test';
-import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, koseyeGir, musteriyeTikla } from './yardimci.js';
+import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, koseyeGir, musteriyeTikla, musteriyeVer } from './yardimci.js';
 import { ALAN, PANEL, GENISLIK } from '../../src/ayarlar.js';
 import { RUNLER, runParcalari } from '../../src/aletler/run/runKurallari.js';
 
@@ -211,7 +211,7 @@ test('tam tur: küre teslim → tılsım pencerede → rafa → tepsiye → rün
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Tezgah');
   await page.waitForTimeout(80);
-  await musteriyeTikla(page); // Sueda: teslim müşteriye tıklayarak
+  await musteriyeVer(page); // Sueda: hazır eşya elle alınıp müşteriye verilir
   await sahneyeGec(page, 'Teslim');
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Teslim').ruh)).toBe('mutlu');
   await dugmeyeTikla(page, 'ileri');

@@ -65,7 +65,7 @@ test('tezgâh iletisi duruma göre yönlendirir', () => {
   expect(tezgahIletisi(r)).toBe('Raftan bir eşya seç: gelen tepsisine konur');
   expect(tezgahIletisi(raftanSec(r, 'kristal-kure').durum)).toBe('Kristal küre gelen tepsisinde: cam ve kristal köşesine tıkla');
   expect(tezgahIletisi(raftanSec(r, 'koruyucu-tilsim').durum)).toBe('Koruyucu tılsım gelen tepsisinde: büyü ve rün köşesine tıkla');
-  expect(tezgahIletisi(hazirla(raftanSec(r, 'koruyucu-tilsim').durum))).toBe('Koruyucu tılsım hazır: müşteriye tıkla, teslim et');
+  expect(tezgahIletisi(hazirla(raftanSec(r, 'koruyucu-tilsim').durum))).toBe('Koruyucu tılsım hazır: tepsiden al, müşteriye ver');
 });
 
 test('köşeye tıklamak: tepsideki eşyanın köşesiyse işe girer, değilse ya da tepsi boşsa yönlendirir', () => {
@@ -78,7 +78,7 @@ test('köşeye tıklamak: tepsideki eşyanın köşesiyse işe girer, değilse y
   expect(koseHedefi(tilsim, 'run')).toEqual({ sahne: 'Run' });
   // Yarıda bırakılan iş kaldığı yerden sürer
   expect(koseHedefi({ ...kure, gelen: { ...kure.gelen, basladi: true, sonSahne: 'Onar' } }, 'cam')).toEqual({ sahne: 'Onar' });
-  expect(koseHedefi(hazirla(kure), 'cam')).toEqual({ ileti: 'Kristal küre hazır: müşteriye tıkla, teslim et' });
+  expect(koseHedefi(hazirla(kure), 'cam')).toEqual({ ileti: 'Kristal küre hazır: tepsiden al, müşteriye ver' });
 });
 
 test('hazırla: iş bitti, eşya hazır tepsisinde; raftan yenisi alınmaz', () => {

@@ -118,6 +118,8 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Köşeye (istasyona) tıklayınca iş açılır (yarıda kaldıysa kaldığı adım); yanlış köşe/boş tepsi iletiyle yönlendirir; Tezgâh'ta İleri düğmesi yok | 🧪 Sueda'nın denemesi bekleniyor | Sueda'nın geri bildirimi |
 | 2026-12-06 | Aletler büyük ve tezgâha dağınık (cam: büyüteç, kıskaç, alev lambası, parlatma tablası; rün: kalem, mürekkep şişesi, taş tabla) | 🧪 Sueda'nın denemesi bekleniyor | Sueda'nın kırmızı çizimli görüntüsüne göre |
 | 2026-12-06 | İş bitince "Hazır tepsisine ›": eşya Tezgâh'ta hazır tepsisinde, sahibi pencerede; müşteriye tıklayınca Teslim; Teslim'de Geri yok, "Tezgâha dön ›" | 🧪 Sueda'nın denemesi bekleniyor | Sueda'nın geri bildirimi |
+| 2026-12-06 | Müşteriye tıklayınca hazır eşyanın kendiliğinden teslim edilmesi | ❌ KULLANILMAYACAK | Sueda: hazır eşya elle alınıp müşteriye verilsin |
+| 2026-12-06 | Hazır eşyayı tepsiden ele al (fareyi izler), müşteriye tıkla → Teslim; eli boşken müşteri yönlendirir; tepsiye tıklayınca geri konur | 🧪 Sueda'nın denemesi bekleniyor | Sueda: "sonra PR 4'ü birleştireceğim" |
 
 ## Test sonuçları
 
@@ -203,6 +205,7 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-06 | Raf (dükkân kuralları `dukkan.js`) | Vitest 8 test önce kırmızı ("modül yok") | ✅ 232/232 | — |
 | 2026-12-06 | Raf ve tezgâh testleri tarayıcıda | 59 test kırıldı: Onar/Parlat testleri oyunu açıp kristal küreyi varsayıyordu, artık tepsi boş başlıyor | ✅ Testler `oyunuAc(page, '/?ekran=incele')` ile küre tepside açılıyor → 164/164 | Başlangıç durumu değişince "oyunu aç, sonra durumu elle kur" yapan testler kırılır; hazır durumla aç |
 | 2026-12-06 | İstasyona tıklama, hazır tepsisi, müşteriye teslim, gizli kısayollar | Tarayıcı testleri önce güncellendi/yazıldı; İncele'de 1 test kırıldı: köşeye tıklayan fare çalışma alanında kalıyor, sonraki hareket küreden geçip kusur buluyordu (kod doğru, test fareyi panelden başlatacak şekilde düzeltildi) | ✅ Vitest 234/234, Playwright 166/166. Görüntüler: `kontroller/tezgah-raf.png`, `kontroller/tezgah-hazir.png` | Hazır tepsisi görüntüsünde pencerede sıradaki müşterinin eşyası da görünüyordu (kafa karıştırır) → eşya hazırken pencerede yalnız sahibi |
+| 2026-12-06 | Hazır eşyayı elle verme | Tarayıcı 2 test önce kırmızı, sonra yeşil; `belirtme` (Türkçe -ı/-yi eki) Vitest. İlk denemede `belirtme`yi Phaser sahnesi dosyasına koydum, Vitest "window is not defined" verdi → saf `dukkan.js`'e taşındı | ✅ Vitest 235/235, Playwright 168/168 | Vitest'te test edilecek yardımcıyı Phaser içe aktaran dosyaya koyma |
 
 ## Öğrenilen mekanikler
 
@@ -495,4 +498,5 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Teslim ve Parlat tasarım satırları ✅ (Sueda: "ikisi de uygun"). "Sabah bakılacak" cevapları: 1, 2, 3, 6 uygun; 4 → raf, 5 → çizgi yönü serbest.
 - Yapılanlar (hepsi önce test): rün çizgisi iki yönden; raf (müşteri → raf → tepsi); kısayollar gizli; istasyona tıklayıp girme; aletler büyük ve dağınık; hazır tepsisi + müşteriye tıklayıp teslim.
 - Vitest 234/234, Playwright 166/166. Deneme bağlantısı güncellendi (sürüm "Raftan seçme, istasyona tıklama, müşteriye teslim").
-- Sıradaki adım: Sueda'nın denemesi ve geri bildirimi; sonra (Sueda karar verince) bekleyen / bırakıp dönen müşteriler ya da yeni eşya/köşe.
+- Sueda: hazır eşya elle alınıp müşteriye verilsin → yapıldı (önce test). Deneme bağlantısı güncellendi.
+- Sıradaki adım: Sueda PR 4'ü birleştirecek, sonra yeni işlere başlanacak (yeni konuşma; önce bu dosyayı oku).

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { oyunuAc, oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, penceredenAl, raftanSec, koseyeGir } from './yardimci.js';
+import { oyunuAc, oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, penceredenAl, raftanSec, musteriyeTikla, koseyeGir } from './yardimci.js';
 import { ALAN, PANEL, GENISLIK } from '../../src/ayarlar.js';
 
 const sahne = (page, a) => page.evaluate((x) => window.__oyun.scene.getScene('Tezgah')[x], a);
@@ -159,4 +159,44 @@ test('alet simgeleri büyük ve köşelere dağınık: kalem ve mürekkep şişe
   expect(isaret.x).toBeGreaterThan(run.x);
   expect(isaret.x).toBeLessThan(run.x + run.w);
   expect(String(await gorunenRenk(page, isaret))).toBe('127,232,255');
+});
+
+/** Tılsımı bitmiş (hazır tepsisinde) hâlde Tezgâh'ı açar. */
+async function hazirTilsim(page) {
+  await page.goto('/?ekran=run');
+  await sahneyeGec(page, 'Run');
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Run');
+    const d = s.registry.get('durum');
+    s.registry.set('durum', { ...d, gelen: { ...d.gelen, basladi: true, hazir: true } });
+    s.scene.start('Tezgah');
+  });
+  await sahneyeGec(page, 'Tezgah');
+  await page.waitForTimeout(80);
+}
+
+test('Sueda: hazır eşya elle alınıp müşteriye verilir; eli boşken müşteriye tıklamak yönlendirir', async ({ page }) => {
+  await hazirTilsim(page);
+  await musteriyeTikla(page);
+  await page.waitForTimeout(80);
+  expect(await sahne(page, 'scene').then(() => page.evaluate(() => window.__oyun.scene.getScenes(true)[0].scene.key))).toBe('Tezgah');
+  expect(await ileti(page)).toBe('Önce hazır tepsisindeki Koruyucu tılsım’ı al');
+  const h = await sahne(page, 'hazirKutusu');
+  await tikla(page, orta(h));
+  expect(await sahne(page, 'eldeki')).toBe('koruyucu-tilsim');
+  expect(await ileti(page)).toBe('Koruyucu tılsım elinde: müşteriye tıkla, ver');
+  // El, fareyi izler
+  await page.mouse.move(...Object.values(await oyunNoktasi(page, { x: 300, y: 200 })));
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').elResmi.visible)).toBe(true);
+  await musteriyeTikla(page);
+  await sahneyeGec(page, 'Teslim');
+});
+
+test('eldeki hazır eşya tepsiye geri tıklanınca yerine konur', async ({ page }) => {
+  await hazirTilsim(page);
+  const h = await sahne(page, 'hazirKutusu');
+  await tikla(page, orta(h));
+  await tikla(page, orta(h));
+  expect(await sahne(page, 'eldeki')).toBe(null);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hazirResmi.visible)).toBe(true);
 });

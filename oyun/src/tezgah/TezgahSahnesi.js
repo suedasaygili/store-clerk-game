@@ -9,7 +9,7 @@ import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
-import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi } from './dukkan.js';
+import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi, belirtme } from './dukkan.js';
 
 const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 
@@ -32,12 +32,14 @@ export class TezgahSahnesi extends AletEkrani {
       tepsi: this.alindi && !this.hazir ? esya : null,
       hazir: this.alindi && this.hazir ? esya : null,
     });
-    for (const a of ['pencereKutusu', 'gelenTepsisi', 'koseKutulari', 'runAletIsareti', 'pencereEsyaKutusu', 'tepsiKutusu', 'hazirKutusu', 'rafKutulari']) {
+    this.eldeki = null; // elde taşınan hazır eşyanın kimliği
+    for (const a of ['pencereKutusu', 'gelenTepsisi', 'koseKutulari', 'runAletIsareti', 'pencereEsyaKutusu', 'tepsiKutusu', 'hazirKutusu', 'hazirResmi', 'elResmi', 'rafKutulari']) {
       this[a] = this.tezgah[a];
     }
     this.input.on('pointerdown', (p) => this.bas(p));
     this.input.on('pointermove', (p) => {
-      const tiklanir = icinde(p, this.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(p, this.pencereKutusu))
+      if (this.eldeki) this.elResmi.setPosition(p.x, p.y);
+      const tiklanir = icinde(p, this.hazirKutusu) || icinde(p, this.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(p, this.pencereKutusu))
         || this.rafKutulari.some((r) => icinde(p, r.kutu)) || this.koseKutulari.some((k) => icinde(p, k.kutu));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
@@ -51,7 +53,17 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   bas(p) {
-    if (this.alindi && this.hazir && icinde(p, this.pencereKutusu)) { // müşteriye tıkla: teslim (Sueda)
+    if (this.alindi && this.hazir && icinde(p, this.hazirKutusu)) { // hazır eşyayı ele al ya da geri koy
+      this.eldekiDegistir(this.eldeki ? null : this.durum.esya.id, p);
+      return;
+    }
+    if (this.alindi && this.hazir && icinde(p, this.pencereKutusu)) { // müşteriye ver (Sueda: elle)
+      if (!this.eldeki) {
+        this.ileti = `Önce hazır tepsisindeki ${belirtme(this.durum.esya.ad)} al`;
+        this.paneliGuncelle();
+        return;
+      }
+      this.input.setDefaultCursor('default');
       this.scene.start('Teslim');
       return;
     }
@@ -74,6 +86,14 @@ export class TezgahSahnesi extends AletEkrani {
       this.ileti = hedef.ileti;
       this.paneliGuncelle();
     }
+  }
+
+  eldekiDegistir(id, p) {
+    this.eldeki = id;
+    this.hazirResmi.setVisible(!id);
+    this.elResmi.setVisible(Boolean(id)).setPosition(p.x, p.y);
+    this.ileti = id ? `${this.durum.esya.ad} elinde: müşteriye tıkla, ver` : null;
+    this.paneliGuncelle();
   }
 
   bilgiPaneliniKur(bolge) {

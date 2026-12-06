@@ -119,8 +119,10 @@ export function tezgahCiz(sahne, alan, koseler, esyalar = {}) {
     }
     return anahtar;
   };
-  const koy = (e, sx, sy) => {
-    sahne.add.image(alan.x + sx * PIKSEL, alan.y + sy * PIKSEL, dokuAnahtari(e)).setOrigin(0).setScale(PIKSEL).setDepth(2);
+  const resimler = {};
+  const koy = (e, sx, sy, ad = null) => {
+    const r = sahne.add.image(alan.x + sx * PIKSEL, alan.y + sy * PIKSEL, dokuAnahtari(e)).setOrigin(0).setScale(PIKSEL).setDepth(2);
+    if (ad) resimler[ad] = r;
     return oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
   };
   const api = { pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), koseKutulari };
@@ -128,7 +130,10 @@ export function tezgahCiz(sahne, alan, koseler, esyalar = {}) {
   const { pencere = null, raf = [], tepsi = null, hazir = null } = esyalar;
   api.pencereEsyaKutusu = pencere ? koy(pencere, kx - ESYA.w / 2, P.y + P.h - ESYA.h - 1) : null;
   api.tepsiKutusu = tepsi ? koy(tepsi, GELEN.x + (GELEN.w - ESYA.w) / 2, GELEN.y - ESYA.h + 2) : null;
-  api.hazirKutusu = hazir ? koy(hazir, HAZIR.x + (HAZIR.w - ESYA.w) / 2, HAZIR.y - ESYA.h + 2) : null;
+  api.hazirKutusu = hazir ? koy(hazir, HAZIR.x + (HAZIR.w - ESYA.w) / 2, HAZIR.y - ESYA.h + 2, 'hazir') : null;
+  api.hazirResmi = resimler.hazir ?? null;
+  // Elde taşınan hazır eşya (Sueda: hazır eşya elle alınıp müşteriye verilsin): fareyi izler
+  api.elResmi = hazir ? sahne.add.image(0, 0, dokuAnahtari(hazir)).setScale(PIKSEL).setDepth(6).setVisible(false) : null;
   api.rafKutulari = raf.slice(0, RAF_SATIRLARI.length * RAF_YUVALARI.length).map((e, i) => ({
     id: e.id,
     kutu: koy(e, RAF_YUVALARI[i % RAF_YUVALARI.length], RAF_SATIRLARI[Math.floor(i / RAF_YUVALARI.length)] - ESYA.h),

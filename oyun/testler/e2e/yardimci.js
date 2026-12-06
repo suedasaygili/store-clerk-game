@@ -103,7 +103,16 @@ export async function koseyeGir(page, kose = 'cam') {
   await page.mouse.click(p.x, p.y);
 }
 
-/** Hazır eşyanın müşterisine (pencereye) tıklar: Teslim açılır. */
+/** Hazır tepsisindeki eşyayı ele alır, sonra müşterisine (pencereye) tıklar: Teslim açılır. */
+export async function musteriyeVer(page) {
+  const h = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hazirKutusu);
+  const p = await oyunNoktasi(page, { x: h.x + h.w / 2, y: h.y + h.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await page.waitForTimeout(50);
+  await musteriyeTikla(page);
+}
+
+/** Pencereye (müşteriye) tıklar. */
 export async function musteriyeTikla(page) {
   const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pencereKutusu);
   const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
