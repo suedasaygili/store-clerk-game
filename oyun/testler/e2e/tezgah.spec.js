@@ -333,3 +333,22 @@ test('Onar’a kadar gelinmişse kıskaca tıklamak Sabitle’yi açar', async (
   await aleteTikla(page, 'Sabitle');
   await sahneyeGec(page, 'Sabitle');
 });
+
+test('cam köşesinde huni: şişede sırası gelince Doldur’u açar, kürede kullanılmaz', async ({ page }) => {
+  await oyunuAc(page);
+  await esyayiAl(page, 'kristal-kure');
+  await aleteTikla(page, 'Doldur');
+  expect(await ileti(page)).toBe('Kristal kürede huni kullanılmaz');
+  await oyunuAc(page, '/?ekran=doldur');
+  await sahneyeGec(page, 'Doldur');
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Doldur');
+    s.registry.set('durum', { ...s.registry.get('durum'), bakis: 'tezgah' });
+    s.scene.start('Tezgah');
+  });
+  await sahneyeGec(page, 'Tezgah');
+  await aleteTikla(page, 'Parlat');
+  expect(await ileti(page)).toBe('İksir şişesinde parlatma tablası kullanılmaz');
+  await aleteTikla(page, 'Doldur');
+  await sahneyeGec(page, 'Doldur');
+});

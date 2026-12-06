@@ -151,6 +151,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   const aletler = [
     ['cam', 'Incele', { x: 8, y: 178, w: 20, h: 20 }], ['cam', 'Sabitle', { x: 50, y: 180, w: 23, h: 19 }],
     ['cam', 'Onar', { x: 12, y: 226, w: 14, h: 19 }], ['cam', 'Parlat', { x: 48, y: 232, w: 25, h: 16 }],
+    ['cam', 'Doldur', { x: 29, y: 202, w: 21, h: 16 }],
   ];
   if (runAcik) aletler.push(['run', 'Run', { x: 95, y: 182, w: 19, h: 9 }], ['run', 'Run', { x: 140, y: 190, w: 12, h: 21 }], ['run', 'Run', { x: 100, y: 222, w: 24, h: 18 }]);
   api.aletKutulari = aletler.map(([kose, hedef, k]) => ({ kose, sahne: hedef, kutu: oyun(k, 2) }));
@@ -179,7 +180,7 @@ const R_KON = (c, renk, cx, cy, r) => {
 /** Bir aleti kaydırarak çizer. */
 function kaydir(c, [dx, dy], ciz) { c.save(); c.translate(dx, dy); ciz(); c.restore(); }
 
-/** Cam köşesinin aletleri, tezgâha dağınık: büyüteç (sol üst), kıskaç, alev lambası, parlatma tablası. */
+/** Cam köşesinin aletleri, tezgâha dağınık: büyüteç (sol üst), kıskaç, alev lambası, parlatma tablası, huni + kap (orta). */
 function aletleriCiz(c) {
   const K = CAM_KAYMA;
   kaydir(c, K.buyutec, () => { // büyüteç: çerçeveli mercek ve çapraz sap
@@ -207,6 +208,18 @@ function aletleriCiz(c) {
     nokta(c, '#a77ad8', 30, 120, 12, 5); nokta(c, '#8a5ab8', 30, 124, 12, 1);
     nokta(c, R.ayrac, 43, 114, 7, 9); nokta(c, '#4fd1c5', 44, 116, 5, 6); nokta(c, '#9a6a3c', 44, 113, 5, 2);
   });
+  // Doldur: metal huni ve küçük bakır iksir kabı (ortada, büyütecin altında)
+  nokta(c, R.golge, 31, 217, 18, 2);
+  for (let y = 0; y < 6; y++) { // huni gövdesi daralır
+    const yari = 6 - y;
+    nokta(c, R.ayrac, 36 - yari, 203 + y, 2 * yari + 1, 1);
+    if (y > 0) nokta(c, '#9aa4b8', 37 - yari, 203 + y, 2 * yari - 1, 1);
+    if (y > 0) nokta(c, '#e0e6f0', 37 - yari, 203 + y, 1, 1);
+  }
+  nokta(c, '#3a3450', 32, 204, 9, 1);
+  nokta(c, R.ayrac, 35, 209, 3, 7); nokta(c, '#9aa4b8', 36, 209, 1, 7);
+  nokta(c, R.ayrac, 41, 209, 8, 8); nokta(c, '#b8703c', 42, 210, 6, 6); nokta(c, '#e09a5a', 42, 210, 1, 6);
+  nokta(c, '#c83a4a', 42, 210, 6, 1); nokta(c, '#7a4426', 42, 214, 6, 1);
 }
 
 /** Rün köşesinin aletleri, tezgâha dağınık: rün kalemi (üst), ışık mürekkebi şişesi (sağ), taş tabla (sol alt). Şişedeki ışık pikselini döner. */

@@ -10,6 +10,7 @@ import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
 import { teslimEt } from '../../tezgah/dukkan.js';
 import { runCiz } from '../run/runCiz.js';
+import { lekeCiz } from '../doldur/doldurCiz.js';
 import { RUNLER, runParcalari } from '../run/runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -41,6 +42,7 @@ export class TeslimSahnesi extends AletEkrani {
     this.kureResmi = kureSanati(this, alan, this.kure, esyaSecenegi(this.durum));
     this.kusurKatmani = kusurTuvali(this, alan, 'teslim-kusurlar');
     this.kureyiCiz();
+    if (this.durum.hasarlar.some((h) => h.tur === 'tasma')) lekeCiz(this, { x: alan.x + this.kure.x, y: alan.y + this.kure.y }, this.kure.r);
     this.balonuKur(alan);
 
     this.surukleniyor = false;
@@ -67,7 +69,7 @@ export class TeslimSahnesi extends AletEkrani {
       .filter((k) => k.renk !== 'sizinti')
       .map((k) => ({ ...k, renk: 'onarildi' }));
     const izler = this.durum.hasarlar
-      .filter((h) => typeof h === 'object')
+      .filter((h) => typeof h === 'object' && h.boylam !== undefined) // küre üstündeki izler (taşma lekesi ayrı)
       .map((h, i) => ({ id: `iz-${i}`, boylam: h.boylam, enlem: h.enlem, r: IZ_YARICAP, ...(h.tur === 'cizik' ? { renk: 'cizik' } : {}) }));
     this.kusurKatmani.ciz(gorunenKusurlar([...kusurlar, ...izler], aci, this.kure), aci, this.kure);
   }

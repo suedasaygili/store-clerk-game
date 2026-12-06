@@ -49,13 +49,23 @@ test('Tezgâh’taki deneme kısayollarıyla her ekran önceki adımlar hazır a
   expect((await durum(page)).esya.id).toBe('koruyucu-tilsim');
 });
 
+test('Doldur kısayolu iksir şişesiyle açılır', async ({ page }) => {
+  await oyunuAc(page);
+  await kisayollariAc(page);
+  const kutu = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').kisayollar.find((k) => k.ad === 'Doldur').kutu);
+  const p = await oyunNoktasi(page, { x: kutu.x + kutu.w / 2, y: kutu.y + kutu.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await sahneyeGec(page, 'Doldur');
+  expect((await durum(page)).esya.id).toBe('iksir-sisesi');
+});
+
 test('kısayol düğmeleri ekranın içinde, açma düğmesinin üstünde, çakışmadan', async ({ page }) => {
   await oyunuAc(page);
   const { kutular, geri } = await page.evaluate(() => {
     const s = window.__oyun.scene.getScene('Tezgah');
     return { kutular: s.kisayollar.map((k) => k.kutu), geri: s.kisayolDugmesi };
   });
-  expect(kutular.length).toBe(7);
+  expect(kutular.length).toBe(8); // + Doldur (iksir şişesi)
   for (const k of kutular) {
     expect(k.x).toBeGreaterThanOrEqual(0);
     expect(k.x + k.w).toBeLessThanOrEqual(GENISLIK);

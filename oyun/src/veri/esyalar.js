@@ -7,6 +7,7 @@
 export const KRISTAL_KURE = {
   id: 'kristal-kure',
   ad: 'Kristal küre',
+  adDe: 'Kristal kürede', // "…-de" hâli (yönlendirme iletileri için)
   kose: 'cam',
   musteriSozu: '"Düşürdüm, artık geleceği bulanık gösteriyor."',
   mutluSoz: 'Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!',
@@ -31,6 +32,7 @@ export const KRISTAL_KURE = {
 export const KORUYUCU_TILSIM = {
   id: 'koruyucu-tilsim',
   ad: 'Koruyucu tılsım',
+  adDe: 'Koruyucu tılsımda',
   kose: 'run',
   musteriSozu: '"Rünleri soldu, artık beni korumuyor."',
   mutluSoz: 'Rünler yine parlıyor! Kendimi şimdiden güvende hissediyorum.',
@@ -44,15 +46,16 @@ export const KORUYUCU_TILSIM = {
 export const IKSIR_SISESI = {
   id: 'iksir-sisesi',
   ad: 'İksir şişesi',
+  adDe: 'İksir şişesinde',
   kose: 'cam',
   cizim: 'sise',
   seviye: 0.5,
   musteriSozu: '"Sızdırıyor, yarısı gitti."',
   mutluSoz: 'Tek damla kaçmıyor, üstelik ağzına kadar dolu!',
-  teslimSatirlari: ['✓ Çatlaklar bulundu', '✓ Çatlaklar kapandı'],
+  teslimSatirlari: ['✓ Çatlaklar bulundu', '✓ Çatlaklar kapandı', '✓ Şişe dolduruldu'],
   akis: [
     { sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Incele', ad: 'İncele' }, { sahne: 'Sabitle', ad: 'Sabitle' },
-    { sahne: 'Onar', ad: 'Onar' }, { sahne: 'Teslim', ad: 'Hazır' },
+    { sahne: 'Onar', ad: 'Onar' }, { sahne: 'Doldur', ad: 'Doldur' }, { sahne: 'Teslim', ad: 'Hazır' },
   ],
   kure: { x: 420, y: 280, r: 148 }, // boyun için küreden biraz aşağıda ve küçük
   kusurlar: [

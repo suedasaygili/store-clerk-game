@@ -25,8 +25,8 @@ describe('iksir şişesi verisi', () => {
     expect(IKSIR_SISESI.kusurlar.some((k) => k.eksikParca)).toBe(false);
     expect(Math.abs(IKSIR_SISESI.kusurlar.find((k) => k.id === 'arka-catlak').boylam)).toBeGreaterThan(120);
   });
-  test('akış: Gelen › İncele › Sabitle › Onar › Hazır', () => {
-    expect(akisAdlari(IKSIR_SISESI)).toEqual(['Gelen', 'İncele', 'Sabitle', 'Onar', 'Hazır']);
+  test('akış: Gelen › İncele › Sabitle › Onar › Doldur › Hazır', () => {
+    expect(akisAdlari(IKSIR_SISESI)).toEqual(['Gelen', 'İncele', 'Sabitle', 'Onar', 'Doldur', 'Hazır']);
   });
   test('müşteriler: küre, tılsım, iksir şişesi', () => {
     expect(MUSTERILER.map((e) => e.id)).toEqual(['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi']);

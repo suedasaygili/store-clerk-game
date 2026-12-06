@@ -1,42 +1,46 @@
 // Deneme kısayolları: bir ekranı, önceki adımlar bitmiş hâlde doğrudan açmak için hazır durumlar
 // (Sueda: "her seferinde baştan denemek yerine direkt konunun olduğu kısmı test edebilir miyim").
-import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle } from './oyunDurumu.js';
+import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle, doldurGuncelle } from './oyunDurumu.js';
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
-import { KRISTAL_KURE, KORUYUCU_TILSIM, MUSTERILER } from '../veri/esyalar.js';
+import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, MUSTERILER } from '../veri/esyalar.js';
 
-export const EKRANLAR = { incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run' };
+export const EKRANLAR = {
+  incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur',
+};
 
-// Kristal kürenin sırası (önceki adımlar bu sırayla bitmiş sayılır). Rün tılsımın ekranı, ayrı.
-const SIRA = ['incele', 'sabitle', 'onar', 'parlat', 'ayak', 'teslim'];
-
-/** Kısayolun hangi eşyayla açılacağı: Rün → koruyucu tılsım, diğerleri → kristal küre. */
-export const ekranEsyasi = (ekran) => (ekran === 'run' ? KORUYUCU_TILSIM : KRISTAL_KURE);
+/** Kısayolun hangi eşyayla açılacağı: Rün → koruyucu tılsım, Doldur → iksir şişesi, diğerleri → kristal küre. */
+export const ekranEsyasi = (ekran) => (ekran === 'run' ? KORUYUCU_TILSIM : ekran === 'doldur' ? IKSIR_SISESI : KRISTAL_KURE);
 const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
 
-/** ekran: EKRANLAR'daki bir anahtar. Önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
+// Her iş adımının "doğru yapılmış" hâli. Kısayol, eşyanın akışında açılan ekrandan önceki adımları sırayla uygular.
+const BITMIS = {
+  Incele: (d, esya) => ({ ...d, bulunanlar: esya.kusurlar.map((k) => k.id) }),
+  Sabitle: (d) => sabitleGuncelle(d, { aci: GUVENLI_ACI, pedler: true, sikildi: true }),
+  Onar: (d, esya) => onarGuncelle(d, {
+    eriyenler: Object.fromEntries(onarilacaklar(esya.kusurlar).map((k) => [k.id, catlakParcalari(k, esya.kure).map((_, i) => i)])),
+    parcaTakili: true,
+  }),
+  Parlat: (d) => {
+    const her = (v) => Object.fromEntries(BOLGELER.map((b) => [b.id, v]));
+    return parlatGuncelle(d, { berraklik: her(1), toz: her(0), muhur: 1 });
+  },
+  Ayak: (d, esya) => {
+    const kilcal = esya.kusurlar.find((k) => k.boylam === undefined);
+    return ayakGuncelle(d, { dolanlar: ayakParcalari(kilcal, esya.kure).map((_, i) => i) });
+  },
+  Doldur: (d) => doldurGuncelle(d, { seviye: 0.85, huni: true }),
+};
+
+/** ekran: EKRANLAR'daki bir anahtar. Eşyanın akışında o ekrandan önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
 export function hazirDurum(ekran, esya) {
-  const kacinci = SIRA.indexOf(ekran);
   // Diğer müşteriler pencerede bekler; bu eşya tepside
   const dukkan = { pencere: MUSTERILER.filter((e) => e.id !== esya.id).map((e) => e.id), raf: [] };
   let d = gelenGuncelle(yeniOyunDurumu(esya, dukkan), { alindi: true });
-  if (ekran === 'run') return d; // tılsımda Rün ilk iş adımı
-  if (kacinci >= 1) d = { ...d, bulunanlar: esya.kusurlar.map((k) => k.id) };
-  if (kacinci >= 2) d = sabitleGuncelle(d, { aci: GUVENLI_ACI, pedler: true, sikildi: true });
-  if (kacinci >= 3) {
-    const eriyenler = Object.fromEntries(onarilacaklar(esya.kusurlar)
-      .map((k) => [k.id, catlakParcalari(k, esya.kure).map((_, i) => i)]));
-    d = onarGuncelle(d, { eriyenler, parcaTakili: true });
-  }
-  if (kacinci >= 4) {
-    const her = (v) => Object.fromEntries(BOLGELER.map((b) => [b.id, v]));
-    d = parlatGuncelle(d, { berraklik: her(1), toz: her(0), muhur: 1 });
-  }
-  if (kacinci >= 5) {
-    const kilcal = esya.kusurlar.find((k) => k.boylam === undefined);
-    d = ayakGuncelle(d, { dolanlar: ayakParcalari(kilcal, esya.kure).map((_, i) => i) });
-  }
+  const sahneler = esya.akis.map((a) => a.sahne);
+  const kacinci = sahneler.indexOf(EKRANLAR[ekran]);
+  for (const s of sahneler.slice(1, kacinci)) if (BITMIS[s]) d = BITMIS[s](d, esya);
   return d;
 }
 

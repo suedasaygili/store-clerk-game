@@ -65,13 +65,13 @@ test('Onar’da parça tepsisi "eksik parça yok" der; iki çatlak kapanınca i�
     .toEqual(['○ Boyun çatlağı', '○ Arka çatlak']);
 });
 
-test('şişede Onar’ın İleri’si akıştan: "Hazır tepsisine ›"; parça tepsisi ve maşa çizilmez', async ({ page }) => {
+test('şişede Onar’ın İleri’si akıştan: "Doldur ›"; parça tepsisi ve maşa çizilmez', async ({ page }) => {
   await siseIle(page, 'Onar', { bulunanlar: ['boyun-catlak', 'arka-catlak'], sabitle: { aci: 0, pedler: true, sikildi: true } });
   const s = await page.evaluate(() => {
     const o = window.__oyun.scene.getScene('Onar');
     return { ileri: o.dugmeler.ileri.yazi.text, geri: o.dugmeler.geri.yazi.text, tepsi: o.onar.tepsiKutusu };
   });
-  expect(s.ileri).toBe('Hazır tepsisine ›');
+  expect(s.ileri).toBe('Doldur ›');
   expect(s.geri).toBe('‹ Sabitle');
   expect(s.tepsi.w).toBe(0);
 });

@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, esyaBul } from '../src/veri/esyalar.js';
-import { baslangicDurumu, yeniDukkan, penceredenAl, raftanSec, teslimEt, tezgahIletisi, koseHedefi, hazirla } from '../src/tezgah/dukkan.js';
+import { baslangicDurumu, yeniDukkan, penceredenAl, raftanSec, teslimEt, tezgahIletisi, koseHedefi, aletHedefi, hazirla } from '../src/tezgah/dukkan.js';
 import { gelenGuncelle } from '../src/durum/oyunDurumu.js';
 
 test('eşyalar kimliğiyle bulunur', () => {
@@ -102,4 +102,15 @@ test('Sueda: alete tıklayınca o aletin ekranı açılır; sırası gelmemiş a
   expect(aletHedefi(onarda, 'cam', 'Parlat')).toEqual({ ileti: 'Sırası gelmedi: önce Onar' });
   expect(aletHedefi(raftanSec(r, 'koruyucu-tilsim').durum, 'run', 'Run')).toEqual({ sahne: 'Run' });
   expect(aletHedefi(hazirla(kure), 'cam', 'Incele')).toEqual({ ileti: 'Kristal küre hazır: tepsiden al, müşteriye ver' });
+});
+
+test('akışında olmayan alete tıklamak yönlendirir: şişede parlatma tablası, kürede huni kullanılmaz', async () => {
+  const { IKSIR_SISESI } = await import('../src/veri/esyalar.js');
+  const r = penceredenAl(penceredenAl(penceredenAl(baslangicDurumu())));
+  const sise = raftanSec(r, 'iksir-sisesi').durum;
+  expect(sise.esya).toBe(IKSIR_SISESI);
+  expect(aletHedefi(sise, 'cam', 'Parlat')).toEqual({ ileti: 'İksir şişesinde parlatma tablası kullanılmaz' });
+  const kure = raftanSec(r, 'kristal-kure').durum;
+  expect(aletHedefi(kure, 'cam', 'Doldur')).toEqual({ ileti: 'Kristal kürede huni kullanılmaz' });
+  expect(aletHedefi(kure, 'cam', 'Incele')).toEqual({ sahne: 'Incele' });
 });
