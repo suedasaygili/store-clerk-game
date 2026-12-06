@@ -2,16 +2,21 @@
 import { BASLANGIC_ACISI } from '../aletler/sabitle/sabitleKurallari.js';
 import { yeniParlat } from '../aletler/parlat/parlatKurallari.js';
 
-export function yeniOyunDurumu(esya) {
+// dukkan: pencerede bekleyen müşterilerin ve raftaki eşyaların kimlikleri (Sueda: eşyalar raftan seçilsin).
+export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
   return {
     esya,
+    dukkan,
     adim: 2,
-    gelen: { alindi: false }, // Tezgâh: müşterinin uzattığı eşya alındı mı
+    // alindi: eşya tepside; basladi: üstünde çalışılmaya başlandı; hazir: iş bitti, hazır tepsisinde;
+    // sonSahne: yarıda bırakılan iş (köşeye tıklayınca oradan sürer)
+    gelen: { alindi: false, basladi: false, hazir: false, sonSahne: null },
     bulunanlar: [],
     sabitle: { aci: BASLANGIC_ACISI, pedler: false, sikildi: false },
     onar: { eriyenler: {}, parcaTakili: false },
     parlat: yeniParlat(),
     ayak: { dolanlar: [] },
+    run: { dolanlar: [] }, // Rün: sırayla yanan rün parçaları (koruyucu tılsım)
     hasarlar: [],
   };
 }
@@ -38,6 +43,10 @@ export function parlatGuncelle(durum, degisiklik) {
 
 export function ayakGuncelle(durum, degisiklik) {
   return { ...durum, ayak: { ...durum.ayak, ...degisiklik } };
+}
+
+export function runGuncelle(durum, degisiklik) {
+  return { ...durum, run: { ...durum.run, ...degisiklik } };
 }
 
 // hasar: 'catlak-buyudu' (fazla sıkma) ya da { tur: 'asiri-isi', boylam, enlem } (Onar'da aşırı ısı)

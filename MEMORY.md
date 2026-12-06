@@ -53,6 +53,15 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 - Teslim: "Yeni müşteri ›" oyunu sıfırlar ve Tezgâh'a döner (şimdilik aynı kristal küre gelir).
 - Tezgâh'taki deneme kısayolları: başlık üstte, 6 düğme tek sırada (Teslim eklendi).
 - Tezgâh: müşteri pencereden kristal küreyi uzatır; küreye tıklayınca gelen tepsisine geçer ve İncele açılır (önceden İleri hep açıktı). Önde 4 köşe (cam açık, üçü kilitli, tıklayınca söyler). Solda sıradaki eşyalar rafı (süs), sağda kapalı dolap. Deneme kısayolları sağ panelde 3×2.
+- **Rün köşesi + yeni eşya (Oturum 6):** eşya **koruyucu tılsım** (listeden 35). Neden: rün köşesine en doğrudan uyan, kusuru tek ve anlaşılır, düz disk (döndürme gerekmez). Elenenler: asa (dar ekran), büyü kitabı/parşömen (kâğıt köşesi), yüzük (ince işçilik).
+- Tılsımın akışı **Gelen › Rün › Hazır** (3 adım); büyüteç/kıskaç yok, sönük rünler zaten görünüyor.
+- Müşteri sırası: kristal küre → koruyucu tılsım → yine küre ("Yeni müşteri ›" sıradakini getirir). Eşya seçme menüsü yok.
+- Rün ekranı: 3 rün (Koruma, Işık, Bağ), 6 çizgi. Rün kalemi (tıkla al, keçeye tıkla bırak). **Çizgiler sırayla ve yönüyle**: yalnızca sıradaki parça yanar, başında parlayan sarı nokta. Her çizgi ayrı bir sürüş: çizgi bitince kalemi kaldırıp parlayan noktaya basmak gerekir (yol üstündeki başlangıca kendiliğinden atlanmasın diye). Kalem ucu 22 px, parça 12 px; kalıcı iz/ceza yok. Yanlış yerde ileti "Parlayan noktadan başla: rünler sırayla çizilir".
+- Rün köşesi Tezgâh'ta artık açık (ahşap), aletleri: rün kalemi, ışık mürekkebi şişesi, taş tabla. Kâğıt ve mekanik kilitli.
+- Teslim tılsımda: bütün rünler yanan tılsım, müşteri "Rünler yine parlıyor! …"; Teslim satırları eşyanın verisinden.
+- Deneme kısayolları 4 sütun × 2 satır, yeni "Rün ›" (`?ekran=run`). "Teslim ›" kısayolu hep kristal küreyle açılır.
+
+**Sueda'nın cevabı (2026-12-06 sabahı):** 1 Ayak ✅ uygun · 2 Teslim tepkisi ✅ uygun · 3 tılsım akışı (Gelen › Rün › Hazır) ✅ uygun, ama birden fazla eşya varsa eşya seçilebilsin · 4 müşteri sırası ❌ KULLANILMAYACAK (sırayla otomatik gelen eşya) → eşyalar rafa konur, raftan seçilir ✅ uygulandı · 5 rün çizgisinin tek yönde çizilmesi ❌ KULLANILMAYACAK → çizgi istenen ucundan çizilir ✅ uygulandı · 6 Tezgâh ✅ uygun (sonra yeni geri bildirimle değişti, aşağıda).
 
 ## Denenenler ve durumları
 
@@ -74,8 +83,8 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-05 | Bulunan kusur mercek uzaklaşınca gizlensin mi | ❌ KULLANILMAYACAK | Sueda: bulunan kusurlar hep görünür "kalsın" |
 | 2026-12-05 | Yakın plan 1 · İncele (büyüteç): mercek gezdirince çatlak/sızıntı bulguları listeye eklenir; ortak kalıp: üstte adım çubuğu, solda çalışma alanı, sağda müşteri fişi + bulgular + Geri/İleri | ✅ İYİ / KULLANILACAK | Sueda: "çok iyi olmuş" |
 | 2026-12-05 | Yakın plan 2 · Sabitle (kıskaç): eşyayı döndürüp çatlağı yukarı getir, kolla sık; sıkma gücü çubuğunda yeşil alanda kal (gevşek = kayar, fazla = çatlak büyür) | 🧪 DENENİYOR | Sarı ok rengi düzeltildi |
-| 2026-12-05 | Teslim et (pencere): eşya hazır tepsiden uzatılır; müşteri tepkisi (gülümseme, kalp, söz), tamir kalitesi yıldızı (5 üzerinden), ödeme = ücret + memnuniyet bahşişi; "Sıradaki müşteri" düğmesi | 🧪 DENENİYOR | Geri bildirim bekleniyor |
-| 2026-12-05 | Yakın plan 4 · Parlat (kristal tozu): toz serp, bezle dairesel ov; toz mor büyü sızıntısını mühürler; berraklık çubuğu %90'a gelince biter, aynı yeri çok ovalarsan yüzey çizilir | 🧪 DENENİYOR | Geri bildirim bekleniyor |
+| 2026-12-05 | Teslim et (pencere): eşya hazır tepsiden uzatılır; müşteri tepkisi (gülümseme, kalp, söz), tamir kalitesi yıldızı (5 üzerinden), ödeme = ücret + memnuniyet bahşişi; "Sıradaki müşteri" düğmesi | ✅ İYİ | Sueda (2026-12-06): "ikisi de uygun". Not: oyundaki Teslim, Sueda'nın 3A kararıyla para/yıldızsız sözlü tepki |
+| 2026-12-05 | Yakın plan 4 · Parlat (kristal tozu): toz serp, bezle dairesel ov; toz mor büyü sızıntısını mühürler; berraklık çubuğu %90'a gelince biter, aynı yeri çok ovalarsan yüzey çizilir | ✅ İYİ | Sueda (2026-12-06): "ikisi de uygun" |
 | 2026-12-05 | Yakın plan 3 · Onar (büyülü alev): alevi çatlakta gezdir, ısı çubuğunda turuncu "erime" alanında tut (kırmızı = yeni çatlak); maşayla cam parçası tak | ✅ İYİ / KULLANILACAK | Oynanabilir sürüm (Oturum 4); düzeltmelerden sonra Sueda: "tamam devam et" |
 | 2026-12-05 | Onar: basılı tutunca ısıt, gevşekken alev yok, maşadaki parça fareyle gelir | ✅ İYİ / KULLANILACAK | Sueda onayladı |
 | 2026-12-05 | Onar: alevin fareyi hep izlemesi (üzerine gelince yanar) | ❌ KÖTÜ / KULLANILMAYACAK | Sueda: "ısıtıcıyı elimden bırakamıyorum"; maşayı alamıyordu, gevşetirken elde ateş vardı. Yerine: **basılı tutunca ısıt** ✅ |
@@ -94,6 +103,24 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-05 | Teslim ekranı: müşteri kalıcı izlere göre sözlü tepki verir (Sueda 3A; para/yıldız yok) | 🧪 Sueda'nın denemesi bekleniyor | Kısayol: "Teslim ›" ya da `?ekran=teslim` |
 | 2026-12-05 | Tezgâh ekranı (A · tezgâh arkasından, piksel): müşteri pencereden eşyayı uzatır, tıklayınca gelen tepsisine | 🧪 Sueda'nın denemesi bekleniyor | Oyunu normal aç (kısayolsuz) |
 | 2026-12-05 | Parlat: bütün küre parlatılır; bez eldeyken sürükle = ov, bez masadayken sürükle = çevir (B: yalnızca ön yüz seçilmedi) | ✅ İYİ / KULLANILACAK | Sueda seçti |
+| 2026-12-05 | 2. köşe (büyü ve rün) açıldı; ilk eşyası koruyucu tılsım; her eşya kendi iş akışını taşır (`esya.akis`), müşteri sırası küre → tılsım | 🧪 Sueda'nın denemesi bekleniyor | Sueda: "ikinci istasyonu yapıp farklı bir eşyaya geçebilirsin"; kararlar "Sabah bakılacak"ta |
+| 2026-12-05 | Rün ekranı: rün kalemiyle sönük rünleri sırayla, yönüyle çizmek (parlayan başlangıç noktası, her çizgi ayrı sürüş, ceza yok) | 🧪 Sueda'nın denemesi bekleniyor | Kısayol "Rün ›" ya da `?ekran=run` |
+| 2026-12-05 | Ayak ekranı (tutkal kalemi) | ✅ İYİ | Sueda (2026-12-06): uygun |
+| 2026-12-05 | Teslim: müşteri kalıcı izlere göre sözlü tepki | ✅ İYİ | Sueda (2026-12-06): uygun |
+| 2026-12-05 | Müşterilerin otomatik sırayla gelmesi ("Yeni müşteri ›" sıradaki eşyayı getirir) | ❌ KULLANILMAYACAK | Sueda: eşya seçilebilsin, eşyalar rafa konsun |
+| 2026-12-05 | Rün çizgisini yalnızca tek yönden (başlangıç noktasından) çizmek | ❌ KULLANILMAYACAK | Sueda: "istediğim yönde çizebileyim" |
+| 2026-12-05 | Deneme kısayollarının Tezgâh'ta hep açık durması | ❌ KÖTÜ | Sueda "İncele ›" kısayoluna basınca eşya müşteriye tıklamadan geldi; kısayollar artık "Deneme kısayolları ▸" düğmesiyle açılıyor |
+| 2026-12-05 | Tezgâh'tan işe "İleri ›" düğmesiyle geçmek | ❌ KULLANILMAYACAK | Sueda: istasyonlara oyunun içinde üstüne tıklayıp girilmeli |
+| 2026-12-05 | Aletlerin köşede tek sıra, küçük dizilmesi | ❌ KÖTÜ | Sueda: "çok boş duruyor"; büyük ve tezgâha dağınık istedi |
+| 2026-12-05 | Son iş adımından doğrudan Teslim ekranına geçmek | ❌ KULLANILMAYACAK | Sueda: teslim müşteriye tıklanarak yapılsın |
+| 2026-12-06 | Raf: müşteri eşyayı uzatır → rafa konur → raftan seçilip gelen tepsisine; başlanmamışsa değiştirilebilir, başlanmışsa kilitli (yönlendirme) | 🧪 Sueda'nın denemesi bekleniyor | Sueda 3-4 |
+| 2026-12-06 | Rün çizgisi iki ucundan da başlanabilir, iki uçta da sarı nokta | 🧪 Sueda'nın denemesi bekleniyor | Sueda 5 |
+| 2026-12-06 | Köşeye (istasyona) tıklayınca iş açılır (yarıda kaldıysa kaldığı adım); yanlış köşe/boş tepsi iletiyle yönlendirir; Tezgâh'ta İleri düğmesi yok | 🧪 Sueda'nın denemesi bekleniyor | Sueda'nın geri bildirimi |
+| 2026-12-06 | Aletler büyük ve tezgâha dağınık (cam: büyüteç, kıskaç, alev lambası, parlatma tablası; rün: kalem, mürekkep şişesi, taş tabla) | 🧪 Sueda'nın denemesi bekleniyor | Sueda'nın kırmızı çizimli görüntüsüne göre |
+| 2026-12-06 | İş bitince "Hazır tepsisine ›": eşya Tezgâh'ta hazır tepsisinde, sahibi pencerede; müşteriye tıklayınca Teslim; Teslim'de Geri yok, "Tezgâha dön ›" | 🧪 Sueda'nın denemesi bekleniyor | Sueda'nın geri bildirimi |
+| 2026-12-06 | Müşteriye tıklayınca hazır eşyanın kendiliğinden teslim edilmesi | ❌ KULLANILMAYACAK | Sueda: hazır eşya elle alınıp müşteriye verilsin |
+| 2026-12-06 | Hazır eşyayı tepsiden ele al (fareyi izler), müşteriye tıkla → Teslim; eli boşken müşteri yönlendirir; tepsiye tıklayınca geri konur | 🧪 Sueda'nın denemesi bekleniyor | Sueda: "sonra PR 4'ü birleştireceğim" |
+
 ## Test sonuçları
 
 | Tarih | Ne test edildi | Nasıl | Sonuç | Ders |
@@ -168,6 +195,17 @@ Beğenmediğini söyle; ❌ olarak işaretleyip değiştiririm.
 | 2026-12-05 | Ayak ekranı (kurallar + durum + çizim + etkileşim) | Vitest 15 kural testi + 4 durum/adım testi önce kırmızı; Playwright 10 Ayak testi + kısayol testleri önce kırmızı. 2 kural bozma (yalnız şimdiki nokta, dolan silinir) ve 2 ekran bozma (basmadan sürer, keçeye tıklayınca bırakmaz) yakalandı. Tam koşuda yeni bir hata çıktı: Parlat testinde ilk ovmada gerçekten çizik oluşuyordu ve bitince ileti hâlâ "Fazla ovdun" diyordu → bitince başarı iletisi önce gelir. Kalem keçeye bırakılınca alanın altına sığmıyordu (test hedefi düzeltildi) | ✅ Vitest 196/196, Playwright 128/128; görüntü `kontroller/ayak-cizim.png`; deneme bağlantısı güncellendi, özetler aynı | Ekran bitince eski uyarı iletisi başarıyı gizlememeli. Kodla ekran görüntüsü için `chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })` |
 | 2026-12-05 | Teslim ekranı (tepki kuralları, kısayol, balon, panel, Yeni müşteri) | Vitest 4 tepki + 1 hazır durum testi önce kırmızı; Playwright 6 Teslim testi + 2 kısayol testi önce kırmızı. İlk ayak piksel testi çatlağın altın dikişine denk geldi (doğru davranış) → dikiş ayrıca doğrulandı, ahşap başka noktada. 2 bozma (memnun sınırı 3, Yeni müşteri sıfırlamıyor) yakalandı | ✅ Vitest 201/201, Playwright 134/134; görüntü `kontroller/teslim-cizim.png`; deneme bağlantısı güncellendi, 30 dosyanın özeti aynı | Kalıba (`AletEkrani`) küçük kanca: `ileri.oncesinde(sahne)` geçişten önce çalışır |
 | 2026-12-05 | Tezgâh ekranı (köşeler, gelen durumu, çizim, eşyayı alma, kısayollar panelde) | Vitest 3 kural + 2 durum testi önce kırmızı; Playwright 7 Tezgâh testi + kısayol yerleşim testi önce kırmızı. Eski testler Tezgâh'ta İleri'nin hep açık olduğunu varsayıyordu → `esyayiAl(page)` yardımcısı eklendi (kalıp, İncele, Sabitle testleri). 2 bozma (İleri hep açık, her tıklama eşyayı alır) yakalandı | ✅ Vitest 205/205, Playwright 141/141 (ilk tam koşuda 18 Sabitle testi eski kurulum yüzünden kırmızıydı, düzeltilip yeniden koşuldu); görüntü `kontroller/tezgah-cizim.png`; deneme bağlantısı güncellendi, özetler aynı | Bir ekrana kilit eklerken ondan geçen bütün test kurulumlarını ara (`grep dugmeyeTikla`) |
+| 2026-12-05 | Rün Görev 1 · eşyaya özel akış, tılsım verisi, müşteri sırası, rün köşesi açık | Vitest; 9 test önce kırmızı görüldü, sonra yeşil | ✅ 211/211 | Ortak ekranlar (Tezgâh, Teslim, adım çubuğu) sabit adım/etiket yerine eşyanın `akis` listesinden okumalı; yeni eşya = veri + kendi ekranları |
+| 2026-12-05 | Rün Görev 2 · rün kuralları (`runSur` sıralı) | Vitest önce kırmızı ("modül yok"); 1 test kırıldı: ilk çizgiyi tek uzun yolla izleyince 2. çizginin başı yolun üstünde kaldığı için ona da atlıyordu | ✅ Düzeltme: çizgi başı yalnızca kalemin önceki/şimdiki yerine yakınsa yanar; bilerek bozma (başlangıç kuralını kaldırmak) testi kırdı → 220/220 | Çizgiler birbirine değiyorsa "yol üstünden geçti" ile "oradan başladı"yı ayır |
+| 2026-12-05 | Rün Görev 3 · durumda `run`, `hazirDurum('run')`, `ekranEsyasi` | Vitest önce kırmızı | ✅ 222/222 | Kısayolun hangi eşyayla açılacağını ekran belirler (Teslim kısayolu tılsımda açılınca kristal küre adımlarına göre hazırlanıp çökerdi) |
+| 2026-12-05 | Rün Görev 4 · Tezgâh/Teslim/adım çubuğu akıştan, rün köşesi çizimi, tılsım küçük resmi | Playwright 5 yeni test (esyaAkisi.spec) + 3 eski testin güncellenmesi; önce 7 kırmızı | ✅ 32/32 ilgili test | Eski test "rün kilitli" diyordu; köşe açılınca kâğıt köşesine çevrildi |
+| 2026-12-05 | Rün Görev 5 · Rün ekranı (çizim + etkileşim) | Playwright 12 test önce yazıldı (8'i kırmızı). Tarayıcıda yeni hata: ilk çizgi biterken fare 2. çizginin başına 22 px yaklaşınca aynı sürüşte 2. çizgiye atlıyordu → kural: bir çizgi bittiyse yenisi ancak kalem kaldırılınca başlar (önce Vitest testi) + ileti "Çizgi tamam: kalemi kaldır, parlayan noktaya bas" | ✅ Vitest 223/223, Playwright 159/159 (tam tur dahil: küre teslim → tılsım → Rün → Teslim → yine küre). Ekran görüntüleri: `kontroller/run-cizim.png`, `tezgah-tilsim.png`, `teslim-tilsim.png` | Renk testinde okunan nokta başka bir işaretin (ipucu) altında kalabilir; ortak noktaları seçme |
+| 2026-12-05 | Deneme sayfası (Rün) | Yayın klasörü yerelde Phaser'ın kendi kopyasıyla açıldı (`/` Tezgâh, `?ekran=run` Rün, konsol temiz); yayınlanan 37 dosyanın özetleri yerelle aynı | ✅ | Playwright'ın dev sunucusu arka planda kalırsa yeni çalıştırma "Found another Vite dev process" der: `pkill -f vite` |
+| 2026-12-06 | Rün çizgisi iki yönden | Vitest önce kırmızı (3 test). İlk yazdığım "ters yön" testi uzun tek yolla başa kadar gittiği için eski kodda da yeşildi; başa 22 px'ten uzakta bitecek şekilde yeniden yazıldı | ✅ 225/225, tarayıcı 19/19 | Yön testinde yol başlangıca değmemeli, yoksa test eski davranışı da geçer |
+| 2026-12-06 | Raf (dükkân kuralları `dukkan.js`) | Vitest 8 test önce kırmızı ("modül yok") | ✅ 232/232 | — |
+| 2026-12-06 | Raf ve tezgâh testleri tarayıcıda | 59 test kırıldı: Onar/Parlat testleri oyunu açıp kristal küreyi varsayıyordu, artık tepsi boş başlıyor | ✅ Testler `oyunuAc(page, '/?ekran=incele')` ile küre tepside açılıyor → 164/164 | Başlangıç durumu değişince "oyunu aç, sonra durumu elle kur" yapan testler kırılır; hazır durumla aç |
+| 2026-12-06 | İstasyona tıklama, hazır tepsisi, müşteriye teslim, gizli kısayollar | Tarayıcı testleri önce güncellendi/yazıldı; İncele'de 1 test kırıldı: köşeye tıklayan fare çalışma alanında kalıyor, sonraki hareket küreden geçip kusur buluyordu (kod doğru, test fareyi panelden başlatacak şekilde düzeltildi) | ✅ Vitest 234/234, Playwright 166/166. Görüntüler: `kontroller/tezgah-raf.png`, `kontroller/tezgah-hazir.png` | Hazır tepsisi görüntüsünde pencerede sıradaki müşterinin eşyası da görünüyordu (kafa karıştırır) → eşya hazırken pencerede yalnız sahibi |
+| 2026-12-06 | Hazır eşyayı elle verme | Tarayıcı 2 test önce kırmızı, sonra yeşil; `belirtme` (Türkçe -ı/-yi eki) Vitest. İlk denemede `belirtme`yi Phaser sahnesi dosyasına koydum, Vitest "window is not defined" verdi → saf `dukkan.js`'e taşındı | ✅ Vitest 235/235, Playwright 168/168 | Vitest'te test edilecek yardımcıyı Phaser içe aktaran dosyaya koyma |
 
 ## Öğrenilen mekanikler
 
@@ -307,6 +345,30 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - `tezgahCiz.js`: duvar, kemerli pencere + siluet, raf, tepsiler, köşeler tek tuvalde; eşya ayrı doku (`esyayiKoy('pencere'|'tepsi')`). `YerTutucuSahne` kaldırıldı; kısayollar `kisayollariKur(sahne, {x, alt, w})`.
 - Testlerde Tezgâh'tan geçmek için `esyayiAl(page)` (yardimci.js).
 
+### Eşyaya özel iş akışı ve müşteri sırası — `veri/esyalar.js`, `kalip/adimCubugu.js` ✅ TEMEL
+- Her eşya `akis: [{ sahne, ad }]`, `kose`, `mutluSoz`, `teslimSatirlari` taşır. `akisAdlari(esya)`, `akisKomsulari(esya, sahne)` → `{ adim, onceki, sonraki }`.
+- `AletEkrani`: sahne eşyanın akışındaysa adım numarası ve adım çubuğu akıştan; `geri: 'akis'` / `ileri: 'akis'` düğmeyi akıştaki komşuya bağlar ("‹ Ayak", "Rün ›" etiketleri adlardan). Tezgâh `ileri: 'akis'`, Teslim `geri: 'akis'`.
+- `MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM]`, `siradakiEsya`. Teslim'in "Yeni müşteri ›"si sıradakini getirir.
+- Yeni eşya eklemek: veriye eşya + akış, kendi yakın plan sahnesi(leri), `main.js`'e sahne, `hazirDurumlar`'a kısayol (`ekranEsyasi`), Tezgâh'ta küçük resim (`tezgahCiz`), Teslim'de çizim.
+
+### Rün (rün kalemi) — `src/aletler/run/`
+- `runKurallari.js`: `RUN = { kalemYaricap: 22, parcaAraligi: 12, olcek: 55 }`, `TILSIM_MERKEZ {400, 288}`, `TILSIM_YARICAP 200`, `RUNLER` (Koruma 3 çizgi, Işık 2, Bağ 1; yerel −1..1). `runParcalari` → düz liste `{ x, y, run, cizgi, bas }`. `runSur(dolanlar, parcalar, onceki, simdiki, { baslatabilir })`: yalnızca sıradaki parça yola değerse yanar (sıra + yön); çizgi başı yalnızca kalem ona yakınken ve o sürüşte başka çizgi bitmemişken yanar. `yanlisYerdeMi`, `runSatirlari`, `runIlerleme`, `runBittiMi`.
+- `runCiz.js`: keçe, bronz disk (sol üstten ışık, Bayer), sönük oyuklar (2 sanat pikseli), yanan parçalar `#7fe8ff`, sıradaki parçada sarı ipucu (başlangıçta 4×4), rün kalemi (Ayak'taki kalem API'siyle aynı: `kalemKutusu`, `el`, `eldekiniGoster`, `aletiKoy`). `{ kalem: false }` ile Teslim'de de kullanılır.
+- `RunSahnesi.js`: Ayak'taki etkileşim kalıbı (al/bırak, basılı sür, alandan çıkınca bırak). Durum `run.dolanlar`, `runGuncelle`.
+- Test: Vitest 223/223, Playwright 159/159. Durum: 🧪
+
+### Dükkân: raf, tepsiler, istasyonlar — `src/tezgah/dukkan.js` (Sueda 3-4 ve sabah geri bildirimi)
+- Durum: `dukkan: { pencere: [id], raf: [id] }`, `esya` (tepsideki, yoksa null), `gelen: { alindi, basladi, hazir, sonSahne }`.
+- `baslangicDurumu()` (tepsi boş, müşteriler pencerede), `penceredenAl` (pencere → raf), `raftanSec` (raf → gelen tepsisi; başlanmamışsa eskisi rafa döner, başlanmışsa/hazırsa kilit + ileti), `koseHedefi(durum, koseId)` (doğru köşe → `{sahne}` = `sonSahne ?? akis[1]`; değilse `{ileti}`), `hazirla` (son iş adımının İleri'si), `teslimEt` (tepsi boşalır; pencere ve raf boşsa yeni müşteriler), `tezgahIletisi`.
+- `AletEkrani`: Tezgâh dışındaki iş sahnesi açılınca `basladi` ve `sonSahne` yazılır; eşya yoksa çubukta yalnız "Gelen" ve fişte "Tepsi boş".
+- Tezgâh her değişiklikte `scene.restart({ ileti })` ile baştan çizilir (raf, tepsi, fiş, çubuk birlikte).
+- Kısayollar `kisayollariKur(sahne, bolge, dugme)`: gizli, "Deneme kısayolları ▸" ile açılır.
+- Testlerde: `esyayiAl(page, id)`, `penceredenAl`, `raftanSec`, `koseyeGir(page, 'cam'|'run')`, `musteriyeTikla`.
+
+### İleride eklenecek (Sueda'nın notu, 2026-12-06) — şimdilik uygulanmadı
+- Bazı müşteriler eşyasını bırakıp gider ve birkaç saat sonra döner; bazıları hemen halledilmesini bekler.
+
+
 ## Verimlilik önerileri (Sueda için)
 
 - Bir ekranı denerken baştan oynama: deneme bağlantısında Tezgâh'taki "Deneme kısayolları" düğmesiyle doğrudan o ekrana geç (önceki adımlar hazır gelir).
@@ -314,6 +376,7 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Her istekte tek bir mekanik iste ("müşteri gelsin ve sıraya girsin" gibi); küçük adımlar hızlı test ve net karar demek.
 - Beğenmediğin bir şeyi açıkça söyle ("bunu beğenmedim, çünkü..."); buraya ❌ olarak yazılır ve bir daha önerilmez.
 - Görsel bir şey yapılınca ekran görüntüsü ya da kısa yorum bırak; somut geri bildirim en hızlı ilerletir.
+- Gece "sormadan ilerle" dediğinde sabah önce MEMORY.md'deki **Sabah bakılacak** listesini oku; beğenmediğin maddeyi numarasıyla söylemen yeterli (ör. "tılsım akışına İncele de girsin").
 
 ## Oturum günlüğü
 
@@ -423,3 +486,17 @@ Her mekanik ayrı bir başlık alır: ne işe yarar, nasıl yapıldı, hangi tes
 - Tezgâh ekranı yapıldı (`docs/superpowers/specs/2026-12-05-tezgah-design.md`). Vitest 205/205, Playwright 141/141.
 - Sıradaki adım: mağazada 2. istasyon (büyü ve rün köşesi) + yeni eşya; önce eşya listesinden seçim ve tasarım.
 
+### 2026-12-05/06 gecesi — Oturum 6: Büyü ve rün köşesi + koruyucu tılsım
+- Dal: `claude/project-thread-thqcuy` (PR 3'ün dalı `claude/project-thread-ji7l36` üzerinden). Sueda soru sorulmasın dedi; kararlar "Sabah bakılacak"ta.
+- Tasarım: `docs/superpowers/specs/2026-12-05-run-kosesi-design.md`; plan: `docs/superpowers/plans/2026-12-05-run-kosesi.md`.
+- Temel yapı: her eşya kendi akışını taşır; Tezgâh, adım çubuğu ve Teslim eşyaya göre çalışır; müşteri sırası küre → tılsım → küre.
+- Rün köşesi açıldı, koruyucu tılsım ve Rün ekranı yapıldı (önce test). Vitest 223/223, Playwright 159/159.
+- Deneme bağlantısı güncellendi (sürüm "Rün köşesi + koruyucu tılsım"): https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk
+- Sıradaki adım: Sueda'nın denemesi (tılsım: Teslim'deki "Yeni müşteri ›" ya da "Rün ›" kısayolu) ve "Sabah bakılacak" geri bildirimi; sonra rün köşesinin 2. eşyası (öneri: asa ya da büyülü yüzük, yeni tek mekanik) ya da 3. köşe (kâğıt ve kumaş).
+
+### 2026-12-06 — Oturum 7: Sueda'nın sabah cevapları ve geri bildirimi
+- Teslim ve Parlat tasarım satırları ✅ (Sueda: "ikisi de uygun"). "Sabah bakılacak" cevapları: 1, 2, 3, 6 uygun; 4 → raf, 5 → çizgi yönü serbest.
+- Yapılanlar (hepsi önce test): rün çizgisi iki yönden; raf (müşteri → raf → tepsi); kısayollar gizli; istasyona tıklayıp girme; aletler büyük ve dağınık; hazır tepsisi + müşteriye tıklayıp teslim.
+- Vitest 234/234, Playwright 166/166. Deneme bağlantısı güncellendi (sürüm "Raftan seçme, istasyona tıklama, müşteriye teslim").
+- Sueda: hazır eşya elle alınıp müşteriye verilsin → yapıldı (önce test). Deneme bağlantısı güncellendi.
+- Sıradaki adım: Sueda PR 4'ü birleştirecek, sonra yeni işlere başlanacak (yeni konuşma; önce bu dosyayı oku).

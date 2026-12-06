@@ -9,12 +9,14 @@ import { ayakParcalari, ayakBittiMi } from '../src/aletler/ayak/ayakKurallari.js
 
 const TUM = KRISTAL_KURE.kusurlar.map((k) => k.id);
 
-test('altı ekran kısayolu, sahne anahtarlarıyla', () => {
-  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim' });
+test('yedi ekran kısayolu, sahne anahtarlarıyla', () => {
+  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run' });
 });
 
 test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {
-  expect(hazirDurum('incele', KRISTAL_KURE)).toEqual({ ...yeniOyunDurumu(KRISTAL_KURE), gelen: { alindi: true } });
+  expect(hazirDurum('incele', KRISTAL_KURE)).toEqual({
+    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: ['koruyucu-tilsim'], raf: [] }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
+  });
 });
 
 test('Sabitle: dört kusur bulunmuş, kıskaç açık', () => {
@@ -65,4 +67,26 @@ test('adresten ekran: ?ekran= ya da #ekran=, büyük/küçük harf fark etmez; b
   expect(adrestenEkran('#ekran=teslim', '')).toBe('teslim');
   expect(adrestenEkran('?ekran=yok', '')).toBe(null);
   expect(adrestenEkran('', '')).toBe(null);
+});
+
+test('Rün kısayolu: koruyucu tılsım alınmış, hiçbir rün yanmamış; diğer kısayollar kristal küreyle', async () => {
+  const { KORUYUCU_TILSIM } = await import('../src/veri/esyalar.js');
+  const { ekranEsyasi } = await import('../src/durum/hazirDurumlar.js');
+  expect(EKRANLAR.run).toBe('Run');
+  expect(ekranEsyasi('run')).toBe(KORUYUCU_TILSIM);
+  expect(ekranEsyasi('teslim')).toBe(KRISTAL_KURE);
+  const d = hazirDurum('run', ekranEsyasi('run'));
+  expect(d.esya).toBe(KORUYUCU_TILSIM);
+  expect(d.gelen.alindi).toBe(true);
+  expect(d.run).toEqual({ dolanlar: [] });
+  expect(adrestenEkran('?ekran=run', '')).toBe('run');
+});
+
+test('yeni oyun durumunda run alanı; runGuncelle yeni nesne döner', async () => {
+  const { runGuncelle } = await import('../src/durum/oyunDurumu.js');
+  const d = yeniOyunDurumu(KRISTAL_KURE);
+  expect(d.run).toEqual({ dolanlar: [] });
+  const d2 = runGuncelle(d, { dolanlar: [0, 1] });
+  expect(d2.run.dolanlar).toEqual([0, 1]);
+  expect(d.run.dolanlar).toEqual([]);
 });

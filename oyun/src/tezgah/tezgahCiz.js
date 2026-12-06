@@ -1,5 +1,5 @@
 // Tezgâh sahnesi (tezgâh arkasından bakış, Sueda'nın seçtiği A görünümü), piksel sanat:
-// taş duvar, ortada kemerli pencere ve müşteri silueti, solda sıradaki eşyaların rafı,
+// taş duvar, ortada kemerli pencere ve müşteri silueti, solda müşterilerden gelen eşyaların rafı,
 // pencerenin iki yanında gelen/hazır tepsileri, önde dört tamir köşesi (cam açık, üçü kilitli).
 import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { bayer } from '../aletler/incele/pikselSanat.js';
@@ -21,7 +21,9 @@ const ON = 64; // köşelerin başladığı satır
 export const KOSE_SINIRLARI = [[0, 68], [68, 112], [112, 156], [156, 200]];
 const GELEN = { x: 60, y: 54, w: 16, h: 4 };
 const HAZIR = { x: 124, y: 54, w: 16, h: 4 };
-const ESYA = { w: 12, h: 14 }; // küre + küçük ayak
+const ESYA = { w: 12, h: 14 }; // küre + küçük ayak ya da tılsım
+const RAF_SATIRLARI = [26, 44];
+const RAF_YUVALARI = [10, 28, 46]; // her satırda üç eşya
 
 function tuval(sahne, anahtar, w, h) {
   if (sahne.textures.exists(anahtar)) sahne.textures.remove(anahtar);
@@ -29,8 +31,11 @@ function tuval(sahne, anahtar, w, h) {
 }
 const nokta = (ctx, renk, x, y, w = 1, h = 1) => { ctx.fillStyle = renk; ctx.fillRect(x, y, w, h); };
 
-/** @returns {{ pencereKutusu, gelenTepsisi, koseKutulari, esyaKutusu, esyayiKoy(yer: 'pencere'|'tepsi') }} oyun koordinatında */
-export function tezgahCiz(sahne, alan, koseler) {
+/**
+ * esyalar: { pencere: eşya|null, raf: eşya[], tepsi: eşya|null, hazir: eşya|null }
+ * @returns {{ pencereKutusu, gelenTepsisi, koseKutulari, runAletIsareti, pencereEsyaKutusu, tepsiKutusu, rafKutulari }} oyun koordinatında
+ */
+export function tezgahCiz(sahne, alan, koseler, esyalar = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const oyun = (k, pay = 0) => ({
@@ -49,10 +54,8 @@ export function tezgahCiz(sahne, alan, koseler) {
       if (((x * 7 + y * 3) >>> 0) % 5 === 0) nokta(c, R.tugla, x + 1, y + 1, 11, 1);
     }
   }
-  // Sol raf: sıradaki eşyalar (fener, iksir şişesi)
-  for (const ry of [26, 44]) { nokta(c, R.raf, 6, ry, 56, 3); nokta(c, R.rafAcik, 6, ry, 56, 1); nokta(c, R.golge, 6, ry + 3, 56, 1); }
-  nokta(c, '#1c1410', 14, 14, 8, 12); nokta(c, '#f0c060', 15, 16, 6, 8); nokta(c, '#ffe0a0', 16, 17, 2, 3); // fener
-  nokta(c, '#1c1410', 36, 34, 6, 10); nokta(c, '#4fd1c5', 37, 37, 4, 6); nokta(c, '#9a6a3c', 38, 32, 2, 3); // iksir
+  // Sol raf: müşterilerden gelen, sırası bekleyen eşyalar (Sueda: raftan seçilsin)
+  for (const ry of RAF_SATIRLARI) { nokta(c, R.raf, 6, ry, 56, 3); nokta(c, R.rafAcik, 6, ry, 56, 1); nokta(c, R.golge, 6, ry + 3, 56, 1); }
   // Sağ dolap (kilitli köşelerin malzemesi, kapalı)
   nokta(c, R.golge, 138, 8, 56, 38); nokta(c, R.kilitliKoyu, 140, 10, 52, 34); nokta(c, R.ayrac, 165, 10, 2, 34);
 
@@ -101,36 +104,92 @@ export function tezgahCiz(sahne, alan, koseler) {
     return { id: k.id, kutu: oyun({ x: x0, y: ON, w: x1 - x0, h: h - ON }) };
   });
   aletleriCiz(c);
+  const runAcik = koseler.find((k) => k.id === 'run')?.acik;
+  const runIsareti = runAcik ? runAletleriniCiz(c) : null;
   t.refresh();
   sahne.add.image(alan.x, alan.y, 'tezgah-sahne').setOrigin(0).setScale(PIKSEL);
 
-  // Eşya (kristal küre): ayrı doku, pencereden tepsiye taşınır
-  const et = tuval(sahne, 'tezgah-esya', ESYA.w, ESYA.h);
-  kureyiCiz(et.context);
-  et.refresh();
-  const esya = sahne.add.image(0, 0, 'tezgah-esya').setOrigin(0).setScale(PIKSEL).setDepth(2);
-  const api = { pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), koseKutulari };
-  api.esyayiKoy = (yer) => {
-    const sx = yer === 'tepsi' ? GELEN.x + (GELEN.w - ESYA.w) / 2 : kx - ESYA.w / 2;
-    const sy = yer === 'tepsi' ? GELEN.y - ESYA.h + 2 : P.y + P.h - ESYA.h - 1;
-    esya.setPosition(alan.x + sx * PIKSEL, alan.y + sy * PIKSEL);
-    api.esyaKutusu = oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
+  // Eşyalar (kristal küre ya da tılsım): her biri kendi küçük dokusu; pencerede, rafta, gelen tepsisinde
+  const dokuAnahtari = (e) => {
+    const anahtar = `tezgah-esya-${e.id}`;
+    if (!sahne.textures.exists(anahtar)) {
+      const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
+      if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      et.refresh();
+    }
+    return anahtar;
   };
+  const resimler = {};
+  const koy = (e, sx, sy, ad = null) => {
+    const r = sahne.add.image(alan.x + sx * PIKSEL, alan.y + sy * PIKSEL, dokuAnahtari(e)).setOrigin(0).setScale(PIKSEL).setDepth(2);
+    if (ad) resimler[ad] = r;
+    return oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
+  };
+  const api = { pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), koseKutulari };
+  if (runIsareti) api.runAletIsareti = { x: alan.x + (runIsareti.x + 0.5) * PIKSEL, y: alan.y + (runIsareti.y + 0.5) * PIKSEL };
+  const { pencere = null, raf = [], tepsi = null, hazir = null } = esyalar;
+  api.pencereEsyaKutusu = pencere ? koy(pencere, kx - ESYA.w / 2, P.y + P.h - ESYA.h - 1) : null;
+  api.tepsiKutusu = tepsi ? koy(tepsi, GELEN.x + (GELEN.w - ESYA.w) / 2, GELEN.y - ESYA.h + 2) : null;
+  api.hazirKutusu = hazir ? koy(hazir, HAZIR.x + (HAZIR.w - ESYA.w) / 2, HAZIR.y - ESYA.h + 2, 'hazir') : null;
+  api.hazirResmi = resimler.hazir ?? null;
+  // Elde taşınan hazır eşya (Sueda: hazır eşya elle alınıp müşteriye verilsin): fareyi izler
+  api.elResmi = hazir ? sahne.add.image(0, 0, dokuAnahtari(hazir)).setScale(PIKSEL).setDepth(6).setVisible(false) : null;
+  api.rafKutulari = raf.slice(0, RAF_SATIRLARI.length * RAF_YUVALARI.length).map((e, i) => ({
+    id: e.id,
+    kutu: koy(e, RAF_YUVALARI[i % RAF_YUVALARI.length], RAF_SATIRLARI[Math.floor(i / RAF_YUVALARI.length)] - ESYA.h),
+  }));
   return api;
 }
 
-/** Cam köşesinin aletleri soldan sağa iş sırasıyla: büyüteç, kıskaç, alev, parlatma tablası; altında kesikli çizgi. */
+// Sueda: aletler tek sıra değil, tezgâhın yüzeyine dağınık ve daha büyük.
+const R_KON = (c, renk, cx, cy, r) => {
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r) nokta(c, renk, cx + x, cy + y);
+};
+
+/** Cam köşesinin aletleri, tezgâha dağınık: büyüteç (sol üst), kıskaç, alev lambası, parlatma tablası. */
 function aletleriCiz(c) {
-  const y = 80;
-  // büyüteç
-  nokta(c, R.ayrac, 6, y - 2, 8, 8); nokta(c, '#cfe8f0', 7, y - 1, 6, 6); nokta(c, '#7a9aa8', 8, y, 4, 4); nokta(c, R.golge, 12, y + 6, 2, 4);
-  // kıskaç
-  nokta(c, '#8a8299', 20, y, 12, 2); nokta(c, '#8a8299', 20, y, 2, 8); nokta(c, '#8a8299', 30, y, 2, 8); nokta(c, '#5a5466', 22, y + 6, 8, 2);
-  // alev
-  nokta(c, R.golge, 38, y + 6, 8, 2); nokta(c, '#f08a3a', 40, y + 1, 4, 5); nokta(c, '#ffe066', 41, y + 3, 2, 3); nokta(c, '#c9a6ff', 41, y - 1, 2, 2);
-  // parlatma tablası
-  nokta(c, R.golge, 52, y + 4, 12, 4); nokta(c, '#a77ad8', 53, y + 3, 10, 3); nokta(c, '#4fd1c5', 55, y, 3, 3);
-  for (let x = 4; x < 66; x += 4) nokta(c, '#e0c080', x, y + 12, 2, 1);
+  // büyüteç: çerçeveli mercek ve çapraz sap
+  R_KON(c, R.golge, 13, 76, 7);
+  R_KON(c, R.ayrac, 12, 75, 7); R_KON(c, '#b08a4a', 12, 75, 6); R_KON(c, '#7a9aa8', 12, 75, 4); R_KON(c, '#cfe8f0', 11, 74, 3);
+  nokta(c, '#ffffff', 9, 72, 2, 1);
+  for (let k = 0; k < 7; k++) { nokta(c, R.ayrac, 17 + k, 80 + k, 3, 2); nokta(c, '#7a4e2c', 18 + k, 80 + k, 1, 1); }
+  // kıskaç: taban, iki direk, vida mili, ahşap çeneler
+  nokta(c, R.golge, 37, 87, 22, 2);
+  nokta(c, '#5a5466', 36, 84, 22, 4); nokta(c, '#8a8299', 36, 84, 22, 1);
+  nokta(c, '#8a8299', 37, 70, 3, 14); nokta(c, '#8a8299', 54, 70, 3, 14); nokta(c, '#5a5466', 39, 70, 1, 14); nokta(c, '#5a5466', 56, 70, 1, 14);
+  nokta(c, '#cfc6dc', 40, 73, 14, 1);
+  nokta(c, '#a0683a', 40, 76, 4, 6); nokta(c, '#a0683a', 50, 76, 4, 6); nokta(c, '#e0a060', 40, 76, 4, 1); nokta(c, '#e0a060', 50, 76, 4, 1);
+  // alev lambası: pirinç kaide, mor büyü alevi
+  nokta(c, R.golge, 7, 110, 14, 2);
+  nokta(c, '#7a5a2a', 8, 106, 12, 4); nokta(c, '#b08a4a', 8, 106, 12, 1); nokta(c, '#7a5a2a', 12, 103, 4, 3);
+  nokta(c, '#f08a3a', 11, 96, 6, 7); nokta(c, '#ffe066', 12, 98, 4, 5); nokta(c, '#ffffff', 13, 100, 2, 2);
+  nokta(c, '#c9a6ff', 13, 93, 2, 3); nokta(c, '#c9a6ff', 12, 95, 1, 1);
+  // parlatma tablası: tepsi, mor bez, toz kavanozu
+  nokta(c, R.golge, 29, 127, 24, 2);
+  nokta(c, '#5a3820', 28, 119, 24, 8); nokta(c, '#7a4e2c', 28, 119, 24, 1);
+  nokta(c, '#a77ad8', 30, 120, 12, 5); nokta(c, '#8a5ab8', 30, 124, 12, 1);
+  nokta(c, R.ayrac, 43, 114, 7, 9); nokta(c, '#4fd1c5', 44, 116, 5, 6); nokta(c, '#9a6a3c', 44, 113, 5, 2);
+}
+
+/** Rün köşesinin aletleri, tezgâha dağınık: rün kalemi (üst), ışık mürekkebi şişesi (sağ), taş tabla (sol alt). Şişedeki ışık pikselini döner. */
+function runAletleriniCiz(c) {
+  // rün kalemi: çapraz, mor sap, gümüş gövde, ışık uç
+  for (let k = 0; k < 18; k++) {
+    const x = 74 + k;
+    const y = 68 + Math.floor(k / 3);
+    nokta(c, R.golge, x + 1, y + 2, 1, 1);
+    nokta(c, k < 6 ? '#3a2a5a' : k < 16 ? '#cfd8e0' : '#7fe8ff', x, y, 1, 2);
+  }
+  nokta(c, '#7fe8ff', 77, 69, 1, 1);
+  // ışık mürekkebi şişesi
+  nokta(c, R.golge, 99, 99, 12, 2);
+  nokta(c, R.ayrac, 99, 84, 11, 15); nokta(c, '#2a8aa8', 100, 88, 9, 10); nokta(c, '#7fe8ff', 101, 89, 4, 4); nokta(c, '#e8ffff', 101, 89, 1, 1);
+  nokta(c, '#7a4e2c', 101, 80, 7, 4); nokta(c, '#9a6a3c', 101, 80, 7, 1);
+  // taş tabla, üstünde rün
+  nokta(c, R.golge, 74, 122, 22, 2);
+  nokta(c, '#6e6684', 72, 106, 22, 16); nokta(c, '#8a8299', 72, 106, 22, 1); nokta(c, '#4a4460', 72, 121, 22, 1);
+  nokta(c, '#3a3450', 82, 109, 2, 10); nokta(c, '#3a3450', 78, 109, 4, 2); nokta(c, '#3a3450', 84, 109, 4, 2); nokta(c, '#3a3450', 79, 113, 8, 1);
+  return { x: 102, y: 90 };
 }
 
 /** Küçük kristal küre ayağıyla (ESYA boyutunda). */
@@ -144,4 +203,17 @@ function kureyiCiz(c) {
   }
   nokta(c, R.kureAcik, 3, 3, 2, 2);
   nokta(c, R.siluet, 2, 10, 8, 4); nokta(c, R.ayak, 3, 11, 6, 2); nokta(c, '#b08a4a', 3, 10, 6, 1);
+}
+
+/** Küçük koruyucu tılsım (ESYA boyutunda): kordon, bronz disk, sönük rün izleri. Ortası bronz. */
+function tilsimiCiz(c) {
+  nokta(c, '#7a4e2c', 5, 0, 2, 3); // kordon
+  for (let y = 2; y < 14; y++) {
+    for (let x = 0; x < 12; x++) {
+      const u = Math.hypot(x + 0.5 - 6, y + 0.5 - 8);
+      if (u > 5.8) continue;
+      nokta(c, u > 4.9 ? R.golge : u > 4 ? R.cam : x + y < 10 ? R.tezgahAcik : R.tezgahUst, x, y);
+    }
+  }
+  nokta(c, '#6a4424', 3, 6, 1, 3); nokta(c, '#6a4424', 8, 6, 1, 3); nokta(c, '#6a4424', 5, 10, 2, 1); // sönük rünler
 }

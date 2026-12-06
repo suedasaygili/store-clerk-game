@@ -4,16 +4,24 @@ import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGunc
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, ONARILACAKLAR } from '../aletler/onar/onarKurallari.js';
+import { KRISTAL_KURE, KORUYUCU_TILSIM, MUSTERILER } from '../veri/esyalar.js';
 
-export const EKRANLAR = { incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim' };
+export const EKRANLAR = { incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run' };
 
-const SIRA = Object.keys(EKRANLAR);
+// Kristal kürenin sırası (önceki adımlar bu sırayla bitmiş sayılır). Rün tılsımın ekranı, ayrı.
+const SIRA = ['incele', 'sabitle', 'onar', 'parlat', 'ayak', 'teslim'];
+
+/** Kısayolun hangi eşyayla açılacağı: Rün → koruyucu tılsım, diğerleri → kristal küre. */
+export const ekranEsyasi = (ekran) => (ekran === 'run' ? KORUYUCU_TILSIM : KRISTAL_KURE);
 const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
 
 /** ekran: EKRANLAR'daki bir anahtar. Önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
 export function hazirDurum(ekran, esya) {
   const kacinci = SIRA.indexOf(ekran);
-  let d = gelenGuncelle(yeniOyunDurumu(esya), { alindi: true });
+  // Diğer müşteriler pencerede bekler; bu eşya tepside
+  const dukkan = { pencere: MUSTERILER.filter((e) => e.id !== esya.id).map((e) => e.id), raf: [] };
+  let d = gelenGuncelle(yeniOyunDurumu(esya, dukkan), { alindi: true });
+  if (ekran === 'run') return d; // tılsımda Rün ilk iş adımı
   if (kacinci >= 1) d = { ...d, bulunanlar: esya.kusurlar.map((k) => k.id) };
   if (kacinci >= 2) d = sabitleGuncelle(d, { aci: GUVENLI_ACI, pedler: true, sikildi: true });
   if (kacinci >= 3) {

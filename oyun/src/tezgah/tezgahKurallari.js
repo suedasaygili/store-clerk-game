@@ -3,13 +3,9 @@
 
 export const KOSELER = [
   { id: 'cam', ad: 'Cam ve kristal', acik: true },
-  { id: 'run', ad: 'Büyü ve rün', acik: false },
+  { id: 'run', ad: 'Büyü ve rün', acik: true },
   { id: 'kagit', ad: 'Kâğıt ve kumaş', acik: false },
   { id: 'mekanik', ad: 'Mekanik', acik: false },
 ];
 
 export const koseIletisi = (kose) => (kose.acik ? null : `${kose.ad} köşesi henüz kilitli`);
-
-export const tezgahIletisi = (alindi, esyaAdi) => (alindi
-  ? `${esyaAdi} gelen tepsisinde: İncele’ye geç`
-  : 'Müşteri pencerede bekliyor: uzattığı eşyaya tıkla');

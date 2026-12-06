@@ -3,11 +3,14 @@
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
-import { yeniOyunDurumu, parlatGuncelle } from '../../durum/oyunDurumu.js';
+import { parlatGuncelle } from '../../durum/oyunDurumu.js';
 import { alaniCiz, kureSanati, kusurTuvali, PIKSEL } from '../incele/kureCiz.js';
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
+import { teslimEt } from '../../tezgah/dukkan.js';
+import { runCiz } from '../run/runCiz.js';
+import { RUNLER, runParcalari } from '../run/runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const IZ_YARICAP = 14;
@@ -18,14 +21,21 @@ export class TeslimSahnesi extends AletEkrani {
     super({
       key: 'Teslim',
       adim: 7,
-      geri: { etiket: '‹ Ayak', sahne: 'Ayak' },
-      ileri: { etiket: 'Yeni müşteri ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', yeniOyunDurumu(s.durum.esya)) },
+      geri: null, // eşya müşteriye verildi
+      // Eşya müşteriye verilir, tepsi boşalır; raftaki eşyalar ve penceredeki müşteriler bekler (Sueda: raftan seç)
+      ileri: { etiket: 'Tezgâha dön ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', teslimEt(s.durum)) },
     });
   }
 
   get aci() { return this.durum.parlat.aci ?? this.durum.sabitle.aci; }
 
   calismaAlaniniKur(alan) {
+    if (!this.durum.esya.kure) { // tılsım: bütün rünler yanmış
+      const parcalar = runParcalari(RUNLER);
+      runCiz(this, alan, { kalem: false, anahtar: 'teslim-run' }).runleriCiz(parcalar, parcalar.map((_, i) => i));
+      this.balonuKur(alan);
+      return;
+    }
     this.kure = this.durum.esya.kure;
     alaniCiz(this, alan, this.kure);
     this.kureResmi = kureSanati(this, alan, this.kure);
@@ -63,7 +73,7 @@ export class TeslimSahnesi extends AletEkrani {
   }
 
   balonuKur(alan) {
-    const tepki = musteriTepkisi(this.durum.hasarlar);
+    const tepki = musteriTepkisi(this.durum.hasarlar, this.durum.esya);
     this.ruh = tepki.ruh;
     this.balonYazisi = tepki.sozler.join(' ');
     const kutu = { x: alan.x + 16, y: alan.y + 12, w: alan.w - 32, h: 0 };
@@ -102,7 +112,7 @@ export class TeslimSahnesi extends AletEkrani {
   }
 
   bilgiPaneliniKur(bolge) {
-    const { adimlar, izSayisi } = teslimSatirlari(this.durum.hasarlar);
+    const { adimlar, izSayisi } = teslimSatirlari(this.durum.hasarlar, this.durum.esya);
     let y = bolge.y;
     const baslik = this.add.text(bolge.x, y, 'TESLİM', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
     y += 28;

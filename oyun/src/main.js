@@ -7,9 +7,9 @@ import { OnarSahnesi } from './aletler/onar/OnarSahnesi.js';
 import { ParlatSahnesi } from './aletler/parlat/ParlatSahnesi.js';
 import { AyakSahnesi } from './aletler/ayak/AyakSahnesi.js';
 import { TeslimSahnesi } from './aletler/teslim/TeslimSahnesi.js';
-import { yeniOyunDurumu } from './durum/oyunDurumu.js';
-import { EKRANLAR, hazirDurum, adrestenEkran } from './durum/hazirDurumlar.js';
-import { KRISTAL_KURE } from './veri/esyalar.js';
+import { RunSahnesi } from './aletler/run/RunSahnesi.js';
+import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi } from './durum/hazirDurumlar.js';
+import { baslangicDurumu } from './tezgah/dukkan.js';
 
 // Yazı tipleri yüklenmeden çizersek Phaser yedek yazı tipini kullanır; önce bekle.
 async function yaziTipleriniBekle() {
@@ -27,6 +27,7 @@ const sahneler = [
   new ParlatSahnesi(),
   new AyakSahnesi(),
   new TeslimSahnesi(),
+  new RunSahnesi(),
 ];
 
 await yaziTipleriniBekle();
@@ -43,7 +44,7 @@ const oyun = new Phaser.Game({
   pixelArt: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: sahneler,
-  callbacks: { preBoot: (o) => o.registry.set('durum', ekran ? hazirDurum(ekran, KRISTAL_KURE) : yeniOyunDurumu(KRISTAL_KURE)) },
+  callbacks: { preBoot: (o) => o.registry.set('durum', ekran ? hazirDurum(ekran, ekranEsyasi(ekran)) : baslangicDurumu()) },
 });
 
 if (ekran) {

@@ -9,17 +9,17 @@ const GOZLEMLER = [
 ];
 
 /** hasarlar → { ruh: 'mutlu' | 'memnun' | 'uzgun', sozler: [ana cümle, ...gözlemler] } */
-export function musteriTepkisi(hasarlar) {
-  if (hasarlar.length === 0) return { ruh: 'mutlu', sozler: ['Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!'] };
+export function musteriTepkisi(hasarlar, esya) {
+  if (hasarlar.length === 0) return { ruh: 'mutlu', sozler: [esya.mutluSoz] };
   const turler = new Set(hasarlar.map(turu));
   const gozlemler = GOZLEMLER.filter(([t]) => turler.has(t)).map(([, s]) => s);
   if (hasarlar.length <= 2) return { ruh: 'memnun', sozler: ['Güzel olmuş, teşekkürler. Ama…', ...gozlemler] };
   return { ruh: 'uzgun', sozler: ['Hmm… Berrak ama pek iç açıcı değil.', ...gozlemler] };
 }
 
-export function teslimSatirlari(hasarlar) {
+export function teslimSatirlari(hasarlar, esya) {
   return {
-    adimlar: ['✓ Kusurlar bulundu', '✓ Çatlaklar kapandı', '✓ Sızıntı mühürlendi', '✓ Küre pırıl pırıl', '✓ Ayak sağlam'],
+    adimlar: esya.teslimSatirlari,
     izSayisi: hasarlar.length,
   };
 }
