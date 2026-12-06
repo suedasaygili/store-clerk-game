@@ -31,7 +31,9 @@ test('kristal küre teslim edilince tepsi boşalır, pencerede tılsım bekler; 
   await kaymaBitti(page, 'pencere'); // teslimden sonra pencere görünümü
   await esyayiAl(page, 'koruyucu-tilsim');
   expect(await sahne(page, 'Tezgah', 'adimDurumlari')).toEqual(['etkin', 'bekliyor', 'bekliyor']);
-  expect(await sahne(page, 'Tezgah', 'fisYazilari')).toEqual(['Koruyucu tılsım', '"Rünleri soldu, artık beni korumuyor."']);
+  const fis = await sahne(page, 'Tezgah', 'fisYazilari');
+  expect(fis[0]).toBe('Koruyucu tılsım');
+  expect(fis[1]).toContain('"Rünleri soldu, artık beni korumuyor."'); // + rastgele müşterinin ton başı / titizlik cümlesi
   expect(hatalar).toEqual([]);
 });
 

@@ -21,7 +21,7 @@ test('müşteri fişinde eşyanın adı ve sözü yazar (iş ekranının panelin
   await sahneyeGec(page, 'Incele');
   const fis = await page.evaluate(() => window.__oyun.scene.getScenes(true)[0].fisYazilari);
   expect(fis.slice(0, 2)).toEqual(['MÜŞTERİ FİŞİ', 'Kristal küre']);
-  expect(fis[2].startsWith('"Düşürdüm, artık geleceği bulanık gösteriyor."')).toBe(true); // + müşterinin titizlik cümlesi olabilir
+  expect(fis[2]).toContain('"Düşürdüm, artık geleceği bulanık gösteriyor."'); // + müşterinin ton başı / titizlik cümlesi
 });
 
 test('eşya alınınca köşesine tıklamak sonraki adıma götürür', async ({ page }) => {

@@ -141,11 +141,11 @@ test('titiz müşterinin fişinde "İz istemem, lütfen dikkatli ol!" (Tezgâh f
   expect(inceleFisi[2].endsWith('İz istemem, lütfen dikkatli ol!')).toBe(true);
 });
 
-test('normal müşterinin (İnsan · Cadı) fiş sözü değişmez', async ({ page }) => {
+test('normal ve gizemli müşteri (İnsan · Cadı): fişte yalnız ton başı + eşyanın sözü', async ({ page }) => {
   const { esyayiAl } = await import('./yardimci.js');
   await oyunuAc(page);
   await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, musteriler: { ...durum.dukkan.musteriler, 'kristal-kure': { tip: 'insan-cadi', varyant: 0 } } } };`);
   await esyayiAl(page);
   const fis = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').fisYazilari);
-  expect(fis[1]).toBe('"Düşürdüm, artık geleceği bulanık gösteriyor."');
+  expect(fis[1]).toBe('Kader beni buraya getirdi… "Düşürdüm, artık geleceği bulanık gösteriyor."');
 });

@@ -3,7 +3,7 @@
 import { MUSTERILER, esyaBul } from '../veri/esyalar.js';
 import { yeniOyunDurumu, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { KOSELER } from './tezgahKurallari.js';
-import { musteriSec, VARSAYILAN_MUSTERI, titizlik, titizlikSozu } from '../veri/musteriTipleri.js';
+import { musteriSec, VARSAYILAN_MUSTERI, titizlik, titizlikSozu, ton, tonSozleri } from '../veri/musteriTipleri.js';
 
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
 
@@ -17,10 +17,10 @@ export const yeniDukkan = (rastgele = Math.random) => ({
 /** Eşyayı getiren müşteri { tip, varyant }; kayıt yoksa (eski durum, kısayol) varsayılan. */
 export const musteriOf = (durum, esyaId) => durum.dukkan?.musteriler?.[esyaId] ?? VARSAYILAN_MUSTERI;
 
-/** Fişteki söz: eşyanın sözü + getiren müşterinin titizlik cümlesi (varsa). */
+/** Fişteki söz: müşterinin ton başı + eşyanın sözü + titizlik cümlesi (varsa). */
 export function fisSozu(durum) {
-  const ek = titizlikSozu(titizlik(musteriOf(durum, durum.esya.id).tip));
-  return ek ? `${durum.esya.musteriSozu} ${ek}` : durum.esya.musteriSozu;
+  const tip = musteriOf(durum, durum.esya.id).tip;
+  return [tonSozleri(ton(tip)).fisBasi, durum.esya.musteriSozu, titizlikSozu(titizlik(tip))].filter(Boolean).join(' ');
 }
 
 /** Tepsi boş, müşteriler pencerede. */
