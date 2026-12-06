@@ -5,6 +5,7 @@ import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, ONARILACAKLAR } from '../aletler/onar/onarKurallari.js';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, MUSTERILER } from '../veri/esyalar.js';
+import { yeniDukkan } from '../tezgah/dukkan.js';
 
 export const EKRANLAR = { incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run' };
 
@@ -19,7 +20,7 @@ const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
 export function hazirDurum(ekran, esya) {
   const kacinci = SIRA.indexOf(ekran);
   // Diğer müşteriler pencerede bekler; bu eşya tepside
-  const dukkan = { pencere: MUSTERILER.filter((e) => e.id !== esya.id).map((e) => e.id), raf: [] };
+  const dukkan = { pencere: MUSTERILER.filter((e) => e.id !== esya.id).map((e) => e.id), raf: [], musteriler: yeniDukkan(() => 0).musteriler };
   let d = gelenGuncelle(yeniOyunDurumu(esya, dukkan), { alindi: true });
   if (ekran === 'run') return d; // tılsımda Rün ilk iş adımı
   if (kacinci >= 1) d = { ...d, bulunanlar: esya.kusurlar.map((k) => k.id) };

@@ -15,7 +15,7 @@ test('yedi ekran kısayolu, sahne anahtarlarıyla', () => {
 
 test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {
   expect(hazirDurum('incele', KRISTAL_KURE)).toEqual({
-    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: ['koruyucu-tilsim'], raf: [] }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
+    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: ['koruyucu-tilsim'], raf: [], musteriler: { 'kristal-kure': { tip: 'insan-cadi', varyant: 0 }, 'koruyucu-tilsim': { tip: 'insan-cadi', varyant: 0 } } }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
   });
 });
 
@@ -89,4 +89,10 @@ test('yeni oyun durumunda run alanı; runGuncelle yeni nesne döner', async () =
   const d2 = runGuncelle(d, { dolanlar: [0, 1] });
   expect(d2.run.dolanlar).toEqual([0, 1]);
   expect(d.run.dolanlar).toEqual([]);
+});
+
+test('kısayol dükkânında müşteriler İnsan · Cadı', async () => {
+  const { hazirDurum, ekranEsyasi } = await import('../src/durum/hazirDurumlar.js');
+  const d = hazirDurum('teslim', ekranEsyasi('teslim'));
+  expect(d.dukkan.musteriler['kristal-kure']).toEqual({ tip: 'insan-cadi', varyant: 0 });
 });

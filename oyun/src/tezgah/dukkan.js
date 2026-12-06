@@ -3,10 +3,19 @@
 import { MUSTERILER, esyaBul } from '../veri/esyalar.js';
 import { yeniOyunDurumu, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { KOSELER } from './tezgahKurallari.js';
+import { musteriSec, VARSAYILAN_MUSTERI } from '../veri/musteriTipleri.js';
 
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
 
-export const yeniDukkan = () => ({ pencere: MUSTERILER.map((e) => e.id), raf: [] });
+/** Pencerede bütün eşyalar; her eşyayı getiren müşteri rastgele bir tip (Sueda: 130 müşteri tipi). */
+export const yeniDukkan = (rastgele = Math.random) => ({
+  pencere: MUSTERILER.map((e) => e.id),
+  raf: [],
+  musteriler: Object.fromEntries(MUSTERILER.map((e) => [e.id, musteriSec(rastgele)])),
+});
+
+/** Eşyayı getiren müşteri { tip, varyant }; kayıt yoksa (eski durum, kısayol) varsayılan. */
+export const musteriOf = (durum, esyaId) => durum.dukkan?.musteriler?.[esyaId] ?? VARSAYILAN_MUSTERI;
 
 /** Tepsi boş, müşteriler pencerede. */
 export const baslangicDurumu = (dukkan = yeniDukkan()) => yeniOyunDurumu(null, dukkan);
@@ -15,7 +24,7 @@ export const baslangicDurumu = (dukkan = yeniDukkan()) => yeniOyunDurumu(null, d
 export function penceredenAl(durum) {
   const [ilk, ...kalan] = durum.dukkan.pencere;
   if (!ilk) return durum;
-  return { ...durum, dukkan: { pencere: kalan, raf: [...durum.dukkan.raf, ilk] } };
+  return { ...durum, dukkan: { ...durum.dukkan, pencere: kalan, raf: [...durum.dukkan.raf, ilk] } };
 }
 
 /**
@@ -30,14 +39,14 @@ export function raftanSec(durum, id) {
   }
   const raf = dukkan.raf.filter((r) => r !== id);
   if (esya && gelen.alindi) raf.push(esya.id);
-  const yeni = yeniOyunDurumu(esyaBul(id), { pencere: dukkan.pencere, raf });
+  const yeni = yeniOyunDurumu(esyaBul(id), { ...dukkan, pencere: dukkan.pencere, raf });
   return { durum: { ...yeni, adim: 1, bakis: 'tezgah', gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null } }, ileti: null };
 }
 
 /** Eşya müşteriye verildi: tepsi boşalır; pencere ve raf da boşsa yeni müşteriler gelir. */
 export function teslimEt(durum) {
   const { pencere, raf } = durum.dukkan;
-  return baslangicDurumu(pencere.length || raf.length ? { pencere, raf } : yeniDukkan());
+  return baslangicDurumu(pencere.length || raf.length ? durum.dukkan : yeniDukkan());
 }
 
 /** Ana ekranda bakılan yer (Sueda: pencere üstte, tezgâh altta). */
