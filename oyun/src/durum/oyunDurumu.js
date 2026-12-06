@@ -2,11 +2,13 @@
 import { BASLANGIC_ACISI } from '../aletler/sabitle/sabitleKurallari.js';
 import { yeniParlat } from '../aletler/parlat/parlatKurallari.js';
 
-export function yeniOyunDurumu(esya) {
+// dukkan: pencerede bekleyen müşterilerin ve raftaki eşyaların kimlikleri (Sueda: eşyalar raftan seçilsin).
+export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
   return {
     esya,
+    dukkan,
     adim: 2,
-    gelen: { alindi: false }, // Tezgâh: müşterinin uzattığı eşya alındı mı
+    gelen: { alindi: false, basladi: false }, // alindi: eşya gelen tepsisinde; basladi: üstünde çalışılmaya başlandı
     bulunanlar: [],
     sabitle: { aci: BASLANGIC_ACISI, pedler: false, sikildi: false },
     onar: { eriyenler: {}, parcaTakili: false },

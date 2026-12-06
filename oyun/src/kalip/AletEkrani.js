@@ -5,7 +5,7 @@ import Phaser from 'phaser';
 import { GENISLIK, ALAN, PANEL, RENK, YAZI, SAYI } from '../ayarlar.js';
 import { ADIMLAR, adimDurumlari, akisAdlari, akisKomsulari } from './adimCubugu.js';
 import { PANEL_IC, dugmeKutulari } from './duzen.js';
-import { adimaGec } from '../durum/oyunDurumu.js';
+import { adimaGec, gelenGuncelle } from '../durum/oyunDurumu.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
@@ -30,13 +30,19 @@ export class AletEkrani extends Phaser.Scene {
   // --- Ortak kurulum ---
   create() {
     const { esya } = this.durum;
-    const komsu = akisKomsulari(esya, this.scene.key);
+    const komsu = esya ? akisKomsulari(esya, this.scene.key) : null;
     if (komsu) this.adim = komsu.adim;
-    this.adimAdlari = esya.akis ? akisAdlari(esya) : ADIMLAR;
-    const akistan = (ayar, k, yap) => (ayar === 'akis' ? (k ? yap(k) : null) : ayar);
-    const geri = akistan(this.geriAyar, komsu?.onceki, (k) => ({ etiket: `‹ ${k.ad}`, sahne: k.sahne }));
-    const ileri = akistan(this.ileriAyar, komsu?.sonraki, (k) => ({ etiket: `${k.ad} ›`, sahne: k.sahne }));
+    // Tepsi boşken (eşya seçilmemiş) çubukta yalnızca Gelen; İleri sönük durur.
+    this.adimAdlari = !esya ? ['Gelen'] : esya.akis ? akisAdlari(esya) : ADIMLAR;
+    const bosIleri = { etiket: 'İleri ›', sahne: this.scene.key };
+    const akistan = (ayar, k, yap, bos) => (ayar === 'akis' ? (k ? yap(k) : bos) : ayar);
+    const geri = akistan(this.geriAyar, komsu?.onceki, (k) => ({ etiket: `‹ ${k.ad}`, sahne: k.sahne }), null);
+    const ileri = akistan(this.ileriAyar, komsu?.sonraki, (k) => ({ etiket: `${k.ad} ›`, sahne: k.sahne }), esya ? null : bosIleri);
     this.registry.set('durum', adimaGec(this.durum, this.adim));
+    // Tezgâh'tan sonraki bir adıma geçildiyse eşyaya başlanmıştır (raftan başka eşya artık seçilmez).
+    if (esya && this.scene.key !== 'Tezgah' && this.durum.gelen?.alindi && !this.durum.gelen.basladi) {
+      this.registry.set('durum', gelenGuncelle(this.durum, { basladi: true }));
+    }
 
     this.zeminCiz();
     this.adimCubugunuCiz();
@@ -94,11 +100,13 @@ export class AletEkrani extends Phaser.Scene {
     // Zemin, yazılardan ÖNCE eklenir ki arkada kalsın; boyutu yazılar ölçülünce çizilir.
     const zemin = this.add.graphics();
     let y = PANEL_IC.y + 14;
+    const fisAd = esya ? esya.ad : 'Tepsi boş';
+    const fisSoz = esya ? esya.musteriSozu : 'Raftan bir eşya seç.';
     const baslik = this.add.text(ic.x, y, 'MÜŞTERİ FİŞİ', { fontFamily: YAZI, fontSize: '14px', color: RENK.fisBaslik }).setLetterSpacing(1);
     y += baslik.height + 6;
-    const ad = this.add.text(ic.x, y, esya.ad, { fontFamily: YAZI, fontSize: '22px', fontStyle: 'bold', color: RENK.fisYazi });
+    const ad = this.add.text(ic.x, y, fisAd, { fontFamily: YAZI, fontSize: '22px', fontStyle: 'bold', color: RENK.fisYazi });
     y += ad.height + 6;
-    const soz = this.add.text(ic.x, y, esya.musteriSozu, {
+    const soz = this.add.text(ic.x, y, fisSoz, {
       fontFamily: YAZI, fontSize: '17px', color: RENK.fisYazi, wordWrap: { width: ic.w }, lineSpacing: 4,
     });
     const alt = y + soz.height + 14;

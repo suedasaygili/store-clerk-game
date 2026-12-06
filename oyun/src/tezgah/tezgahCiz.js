@@ -1,5 +1,5 @@
 // Tezgâh sahnesi (tezgâh arkasından bakış, Sueda'nın seçtiği A görünümü), piksel sanat:
-// taş duvar, ortada kemerli pencere ve müşteri silueti, solda sıradaki eşyaların rafı,
+// taş duvar, ortada kemerli pencere ve müşteri silueti, solda müşterilerden gelen eşyaların rafı,
 // pencerenin iki yanında gelen/hazır tepsileri, önde dört tamir köşesi (cam açık, üçü kilitli).
 import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { bayer } from '../aletler/incele/pikselSanat.js';
@@ -21,7 +21,9 @@ const ON = 64; // köşelerin başladığı satır
 export const KOSE_SINIRLARI = [[0, 68], [68, 112], [112, 156], [156, 200]];
 const GELEN = { x: 60, y: 54, w: 16, h: 4 };
 const HAZIR = { x: 124, y: 54, w: 16, h: 4 };
-const ESYA = { w: 12, h: 14 }; // küre + küçük ayak
+const ESYA = { w: 12, h: 14 }; // küre + küçük ayak ya da tılsım
+const RAF_SATIRLARI = [26, 44];
+const RAF_YUVALARI = [10, 28, 46]; // her satırda üç eşya
 
 function tuval(sahne, anahtar, w, h) {
   if (sahne.textures.exists(anahtar)) sahne.textures.remove(anahtar);
@@ -29,8 +31,11 @@ function tuval(sahne, anahtar, w, h) {
 }
 const nokta = (ctx, renk, x, y, w = 1, h = 1) => { ctx.fillStyle = renk; ctx.fillRect(x, y, w, h); };
 
-/** @returns {{ pencereKutusu, gelenTepsisi, koseKutulari, runAletIsareti, esyaKutusu, esyayiKoy(yer: 'pencere'|'tepsi') }} oyun koordinatında */
-export function tezgahCiz(sahne, alan, koseler, esyaVerisi = null) {
+/**
+ * esyalar: { pencere: eşya|null, raf: eşya[], tepsi: eşya|null }
+ * @returns {{ pencereKutusu, gelenTepsisi, koseKutulari, runAletIsareti, pencereEsyaKutusu, tepsiKutusu, rafKutulari }} oyun koordinatında
+ */
+export function tezgahCiz(sahne, alan, koseler, esyalar = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const oyun = (k, pay = 0) => ({
@@ -49,10 +54,8 @@ export function tezgahCiz(sahne, alan, koseler, esyaVerisi = null) {
       if (((x * 7 + y * 3) >>> 0) % 5 === 0) nokta(c, R.tugla, x + 1, y + 1, 11, 1);
     }
   }
-  // Sol raf: sıradaki eşyalar (fener, iksir şişesi)
-  for (const ry of [26, 44]) { nokta(c, R.raf, 6, ry, 56, 3); nokta(c, R.rafAcik, 6, ry, 56, 1); nokta(c, R.golge, 6, ry + 3, 56, 1); }
-  nokta(c, '#1c1410', 14, 14, 8, 12); nokta(c, '#f0c060', 15, 16, 6, 8); nokta(c, '#ffe0a0', 16, 17, 2, 3); // fener
-  nokta(c, '#1c1410', 36, 34, 6, 10); nokta(c, '#4fd1c5', 37, 37, 4, 6); nokta(c, '#9a6a3c', 38, 32, 2, 3); // iksir
+  // Sol raf: müşterilerden gelen, sırası bekleyen eşyalar (Sueda: raftan seçilsin)
+  for (const ry of RAF_SATIRLARI) { nokta(c, R.raf, 6, ry, 56, 3); nokta(c, R.rafAcik, 6, ry, 56, 1); nokta(c, R.golge, 6, ry + 3, 56, 1); }
   // Sağ dolap (kilitli köşelerin malzemesi, kapalı)
   nokta(c, R.golge, 138, 8, 56, 38); nokta(c, R.kilitliKoyu, 140, 10, 52, 34); nokta(c, R.ayrac, 165, 10, 2, 34);
 
@@ -106,20 +109,29 @@ export function tezgahCiz(sahne, alan, koseler, esyaVerisi = null) {
   t.refresh();
   sahne.add.image(alan.x, alan.y, 'tezgah-sahne').setOrigin(0).setScale(PIKSEL);
 
-  // Eşya (kristal küre ya da tılsım): ayrı doku, pencereden tepsiye taşınır
-  const et = tuval(sahne, 'tezgah-esya', ESYA.w, ESYA.h);
-  if (esyaVerisi && !esyaVerisi.kure) tilsimiCiz(et.context);
-  else kureyiCiz(et.context);
-  et.refresh();
-  const esya = sahne.add.image(0, 0, 'tezgah-esya').setOrigin(0).setScale(PIKSEL).setDepth(2);
+  // Eşyalar (kristal küre ya da tılsım): her biri kendi küçük dokusu; pencerede, rafta, gelen tepsisinde
+  const dokuAnahtari = (e) => {
+    const anahtar = `tezgah-esya-${e.id}`;
+    if (!sahne.textures.exists(anahtar)) {
+      const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
+      if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      et.refresh();
+    }
+    return anahtar;
+  };
+  const koy = (e, sx, sy) => {
+    sahne.add.image(alan.x + sx * PIKSEL, alan.y + sy * PIKSEL, dokuAnahtari(e)).setOrigin(0).setScale(PIKSEL).setDepth(2);
+    return oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
+  };
   const api = { pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), koseKutulari };
   if (runIsareti) api.runAletIsareti = { x: alan.x + (runIsareti.x + 0.5) * PIKSEL, y: alan.y + (runIsareti.y + 0.5) * PIKSEL };
-  api.esyayiKoy = (yer) => {
-    const sx = yer === 'tepsi' ? GELEN.x + (GELEN.w - ESYA.w) / 2 : kx - ESYA.w / 2;
-    const sy = yer === 'tepsi' ? GELEN.y - ESYA.h + 2 : P.y + P.h - ESYA.h - 1;
-    esya.setPosition(alan.x + sx * PIKSEL, alan.y + sy * PIKSEL);
-    api.esyaKutusu = oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
-  };
+  const { pencere = null, raf = [], tepsi = null } = esyalar;
+  api.pencereEsyaKutusu = pencere ? koy(pencere, kx - ESYA.w / 2, P.y + P.h - ESYA.h - 1) : null;
+  api.tepsiKutusu = tepsi ? koy(tepsi, GELEN.x + (GELEN.w - ESYA.w) / 2, GELEN.y - ESYA.h + 2) : null;
+  api.rafKutulari = raf.slice(0, RAF_SATIRLARI.length * RAF_YUVALARI.length).map((e, i) => ({
+    id: e.id,
+    kutu: koy(e, RAF_YUVALARI[i % RAF_YUVALARI.length], RAF_SATIRLARI[Math.floor(i / RAF_YUVALARI.length)] - ESYA.h),
+  }));
   return api;
 }
 

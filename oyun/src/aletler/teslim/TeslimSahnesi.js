@@ -3,12 +3,12 @@
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
-import { yeniOyunDurumu, parlatGuncelle } from '../../durum/oyunDurumu.js';
+import { parlatGuncelle } from '../../durum/oyunDurumu.js';
 import { alaniCiz, kureSanati, kusurTuvali, PIKSEL } from '../incele/kureCiz.js';
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
-import { siradakiEsya } from '../../veri/esyalar.js';
+import { teslimEt } from '../../tezgah/dukkan.js';
 import { runCiz } from '../run/runCiz.js';
 import { RUNLER, runParcalari } from '../run/runKurallari.js';
 
@@ -22,8 +22,8 @@ export class TeslimSahnesi extends AletEkrani {
       key: 'Teslim',
       adim: 7,
       geri: 'akis',
-      // Yeni müşteri sıradaki eşyayı getirir (küre → tılsım → küre …)
-      ileri: { etiket: 'Yeni müşteri ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', yeniOyunDurumu(siradakiEsya(s.durum.esya))) },
+      // Eşya müşteriye verilir, tepsi boşalır; raftaki eşyalar ve penceredeki müşteriler bekler (Sueda: raftan seç)
+      ileri: { etiket: 'Tezgâha dön ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', teslimEt(s.durum)) },
     });
   }
 

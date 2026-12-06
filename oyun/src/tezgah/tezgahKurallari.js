@@ -9,10 +9,3 @@ export const KOSELER = [
 ];
 
 export const koseIletisi = (kose) => (kose.acik ? null : `${kose.ad} köşesi henüz kilitli`);
-
-const GIT = { 'İncele': 'İncele’ye geç', 'Rün': 'Rün köşesine geç' };
-
-/** sonrakiAd: eşyanın akışındaki 2. adımın adı (İncele, Rün…). */
-export const tezgahIletisi = (alindi, esyaAdi, sonrakiAd) => (alindi
-  ? `${esyaAdi} gelen tepsisinde: ${GIT[sonrakiAd] ?? `${sonrakiAd} ›`}`
-  : 'Müşteri pencerede bekliyor: uzattığı eşyaya tıkla');

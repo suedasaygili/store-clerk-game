@@ -24,7 +24,7 @@ const TOZ = String(renk('#4fd1c5'));
 
 /** Doğrudan Parlat'ı açar: kusurlar bulunmuş, çatlaklar kapanmış (Onar bitmiş gibi). */
 async function parlataGit(page, degisiklik = {}) {
-  await oyunuAc(page);
+  await oyunuAc(page, '/?ekran=incele'); // kristal küre tepside
   await page.evaluate(({ ids, eriyenler, d }) => {
     const o = window.__oyun;
     const eski = o.registry.get('durum');

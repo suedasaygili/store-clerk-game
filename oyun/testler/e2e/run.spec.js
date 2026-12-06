@@ -187,7 +187,7 @@ test('çizgi bitince aynı basışta sonraki çizgiye geçilmez; ileti kalemi ka
   expect((await durum(page)).run.dolanlar.length).toBe(c0.length + c1.length);
 });
 
-test('tam tur: küre teslim → tılsım pencerede → al → Rün → çiz → Teslim (mutlu) → yeni müşteri kristal küre', async ({ page }) => {
+test('tam tur: küre teslim → tılsım pencerede → rafa → tepsiye → Rün → çiz → Teslim (mutlu) → dükkân boş, yeni müşteriler', async ({ page }) => {
   const hatalar = [];
   page.on('pageerror', (e) => hatalar.push(e.message));
   await page.goto('/?ekran=teslim');
@@ -195,7 +195,7 @@ test('tam tur: küre teslim → tılsım pencerede → al → Rün → çiz → 
   await sahneyeGec(page, 'Teslim');
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Tezgah');
-  await esyayiAl(page);
+  await esyayiAl(page, 'koruyucu-tilsim');
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Run');
   await page.waitForTimeout(100);
@@ -207,8 +207,7 @@ test('tam tur: küre teslim → tılsım pencerede → al → Rün → çiz → 
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Tezgah');
   const d = await durum(page);
-  expect(d.esya.id).toBe('kristal-kure');
-  expect(d.run.dolanlar).toEqual([]);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').dugmeler.ileri.yazi.text)).toBe('İncele ›');
+  expect(d.esya).toBe(null);
+  expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim'], raf: [] });
   expect(hatalar).toEqual([]);
 });

@@ -14,7 +14,9 @@ test('yedi ekran kısayolu, sahne anahtarlarıyla', () => {
 });
 
 test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {
-  expect(hazirDurum('incele', KRISTAL_KURE)).toEqual({ ...yeniOyunDurumu(KRISTAL_KURE), gelen: { alindi: true } });
+  expect(hazirDurum('incele', KRISTAL_KURE)).toEqual({
+    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: ['koruyucu-tilsim'], raf: [] }), gelen: { alindi: true, basladi: false },
+  });
 });
 
 test('Sabitle: dört kusur bulunmuş, kıskaç açık', () => {

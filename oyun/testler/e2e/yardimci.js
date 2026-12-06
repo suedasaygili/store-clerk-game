@@ -1,8 +1,9 @@
 // Tarayıcı testleri için yardımcılar: oyun koordinatını sayfa koordinatına çevirme, sahneye bakma.
 import { GENISLIK, YUKSEKLIK } from '../../src/ayarlar.js';
 
-export async function oyunuAc(page) {
-  await page.goto('/');
+/** adres: '/?ekran=incele' gibi; kristal küre tepside hazır açmak için. */
+export async function oyunuAc(page, adres = '/') {
+  await page.goto(adres);
   await page.waitForFunction(() => window.__oyun?.isBooted === true && window.__oyun.scene.getScenes(true).length > 0);
 }
 
@@ -53,13 +54,39 @@ export async function gorunenRenk(page, { x, y }) {
   }, png.toString('base64'));
 }
 
-/** Tezgâh'ta müşterinin uzattığı eşyaya tıklar (İleri açılır). */
-export async function esyayiAl(page) {
-  const orta = await page.evaluate(() => {
-    const k = window.__oyun.scene.getScene('Tezgah').esyaKutusu;
-    return { x: k.x + k.w / 2, y: k.y + k.h / 2 };
-  });
-  const p = await oyunNoktasi(page, orta);
+async function tezgahKutusunaTikla(page, ad) {
+  const k = await page.evaluate((a) => window.__oyun.scene.getScene('Tezgah')[a], ad);
+  const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
   await page.mouse.click(p.x, p.y);
-  await page.waitForFunction(() => window.__oyun.registry.get('durum').gelen.alindi === true);
+}
+
+/** Tezgâh'ta penceredeki müşterinin eşyasını rafa alır. */
+export async function penceredenAl(page) {
+  const once = await page.evaluate(() => window.__oyun.registry.get('durum').dukkan.raf.length);
+  await tezgahKutusunaTikla(page, 'pencereEsyaKutusu');
+  await page.waitForFunction((n) => window.__oyun.registry.get('durum').dukkan.raf.length === n + 1, once);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive());
+}
+
+/** Raftaki eşyaya tıklar (gelen tepsisine geçer). */
+export async function raftanSec(page, id) {
+  const k = await page.evaluate((i) => window.__oyun.scene.getScene('Tezgah').rafKutulari.find((r) => r.id === i).kutu, id);
+  const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await page.waitForTimeout(60);
+}
+
+/** Eşyayı (gerekirse pencereden rafa alıp) raftan gelen tepsisine koyar; İleri açılır. */
+export async function esyayiAl(page, id = 'kristal-kure') {
+  for (let i = 0; i < 4; i++) {
+    const { raf, pencere } = await page.evaluate(() => window.__oyun.registry.get('durum').dukkan);
+    if (raf.includes(id) || !pencere.length) break;
+    await penceredenAl(page);
+  }
+  await raftanSec(page, id);
+  await page.waitForFunction((i) => {
+    const d = window.__oyun.registry.get('durum');
+    return d.esya?.id === i && d.gelen.alindi === true;
+  }, id);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive() && window.__oyun.scene.getScene('Tezgah').ileriAcik);
 }

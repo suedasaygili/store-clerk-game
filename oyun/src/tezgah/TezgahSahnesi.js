@@ -1,49 +1,60 @@
-// Tezgâh (1 · Gelen): dükkânın tezgâh arkasından görünüşü. Müşteri pencereden eşyayı uzatır;
-// oyuncu eşyaya tıklayınca eşya gelen tepsisine geçer ve İncele açılır. Kilitli köşeler yönlendirir.
-// Sağ panelde deneme kısayolları (Sueda).
+// Tezgâh (1 · Gelen): dükkânın tezgâh arkasından görünüşü. Müşteri pencereden eşyasını uzatır; tıklayınca
+// eşya soldaki rafa konur ve sıradaki müşteri gelir. Raftaki bir eşyaya tıklayınca eşya gelen tepsisine geçer
+// ve İleri o eşyanın akışını açar (Sueda: müşterilerden gelen eşyalar rafa konsun, oradan seçilsin).
+// Kilitli köşeler yönlendirir. Sağ panelde deneme kısayolları.
 import { AletEkrani } from '../kalip/AletEkrani.js';
 import { RENK, YAZI } from '../ayarlar.js';
-import { gelenGuncelle } from '../durum/oyunDurumu.js';
 import { dugmeKutulari } from '../kalip/duzen.js';
 import { kisayollariKur } from '../sahneler/kisayollar.js';
+import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz } from './tezgahCiz.js';
-import { KOSELER, koseIletisi, tezgahIletisi } from './tezgahKurallari.js';
+import { KOSELER, koseIletisi } from './tezgahKurallari.js';
+import { penceredenAl, raftanSec, tezgahIletisi } from './dukkan.js';
 
-const icinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
+const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 
 export class TezgahSahnesi extends AletEkrani {
   constructor() {
     super({ key: 'Tezgah', adim: 1, geri: null, ileri: 'akis' });
   }
 
-  get alindi() { return this.durum.gelen.alindi; }
+  get alindi() { return Boolean(this.durum.esya) && this.durum.gelen.alindi; }
 
   calismaAlaniniKur(alan) {
-    this.ileti = null;
-    this.tezgah = tezgahCiz(this, alan, KOSELER, this.durum.esya);
-    this.tezgah.esyayiKoy(this.alindi ? 'tepsi' : 'pencere');
-    Object.assign(this, {
-      pencereKutusu: this.tezgah.pencereKutusu,
-      gelenTepsisi: this.tezgah.gelenTepsisi,
-      koseKutulari: this.tezgah.koseKutulari,
-      runAletIsareti: this.tezgah.runAletIsareti,
+    this.ileti = this.sys.settings.data?.ileti ?? null; // yeniden çizimden önceki ileti
+    const { esya, dukkan } = this.durum;
+    this.tezgah = tezgahCiz(this, alan, KOSELER, {
+      pencere: dukkan.pencere.length ? esyaBul(dukkan.pencere[0]) : null,
+      raf: dukkan.raf.map(esyaBul),
+      tepsi: this.alindi ? esya : null,
     });
-    this.esyaKutusu = this.tezgah.esyaKutusu;
+    for (const a of ['pencereKutusu', 'gelenTepsisi', 'koseKutulari', 'runAletIsareti', 'pencereEsyaKutusu', 'tepsiKutusu', 'rafKutulari']) {
+      this[a] = this.tezgah[a];
+    }
     this.input.on('pointerdown', (p) => this.bas(p));
     this.input.on('pointermove', (p) => {
-      this.input.setDefaultCursor(!this.alindi && icinde(p, this.esyaKutusu) ? 'pointer' : 'default');
+      const tiklanir = icinde(p, this.pencereEsyaKutusu) || this.rafKutulari.some((r) => icinde(p, r.kutu));
+      this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
   }
 
+  /** Durum değişince sahne baştan çizilir (raf, tepsi, fiş, adım çubuğu birlikte güncellensin). */
+  yenidenCiz(durum, ileti = null) {
+    this.registry.set('durum', durum);
+    this.input.setDefaultCursor('default');
+    this.scene.restart({ ileti });
+  }
+
   bas(p) {
-    if (!this.alindi && icinde(p, this.esyaKutusu)) {
-      this.registry.set('durum', gelenGuncelle(this.durum, { alindi: true }));
-      this.tezgah.esyayiKoy('tepsi');
-      this.esyaKutusu = this.tezgah.esyaKutusu;
-      this.input.setDefaultCursor('default');
-      this.ileti = null;
-      this.ileriyiGuncelle();
-      this.paneliGuncelle();
+    if (icinde(p, this.pencereEsyaKutusu)) {
+      this.yenidenCiz(penceredenAl(this.durum));
+      return;
+    }
+    const raftaki = this.rafKutulari.find((r) => icinde(p, r.kutu));
+    if (raftaki) {
+      const { durum, ileti } = raftanSec(this.durum, raftaki.id);
+      if (ileti) { this.ileti = ileti; this.paneliGuncelle(); return; }
+      this.yenidenCiz(durum);
       return;
     }
     const kose = this.koseKutulari.find((k) => icinde(p, k.kutu));
@@ -63,7 +74,7 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   paneliGuncelle() {
-    this.iletiYazisi.setText(this.ileti ?? tezgahIletisi(this.alindi, this.durum.esya.ad, this.durum.esya.akis[1].ad));
+    this.iletiYazisi.setText(this.ileti ?? tezgahIletisi(this.durum));
   }
 
   bittiMi() { return this.alindi; }

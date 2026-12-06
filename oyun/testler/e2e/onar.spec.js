@@ -12,7 +12,7 @@ const renk = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
 /** Doğrudan Onar'ı açar: kusurlar bulunmuş, küre sıkılı (Sabitle bitmiş gibi). degisiklik durumun üstüne yazılır. */
 async function onaraGit(page, degisiklik = {}) {
-  await oyunuAc(page);
+  await oyunuAc(page, '/?ekran=incele'); // kristal küre tepside
   await page.evaluate(({ ids, d }) => {
     const o = window.__oyun;
     const eski = o.registry.get('durum');

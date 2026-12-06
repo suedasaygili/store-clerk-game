@@ -44,3 +44,5 @@ export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);
   return MUSTERILER[(i + 1) % MUSTERILER.length];
 }
+
+export const esyaBul = (id) => MUSTERILER.find((e) => e.id === id) ?? null;

@@ -6,14 +6,17 @@ test('oyun Gelen (Tezgâh) adımında açılır', async ({ page }) => {
   expect(await etkinSahne(page)).toBe('Tezgah');
 });
 
-test('adım çubuğu etkin adımı gösterir', async ({ page }) => {
+test('adım çubuğu etkin adımı gösterir (eşya seçilince eşyanın akışı)', async ({ page }) => {
   await oyunuAc(page);
+  expect(await page.evaluate(() => window.__oyun.scene.getScenes(true)[0].adimDurumlari)).toEqual(['etkin']);
+  await esyayiAl(page);
   const durumlar = await page.evaluate(() => window.__oyun.scene.getScenes(true)[0].adimDurumlari);
   expect(durumlar).toEqual(['etkin', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor', 'bekliyor']);
 });
 
 test('müşteri fişinde eşyanın adı ve sözü yazar', async ({ page }) => {
   await oyunuAc(page);
+  await esyayiAl(page);
   const fis = await page.evaluate(() => window.__oyun.scene.getScenes(true)[0].fisYazilari);
   expect(fis).toEqual(['MÜŞTERİ FİŞİ', 'Kristal küre', '"Düşürdüm, artık geleceği bulanık gösteriyor."']);
 });
@@ -39,11 +42,11 @@ test('iş bitmeden İleri kapalı, tıklamak bir şey yapmaz', async ({ page }) 
 
 test('Geri önceki adıma döner ve bulunanlar korunur', async ({ page }) => {
   await oyunuAc(page);
+  await esyayiAl(page);
   await page.evaluate(() => {
     const d = window.__oyun.registry.get('durum');
     window.__oyun.registry.set('durum', { ...d, bulunanlar: ['buyuk-catlak'] });
   });
-  await esyayiAl(page);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Incele');
   await dugmeyeTikla(page, 'geri');
