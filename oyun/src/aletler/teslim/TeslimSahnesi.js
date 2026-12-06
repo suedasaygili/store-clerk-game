@@ -12,6 +12,7 @@ import { teslimEt } from '../../tezgah/dukkan.js';
 import { runCiz } from '../run/runCiz.js';
 import { tasCiz } from '../tas/tasCiz.js';
 import { dikisCiz } from '../dikis/dikisCiz.js';
+import { cekicCiz } from '../cekic/cekicCiz.js';
 import { lekeCiz } from '../doldur/doldurCiz.js';
 import { RUNLER, runParcalari } from '../run/runKurallari.js';
 
@@ -33,6 +34,12 @@ export class TeslimSahnesi extends AletEkrani {
   get aci() { return this.durum.parlat.aci ?? this.durum.sabitle.aci; }
 
   calismaAlaniniKur(alan) {
+    if (this.durum.esya.cizim === 'kalkan') { // kalkan: göçük düzelmiş; sert vuruşlar çekiç izi olarak görünür
+      const izler = this.durum.hasarlar.filter((h) => h.tur === 'cekic-izi').length;
+      cekicCiz(this, alan, { alet: false, anahtar: 'teslim-cekic' }).ciz({ duzelenler: [0, 1, 2, 3, 4, 5], izler });
+      this.balonuKur(alan);
+      return;
+    }
     if (this.durum.esya.cizim === 'pelerin') { // pelerin: yırtık zikzak dikilmiş; gevşek iz varsa bir dikiş sarkık
       const gevsek = this.durum.hasarlar.some((h) => h.tur === 'gevsek');
       dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis' })
