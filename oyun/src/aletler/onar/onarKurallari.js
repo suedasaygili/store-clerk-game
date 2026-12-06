@@ -7,7 +7,8 @@ import { parcaKusurdanGeciyorMu } from '../incele/inceleKurallari.js';
 export const PARCA_ARALIGI = 12; // iki parça arasındaki yay boyu (px)
 export const ISI = { erime: 0.4, asiri: 0.7, isinma: 0.35, soguma: 0.25 }; // erime 0,40–0,70 (dahil), hızlar saniyede
 export const ALEV_YARICAP = 20; // alevin eritebildiği çember (px)
-export const ONARILACAKLAR = ['buyuk-catlak', 'dal-catlak']; // büyü sızıntısı Parlat'ta, ayaktaki çatlak kıskaçta görünmez
+/** Onar'da alevle kapanacak kusurlar (bayrak: onarilir). Kürede büyük ve dal çatlak; sızıntı Parlat'ta, ayak Ayak'ta. */
+export const onarilacaklar = (kusurlar) => kusurlar.filter((k) => k.onarilir);
 
 /**
  * Çatlağın parçaları ({ boylam, enlem }): önce merkez, sonra her kol boyunca merkezden uca
@@ -67,10 +68,10 @@ export function alevUygula({ eriyenler, kusurlar, aci, kure, onceki, simdiki, is
 
   let ileti = null;
   const bas = onceki ?? simdiki;
-  for (const kusur of kusurlar.filter((k) => ONARILACAKLAR.includes(k.id))) {
+  for (const kusur of onarilacaklar(kusurlar)) {
     const degen = degenParcalar(kusur, aci, kure, bas, simdiki);
     if (degen.length === 0) continue;
-    if (kusur.id === 'dal-catlak' && !parcaTakili) {
+    if (kusur.eksikParca && !parcaTakili) {
       ileti = 'Önce eksik parçayı maşayla tak';
       continue;
     }
@@ -91,18 +92,17 @@ export function kapandiMi(kusur, eriyenler, kure) {
 }
 
 export function onarBittiMi({ kusurlar, eriyenler, kure }) {
-  return ONARILACAKLAR.every((id) => kapandiMi(kusurlar.find((k) => k.id === id), eriyenler, kure));
+  return onarilacaklar(kusurlar).every((k) => kapandiMi(k, eriyenler, kure));
 }
 
-/** Sağ paneldeki İlerleme satırları (✓ kapandı, … sürüyor, ○ başlamadı). */
+/** Sağ paneldeki İlerleme satırları (✓ kapandı, … sürüyor, ○ başlamadı), sonra başka adımın notları. */
 export function ilerlemeSatirlari({ kusurlar, eriyenler, parcaTakili, kure }) {
-  const bul = (id) => kusurlar.find((k) => k.id === id);
-  const eriyen = (id) => (eriyenler[id] ?? []).length > 0;
-  const buyuk = kapandiMi(bul('buyuk-catlak'), eriyenler, kure) ? '✓ Büyük çatlak kapandı'
-    : eriyen('buyuk-catlak') ? '… Büyük çatlak eriyor' : '○ Büyük çatlak';
-  let dal;
-  if (kapandiMi(bul('dal-catlak'), eriyenler, kure)) dal = '✓ Dal çatlak kapandı';
-  else if (!parcaTakili) dal = '○ Dal çatlak: eksik parça';
-  else dal = eriyen('dal-catlak') ? '… Dal çatlak eriyor' : '… Dal çatlak: parça takıldı';
-  return [buyuk, dal, '○ Büyü sızıntısı (Parlat adımında)'];
+  const satir = (k) => {
+    const eriyen = (eriyenler[k.id] ?? []).length > 0;
+    if (kapandiMi(k, eriyenler, kure)) return `✓ ${k.kisaAd} kapandı`;
+    if (k.eksikParca && !parcaTakili) return `○ ${k.kisaAd}: eksik parça`;
+    if (eriyen) return `… ${k.kisaAd} eriyor`;
+    return k.eksikParca ? `… ${k.kisaAd}: parça takıldı` : `○ ${k.kisaAd}`;
+  };
+  return [...onarilacaklar(kusurlar).map(satir), ...kusurlar.filter((k) => k.onarNotu).map((k) => k.onarNotu)];
 }

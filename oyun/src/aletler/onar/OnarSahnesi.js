@@ -11,7 +11,7 @@ import { kiskacCiz } from '../sabitle/kiskacCiz.js';
 import { guvenliMi, buyumusKusurlar, kolCekilebilirMi, kolGucu, YESIL } from '../sabitle/sabitleKurallari.js';
 import { sikmayiUygula, SIKMA_ILETILERI } from '../sabitle/sikma.js';
 import { onarCiz } from './onarCiz.js';
-import { ONARILACAKLAR, ISI, isiBolgesi, isiGuncelle, alevUygula, parcaHedefteMi, kapandiMi, onarBittiMi, ilerlemeSatirlari, catlakParcalari } from './onarKurallari.js';
+import { onarilacaklar, ISI, isiBolgesi, isiGuncelle, alevUygula, parcaHedefteMi, kapandiMi, onarBittiMi, ilerlemeSatirlari, catlakParcalari } from './onarKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { soguk: '#2f4f7a', erime: '#c8782a', asiri: '#8a2a2a', zemin: '#2a2440', isaretci: '#f6ead2', h: 28 };
@@ -34,6 +34,8 @@ export class OnarSahnesi extends AletEkrani {
   get onarDurumu() { return this.durum.onar; }
   // Sabitle'de fazla sıkmanın izi burada da görünür ve işi uzatır.
   get kusurlar() { return buyumusKusurlar(this.durum.esya.kusurlar, this.durum.hasarlar); }
+  /** Önce maşayla parça takılması gereken kusur (kürede dal çatlak); yoksa undefined. */
+  get eksikParcali() { return this.kusurlar.find((k) => k.eksikParca); }
   get guvenli() { return guvenliMi(this.kusurlar, this.sabitle.aci); }
   /** Aşırı ısının bıraktığı kalıcı küçük çatlaklar, kusur gibi çizilir. */
   get izler() {
@@ -178,7 +180,7 @@ export class OnarSahnesi extends AletEkrani {
 
   /** Tamamen kapanmış çatlaklar. */
   kapalilar() {
-    return this.kusurlar.filter((k) => ONARILACAKLAR.includes(k.id) && kapandiMi(k, this.onarDurumu.eriyenler, this.kure));
+    return onarilacaklar(this.kusurlar).filter((k) => kapandiMi(k, this.onarDurumu.eriyenler, this.kure));
   }
 
   gevset() {
@@ -228,7 +230,9 @@ export class OnarSahnesi extends AletEkrani {
   }
 
   parcayiAl() {
-    if (this.onarDurumu.parcaTakili) {
+    if (!this.eksikParcali) {
+      this.ileti = 'Bu eşyada eksik parça yok';
+    } else if (this.onarDurumu.parcaTakili) {
       this.ileti = 'Parça zaten takılı';
     } else if (this.masaDolu) {
       this.masaDolu = false; // tepsiye geri koy
@@ -243,7 +247,7 @@ export class OnarSahnesi extends AletEkrani {
 
   /** Parça dal çatlağa oturursa takar ve true döner; oturmazsa ne yapılacağını söyler, false döner. */
   parcayiBirak(nokta) {
-    const dal = this.kusurlar.find((k) => k.id === 'dal-catlak');
+    const dal = this.eksikParcali;
     const { aci } = this.sabitle;
     if (parcaHedefteMi(nokta, dal, aci, this.kure)) {
       this.masaDolu = false;
@@ -301,9 +305,9 @@ export class OnarSahnesi extends AletEkrani {
       const parcalar = catlakParcalari(k, this.kure);
       return (eriyenler[k.id] ?? []).map((i) => kusurKonumu(parcalar[i], aci, this.kure)).filter((n) => n.gorunur);
     });
-    const dal = this.kusurlar.find((k) => k.id === 'dal-catlak');
-    const dalYeri = kusurKonumu(dal, aci, this.kure);
-    const parca = this.onarDurumu.parcaTakili && dalYeri.gorunur && !kapandiMi(dal, eriyenler, this.kure) ? dalYeri : null;
+    const dal = this.eksikParcali;
+    const dalYeri = dal ? kusurKonumu(dal, aci, this.kure) : null;
+    const parca = dal && this.onarDurumu.parcaTakili && dalYeri.gorunur && !kapandiMi(dal, eriyenler, this.kure) ? dalYeri : null;
     this.onar.eriyenleriCiz(noktalar, parca);
   }
 

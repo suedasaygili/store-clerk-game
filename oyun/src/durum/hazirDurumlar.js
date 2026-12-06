@@ -3,7 +3,7 @@
 import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle } from './oyunDurumu.js';
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
-import { catlakParcalari, ONARILACAKLAR } from '../aletler/onar/onarKurallari.js';
+import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, MUSTERILER } from '../veri/esyalar.js';
 
 export const EKRANLAR = { incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run' };
@@ -25,8 +25,7 @@ export function hazirDurum(ekran, esya) {
   if (kacinci >= 1) d = { ...d, bulunanlar: esya.kusurlar.map((k) => k.id) };
   if (kacinci >= 2) d = sabitleGuncelle(d, { aci: GUVENLI_ACI, pedler: true, sikildi: true });
   if (kacinci >= 3) {
-    const eriyenler = Object.fromEntries(esya.kusurlar
-      .filter((k) => ONARILACAKLAR.includes(k.id))
+    const eriyenler = Object.fromEntries(onarilacaklar(esya.kusurlar)
       .map((k) => [k.id, catlakParcalari(k, esya.kure).map((_, i) => i)]));
     d = onarGuncelle(d, { eriyenler, parcaTakili: true });
   }

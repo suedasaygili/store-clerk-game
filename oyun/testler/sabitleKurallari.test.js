@@ -97,7 +97,7 @@ describe('bittiMi', () => {
 });
 
 describe('buyumusKusurlar: fazla sıkınca büyük çatlak kalıcı büyür (Sueda: "kalıcı büyüme kalsın")', () => {
-  const kusurlar = [{ id: 'buyuk-catlak', r: 40 }, { id: 'dal-catlak', r: 35 }];
+  const kusurlar = [{ id: 'buyuk-catlak', r: 40, sikincaBuyur: true }, { id: 'dal-catlak', r: 35 }];
   test('hasar yoksa boyutlar aynı', () => {
     expect(buyumusKusurlar(kusurlar, []).map((k) => k.r)).toEqual([40, 35]);
   });
