@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, esyaBul } from '../src/veri/esyalar.js';
-import { baslangicDurumu, yeniDukkan, penceredenAl, raftanSec, teslimEt, tezgahIletisi } from '../src/tezgah/dukkan.js';
+import { baslangicDurumu, yeniDukkan, penceredenAl, raftanSec, teslimEt, tezgahIletisi, koseHedefi, hazirla } from '../src/tezgah/dukkan.js';
 import { gelenGuncelle } from '../src/durum/oyunDurumu.js';
 
 test('eşyalar kimliğiyle bulunur', () => {
@@ -29,7 +29,7 @@ test('raftan seçmek: eşya tepsiye gelir, raftan çıkar, eşyanın kendi durum
   const { durum, ileti } = raftanSec(d, 'koruyucu-tilsim');
   expect(ileti).toBe(null);
   expect(durum.esya).toBe(KORUYUCU_TILSIM);
-  expect(durum.gelen).toEqual({ alindi: true, basladi: false });
+  expect(durum.gelen).toEqual({ alindi: true, basladi: false, hazir: false, sonSahne: null });
   expect(durum.dukkan).toEqual({ pencere: [], raf: ['kristal-kure'] });
   expect(durum.run).toEqual({ dolanlar: [] });
 });
@@ -63,6 +63,27 @@ test('tezgâh iletisi duruma göre yönlendirir', () => {
   expect(tezgahIletisi(b)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
   const r = penceredenAl(penceredenAl(b));
   expect(tezgahIletisi(r)).toBe('Raftan bir eşya seç: gelen tepsisine konur');
-  expect(tezgahIletisi(raftanSec(r, 'kristal-kure').durum)).toBe('Kristal küre gelen tepsisinde: İncele’ye geç');
-  expect(tezgahIletisi(raftanSec(r, 'koruyucu-tilsim').durum)).toBe('Koruyucu tılsım gelen tepsisinde: Rün köşesine geç');
+  expect(tezgahIletisi(raftanSec(r, 'kristal-kure').durum)).toBe('Kristal küre gelen tepsisinde: cam ve kristal köşesine tıkla');
+  expect(tezgahIletisi(raftanSec(r, 'koruyucu-tilsim').durum)).toBe('Koruyucu tılsım gelen tepsisinde: büyü ve rün köşesine tıkla');
+  expect(tezgahIletisi(hazirla(raftanSec(r, 'koruyucu-tilsim').durum))).toBe('Koruyucu tılsım hazır: müşteriye tıkla, teslim et');
+});
+
+test('köşeye tıklamak: tepsideki eşyanın köşesiyse işe girer, değilse ya da tepsi boşsa yönlendirir', () => {
+  const r = penceredenAl(penceredenAl(baslangicDurumu()));
+  expect(koseHedefi(r, 'cam')).toEqual({ ileti: 'Önce raftan bir eşya seç' });
+  const kure = raftanSec(r, 'kristal-kure').durum;
+  expect(koseHedefi(kure, 'cam')).toEqual({ sahne: 'Incele' });
+  expect(koseHedefi(kure, 'run')).toEqual({ ileti: 'Kristal küre cam ve kristal köşesinde onarılır' });
+  const tilsim = raftanSec(r, 'koruyucu-tilsim').durum;
+  expect(koseHedefi(tilsim, 'run')).toEqual({ sahne: 'Run' });
+  // Yarıda bırakılan iş kaldığı yerden sürer
+  expect(koseHedefi({ ...kure, gelen: { ...kure.gelen, basladi: true, sonSahne: 'Onar' } }, 'cam')).toEqual({ sahne: 'Onar' });
+  expect(koseHedefi(hazirla(kure), 'cam')).toEqual({ ileti: 'Kristal küre hazır: müşteriye tıkla, teslim et' });
+});
+
+test('hazırla: iş bitti, eşya hazır tepsisinde; raftan yenisi alınmaz', () => {
+  const r = penceredenAl(penceredenAl(baslangicDurumu()));
+  const h = hazirla(raftanSec(r, 'kristal-kure').durum);
+  expect(h.gelen.hazir).toBe(true);
+  expect(raftanSec(h, 'koruyucu-tilsim').ileti).toBe('Önce hazır Kristal küre müşterisine verilsin');
 });

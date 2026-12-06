@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { oyunuAc, oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, penceredenAl, raftanSec } from './yardimci.js';
+import { oyunuAc, oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, penceredenAl, raftanSec, koseyeGir } from './yardimci.js';
 import { ALAN, PANEL, GENISLIK } from '../../src/ayarlar.js';
 
 const sahne = (page, a) => page.evaluate((x) => window.__oyun.scene.getScene('Tezgah')[x], a);
@@ -15,7 +15,6 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
   const d = await durum(page);
   expect(d.esya).toBe(null);
   expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim'], raf: [] });
-  expect(await sahne(page, 'ileriAcik')).toBe(false);
   expect(await ileti(page)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
   expect(await sahne(page, 'fisYazilari')).toEqual(['MÜŞTERİ FİŞİ', 'Tepsi boş', 'Raftan bir eşya seç.']);
   const e = await sahne(page, 'pencereEsyaKutusu');
@@ -30,7 +29,6 @@ test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; ik
   await oyunuAc(page);
   await penceredenAl(page);
   expect((await durum(page)).dukkan).toEqual({ pencere: ['koruyucu-tilsim'], raf: ['kristal-kure'] });
-  expect(await sahne(page, 'ileriAcik')).toBe(false);
   await penceredenAl(page);
   expect((await durum(page)).dukkan).toEqual({ pencere: [], raf: ['kristal-kure', 'koruyucu-tilsim'] });
   expect(await sahne(page, 'pencereEsyaKutusu')).toBe(null);
@@ -49,7 +47,7 @@ test('raftaki tılsım bronz, küre açık mavi görünür', async ({ page }) =>
   expect(['192,128,64', '224,160,96', '138,90,48']).toContain(String(tilsim));
 });
 
-test('raftan seçilen eşya gelen tepsisine geçer; İleri o eşyanın akışına gider', async ({ page }) => {
+test('raftan seçilen eşya gelen tepsisine geçer; kendi köşesine tıklayınca işi açılır (Sueda: istasyona tıklayıp gir)', async ({ page }) => {
   await oyunuAc(page);
   await esyayiAl(page, 'koruyucu-tilsim');
   const d = await durum(page);
@@ -60,8 +58,12 @@ test('raftan seçilen eşya gelen tepsisine geçer; İleri o eşyanın akışın
   expect(e.x + e.w / 2).toBeGreaterThanOrEqual(t.x);
   expect(e.x + e.w / 2).toBeLessThanOrEqual(t.x + t.w);
   expect(await sahne(page, 'adimDurumlari')).toEqual(['etkin', 'bekliyor', 'bekliyor']);
-  expect(await ileti(page)).toBe('Koruyucu tılsım gelen tepsisinde: Rün köşesine geç');
-  await dugmeyeTikla(page, 'ileri');
+  expect(await ileti(page)).toBe('Koruyucu tılsım gelen tepsisinde: büyü ve rün köşesine tıkla');
+  expect(await sahne(page, 'dugmeler')).toEqual({ geri: null, ileri: null }); // İleri düğmesi yok: istasyona tıklanır
+  await koseyeGir(page, 'cam');
+  await page.waitForTimeout(80);
+  expect(await ileti(page)).toBe('Koruyucu tılsım büyü ve rün köşesinde onarılır');
+  await koseyeGir(page, 'run');
   await sahneyeGec(page, 'Run');
 });
 
@@ -80,7 +82,7 @@ test('tepsideki eşyaya başlandıysa raftan başka eşya alınmaz, ileti yönle
   await penceredenAl(page);
   await penceredenAl(page);
   await esyayiAl(page, 'kristal-kure');
-  await dugmeyeTikla(page, 'ileri');
+  await koseyeGir(page);
   await sahneyeGec(page, 'Incele');
   await dugmeyeTikla(page, 'geri');
   await sahneyeGec(page, 'Tezgah');
@@ -120,11 +122,10 @@ test('sahne çizili: pencerede gece göğü, tezgâhın cam köşesi ahşap', as
 test('Geri dönüp gelince eşya tepside kalır', async ({ page }) => {
   await oyunuAc(page);
   await esyayiAl(page);
-  await dugmeyeTikla(page, 'ileri');
+  await koseyeGir(page);
   await sahneyeGec(page, 'Incele');
   await dugmeyeTikla(page, 'geri');
   await sahneyeGec(page, 'Tezgah');
-  expect(await sahne(page, 'ileriAcik')).toBe(true);
   const e = await sahne(page, 'tepsiKutusu');
   const t = await sahne(page, 'gelenTepsisi');
   expect(e.x + e.w / 2).toBeGreaterThanOrEqual(t.x);
@@ -138,4 +139,24 @@ test('yazılar taşmıyor', async ({ page }) => {
   for (const k of kutular) expect(k.r, k.t).toBeLessThanOrEqual(GENISLIK);
   for (const k of kutular.filter((q) => q.x >= PANEL.x)) expect(k.r, k.t).toBeLessThanOrEqual(PANEL.x + PANEL.w);
   for (const k of kutular.filter((q) => q.x < PANEL.x)) expect(k.r, k.t).toBeLessThanOrEqual(ALAN.x + ALAN.w);
+});
+
+test('tepsi boşken köşeye tıklamak raftan eşya seçmeyi söyler; deneme kısayolları gizli, düğmeyle açılır', async ({ page }) => {
+  await oyunuAc(page);
+  await koseyeGir(page, 'cam');
+  await page.waitForTimeout(80);
+  expect(await ileti(page)).toBe('Önce raftan bir eşya seç');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').kisayollar.every((k) => !k.gorunur()))).toBe(true);
+  const d = await sahne(page, 'kisayolDugmesi');
+  await tikla(page, orta(d));
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').kisayollar.every((k) => k.gorunur()))).toBe(true);
+});
+
+test('alet simgeleri büyük ve köşelere dağınık: kalem ve mürekkep şişesi rün köşesinde', async ({ page }) => {
+  await oyunuAc(page);
+  const isaret = await sahne(page, 'runAletIsareti');
+  const run = (await sahne(page, 'koseKutulari'))[1].kutu;
+  expect(isaret.x).toBeGreaterThan(run.x);
+  expect(isaret.x).toBeLessThan(run.x + run.w);
+  expect(String(await gorunenRenk(page, isaret))).toBe('127,232,255');
 });

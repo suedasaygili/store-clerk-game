@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla } from './yardimci.js';
+import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, musteriyeTikla } from './yardimci.js';
 import { KRISTAL_KURE } from '../../src/veri/esyalar.js';
 import { ALAN, PANEL, GENISLIK } from '../../src/ayarlar.js';
 import { catlakCizgileri } from '../../src/aletler/incele/catlakSekli.js';
@@ -40,13 +40,13 @@ async function basiliYol(page, noktalar) {
 /** Çatlağın her kolu boyunca (büyütülmüş, oyun koordinatı) bir sürüş. */
 const kollar = () => catlakCizgileri(KILCAL, 0, KURE).map(([a, b]) => [oyunda(buyut(a, ODAK)), oyunda(buyut(b, ODAK))]);
 
-test('Ayak açılınca adım 6, İleri kapalı, ‹ Parlat / Teslim et ›, TUTKAL %0, ileti, konsol temiz', async ({ page }) => {
+test('Ayak açılınca adım 6, İleri kapalı, ‹ Parlat / Hazır tepsisine ›, TUTKAL %0, ileti, konsol temiz', async ({ page }) => {
   const hatalar = await ayagaGit(page);
   expect((await durum(page)).adim).toBe(6);
   expect(await sahne(page, 'adimDurumlari')).toEqual(['bitti', 'bitti', 'bitti', 'bitti', 'bitti', 'etkin', 'bekliyor']);
   expect(await sahne(page, 'ileriAcik')).toBe(false);
   const yazilar = await page.evaluate(() => ['geri', 'ileri'].map((h) => window.__oyun.scene.getScene('Ayak').dugmeler[h].yazi.text));
-  expect(yazilar).toEqual(['‹ Parlat', 'Teslim et ›']);
+  expect(yazilar).toEqual(['‹ Parlat', 'Hazır tepsisine ›']);
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').tutkalBasligi.text)).toBe('TUTKAL');
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').yuzdeYazisi.text)).toBe('%0');
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').iletiYazisi.text)).toBe('Tutkal kalemine tıkla, sonra çatlağın üstünden geç');
@@ -101,7 +101,7 @@ test('çatlaktan uzakta sürmek iz bırakmaz (Sueda: taşınca iz kalmasın)', a
   expect(await gorunenRenk(page, yer)).toEqual(once);
 });
 
-test('her kolun üstünden basılı geçince çatlak dolar: %100, tutkal görünür, Teslim et açılır ve Teslim’e geçer', async ({ page }) => {
+test('her kolun üstünden basılı geçince çatlak dolar: %100, tutkal görünür, küre hazır tepsisine gider, müşteriye tıklayınca Teslim', async ({ page }) => {
   await ayagaGit(page);
   await kalemiAl(page);
   for (const [a, b] of kollar()) await basiliYol(page, [a, b]);
@@ -109,8 +109,12 @@ test('her kolun üstünden basılı geçince çatlak dolar: %100, tutkal görün
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').yuzdeYazisi.text)).toBe('%100');
   expect(await gorunenRenk(page, oyunda(PARCALAR[0]))).toEqual(TUTKAL.split(',').map(Number));
   expect(await sahne(page, 'ileriAcik')).toBe(true);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').iletiYazisi.text)).toBe('Ayak sağlam: Teslim et');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').iletiYazisi.text)).toBe('Ayak sağlam: hazır tepsisine koy');
   await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Tezgah');
+  await page.waitForTimeout(80);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').iletiYazisi.text)).toBe('Kristal küre hazır: müşteriye tıkla, teslim et');
+  await musteriyeTikla(page);
   await sahneyeGec(page, 'Teslim');
 });
 

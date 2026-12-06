@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { runGuncelle } from '../../durum/oyunDurumu.js';
+import { hazirla } from '../../tezgah/dukkan.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { runCiz, RUN_RENK } from './runCiz.js';
 import {
@@ -21,7 +22,11 @@ const yuzde = (v) => `%${Math.floor(v * 100 + 1e-9)}`;
 
 export class RunSahnesi extends AletEkrani {
   constructor() {
-    super({ key: 'Run', adim: 2, geri: 'akis', ileri: { etiket: 'Teslim et ›', sahne: 'Teslim' } });
+    super({
+      key: 'Run', adim: 2, geri: 'akis',
+      // İş bitince eşya Tezgâh'ta hazır tepsisine konur; teslim müşteriye tıklayınca (Sueda)
+      ileri: { etiket: 'Hazır tepsisine ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', hazirla(s.durum)) },
+    });
   }
 
   get dolanlar() { return this.durum.run.dolanlar; }
@@ -148,7 +153,7 @@ export class RunSahnesi extends AletEkrani {
     runSatirlari(this.dolanlar, this.parcalar).forEach((s, i) => {
       this.satirYazilari[i].setText(`${s.bitti ? '✓' : '…'} ${s.ad} rünü`).setColor(s.bitti ? '#cfe8d8' : '#cfc6dc');
     });
-    const varsayilan = this.bittiMi() ? 'Rünler yeniden parlıyor: Teslim et'
+    const varsayilan = this.bittiMi() ? 'Rünler yeniden parlıyor: hazır tepsisine koy'
       : this.eldeki === 'kalem' ? 'Basılı tut: parlayan noktadan başla, çizgiyi izle · Keçeye tıkla: kalemi bırak'
       : 'Rün kalemine tıkla, sonra parlayan noktadan başla';
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan));

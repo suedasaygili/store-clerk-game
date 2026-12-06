@@ -23,12 +23,12 @@ async function teslimeGit(page, hasarlar = null) {
 }
 const sahne = (page, alan) => page.evaluate((a) => window.__oyun.scene.getScene('Teslim')[a], alan);
 
-test('Teslim açılınca adım 7, ‹ Ayak / Tezgâha dön › (açık), müşteri mutlu, panel, konsol temiz', async ({ page }) => {
+test('Teslim açılınca adım 7, Geri yok / Tezgâha dön › (açık), müşteri mutlu, panel, konsol temiz', async ({ page }) => {
   const hatalar = await teslimeGit(page);
   expect((await durum(page)).adim).toBe(7);
   expect(await sahne(page, 'adimDurumlari')).toEqual(['bitti', 'bitti', 'bitti', 'bitti', 'bitti', 'bitti', 'etkin']);
-  const yazilar = await page.evaluate(() => ['geri', 'ileri'].map((h) => window.__oyun.scene.getScene('Teslim').dugmeler[h].yazi.text));
-  expect(yazilar).toEqual(['‹ Ayak', 'Tezgâha dön ›']);
+  const yazilar = await page.evaluate(() => ['geri', 'ileri'].map((h) => window.__oyun.scene.getScene('Teslim').dugmeler[h]?.yazi.text ?? null));
+  expect(yazilar).toEqual([null, 'Tezgâha dön ›']);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   expect(await sahne(page, 'ruh')).toBe('mutlu');
   expect(await sahne(page, 'balonYazisi')).toBe('Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!');
@@ -69,10 +69,9 @@ test('Tezgâha dön: eşya teslim edilir, tepsi boşalır, sıradaki müşteri (
   expect(d.dukkan.pencere).toEqual(['koruyucu-tilsim']);
 });
 
-test('Geri ‹ Ayak', async ({ page }) => {
+test('Teslim’de Geri yok: eşya müşteriye verildi', async ({ page }) => {
   await teslimeGit(page);
-  await dugmeyeTikla(page, 'geri');
-  await sahneyeGec(page, 'Ayak');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Teslim').dugmeler.geri)).toBe(null);
 });
 
 test('yazılar taşmıyor', async ({ page }) => {

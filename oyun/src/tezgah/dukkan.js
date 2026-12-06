@@ -1,7 +1,10 @@
 // Dükkân: pencerede bekleyen müşteriler, raftaki eşyalar ve gelen tepsisi. Phaser kullanmaz.
 // Sueda: müşterilerden gelen eşyalar bir rafa konsun, oradan seçilsin.
 import { MUSTERILER, esyaBul } from '../veri/esyalar.js';
-import { yeniOyunDurumu } from '../durum/oyunDurumu.js';
+import { yeniOyunDurumu, gelenGuncelle } from '../durum/oyunDurumu.js';
+import { KOSELER } from './tezgahKurallari.js';
+
+const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
 
 export const yeniDukkan = () => ({ pencere: MUSTERILER.map((e) => e.id), raf: [] });
 
@@ -21,13 +24,14 @@ export function penceredenAl(durum) {
  */
 export function raftanSec(durum, id) {
   const { esya, gelen, dukkan } = durum;
+  if (esya && gelen.alindi && gelen.hazir) return { durum, ileti: `Önce hazır ${esya.ad} müşterisine verilsin` };
   if (esya && gelen.alindi && gelen.basladi) {
     return { durum, ileti: `Önce tepsideki ${esya.ad} bitsin, sonra raftan yenisini al` };
   }
   const raf = dukkan.raf.filter((r) => r !== id);
   if (esya && gelen.alindi) raf.push(esya.id);
   const yeni = yeniOyunDurumu(esyaBul(id), { pencere: dukkan.pencere, raf });
-  return { durum: { ...yeni, adim: 1, gelen: { alindi: true, basladi: false } }, ileti: null };
+  return { durum: { ...yeni, adim: 1, gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null } }, ileti: null };
 }
 
 /** Eşya müşteriye verildi: tepsi boşalır; pencere ve raf da boşsa yeni müşteriler gelir. */
@@ -36,14 +40,25 @@ export function teslimEt(durum) {
   return baslangicDurumu(pencere.length || raf.length ? { pencere, raf } : yeniDukkan());
 }
 
-const GIT = { 'İncele': 'İncele’ye geç', 'Rün': 'Rün köşesine geç' };
+/** İşin son adımı bitti: eşya hazır tepsisine konur, müşterisi pencerede bekler. */
+export const hazirla = (durum) => gelenGuncelle(durum, { hazir: true });
+
+/**
+ * Tezgâhta bir köşeye tıklandı (Sueda: istasyonlara oyun içinde tıklayıp girilsin).
+ * Tepsideki eşya o köşenin eşyasıysa { sahne } (yarıda kaldıysa kaldığı adım); değilse { ileti }.
+ */
+export function koseHedefi(durum, koseId) {
+  const { esya, gelen } = durum;
+  if (!esya || !gelen.alindi) return { ileti: 'Önce raftan bir eşya seç' };
+  if (gelen.hazir) return { ileti: `${esya.ad} hazır: müşteriye tıkla, teslim et` };
+  if (esya.kose !== koseId) return { ileti: `${esya.ad} ${koseAdi(esya.kose)} köşesinde onarılır` };
+  return { sahne: gelen.sonSahne ?? esya.akis[1].sahne };
+}
 
 export function tezgahIletisi(durum) {
   const { esya, gelen, dukkan } = durum;
-  if (esya && gelen.alindi) {
-    const sonraki = esya.akis[1].ad;
-    return `${esya.ad} gelen tepsisinde: ${GIT[sonraki] ?? `${sonraki} ›`}`;
-  }
+  if (esya && gelen.alindi && gelen.hazir) return `${esya.ad} hazır: müşteriye tıkla, teslim et`;
+  if (esya && gelen.alindi) return `${esya.ad} gelen tepsisinde: ${koseAdi(esya.kose)} köşesine tıkla`;
   if (dukkan.pencere.length) return 'Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur';
   if (dukkan.raf.length) return 'Raftan bir eşya seç: gelen tepsisine konur';
   return 'Dükkân sakin';

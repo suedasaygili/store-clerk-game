@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { ayakGuncelle } from '../../durum/oyunDurumu.js';
+import { hazirla } from '../../tezgah/dukkan.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { ayakCiz, AYAK_RENK } from './ayakCiz.js';
 import { ayakParcalari, tutkalSur, ayakIlerleme, ayakBittiMi } from './ayakKurallari.js';
@@ -21,7 +22,7 @@ export class AyakSahnesi extends AletEkrani {
       key: 'Ayak',
       adim: 6,
       geri: { etiket: '‹ Parlat', sahne: 'Parlat' },
-      ileri: { etiket: 'Teslim et ›', sahne: 'Teslim' },
+      ileri: { etiket: 'Hazır tepsisine ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', hazirla(s.durum)) },
     });
   }
 
@@ -129,7 +130,7 @@ export class AyakSahnesi extends AletEkrani {
     const oran = ayakIlerleme(this.dolanlar, this.parcalar);
     this.yuzdeYazisi.setText(yuzde(oran));
     this.dolgu.width = this.cubuk.w * oran;
-    const varsayilan = this.bittiMi() ? 'Ayak sağlam: Teslim et'
+    const varsayilan = this.bittiMi() ? 'Ayak sağlam: hazır tepsisine koy'
       : this.eldeki === 'kalem' ? 'Basılı tut: çatlağın üstünden geç · Keçeye tıkla: kalemi bırak'
       : 'Tutkal kalemine tıkla, sonra çatlağın üstünden geç';
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan));

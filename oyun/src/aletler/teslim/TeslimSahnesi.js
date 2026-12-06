@@ -21,7 +21,7 @@ export class TeslimSahnesi extends AletEkrani {
     super({
       key: 'Teslim',
       adim: 7,
-      geri: 'akis',
+      geri: null, // eşya müşteriye verildi
       // Eşya müşteriye verilir, tepsi boşalır; raftaki eşyalar ve penceredeki müşteriler bekler (Sueda: raftan seç)
       ileri: { etiket: 'Tezgâha dön ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', teslimEt(s.durum)) },
     });

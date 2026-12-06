@@ -8,7 +8,9 @@ export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
     esya,
     dukkan,
     adim: 2,
-    gelen: { alindi: false, basladi: false }, // alindi: eşya gelen tepsisinde; basladi: üstünde çalışılmaya başlandı
+    // alindi: eşya tepside; basladi: üstünde çalışılmaya başlandı; hazir: iş bitti, hazır tepsisinde;
+    // sonSahne: yarıda bırakılan iş (köşeye tıklayınca oradan sürer)
+    gelen: { alindi: false, basladi: false, hazir: false, sonSahne: null },
     bulunanlar: [],
     sabitle: { aci: BASLANGIC_ACISI, pedler: false, sikildi: false },
     onar: { eriyenler: {}, parcaTakili: false },

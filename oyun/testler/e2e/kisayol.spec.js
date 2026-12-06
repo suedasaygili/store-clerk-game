@@ -28,9 +28,18 @@ test('adreste ekran yoksa oyun her zamanki gibi Tezgâh’ta açılır', async (
   expect(await etkinSahne(page)).toBe('Tezgah');
 });
 
+/** Kısayollar gizli: "Deneme kısayolları" düğmesiyle açılır (Sueda müşteriye tıklamadan eşyayı alabiliyordu). */
+async function kisayollariAc(page) {
+  const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').kisayolDugmesi);
+  const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await page.waitForTimeout(50);
+}
+
 test('Tezgâh’taki deneme kısayollarıyla her ekran önceki adımlar hazır açılır', async ({ page }) => {
   for (const [ad, sahne] of [['İncele', 'Incele'], ['Sabitle', 'Sabitle'], ['Onar', 'Onar'], ['Parlat', 'Parlat'], ['Ayak', 'Ayak'], ['Teslim', 'Teslim'], ['Rün', 'Run']]) {
     await oyunuAc(page);
+    await kisayollariAc(page);
     const kutu = await page.evaluate((a) => window.__oyun.scene.getScene('Tezgah').kisayollar.find((k) => k.ad === a).kutu, ad);
     expect(kutu.h).toBeGreaterThanOrEqual(44);
     const p = await oyunNoktasi(page, { x: kutu.x + kutu.w / 2, y: kutu.y + kutu.h / 2 });
@@ -44,7 +53,7 @@ test('kısayol düğmeleri sağ panelde, düğmelerle çakışmadan', async ({ p
   await oyunuAc(page);
   const { kutular, geri } = await page.evaluate(() => {
     const s = window.__oyun.scene.getScene('Tezgah');
-    return { kutular: s.kisayollar.map((k) => k.kutu), geri: s.dugmeler.ileri.kutu };
+    return { kutular: s.kisayollar.map((k) => k.kutu), geri: s.kisayolDugmesi };
   });
   expect(kutular.length).toBe(7);
   for (const k of kutular) {

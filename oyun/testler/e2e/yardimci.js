@@ -65,11 +65,15 @@ export async function penceredenAl(page) {
   const once = await page.evaluate(() => window.__oyun.registry.get('durum').dukkan.raf.length);
   await tezgahKutusunaTikla(page, 'pencereEsyaKutusu');
   await page.waitForFunction((n) => window.__oyun.registry.get('durum').dukkan.raf.length === n + 1, once);
-  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive());
+  await page.waitForFunction((n) => {
+    const s = window.__oyun.scene.getScene('Tezgah');
+    return s?.sys.isActive() && s.rafKutulari?.length === n + 1;
+  }, once);
 }
 
 /** Raftaki eşyaya tıklar (gelen tepsisine geçer). */
 export async function raftanSec(page, id) {
+  await page.waitForFunction((i) => window.__oyun.scene.getScene('Tezgah')?.rafKutulari?.some((r) => r.id === i), id);
   const k = await page.evaluate((i) => window.__oyun.scene.getScene('Tezgah').rafKutulari.find((r) => r.id === i).kutu, id);
   const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
   await page.mouse.click(p.x, p.y);
@@ -88,5 +92,20 @@ export async function esyayiAl(page, id = 'kristal-kure') {
     const d = window.__oyun.registry.get('durum');
     return d.esya?.id === i && d.gelen.alindi === true;
   }, id);
-  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive() && window.__oyun.scene.getScene('Tezgah').ileriAcik);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive());
+  await page.waitForTimeout(50);
+}
+
+/** Tezgâh'ta bir köşeye (istasyona) tıklar: tepsideki eşyanın köşesiyse işi açar. */
+export async function koseyeGir(page, kose = 'cam') {
+  const k = await page.evaluate((id) => window.__oyun.scene.getScene('Tezgah').koseKutulari.find((x) => x.id === id).kutu, kose);
+  const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h - 8 });
+  await page.mouse.click(p.x, p.y);
+}
+
+/** Hazır eşyanın müşterisine (pencereye) tıklar: Teslim açılır. */
+export async function musteriyeTikla(page) {
+  const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pencereKutusu);
+  const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  await page.mouse.click(p.x, p.y);
 }

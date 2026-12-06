@@ -9,31 +9,36 @@ import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
-import { penceredenAl, raftanSec, tezgahIletisi } from './dukkan.js';
+import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi } from './dukkan.js';
 
 const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 
 export class TezgahSahnesi extends AletEkrani {
   constructor() {
-    super({ key: 'Tezgah', adim: 1, geri: null, ileri: 'akis' });
+    super({ key: 'Tezgah', adim: 1, geri: null, ileri: null }); // istasyonlara tıklanarak girilir (Sueda)
   }
 
   get alindi() { return Boolean(this.durum.esya) && this.durum.gelen.alindi; }
+
+  get hazir() { return Boolean(this.durum.gelen.hazir); }
 
   calismaAlaniniKur(alan) {
     this.ileti = this.sys.settings.data?.ileti ?? null; // yeniden çizimden önceki ileti
     const { esya, dukkan } = this.durum;
     this.tezgah = tezgahCiz(this, alan, KOSELER, {
-      pencere: dukkan.pencere.length ? esyaBul(dukkan.pencere[0]) : null,
+      // Eşya hazırsa pencerede onun sahibi bekler; sıradaki müşteri eşyasını sonra uzatır
+      pencere: dukkan.pencere.length && !(this.alindi && this.hazir) ? esyaBul(dukkan.pencere[0]) : null,
       raf: dukkan.raf.map(esyaBul),
-      tepsi: this.alindi ? esya : null,
+      tepsi: this.alindi && !this.hazir ? esya : null,
+      hazir: this.alindi && this.hazir ? esya : null,
     });
-    for (const a of ['pencereKutusu', 'gelenTepsisi', 'koseKutulari', 'runAletIsareti', 'pencereEsyaKutusu', 'tepsiKutusu', 'rafKutulari']) {
+    for (const a of ['pencereKutusu', 'gelenTepsisi', 'koseKutulari', 'runAletIsareti', 'pencereEsyaKutusu', 'tepsiKutusu', 'hazirKutusu', 'rafKutulari']) {
       this[a] = this.tezgah[a];
     }
     this.input.on('pointerdown', (p) => this.bas(p));
     this.input.on('pointermove', (p) => {
-      const tiklanir = icinde(p, this.pencereEsyaKutusu) || this.rafKutulari.some((r) => icinde(p, r.kutu));
+      const tiklanir = icinde(p, this.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(p, this.pencereKutusu))
+        || this.rafKutulari.some((r) => icinde(p, r.kutu)) || this.koseKutulari.some((k) => icinde(p, k.kutu));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
   }
@@ -46,6 +51,10 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   bas(p) {
+    if (this.alindi && this.hazir && icinde(p, this.pencereKutusu)) { // müşteriye tıkla: teslim (Sueda)
+      this.scene.start('Teslim');
+      return;
+    }
     if (icinde(p, this.pencereEsyaKutusu)) {
       this.yenidenCiz(penceredenAl(this.durum));
       return;
@@ -59,17 +68,22 @@ export class TezgahSahnesi extends AletEkrani {
     }
     const kose = this.koseKutulari.find((k) => icinde(p, k.kutu));
     if (kose) {
-      this.ileti = koseIletisi(KOSELER.find((k) => k.id === kose.id));
+      const kilit = koseIletisi(KOSELER.find((k) => k.id === kose.id));
+      const hedef = kilit ? { ileti: kilit } : koseHedefi(this.durum, kose.id);
+      if (hedef.sahne) { this.input.setDefaultCursor('default'); this.scene.start(hedef.sahne); return; }
+      this.ileti = hedef.ileti;
       this.paneliGuncelle();
     }
   }
 
   bilgiPaneliniKur(bolge) {
-    this.add.text(bolge.x, bolge.y, 'GELEN', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
+    this.add.text(bolge.x, bolge.y, this.alindi && this.hazir ? 'HAZIR' : 'GELEN', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
     this.iletiYazisi = this.add.text(bolge.x, bolge.y + 28, '', {
       fontFamily: YAZI, fontSize: '18px', color: '#cfc6dc', wordWrap: { width: bolge.w }, lineSpacing: 4,
     });
-    this.kisayollar = kisayollariKur(this, { x: bolge.x, alt: dugmeKutulari().ileri.y - 20, w: bolge.w });
+    const alt = dugmeKutulari().geri;
+    this.kisayolDugmesi = { x: alt.x, y: alt.y, w: bolge.w, h: alt.h };
+    this.kisayollar = kisayollariKur(this, { x: bolge.x, alt: alt.y - 20, w: bolge.w }, this.kisayolDugmesi);
     this.paneliGuncelle();
   }
 
@@ -77,5 +91,5 @@ export class TezgahSahnesi extends AletEkrani {
     this.iletiYazisi.setText(this.ileti ?? tezgahIletisi(this.durum));
   }
 
-  bittiMi() { return this.alindi; }
+  bittiMi() { return false; }
 }

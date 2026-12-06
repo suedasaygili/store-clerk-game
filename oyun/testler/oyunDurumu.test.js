@@ -7,7 +7,7 @@ import { kusurKonumu } from '../src/mekanik/dondurme.js';
 test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık başlar', () => {
   const d = yeniOyunDurumu(KRISTAL_KURE);
   expect(d).toEqual({
-    esya: KRISTAL_KURE, dukkan: { pencere: [], raf: [] }, adim: 2, gelen: { alindi: false, basladi: false }, bulunanlar: [],
+    esya: KRISTAL_KURE, dukkan: { pencere: [], raf: [] }, adim: 2, gelen: { alindi: false, basladi: false, hazir: false, sonSahne: null }, bulunanlar: [],
     sabitle: { aci: 95, pedler: false, sikildi: false },
     onar: { eriyenler: {}, parcaTakili: false },
     parlat: yeniParlat(),

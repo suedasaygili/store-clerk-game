@@ -31,7 +31,8 @@ export class AletEkrani extends Phaser.Scene {
   create() {
     const { esya } = this.durum;
     const komsu = esya ? akisKomsulari(esya, this.scene.key) : null;
-    if (komsu) this.adim = komsu.adim;
+    // Tezgâh'ta iş bitmiş eşya (hazır tepsisinde) varsa çubuk son adımı (Hazır) gösterir.
+    if (komsu) this.adim = this.scene.key === 'Tezgah' && this.durum.gelen?.hazir ? esya.akis.length : komsu.adim;
     // Tepsi boşken (eşya seçilmemiş) çubukta yalnızca Gelen; İleri sönük durur.
     this.adimAdlari = !esya ? ['Gelen'] : esya.akis ? akisAdlari(esya) : ADIMLAR;
     const bosIleri = { etiket: 'İleri ›', sahne: this.scene.key };
@@ -40,8 +41,9 @@ export class AletEkrani extends Phaser.Scene {
     const ileri = akistan(this.ileriAyar, komsu?.sonraki, (k) => ({ etiket: `${k.ad} ›`, sahne: k.sahne }), esya ? null : bosIleri);
     this.registry.set('durum', adimaGec(this.durum, this.adim));
     // Tezgâh'tan sonraki bir adıma geçildiyse eşyaya başlanmıştır (raftan başka eşya artık seçilmez).
-    if (esya && this.scene.key !== 'Tezgah' && this.durum.gelen?.alindi && !this.durum.gelen.basladi) {
-      this.registry.set('durum', gelenGuncelle(this.durum, { basladi: true }));
+    // sonSahne: köşeye yeniden tıklanınca iş kaldığı yerden sürer.
+    if (esya && !['Tezgah', 'Teslim'].includes(this.scene.key) && this.durum.gelen?.alindi) {
+      this.registry.set('durum', gelenGuncelle(this.durum, { basladi: true, sonSahne: this.scene.key }));
     }
 
     this.zeminCiz();

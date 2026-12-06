@@ -1,6 +1,6 @@
 // Eşyaya özel akış: müşteri sırası (küre → tılsım → küre), adım çubuğu, Tezgâh ve Teslim eşyaya göre.
 import { test, expect } from '@playwright/test';
-import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl } from './yardimci.js';
+import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, koseyeGir } from './yardimci.js';
 
 async function ac(page, adres) {
   const hatalar = [];
@@ -30,21 +30,20 @@ test('kristal küre teslim edilince tepsi boşalır, pencerede tılsım bekler; 
   expect(d.dukkan.pencere).toEqual(['koruyucu-tilsim']);
   await esyayiAl(page, 'koruyucu-tilsim');
   expect(await sahne(page, 'Tezgah', 'adimDurumlari')).toEqual(['etkin', 'bekliyor', 'bekliyor']);
-  expect(await dugmeYazilari(page, 'Tezgah')).toEqual([null, 'Rün ›']);
   expect(await sahne(page, 'Tezgah', 'fisYazilari')).toEqual(['MÜŞTERİ FİŞİ', 'Koruyucu tılsım', '"Rünleri soldu, artık beni korumuyor."']);
   expect(hatalar).toEqual([]);
 });
 
-test('tılsım alınınca Rün köşesine yönlendirir, İleri Rün ekranını açar', async ({ page }) => {
+test('tılsım alınınca rün köşesine yönlendirir, köşeye tıklamak Rün ekranını açar', async ({ page }) => {
   await tilsimTezgahta(page);
   await esyayiAl(page, 'koruyucu-tilsim');
-  expect(await sahne(page, 'Tezgah', 'iletiYazisi').then(() => page.evaluate(() => window.__oyun.scene.getScene('Tezgah').iletiYazisi.text)))
-    .toBe('Koruyucu tılsım gelen tepsisinde: Rün köşesine geç');
-  await dugmeyeTikla(page, 'ileri');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').iletiYazisi.text))
+    .toBe('Koruyucu tılsım gelen tepsisinde: büyü ve rün köşesine tıkla');
+  await koseyeGir(page, 'run');
   await sahneyeGec(page, 'Run');
   expect((await durum(page)).adim).toBe(2);
   expect(await sahne(page, 'Run', 'adimDurumlari')).toEqual(['bitti', 'etkin', 'bekliyor']);
-  expect(await dugmeYazilari(page, 'Run')).toEqual(['‹ Gelen', 'Teslim et ›']);
+  expect(await dugmeYazilari(page, 'Run')).toEqual(['‹ Gelen', 'Hazır tepsisine ›']);
 });
 
 test('tılsımın küçük resmi pencerede bronz; kristal kürede açık mavi', async ({ page }) => {
@@ -67,14 +66,14 @@ test('rün köşesi açık: tıklayınca kilitli demez, köşe ahşap ve aletler
   expect(String(await gorunenRenk(page, isaret))).toBe('127,232,255'); // ışık mürekkebi #7fe8ff
 });
 
-test('tılsım teslimde: ‹ Rün, mutlu söz ve satırlar tılsımdan; dükkân boşalınca müşteriler yeniden gelir', async ({ page }) => {
+test('tılsım teslimde: mutlu söz ve satırlar tılsımdan; dükkân boşalınca müşteriler yeniden gelir', async ({ page }) => {
   const hatalar = await ac(page, '/?ekran=run');
   await sahneyeGec(page, 'Run');
   await page.evaluate(() => window.__oyun.scene.getScene('Run').scene.start('Teslim'));
   await sahneyeGec(page, 'Teslim');
   await page.waitForTimeout(100);
   expect(await sahne(page, 'Teslim', 'adimDurumlari')).toEqual(['bitti', 'bitti', 'etkin']);
-  expect(await dugmeYazilari(page, 'Teslim')).toEqual(['‹ Rün', 'Tezgâha dön ›']);
+  expect(await dugmeYazilari(page, 'Teslim')).toEqual([null, 'Tezgâha dön ›']); // teslim edildi: geri yok
   expect(await sahne(page, 'Teslim', 'balonYazisi')).toBe('Rünler yine parlıyor! Kendimi şimdiden güvende hissediyorum.');
   expect(await sahne(page, 'Teslim', 'panelYazilari')).toEqual(['TESLİM', '✓ Koruma rünü yandı', '✓ Işık rünü yandı', '✓ Bağ rünü yandı', 'Kalıcı iz:', '0']);
   await dugmeyeTikla(page, 'ileri');

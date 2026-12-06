@@ -1,6 +1,6 @@
 // Rün ekranı: rün kalemiyle tılsımın sönük rünlerini sırayla yeniden çizmek.
 import { test, expect } from '@playwright/test';
-import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl } from './yardimci.js';
+import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, koseyeGir, musteriyeTikla } from './yardimci.js';
 import { ALAN, PANEL, GENISLIK } from '../../src/ayarlar.js';
 import { RUNLER, runParcalari } from '../../src/aletler/run/runKurallari.js';
 
@@ -41,7 +41,7 @@ const cizgi = (i) => {
 };
 const kose = (pk) => [pk[0], ...pk.filter((_, j) => j % 3 === 0), pk[pk.length - 1]];
 
-test('Rün açılınca adım 2/3, ‹ Gelen / Teslim et › kapalı, RÜNLER paneli, ileti, konsol temiz', async ({ page }) => {
+test('Rün açılınca adım 2/3, ‹ Gelen / Hazır tepsisine › kapalı, RÜNLER paneli, ileti, konsol temiz', async ({ page }) => {
   const hatalar = await runaGit(page);
   expect((await durum(page)).adim).toBe(2);
   expect(await sahne(page, 'adimDurumlari')).toEqual(['bitti', 'etkin', 'bekliyor']);
@@ -140,7 +140,7 @@ test('fare alandan çıkınca çizim biter; basılı geri gelmek yeniden başlat
   expect((await durum(page)).run.dolanlar.length).toBe(once);
 });
 
-test('bütün çizgiler sırayla çizilince rünler tamam, Teslim et açılır ve Teslim’e götürür', async ({ page }) => {
+test('bütün çizgiler çizilince rünler tamam; Hazır tepsisine › eşyayı Tezgâh’ta hazır tepsisine koyar', async ({ page }) => {
   await runaGit(page);
   await kalemiAl(page);
   for (let i = 0; i < 6; i++) await basiliYol(page, kose(cizgi(i)));
@@ -149,9 +149,15 @@ test('bütün çizgiler sırayla çizilince rünler tamam, Teslim et açılır v
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Run').panelYazilari())).toEqual([
     'RÜNLER', '✓ Koruma rünü', '✓ Işık rünü', '✓ Bağ rünü', '%100',
   ]);
-  expect(await ileti(page)).toBe('Rünler yeniden parlıyor: Teslim et');
+  expect(await ileti(page)).toBe('Rünler yeniden parlıyor: hazır tepsisine koy');
   await dugmeyeTikla(page, 'ileri');
-  await sahneyeGec(page, 'Teslim');
+  await sahneyeGec(page, 'Tezgah');
+  expect((await durum(page)).gelen.hazir).toBe(true);
+  const h = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hazirKutusu);
+  expect(h).not.toBe(null);
+  // Pencerede eşyanın sahibi bekler: sıradaki müşterinin eşyası görünmez
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pencereEsyaKutusu)).toBe(null);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').adimDurumlari)).toEqual(['bitti', 'bitti', 'etkin']);
 });
 
 test('Geri ‹ Gelen ve dönünce yanan rünler korunur', async ({ page }) => {
@@ -161,7 +167,8 @@ test('Geri ‹ Gelen ve dönünce yanan rünler korunur', async ({ page }) => {
   const d = (await durum(page)).run.dolanlar;
   await dugmeyeTikla(page, 'geri');
   await sahneyeGec(page, 'Tezgah');
-  await dugmeyeTikla(page, 'ileri');
+  await page.waitForTimeout(80);
+  await koseyeGir(page, 'run');
   await sahneyeGec(page, 'Run');
   expect((await durum(page)).run.dolanlar).toEqual(d);
 });
@@ -187,7 +194,7 @@ test('çizgi bitince aynı basışta sonraki çizgiye geçilmez; ileti kalemi ka
   expect((await durum(page)).run.dolanlar.length).toBe(c0.length + c1.length);
 });
 
-test('tam tur: küre teslim → tılsım pencerede → rafa → tepsiye → Rün → çiz → Teslim (mutlu) → dükkân boş, yeni müşteriler', async ({ page }) => {
+test('tam tur: küre teslim → tılsım pencerede → rafa → tepsiye → rün köşesi → çiz → hazır tepsisi → müşteriye tıkla → Teslim (mutlu) → dükkân boş, yeni müşteriler', async ({ page }) => {
   const hatalar = [];
   page.on('pageerror', (e) => hatalar.push(e.message));
   await page.goto('/?ekran=teslim');
@@ -196,12 +203,15 @@ test('tam tur: küre teslim → tılsım pencerede → rafa → tepsiye → Rün
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Tezgah');
   await esyayiAl(page, 'koruyucu-tilsim');
-  await dugmeyeTikla(page, 'ileri');
+  await koseyeGir(page, 'run');
   await sahneyeGec(page, 'Run');
   await page.waitForTimeout(100);
   await kalemiAl(page);
   for (let i = 0; i < 6; i++) await basiliYol(page, kose(cizgi(i)));
   await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Tezgah');
+  await page.waitForTimeout(80);
+  await musteriyeTikla(page); // Sueda: teslim müşteriye tıklayarak
   await sahneyeGec(page, 'Teslim');
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Teslim').ruh)).toBe('mutlu');
   await dugmeyeTikla(page, 'ileri');

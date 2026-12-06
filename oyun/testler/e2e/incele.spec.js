@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { oyunuAc, oyunNoktasi, durum, dugmeyeTikla, sahneyeGec, gorunenRenk, esyayiAl } from './yardimci.js';
+import { oyunuAc, oyunNoktasi, durum, dugmeyeTikla, sahneyeGec, gorunenRenk, esyayiAl, koseyeGir } from './yardimci.js';
 import { KRISTAL_KURE } from '../../src/veri/esyalar.js';
 import { ALAN } from '../../src/ayarlar.js';
 import { kusurKonumu, DERECE_PIKSEL } from '../../src/mekanik/dondurme.js';
@@ -15,8 +15,11 @@ const K0 = ekranda(KRISTAL_KURE.kusurlar[0]); // dal çatlak (boylam 160) bu aç
 async function inceleyeGit(page) {
   await oyunuAc(page);
   await esyayiAl(page);
-  await dugmeyeTikla(page, 'ileri');
+  await koseyeGir(page);
   await sahneyeGec(page, 'Incele');
+  // Köşeye tıklayan fare çalışma alanında kalır; testler fareyi sağ panelden başlatır (eski İleri düğmesi gibi)
+  const p = await oyunNoktasi(page, { x: 1100, y: 600 });
+  await page.mouse.move(p.x, p.y);
 }
 
 async function fareyiGotur(page, nokta, steps = 8) {
@@ -86,7 +89,8 @@ test('Tezgâha dönüp gelince bulunan kusur yine görünür', async ({ page }) 
   await fareyiGotur(page, ekranda(K[0]));
   await dugmeyeTikla(page, 'geri');
   await sahneyeGec(page, 'Tezgah');
-  await dugmeyeTikla(page, 'ileri');
+  await page.waitForTimeout(80);
+  await koseyeGir(page);
   await sahneyeGec(page, 'Incele');
   await page.waitForTimeout(150);
   expect(await piksel(page, ekranda(K[0]))).toEqual([0xe8, 0xf4, 0xff]);
@@ -137,7 +141,8 @@ test('Tezgâha dönüp gelince bulunanlar korunur', async ({ page }) => {
   await fareyiGotur(page, ekranda(K[2]));
   await dugmeyeTikla(page, 'geri');
   await sahneyeGec(page, 'Tezgah');
-  await dugmeyeTikla(page, 'ileri');
+  await page.waitForTimeout(80);
+  await koseyeGir(page);
   await sahneyeGec(page, 'Incele');
   expect([...(await durum(page)).bulunanlar].sort()).toEqual(['buyu-sizintisi', 'buyuk-catlak']);
   expect((await sahne(page, 'bulguYazilari')).slice(1, 6)).toEqual(['2/4', ')', '✓ Büyük çatlak (üstte)', '? Bulunmadı', '✓ Büyü sızıntısı (mor)']);
