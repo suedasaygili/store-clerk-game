@@ -80,3 +80,11 @@ test('bütün çizgileri sırayla, kalem kaldırarak izlemek tılsımı bitirir'
   }
   expect(runBittiMi(d, P)).toBe(true);
 });
+
+test('bir çizgi bitince aynı basışta yeni çizgiye kendiliğinden geçilmez (baslatabilir: false)', () => {
+  const ilk = P.filter((p) => p.run === 0 && p.cizgi === 0);
+  const d = ilk.map((_, i) => i);
+  const ikinciBas = P[d.length];
+  expect(runSur(d, P, ikinciBas, ikinciBas, { baslatabilir: false })).toEqual(d);
+  expect(runSur(d, P, ikinciBas, ikinciBas).length).toBeGreaterThan(d.length);
+});

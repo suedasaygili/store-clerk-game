@@ -61,12 +61,14 @@ const yakinMi = (a, b, p) => parcaKusurdanGeciyorMu(a, b, { x: p.x, y: p.y, r: R
  * Kalem onceki'den simdiki'ye sürdü (basılıyken). Sıradaki parça yola değdikçe yanar. Yeni dizi döner.
  * Bir çizginin başlangıcı yalnızca kalemin önceki ya da şimdiki yeri ona yakınsa yanar: bir çizgi bitince
  * yol yeni çizginin üstünden geçmiş olsa da ona kendiliğinden atlanmaz (parlayan noktadan başlanır).
+ * baslatabilir: false → bu basışta bir çizgi bitti; yeni çizgi ancak kalem kaldırılıp yeniden basınca başlar.
  */
-export function runSur(dolanlar, parcalar, onceki, simdiki) {
+export function runSur(dolanlar, parcalar, onceki, simdiki, { baslatabilir = true } = {}) {
   const a = onceki ?? simdiki;
   const yeni = [...dolanlar];
   while (yeni.length < parcalar.length) {
     const p = parcalar[yeni.length];
+    if (p.bas && (!baslatabilir || yeni.length > dolanlar.length)) break; // çizgi bitti: yenisi yeni bir sürüşle başlar
     const basta = yakinMi(a, a, p) || yakinMi(simdiki, simdiki, p);
     if (!(p.bas ? basta : yakinMi(a, simdiki, p))) break;
     yeni.push(yeni.length);
