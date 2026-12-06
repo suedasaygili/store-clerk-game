@@ -31,7 +31,7 @@ test('Teslim açılınca adım 7, Geri yok / Pencereye dön › (açık), müşt
   expect(yazilar).toEqual([null, 'Pencereye dön ›']);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   expect(await sahne(page, 'ruh')).toBe('mutlu');
-  expect(await sahne(page, 'balonYazisi')).toBe('Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!');
+  expect(await sahne(page, 'balonYazisi')).toBe('Kehanet doğru çıktı… Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!'); // kısayol müşterisi İnsan · Cadı (gizemli)
   expect(await sahne(page, 'panelYazilari')).toEqual([
     'TESLİM', '✓ Kusurlar bulundu', '✓ Çatlaklar kapandı', '✓ Sızıntı mühürlendi', '✓ Küre pırıl pırıl', '✓ Ayak sağlam', 'Kalıcı iz:', '0',
   ]);
@@ -41,7 +41,7 @@ test('Teslim açılınca adım 7, Geri yok / Pencereye dön › (açık), müşt
 test('kalıcı izler varsa müşteri gözlemlerini söyler', async ({ page }) => {
   await teslimeGit(page, ['catlak-buyudu', { tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }]);
   expect(await sahne(page, 'ruh')).toBe('uzgun');
-  expect(await sahne(page, 'balonYazisi')).toBe('Hmm… Berrak ama pek iç açıcı değil. Çatlak sıkılırken biraz büyümüş. Yüzeyde ince çizikler görüyorum.');
+  expect(await sahne(page, 'balonYazisi')).toBe('Gölgeler bundan hoşlanmadı. Çatlak sıkılırken biraz büyümüş. Yüzeyde ince çizikler görüyorum.');
   expect((await sahne(page, 'panelYazilari')).at(-1)).toBe('3');
 });
 
@@ -152,4 +152,16 @@ test('titizlik: tepki penceredeki değil, eşyayı getiren müşteriden', async 
   }, ikiIz);
   await page.waitForTimeout(200);
   expect(await sahne(page, 'musteriTitizligi')).toBe('titiz');
+});
+
+test('ton: huysuz müşteri (İnsan · Demirci) 1 izde "İdare eder" der', async ({ page }) => {
+  await musteriyleTeslim(page, { tip: 'insan-demirci', varyant: 0 }, ikiIz.slice(0, 1));
+  expect(await sahne(page, 'musteriTonu')).toBe('huysuz');
+  expect((await sahne(page, 'balonYazisi')).startsWith('İdare eder. Ama…')).toBe(true);
+});
+
+test('ton: kaydı olmayan müşteri neşeli, mutlu cümlesi "Oleey!" ile başlar', async ({ page }) => {
+  await musteriyleTeslim(page, null, []);
+  expect(await sahne(page, 'musteriTonu')).toBe('neseli');
+  expect((await sahne(page, 'balonYazisi')).startsWith('Oleey!')).toBe(true);
 });

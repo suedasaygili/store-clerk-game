@@ -51,3 +51,15 @@ test('normal müşteri eski kural: 2 iz memnun, 3 üzgün', () => {
   expect(musteriTepkisi(iz(2), KRISTAL_KURE, 'normal').ruh).toBe('memnun');
   expect(musteriTepkisi(iz(3), KRISTAL_KURE, 'normal').ruh).toBe('uzgun');
 });
+
+// Konuşma tonu (3. adım): ana cümleler tondan, gözlemler aynı
+test('ton: huysuz memnun, gizemli üzgün, telaşlı mutlu', () => {
+  const m = musteriTepkisi([{ tur: 'cizik', boylam: 0, enlem: 0 }], KRISTAL_KURE, 'normal', 'huysuz');
+  expect(m).toEqual({ ruh: 'memnun', sozler: ['İdare eder. Ama…', 'Yüzeyde ince çizikler görüyorum.'] });
+  expect(musteriTepkisi(iz(3), KRISTAL_KURE, 'normal', 'gizemli').sozler[0]).toBe('Gölgeler bundan hoşlanmadı.');
+  expect(musteriTepkisi([], KRISTAL_KURE, 'normal', 'telasli').sozler).toEqual([`Harika, hemen gidiyorum! ${KRISTAL_KURE.mutluSoz}`]);
+});
+
+test('ton verilmezse eski cümleler', () => {
+  expect(musteriTepkisi(iz(1), KRISTAL_KURE).sozler[0]).toBe('Güzel olmuş, teşekkürler. Ama…');
+});
