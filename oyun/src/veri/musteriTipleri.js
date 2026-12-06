@@ -115,3 +115,31 @@ export function titizlik(tipId) {
 
 /** Müşteri titizliğini fişteki sözüyle belli eder (Sueda: "sözünden anlaşılsın"); normalde cümle yok. */
 export const titizlikSozu = (t) => ({ titiz: 'İz istemem, lütfen dikkatli ol!', rahat: 'Ufak bir iz dert değil.' }[t] ?? null);
+
+// --- Konuşma tonu (3. adım): fiş ve Teslim cümlelerinin başı tondan. Meslekten gelir; hayalet ve ork türü ezer. ---
+export const TONLAR = ['neseli', 'resmi', 'huysuz', 'gizemli', 'utangac', 'telasli'];
+const MESLEK_TONU = {
+  bahcivan: 'neseli', tuccar: 'neseli', gezgin: 'neseli',
+  soylu: 'resmi', sovalye: 'resmi', muhafiz: 'resmi',
+  demirci: 'huysuz', veba: 'huysuz',
+  golge: 'gizemli', kapusonlu: 'gizemli', buyucu: 'gizemli', cadi: 'gizemli',
+  okcu: 'utangac', yabanci: 'utangac',
+  postaci: 'telasli', simyaci: 'telasli',
+};
+const TUR_TONU = { hayalet: 'gizemli', ork: 'huysuz' };
+
+export function ton(tipId) {
+  const tip = tipBul(tipId) ?? tipBul(VARSAYILAN_MUSTERI.tip);
+  return TUR_TONU[tip.tur] ?? MESLEK_TONU[tip.meslek];
+}
+
+const TON_SOZLERI = {
+  neseli: { fisBasi: 'Merhaba merhaba!', mutluBasi: 'Oleey!', memnun: 'Fena değil, sağ ol! Ama…', uzgun: 'Eh… Olsun, yine de sağ ol.' },
+  resmi: { fisBasi: 'İyi günler, usta.', mutluBasi: 'Takdire şayan.', memnun: 'Tatmin edici. Yalnız…', uzgun: 'Beklentimin altında, açıkçası.' },
+  huysuz: { fisBasi: 'Hıh.', mutluBasi: 'Hıh, iyi iş.', memnun: 'İdare eder. Ama…', uzgun: 'Bu mu yani? Hiç beğenmedim.' },
+  gizemli: { fisBasi: 'Kader beni buraya getirdi…', mutluBasi: 'Kehanet doğru çıktı…', memnun: 'Yıldızlar razı… ama…', uzgun: 'Gölgeler bundan hoşlanmadı.' },
+  utangac: { fisBasi: 'Şey… rahatsız etmiyorum umarım…', mutluBasi: 'Ah… çok güzel olmuş…', memnun: 'T-teşekkürler… ama şey…', uzgun: 'Ş-şey… sorun değil… galiba.' },
+  telasli: { fisBasi: 'Çabuk, çabuk, vaktim yok!', mutluBasi: 'Harika, hemen gidiyorum!', memnun: 'Tamam tamam, olur! Ama…', uzgun: 'Off, olmamış ama koşmam lazım!' },
+};
+/** Tonun sözleri { fisBasi, mutluBasi, memnun, uzgun }; bilinmeyen ton → neşeli. */
+export const tonSozleri = (t) => TON_SOZLERI[t] ?? TON_SOZLERI.neseli;

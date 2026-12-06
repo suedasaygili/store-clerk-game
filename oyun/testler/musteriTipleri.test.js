@@ -70,3 +70,28 @@ test('titizlik sözü: titiz ve rahat bir cümle ekler, normal eklemez', async (
   expect(titizlikSozu('rahat')).toBe('Ufak bir iz dert değil.');
   expect(titizlikSozu('normal')).toBe(null);
 });
+
+describe('konuşma tonu', async () => {
+  const { ton, TONLAR, tonSozleri } = await import('../src/veri/musteriTipleri.js');
+  test('meslekten gelir, hayalet ve ork türü ezer', () => {
+    expect(ton('insan-demirci')).toBe('huysuz');
+    expect(ton('ork-bahcivan')).toBe('huysuz');
+    expect(ton('hayalet-tuccar')).toBe('gizemli');
+    expect(ton('elf-okcu')).toBe('utangac');
+    expect(ton('cuce-postaci')).toBe('telasli');
+    expect(ton('insan-soylu')).toBe('resmi');
+    expect(ton('insan-gezgin')).toBe('neseli');
+    expect(ton('yok-boyle')).toBe('neseli');
+  });
+  test('130 tipin hepsi 6 tondan biri, her ton en az 8 tipte', () => {
+    expect(TONLAR).toEqual(['neseli', 'resmi', 'huysuz', 'gizemli', 'utangac', 'telasli']);
+    const say = {};
+    for (const t of MUSTERI_TIPLERI) say[ton(t.id)] = (say[ton(t.id)] ?? 0) + 1;
+    for (const t of TONLAR) expect(say[t]).toBeGreaterThanOrEqual(8);
+    expect(Object.keys(say).length).toBe(6);
+  });
+  test('tonun sözleri', () => {
+    expect(tonSozleri('huysuz')).toEqual({ fisBasi: 'Hıh.', mutluBasi: 'Hıh, iyi iş.', memnun: 'İdare eder. Ama…', uzgun: 'Bu mu yani? Hiç beğenmedim.' });
+    for (const t of TONLAR) expect(Object.keys(tonSozleri(t))).toEqual(['fisBasi', 'mutluBasi', 'memnun', 'uzgun']);
+  });
+});
