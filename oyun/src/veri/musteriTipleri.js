@@ -100,3 +100,15 @@ export function musteriSec(rastgele = Math.random) {
   const varyant = Math.min(2, Math.floor(rastgele() * 3));
   return { tip, varyant };
 }
+
+// --- Titizlik (2. adım): Teslim'deki tepki eşiklerini değiştirir. Meslekten taban, tür bir basamak kaydırır. ---
+export const TITIZLIKLER = ['rahat', 'normal', 'titiz'];
+const TITIZ_MESLEKLER = new Set(['soylu', 'simyaci', 'buyucu', 'demirci']);
+const RAHAT_MESLEKLER = new Set(['gezgin', 'bahcivan', 'okcu', 'yabanci']);
+const TUR_KAYMASI = { ork: -1, goblin: -1, cuce: 1, elf: 1 };
+
+export function titizlik(tipId) {
+  const tip = tipBul(tipId) ?? tipBul(VARSAYILAN_MUSTERI.tip);
+  const taban = TITIZ_MESLEKLER.has(tip.meslek) ? 2 : RAHAT_MESLEKLER.has(tip.meslek) ? 0 : 1;
+  return TITIZLIKLER[Math.max(0, Math.min(2, taban + (TUR_KAYMASI[tip.tur] ?? 0)))];
+}

@@ -40,3 +40,26 @@ describe('müşteri tipleri', () => {
     expect(tipBul(VARSAYILAN_MUSTERI.tip)).not.toBe(null);
   });
 });
+
+describe('titizlik', async () => {
+  const { titizlik, TITIZLIKLER } = await import('../src/veri/musteriTipleri.js');
+  test('meslekten taban, tür bir basamak kaydırır, sınırda kalır', () => {
+    expect(TITIZLIKLER).toEqual(['rahat', 'normal', 'titiz']);
+    expect(titizlik('insan-soylu')).toBe('titiz');
+    expect(titizlik('insan-gezgin')).toBe('rahat');
+    expect(titizlik('insan-cadi')).toBe('normal');
+    expect(titizlik('ork-soylu')).toBe('normal');
+    expect(titizlik('ork-cadi')).toBe('rahat');
+    expect(titizlik('ork-gezgin')).toBe('rahat');
+    expect(titizlik('cuce-cadi')).toBe('titiz');
+    expect(titizlik('elf-simyaci')).toBe('titiz');
+    expect(titizlik('cuce-gezgin')).toBe('normal');
+    expect(titizlik('yok-boyle')).toBe('rahat'); // varsayılan İnsan · Gezgin
+  });
+  test('130 tipin hepsinde bir değer, her değer en az 20 tipte', () => {
+    const say = { rahat: 0, normal: 0, titiz: 0 };
+    for (const t of MUSTERI_TIPLERI) say[titizlik(t.id)]++;
+    expect(say.rahat + say.normal + say.titiz).toBe(130);
+    for (const k of TITIZLIKLER) expect(say[k], k).toBeGreaterThanOrEqual(20);
+  });
+});
