@@ -11,6 +11,7 @@ import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
 import { teslimEt } from '../../tezgah/dukkan.js';
 import { runCiz } from '../run/runCiz.js';
 import { tasCiz } from '../tas/tasCiz.js';
+import { dikisCiz } from '../dikis/dikisCiz.js';
 import { lekeCiz } from '../doldur/doldurCiz.js';
 import { RUNLER, runParcalari } from '../run/runKurallari.js';
 
@@ -32,6 +33,13 @@ export class TeslimSahnesi extends AletEkrani {
   get aci() { return this.durum.parlat.aci ?? this.durum.sabitle.aci; }
 
   calismaAlaniniKur(alan) {
+    if (this.durum.esya.cizim === 'pelerin') { // pelerin: yırtık zikzak dikilmiş; gevşek iz varsa bir dikiş sarkık
+      const gevsek = this.durum.hasarlar.some((h) => h.tur === 'gevsek');
+      dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis' })
+        .ciz({ dikilenler: this.durum.dikis.dikilenler, iplik: true, gevsekler: gevsek ? [4] : [] });
+      this.balonuKur(alan);
+      return;
+    }
     if (this.durum.esya.cizim === 'yuzuk') { // yüzük: taş yuvada, tırnaklar kapalı; eğri iz varsa eğri
       const egri = this.durum.hasarlar.some((h) => h.tur === 'egri');
       tasCiz(this, alan, 'teslim-tas').ciz({ yuvada: true, kapali: [0, 1, 2, 3], egri });

@@ -1,0 +1,132 @@
+// Dikiş ekranının çizimleri, piksel sanat (4×): keçe, koyu mavi büyülü pelerin, dikey yırtık, iki yanında 5'er delik,
+// gümüş iplikle atılmış dikişler; masada iğne ve iplik makarası. Yarı saydam renk yok.
+import { PIKSEL } from '../incele/kureCiz.js';
+import { bayer, pikselCizgisi } from '../incele/pikselSanat.js';
+import { DELIKLER } from './dikisKurallari.js';
+
+export const DIKIS_RENK = {
+  kece: '#2e5238', keceKoyu: '#294a32', kontur: '#1b1020',
+  kumasAcik: '#4a5ab0', kumas: '#2e3a80', kumasKoyu: '#1e2658', astar: '#6a2a5a',
+  toka: '#e0a83a', tokaAcik: '#ffe08a',
+  delik: '#0e0a18', delikKenar: '#5a6ac0', ipucu: '#ffe066',
+  iplik: '#dfe6f4', iplikKoyu: '#9aa4b8', gumus: '#cfd8e0', gumusKoyu: '#8a96a0', tahta: '#a0683a', tahtaKoyu: '#6a4424',
+};
+const R = DIKIS_RENK;
+const nokta = (c, renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(x, y, w, h); };
+
+// Sanat pikseli: yırtık x=100, delikler iki yanında
+export const YIRTIK = { x: 100, ust: 38, alt: 104 };
+export const delikYeri = (i) => ({ x: DELIKLER[i].yan === 'sol' ? 93 : 107, y: 44 + DELIKLER[i].sira * 13 });
+export const IGNE = { w: 18, h: 5 };
+export const MAKARA = { w: 12, h: 14 };
+
+function tuval(sahne, anahtar, w, h) {
+  if (sahne.textures.exists(anahtar)) sahne.textures.remove(anahtar);
+  return sahne.textures.createCanvas(anahtar, w, h);
+}
+
+/** Keçe, pelerin (yaka, toka, kıvrımlar), yırtık ve delikler. */
+function zeminiBoya(c, w, h) {
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) nokta(c, bayer(x, y) < 0.18 ? R.keceKoyu : R.kece, x, y);
+  // Pelerin: yukarıda dar (omuz), aşağı genişleyen yamuk
+  for (let y = 14; y < 130; y++) {
+    const yari = Math.round(24 + (y - 14) * 0.42);
+    const sol = 100 - yari;
+    const sag = 100 + yari;
+    nokta(c, R.kontur, sol - 1, y, sag - sol + 2, 1);
+    for (let x = sol; x < sag; x++) {
+      const kivrim = Math.sin((x - sol) / 7) > 0.75 ? R.kumasKoyu : null; // dikey kıvrımlar
+      const renk = kivrim ?? (x < sol + 4 ? R.kumasAcik : x > sag - 5 ? R.kumasKoyu : R.kumas);
+      nokta(c, renk, x, y);
+    }
+  }
+  nokta(c, R.kontur, 57, 129, 87, 2);
+  // Yaka (astar) ve altın toka
+  nokta(c, R.kontur, 76, 10, 48, 7); nokta(c, R.astar, 77, 11, 46, 5);
+  nokta(c, R.kontur, 96, 12, 8, 6); nokta(c, R.toka, 97, 13, 6, 4); nokta(c, R.tokaAcik, 97, 13, 2, 1);
+  // Yırtık: zikzaklı koyu yarık (altından keçe değil, astarın koyusu görünür)
+  for (let y = YIRTIK.ust; y < YIRTIK.alt; y++) {
+    const kay = [0, 1, 1, 0, -1, -1][y % 6];
+    nokta(c, R.kontur, YIRTIK.x - 2 + kay, y, 4, 1);
+    nokta(c, '#3a1030', YIRTIK.x - 1 + kay, y, 2, 1);
+  }
+  for (let i = 0; i < DELIKLER.length; i++) {
+    const { x, y } = delikYeri(i);
+    nokta(c, R.delikKenar, x - 1, y - 1, 3, 3);
+    nokta(c, R.delik, x, y, 1, 1);
+  }
+}
+
+/** İğne (yatay, solda göz) — iplikli ise gözden sarkan gümüş iplik. */
+function igneyiBoya(c, iplikli) {
+  nokta(c, R.kontur, 0, 1, 17, 3);
+  nokta(c, R.gumus, 1, 2, 15, 1);
+  nokta(c, R.gumusKoyu, 12, 2, 4, 1);
+  nokta(c, R.kontur, 16, 2, 2, 1); // uç
+  nokta(c, R.delik, 2, 2, 2, 1); // göz
+  if (iplikli) { nokta(c, R.iplik, 3, 3, 1, 2); nokta(c, R.iplik, 0, 4, 3, 1); nokta(c, R.iplik, 1, 0, 1, 2); }
+}
+
+/** İplik makarası: tahta uçlar, gümüş iplik sargısı. */
+function makarayiBoya(c) {
+  nokta(c, R.kontur, 0, 0, 12, 3); nokta(c, R.tahta, 1, 1, 10, 1);
+  nokta(c, R.kontur, 0, 11, 12, 3); nokta(c, R.tahtaKoyu, 1, 12, 10, 1);
+  nokta(c, R.kontur, 1, 3, 10, 8);
+  for (let y = 3; y < 11; y++) nokta(c, y % 2 ? R.iplik : R.iplikKoyu, 2, y, 8, 1);
+  nokta(c, '#ffffff', 3, 4, 1, 1);
+}
+
+/**
+ * Çalışma alanını kurar. Dönüş: { igne, makara, ciz({ dikilenler, iplik, gevsekler }) }.
+ * igne/makara: ölçek 4 Phaser görüntüleri; ciz: dikişleri ve ilk deliğin ipucunu yeniden çizer.
+ */
+export function dikisCiz(sahne, alan, { aletler = true, anahtar = 'dikis' } = {}) {
+  const w = alan.w / PIKSEL;
+  const h = alan.h / PIKSEL;
+  const zemin = tuval(sahne, `${anahtar}-zemin`, w, h);
+  zeminiBoya(zemin.context, w, h);
+  zemin.refresh();
+  sahne.add.image(alan.x, alan.y, `${anahtar}-zemin`).setOrigin(0).setScale(PIKSEL);
+  const ust = tuval(sahne, `${anahtar}-ust`, w, h);
+  sahne.add.image(alan.x, alan.y, `${anahtar}-ust`).setOrigin(0).setScale(PIKSEL).setDepth(1);
+  let igne = null;
+  let makara = null;
+  if (aletler) {
+    // Değişmeyen alet dokuları bir kez üretilir (yeniden başlatınca silip kurmak, kullanılan dokuyu bozuyordu)
+    const birKez = (ad, w2, h2, boya) => {
+      if (sahne.textures.exists(`${anahtar}-${ad}`)) return;
+      const t = sahne.textures.createCanvas(`${anahtar}-${ad}`, w2, h2);
+      boya(t.context);
+      t.refresh();
+    };
+    birKez('igne', IGNE.w, IGNE.h, (c) => igneyiBoya(c, false));
+    birKez('igne-iplik', IGNE.w, IGNE.h, (c) => igneyiBoya(c, true));
+    birKez('makara', MAKARA.w, MAKARA.h, makarayiBoya);
+    igne = sahne.add.image(0, 0, `${anahtar}-igne`).setScale(PIKSEL).setDepth(3);
+    makara = sahne.add.image(0, 0, `${anahtar}-makara`).setScale(PIKSEL).setDepth(2);
+  }
+  return {
+    igne,
+    makara,
+    /** iplik: iğneye iplik geçti mi (ilk deliğin ipucu yalnız o zaman); gevsekler: gevşek dikişin bittiği delikler. */
+    ciz({ dikilenler, iplik, gevsekler = [] }) {
+      const c = ust.context;
+      c.clearRect(0, 0, w, h);
+      if (igne) igne.setTexture(`${anahtar}-${iplik ? 'igne-iplik' : 'igne'}`);
+      if (iplik && dikilenler.length === 0) { // yalnız ilk delik parlar; sonrası kuraldan bulunur
+        const { x, y } = delikYeri(0);
+        for (const [dx, dy] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) nokta(c, R.ipucu, x + dx, y + dy, 1, 1);
+      }
+      for (let k = 1; k < dikilenler.length; k++) {
+        const a = delikYeri(dikilenler[k - 1]);
+        const b = delikYeri(dikilenler[k]);
+        const gevsek = gevsekler.includes(k);
+        const orta = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + (gevsek ? 4 : 0) }; // gevşek: aşağı sarkar
+        for (const [p, q] of [[a, orta], [orta, b]]) {
+          for (const n of pikselCizgisi(p, q)) { nokta(c, R.kontur, n.x, n.y + 1, 1, 1); nokta(c, R.iplik, n.x, n.y, 1, 1); }
+        }
+      }
+      ust.refresh();
+    },
+  };
+}
