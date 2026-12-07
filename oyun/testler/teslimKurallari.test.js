@@ -70,3 +70,13 @@ test('sabırsız müşteri: ilk cümle "Nihayet… " ile başlar, ruh değişmez
   expect(t.sozler).toEqual(['Nihayet… İdare eder. Ama…', 'Yüzeyde ince çizikler görüyorum.']);
   expect(musteriTepkisi([], KRISTAL_KURE, 'normal', 'neseli', false).sozler[0].startsWith('Oleey!')).toBe(true);
 });
+
+// Altın sikke (Sueda, 2026-12-07): ödeme teslim kalitesine (müşterinin ruh hâline) göre; hep bir şey kazandırır
+test('ödeme ruh hâline göre: mutlu 10, memnun 6, üzgün 3', async () => {
+  const { odeme, ODEME } = await import('../src/aletler/teslim/teslimKurallari.js');
+  expect(ODEME).toEqual({ mutlu: 10, memnun: 6, uzgun: 3 });
+  expect(odeme('mutlu')).toBe(10);
+  expect(odeme('memnun')).toBe(6);
+  expect(odeme('uzgun')).toBe(3);
+  expect(odeme('bilinmez')).toBe(0);
+});

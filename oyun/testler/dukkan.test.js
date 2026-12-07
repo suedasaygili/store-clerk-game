@@ -178,3 +178,37 @@ test('sabır: müşteri pencereye geldiği an bekleyiş başlar; süresi dolunca
   // kaydı olmayan müşteri sabırsızlanmaz
   expect(sabirsizMi({ dukkan: { pencere: [], raf: [] } }, 'kristal-kure', 1e12)).toBe(false);
 });
+
+// Altın sikke (Sueda, 2026-12-07)
+test('sikke: başta 0; teslimde müşterinin ödemesi eklenir, yeni dalgada korunur', async () => {
+  const { odeme, musteriTepkisi } = await import('../src/aletler/teslim/teslimKurallari.js');
+  const { titizlik } = await import('../src/veri/musteriTipleri.js');
+  const { teslimOdemesi } = await import('../src/tezgah/dukkan.js');
+  expect(baslangicDurumu().dukkan.sikke).toBe(0);
+  expect(yeniDukkan().sikke).toBe(0);
+  let d = raftanSec(hepsiRafta(), 'kristal-kure').durum;
+  // izsiz teslim: müşteri mutlu, 10 sikke
+  expect(teslimOdemesi(d)).toBe(10);
+  d = teslimEt(d);
+  expect(d.dukkan.sikke).toBe(10);
+  // 5 kalıcı iz: her titizlikte üzgün, 3 sikke
+  const izli = (d, id) => ({ ...raftanSec(d, id).durum, hasarlar: ['a', 'b', 'c', 'd', 'e'] });
+  const t = izli(d, 'koruyucu-tilsim');
+  const beklenen = odeme(musteriTepkisi(t.hasarlar, t.esya, titizlik(musteriOf(t, 'koruyucu-tilsim').tip)).ruh);
+  expect(beklenen).toBe(3);
+  expect(teslimOdemesi(t)).toBe(3);
+  d = teslimEt(t);
+  expect(d.dukkan.sikke).toBe(13);
+  // kalan dört eşya teslim edilince pencere ve raf boşalır, yeni dalga gelir; sikke korunur
+  d = ['iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'].reduce((d, id) => teslimEt(raftanSec(d, id).durum), d);
+  expect(d.dukkan.pencere).toEqual(yeniDukkan().pencere);
+  expect(d.dukkan.sikke).toBe(53);
+});
+
+test('sikke: eşya yokken teslim bir şey kazandırmaz; eski durumda (sikke yok) 0 sayılır', async () => {
+  const { teslimOdemesi } = await import('../src/tezgah/dukkan.js');
+  expect(teslimOdemesi(baslangicDurumu())).toBe(0);
+  const d = raftanSec(hepsiRafta(), 'kristal-kure').durum;
+  const eski = { ...d, dukkan: { ...d.dukkan, sikke: undefined } };
+  expect(teslimEt(eski).dukkan.sikke).toBe(10);
+});

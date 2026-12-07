@@ -8,7 +8,8 @@ import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali, PIKSEL } from '../ince
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
-import { teslimEt, musteriOf, sabirsizMi, ozelSoz } from '../../tezgah/dukkan.js';
+import { teslimEt, musteriOf, sabirsizMi, ozelSoz, teslimOdemesi } from '../../tezgah/dukkan.js';
+import { sikkeKoy } from '../../tezgah/sikkeCiz.js';
 import { musteriyiBoya } from '../../musteri/musteriCiz.js';
 import { titizlik, ton } from '../../veri/musteriTipleri.js';
 
@@ -150,7 +151,16 @@ export class TeslimSahnesi extends AletEkrani {
     const izSayi = this.add.text(izYazi.x + izYazi.width + 8, y + 3, String(izSayisi), {
       fontFamily: SAYI, fontSize: '14px', color: izSayisi ? RENK.sizinti : '#cfe8d8',
     });
-    this.panelYazilari = [baslik.text, ...satirlar.map((s) => s.text), izYazi.text, izSayi.text];
+    // Altın sikke (Sueda, 2026-12-07): müşteri işin kalitesine göre öder; "Pencereye dön ›" ile sayaca eklenir
+    y += 36;
+    this.odeme = teslimOdemesi(this.durum);
+    const odemeYazi = this.add.text(bolge.x, y, 'Ödeme:', { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu });
+    const sikke = sikkeKoy(this, odemeYazi.x + odemeYazi.width + 8, y - 2);
+    this.sikkeTestNoktasi = sikke.nokta;
+    const odemeSayi = this.add.text(odemeYazi.x + odemeYazi.width + 8 + sikke.boy + 8, y + 3, `+${this.odeme}`, {
+      fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu,
+    });
+    this.panelYazilari = [baslik.text, ...satirlar.map((s) => s.text), izYazi.text, izSayi.text, odemeYazi.text, odemeSayi.text];
   }
 
   bittiMi() { return true; }

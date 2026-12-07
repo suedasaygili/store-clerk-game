@@ -5,7 +5,8 @@
 // Kutular içeride dünya koordinatında tutulur; dışarıya (testlere) o anki ekrandaki yerleriyle verilir.
 import Phaser from 'phaser';
 import { AletEkrani } from '../kalip/AletEkrani.js';
-import { GENISLIK, YUKSEKLIK, RENK, YAZI } from '../ayarlar.js';
+import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI } from '../ayarlar.js';
+import { sikkeKoy, SIKKE } from './sikkeCiz.js';
 import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz, musteriDokusu } from './tezgahCiz.js';
@@ -79,6 +80,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.tepsiEtiketleriniKur();
     this.eldeki = null; // elde taşınan hazır eşyanın kimliği
     this.seridiKur();
+    this.sikkeSayaciniKur();
     // Fareyle etrafa bakma (Sueda): yeniden çizimde yan bakış korunur; başka ekrandan gelince ortadan başlar
     this.fareX = veri.oncekiFareX ?? null;
     this.kameralariKur(veri.oncekiBakis ?? this.bakis, veri.oncekiX ?? 0);
@@ -123,6 +125,17 @@ export class TezgahSahnesi extends AletEkrani {
   get tepsiEtiketleri() {
     const { scrollX, scrollY } = this.cameras.main;
     return (this.etiketler ?? []).map(({ yazi, t }) => ({ yazi, x: t.x - scrollX, y: GORUS.y + t.y - scrollY }));
+  }
+
+  /** Altın sikke sayacı (Sueda, 2026-12-07): sağ üstte, ui kamerasında (iki bakışta da görünür). */
+  sikkeSayaciniKur() {
+    const sag = GENISLIK - 24;
+    this.sikkeSayaci = String(this.durum.dukkan?.sikke ?? 0);
+    const sayi = this.add.text(sag, 32, this.sikkeSayaci, { fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu })
+      .setOrigin(1, 0.5).setLetterSpacing(1);
+    const boy = SIKKE.boy * SIKKE.olcek;
+    const sikke = sikkeKoy(this, sayi.x - sayi.width - 10 - boy, 32 - boy / 2);
+    this.sikkeTestNoktasi = sikke.nokta;
   }
 
   /** Alt şerit: ileti, deneme kısayolları, bakış düğmesi. */
