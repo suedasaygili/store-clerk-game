@@ -15,11 +15,9 @@ it('kalkan verisi: metal ve mekanik köşesi, Gelen › Çekiç › Hazır, kusu
   expect(BUYULU_KALKAN.teslimSatirlari).toEqual(['✓ Göçük düzeldi', '✓ Kalkan yine yuvarlak']);
 });
 
-it('altıncı müşteri; pelerinden sonra kalkan, kalkandan sonra baştan', () => {
-  expect(MUSTERILER).toHaveLength(6);
+it('altıncı müşteri; pelerinden sonra kalkan (sonra pusula)', () => {
   expect(MUSTERILER[5]).toBe(BUYULU_KALKAN);
   expect(siradakiEsya(BUYULU_PELERIN)).toBe(BUYULU_KALKAN);
-  expect(siradakiEsya(BUYULU_KALKAN)).toBe(KRISTAL_KURE);
 });
 
 it('dört köşe de açık; köşe adı "Metal ve mekanik"', () => {
