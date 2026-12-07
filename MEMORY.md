@@ -170,7 +170,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Dalga kısayolu: `hazirDurumlar.js` → `SON_DALGA`, `dalgaHikayesi`, `dalgaDurumu`, `adrestenDalga`; düğmeler `kisayollar.js` son satırı. Pelerin kaydırma `dikisCiz(…, { asagi })`, `YAKA`.
 - Sikke: `teslimKurallari.ODEME`/`odeme(ruh)`, `dukkan.sikke` + `teslimOdemesi(durum)` (teslimEt ekler, yeni dalgaya taşır), çizim `tezgah/sikkeCiz.js` (`sikkeKoy`), sayaç `TezgahSahnesi.sikkeSayaciniKur`; testler `testler/e2e/sikke.spec.js`.
 - Süsler: `veri/susler.js` (`SUSLER`), `dukkan.susler` + `satinAl`/`susDurumu`, yer ve çizim `tezgah/susCiz.js` (`SUS_YERLERI`, `SUS_RENKLERI`), Katalog `TezgahSahnesi.katalogKur` (`katalog`, `susKutulari`); testler `susler.test.js`, `e2e/katalog.spec.js`.
-- Dekor E kafe: `docs/dekorasyon/kafe/kafe_cizim.py` (her süs kendi tuvali, boy sınırı assert) → katalog, yerleşim ön izlemesi, `kafe-susler.json`.
+- Dekor E kafe: `docs/dekorasyon/kafe/kafe_cizim.py` (her süs kendi tuvali, boy sınırı assert) → katalog, yerleşim ön izlemesi, `kafeSusler.js` (süs sözleşmesi biçiminde).
 - Son test sayıları (Oturum 17): Vitest 389/389, Playwright 277/277.
 
 ## Verimlilik önerileri (Sueda için)

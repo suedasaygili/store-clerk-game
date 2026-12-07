@@ -123,7 +123,7 @@ def buhar(t, x, y):
 S = []
 
 
-def sus(kimlik, ad, boy, g, y, yer=('yuzey', 'duvar_rafi'), tema=None):
+def sus(kimlik, ad, boy, g, y, yer=('yuzey',), tema=None):
     def kaydet(f):
         S.append(dict(id=kimlik, ad=ad, boy=boy, G=g, Y=y, yer=list(yer), tema=tema, f=f))
         return f
@@ -318,6 +318,51 @@ def katalog(cikti, olcek=6, sutun=7):
     W.save(cikti)
 
 
+def js_yaz(cikti):
+    """Süs sözleşmesi biçiminde JS: KAFE_SUSLER satırları + KAFE_CIZIMLER {w, h, test, ciz(px)}.
+    Çizim, piksel satırlarından aynı renkli yatay şeritlerle px(renk, x, y, w, 1) çağrılarına dönüşür."""
+    sat = ['// ÜRETİLMİŞ DOSYA: docs/dekorasyon/kafe/kafe_cizim.py yazar, elle değiştirme.',
+           '// Dekor E · Kafe köşesi. Sözleşme: SUSLER satırı { id, ad, fiyat, yer } + çizim { w, h, test, ciz(px) }.',
+           '// Birleşimi dekorasyon ana konusu yapar (src/veri/susler.js, src/tezgah/susCiz.js).', '',
+           'export const KAFE_SUSLER = [']
+    for s in S:
+        tema = f", tema: '{s['tema']}'" if s['tema'] else ''
+        yer = ', '.join(f"'{y}'" for y in s['yer'])
+        sat.append(f"  {{ id: '{s['id']}', ad: '{s['ad']}', fiyat: null, yer: [{yer}], boy: '{s['boy']}', kategori: 'E'{tema} }},")
+    sat += ['];', '', 'function serit(px, renkler, satirlar) {',
+            "  satirlar.forEach((satir, y) => { for (const [x, n, r] of satir) px(renkler[r], x, y, n, 1); });",
+            '}', '', 'export const KAFE_CIZIMLER = {']
+    for s in S:
+        img = ciz(s)
+        renkler, satirlar, test = [], [], None
+        for y in range(img.height):
+            seritler, x = [], 0
+            while x < img.width:
+                p = img.getpixel((x, y))
+                if p[3] == 0:
+                    x += 1
+                    continue
+                n = 1
+                while x + n < img.width and img.getpixel((x + n, y)) == p:
+                    n += 1
+                rgb = p[:3]
+                if rgb not in renkler:
+                    renkler.append(rgb)
+                seritler.append([x, n, renkler.index(rgb)])
+                if test is None and rgb != KONTUR and n >= 2 and y >= img.height // 2:
+                    test = [x, y]
+                x += n
+            satirlar.append(seritler)
+        hex_ = ', '.join('0x%02x%02x%02x' % r for r in renkler)
+        sat.append(f"  {s['id']}: {{ w: {img.width}, h: {img.height}, test: {test}, ciz(px) {{")
+        sat.append(f"    serit(px, [{hex_}],")
+        sat.append(f"      {satirlar});")
+        sat.append('  } },')
+    sat.append('};')
+    with open(cikti, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(sat) + '\n')
+
+
 def yerlesim(arka, cikti, dizi, olcek=4):
     """Ön izleme: süsleri dükkânın yüzey çizgisine (ekran y≈516) oyunun ölçeğinde koyar."""
     W = Image.open(arka).convert('RGB')
@@ -338,6 +383,7 @@ if __name__ == '__main__':
             ('kafe_kahve_makinesi', 288), ('kafe_fincan', 360), ('kafe_donut', 400),
             ('kafe_buyulu_kupa', 880), ('kafe_bubble_tea', 950), ('kafe_cekirdek_kavanozu', 1000),
         ])
+    js_yaz(os.path.join(hedef, 'kafeSusler.js'))
     import json
     with open(os.path.join(hedef, 'kafe-susler.json'), 'w', encoding='utf-8') as f:
         json.dump([{k: s[k] for k in ('id', 'ad', 'boy', 'yer', 'tema')} | {'kategori': 'E', 'fiyat': None}
