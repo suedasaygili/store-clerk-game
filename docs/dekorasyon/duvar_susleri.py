@@ -1,7 +1,7 @@
 # Kategori C · Duvar süsleri — piksel çizim taslağı (tasarım aşaması; oyun kodu değil).
 # Ortak kurallar: docs/dekorasyon (proje klasöründe dekorasyon/ortak-kurallar.md): 3 ton + koyu kontur, ışık sol üstten.
 # Bölge/malzeme çizim aracı eşya taslağından gelir (docs/esya-tasarim/esya_cizim.py).
-# Çalıştırma: python3 duvar_susleri.py [hedef_klasor] -> C-duvar-susleri.png (katalog) + C-duvarda.png (duvarda ölçek denemesi)
+# Çalıştırma: python3 duvar_susleri.py [hedef_klasor] -> C-duvar-susleri.png (katalog) + C-duvarda.png (duvarda ölçek denemesi) + susler-C.js (süs sözleşmesi)
 import os
 import sys
 
@@ -287,9 +287,44 @@ def duvarda(cikti, olcek=4):
     W.save(cikti)
 
 
+def js_ciktisi(cikti):
+    """Süs sözleşmesi biçimi: SUSLER satırı { id, ad, fiyat, yer } + çizim kaydı { w, h, test:[x,y], ciz(px) }.
+    Birleşimi ana dekorasyon konusu yapar; bu dosya yalnız kategori C'nin hazır parçasıdır."""
+    satir, kayit = [], []
+    for id_, ad, boy, tema, f in S:
+        img = resim(f).convert('RGBA')
+        w, h = img.size
+        cagri = []
+        for y in range(h):
+            x = 0
+            while x < w:
+                r, g, b, a = img.getpixel((x, y))
+                if a == 0:
+                    x += 1
+                    continue
+                x0 = x
+                while x < w and img.getpixel((x, y)) == (r, g, b, a):
+                    x += 1
+                n = x - x0
+                cagri.append(f'0x{r:02x}{g:02x}{b:02x}, {x0}, {y}' + (f', {n}, 1' if n > 1 else ''))
+        tx, ty = w // 2, h // 2
+        if img.getpixel((tx, ty))[3] == 0:
+            tx, ty = next((x, y) for y in range(h) for x in range(w) if img.getpixel((x, y))[3])
+        tema_s = f", tema: '{tema}'" if tema else ''
+        satir.append(f"  {{ id: '{id_}', ad: '{ad}', fiyat: null, yer: 'duvar', boy: '{boy}', kategori: 'C'{tema_s} }},")
+        govde = '\n'.join(f'    px({c});' for c in cagri)
+        kayit.append(f"  '{id_}': {{ w: {w}, h: {h}, test: [{tx}, {ty}], ciz(px) {{\n{govde}\n  }} }},")
+    with open(cikti, 'w', encoding='utf-8') as d:
+        d.write('// Kategori C · Duvar süsleri — duvar_susleri.py üretir, elle değiştirme.\n')
+        d.write('// Sözleşme: SUSLER satırı (src/veri/susler.js) + çizim kaydı (src/tezgah/susCiz.js). fiyat Katalog birleşiminde.\n')
+        d.write('export const SUSLER_C = [\n' + '\n'.join(satir) + '\n];\n\n')
+        d.write('export const SUS_CIZIM_C = {\n' + '\n'.join(kayit) + '\n};\n')
+
+
 if __name__ == '__main__':
     hedef = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
     os.makedirs(hedef, exist_ok=True)
     katalog(os.path.join(hedef, 'C-duvar-susleri.png'))
     duvarda(os.path.join(hedef, 'C-duvarda.png'))
+    js_ciktisi(os.path.join(hedef, 'susler-C.js'))
     print(len(S), 'duvar süsü çizildi')

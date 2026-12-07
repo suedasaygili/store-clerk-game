@@ -35,3 +35,6 @@ Veri (ortak biçim): `{ id, ad, kategori: 'C', boy, yer: ['duvar'], tema? }` —
 - Pul-kedi 12×12'de okunmuyor (kedi silüeti büyütülmeli). Arma hilali biraz bulanık.
 - Gül pencerenin altındaki kanca gereksiz olabilir.
 - Daha sonra eklenebilir: duvar halısı/flama (uzun ince), duvar saati, ay takvimi, çerçeveli rün tabelası.
+
+## Süs sözleşmesi çıktısı
+`susler-C.js` (betik üretir): `SUSLER_C` satırları `{ id, ad, fiyat: null, yer: 'duvar', boy, kategori: 'C', tema? }` + `SUS_CIZIM_C[id] = { w, h, test: [x, y], ciz(px) }`; `px(renk, x, y, w, h)` (w, h verilmezse 1). Birleşimi ana dekorasyon konusu yapar (`src/veri/susler.js`, `src/tezgah/susCiz.js`); bu konu o dosyalara dokunmaz. Denetim: 13 süs, her `px` çağrısı kutu içinde, test pikseli dolu (node betiği, hata 0).
