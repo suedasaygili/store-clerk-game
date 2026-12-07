@@ -16,6 +16,7 @@ export const TEZGAH_RENK = {
   raf: '#5a3820', rafAcik: '#7a4e2c', kure: '#9fd0f0', kureKoyu: '#4a7aa8', kureAcik: '#ffffff', ayak: '#5a3820',
 };
 import { SUS_YERLERI } from './susCiz.js';
+import { susKonumu } from '../dekor/yerlesimKurallari.js';
 const R = TEZGAH_RENK;
 
 // Sanat pikseli cinsinden yerler. Dünya 330×260 (×4 = 1320×1040): üst yarı pencere görünümü, alt yarı tezgâh görünümü.
@@ -132,7 +133,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   if (kagitAcik) dikisAletleriniCiz(c);
   const metalAcik = koseler.find((k) => k.id === 'mekanik')?.acik;
   if (metalAcik) cekicAletleriniCiz(c);
-  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [] } = esyalar;
+  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [], yerlesim = {} } = esyalar;
   const fisEsyasi = tepsi ?? hazir;
   if (fisEsyasi) { // fiş kâğıdı (yazıları sahne ekler)
     nokta(c, R.golge, FIS.x + 1, FIS.y + 1, FIS.w, FIS.h);
@@ -181,11 +182,11 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     hatiraKutulari[id] = oyun(H);
   }
 
-  // Sikkeyle alınan süsler (Sueda, 2026-12-07): pencere görünümünde sabit yerlerinde
+  // Sikkeyle alınan süsler (Sueda, 2026-12-07): oyuncunun koyduğu yerde (dukkan.yerlesim), yoksa varsayılan yerinde
   const susKutulari = {};
   for (const id of susler) {
-    const y = SUS_YERLERI[id];
-    if (!y) continue;
+    if (!SUS_YERLERI[id]) continue;
+    const y = { ...SUS_YERLERI[id], ...susKonumu({ yerlesim }, id, SUS_YERLERI[id]) }; // oyuncu koyduysa oradan
     const g = sahne.add.graphics();
     y.ciz((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
     dunya.add(g);

@@ -88,3 +88,26 @@ describe('yerlestir ve susKonumu', () => {
     expect(susKonumu({}, 'saksi', { x: 104, y: 98 })).toEqual({ x: 104, y: 98 });
   });
 });
+
+describe('susOnizle (Katalog küçük resmi)', () => {
+  it('süsün kutusunda boyar ve boyutunu döner', async () => {
+    const { susOnizle } = await import('../src/tezgah/susCiz.js');
+    const boyalar = [];
+    const boyut = susOnizle('samdan', (renk, x, y, w = 1, h = 1) => boyalar.push({ x, y, w, h }));
+    expect(boyut).toEqual({ w: 8, h: 22 });
+    expect(boyalar.length).toBeGreaterThan(0);
+    expect(boyalar.every((b) => b.x >= 0 && b.y >= 0 && b.x + b.w <= 8 && b.y + b.h <= 22)).toBe(true);
+  });
+});
+
+describe('yeni dalga', () => {
+  it('oyuncunun koyduğu yerler yeni dalgaya taşınır', async () => {
+    const { baslangicDurumu, yeniDukkan, penceredenAl, raftanSec, teslimEt } = await import('../src/tezgah/dukkan.js');
+    let d = baslangicDurumu({ ...yeniDukkan(), susler: ['saksi'], yerlesim: { saksi: { x: 228, y: 98 } } });
+    while (d.dukkan.pencere.length) d = penceredenAl(d);
+    expect(d.dukkan.pencere).toEqual([]);
+    for (const id of [...d.dukkan.raf]) d = teslimEt(raftanSec(d, id).durum);
+    expect(d.dukkan.pencere.length).toBeGreaterThan(0); // pencere boşalmıştı: yeni dalga geldi
+    expect(d.dukkan.yerlesim).toEqual({ saksi: { x: 228, y: 98 } });
+  });
+});

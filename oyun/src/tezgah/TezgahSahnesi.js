@@ -72,6 +72,7 @@ export class TezgahSahnesi extends AletEkrani {
       musteriIfadesi: this.musteriIfadesi,
       hatiralar: dukkan.hikaye?.hatiralar ?? [],
       susler: dukkan.susler ?? [],
+      yerlesim: dukkan.yerlesim ?? {},
       sira: sahibiBekliyor ? dukkan.pencere.length : Math.max(0, dukkan.pencere.length - 1),
       // Eşya hazırsa pencerede onun sahibi bekler; sıradaki müşteri eşyasını sonra uzatır
       pencere: dukkan.pencere.length && !sahibiBekliyor ? esyaBul(dukkan.pencere[0]) : null,
