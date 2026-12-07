@@ -304,3 +304,45 @@ if __name__ == '__main__':
     katalog(os.path.join(hedef, 'G-katalog.png'))
     dukkanda(os.path.join(hedef, 'G-dukkanda.png'))
     print(len(S), 'süs çizildi')
+
+
+def js_disa_aktar(cikti):
+    """Süs sözleşmesi biçiminde JS: G_SUSLER satırları + G_SUS_CIZIMLERI { w, h, test, ciz(px) }.
+    Her satırdaki aynı renkli ardışık pikseller tek px(renk, x, y, w, 1) çağrısı olur."""
+    satirlar = ['// G · Sevimli koleksiyon — g_cizim.py ÜRETTİ, elle düzenleme (python3 g_cizim.py).',
+                '// Süs sözleşmesi: SUSLER satırı { id, ad, fiyat, yer } + çizim { w, h, test:[x,y], ciz(px) }.',
+                '// Birleşimi dekorasyon ana konusu yapar; fiyat Katalog birleşiminde belirlenir.', '',
+                'export const G_SUSLER = [']
+    for k, ad, boy, wh, yer, tema, f in S:
+        t = f", tema: '{tema}'" if tema else ''
+        satirlar.append(f"  {{ id: '{k}', ad: '{ad}', fiyat: null, yer: {yer!r}, boy: '{boy}', kategori: 'G'{t} }},".replace('"', "'"))
+    satirlar += ['];', '', 'export const G_SUS_CIZIMLERI = {']
+    for k, ad, boy, wh, yer, tema, f in S:
+        img = susu_ciz(f, wh).convert('RGBA')
+        w, h = wh
+        cagri, test = [], None
+        for y in range(h):
+            x = 0
+            while x < w:
+                r = img.getpixel((x, y))
+                if r[3] == 0:
+                    x += 1
+                    continue
+                x2 = x
+                while x2 + 1 < w and img.getpixel((x2 + 1, y)) == r:
+                    x2 += 1
+                renk = '0x%02x%02x%02x' % r[:3]
+                cagri.append(f'px({renk}, {x}, {y}, {x2 - x + 1}, 1);')
+                x = x2 + 1
+        # test pikseli: merkeze en yakın, dış çizgi olmayan dolu piksel
+        aday = [(abs(x - w // 2) + abs(y - h // 2), x, y) for y in range(h) for x in range(w)
+                if img.getpixel((x, y))[3] and img.getpixel((x, y))[:3] != ec.KONTUR]
+        _, tx, ty = min(aday)
+        govde = '\n'.join('    ' + ' '.join(cagri[i:i + 6]) for i in range(0, len(cagri), 6))
+        satirlar.append(f"  '{k}': {{ w: {w}, h: {h}, test: [{tx}, {ty}], ciz(px) {{\n{govde}\n  }} }},")
+    satirlar += ['};', '']
+    open(cikti, 'w').write('\n'.join(satirlar))
+
+
+if __name__ == '__main__':
+    js_disa_aktar(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'G-susler.js'))
