@@ -55,7 +55,7 @@ test('kısayol düğmeleri ekranın içinde, açma düğmesinin üstünde, çak�
     const s = window.__oyun.scene.getScene('Tezgah');
     return { kutular: s.kisayollar.map((k) => k.kutu), geri: s.kisayolDugmesi };
   });
-  expect(kutular.length).toBe(7);
+  expect(kutular.length).toBe(8);
   for (const k of kutular) {
     expect(k.x).toBeGreaterThanOrEqual(0);
     expect(k.x + k.w).toBeLessThanOrEqual(GENISLIK);

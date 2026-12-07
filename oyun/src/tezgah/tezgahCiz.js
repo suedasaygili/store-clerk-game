@@ -3,6 +3,8 @@
 // altta tezgâh görünümü (gelen/hazır tepsileri, müşteri fişi, dört tamir köşesi: cam ve rün açık, ikisi kilitli).
 import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { bayer } from '../aletler/incele/pikselSanat.js';
+import { musteriyiBoya, MUSTERI_BOYUT } from '../musteri/musteriCiz.js';
+import { SAYI } from '../ayarlar.js';
 
 export const TEZGAH_RENK = {
   duvar: '#2a2440', harc: '#1c1730', tugla: '#332b4a',
@@ -19,6 +21,7 @@ const R = TEZGAH_RENK;
 // Fareyle yana bakınca (Sueda) iki yanda `yan` sanat pikseli daha görünür: tuval x = -yan … w + yan.
 export const DUNYA_SANAT = { w: 330, h: 260, ayrim: 130, yan: 16 };
 const PENCERE = { x: 121, y: 6, w: 88, h: 106 };
+const MUSTERI_OLCEK = 2;
 const TEZGAH_UST = 118; // pencere görünümünün altında tezgâhın üst kenarı görünür
 const ON = 170; // köşelerin başladığı satır (tezgâh görünümü)
 export const KOSE_SINIRLARI = [[0, 83], [83, 166], [166, 248], [248, 330]];
@@ -77,7 +80,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   // Rafların dış uçları: yalnız yana bakınca görünür (Sueda: kenardan yarım görünen raflar)
   for (const x of [-yan, w + yan - 4]) { nokta(c, R.cerceveKoyu, x, 8, 4, TEZGAH_UST - 8); nokta(c, R.raf, x + 1, 8, 2, TEZGAH_UST - 8); }
 
-  // Pencere: kemer, gece göğü, yıldızlar, müşteri silueti
+  // Pencere: kemer, gece göğü, yıldızlar (müşteri ayrı doku: musteriCiz)
   const P = PENCERE;
   const kemerR = P.w / 2;
   const kx = P.x + kemerR;
@@ -90,14 +93,6 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     }
   }
   for (const [x, y] of [[138, 22], [190, 26], [150, 34], [198, 44], [176, 16]]) nokta(c, R.yildiz, x, y);
-  for (let y = 26; y < P.y + P.h; y++) {
-    for (let x = P.x + 3; x < P.x + P.w - 3; x++) {
-      const bas = Math.hypot(x + 0.5 - kx, y + 0.5 - 42) < 12;
-      const govde = y >= 60 && Math.abs(x + 0.5 - kx) < 14 + (y - 60) * 0.55;
-      if (bas || govde) nokta(c, R.siluet, x, y);
-    }
-  }
-  nokta(c, R.yildiz, kx - 6, 41, 2, 2); nokta(c, R.yildiz, kx + 4, 41, 2, 2); // gözler
   nokta(c, R.cerceveKoyu, P.x - 3, P.y + P.h - 1, P.w + 6, 3); // pencere eşiği
   // Tezgâhın üst kenarı (aşağıda tezgâh olduğu belli olsun)
   nokta(c, R.tezgahUst, -yan, TEZGAH_UST, w + 2 * yan, ON - TEZGAH_UST);
@@ -128,7 +123,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   aletleriCiz(c);
   const runAcik = koseler.find((k) => k.id === 'run')?.acik;
   const runIsareti = runAcik ? runAletleriniCiz(c) : null;
-  const { pencere = null, raf = [], tepsi = null, hazir = null } = esyalar;
+  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [] } = esyalar;
   const fisEsyasi = tepsi ?? hazir;
   if (fisEsyasi) { // fiş kâğıdı (yazıları sahne ekler)
     nokta(c, R.golge, FIS.x + 1, FIS.y + 1, FIS.w, FIS.h);
@@ -139,6 +134,43 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   c.restore();
   t.refresh();
   dunya.add(sahne.add.image(-yan * PIKSEL, 0, 'tezgah-sahne').setOrigin(0).setScale(PIKSEL));
+
+  // Pencerede hep tek müşteri (Sueda); bir müşteri pikseli = MUSTERI_OLCEK sanat pikseli. Uzattığı eşya önünde çizilir.
+  let musteriKutusu = null;
+  let musteriResmi = null;
+  if (musteri) {
+    const anahtar = musteriDokusu(sahne, musteri, musteriIfadesi);
+    const mw = MUSTERI_BOYUT.w * MUSTERI_OLCEK;
+    const mh = MUSTERI_BOYUT.h * MUSTERI_OLCEK;
+    const mx = Math.round(P.x + (P.w - mw) / 2);
+    const my = P.y + P.h - 1 - mh;
+    musteriResmi = sahne.add.image(mx * PIKSEL, my * PIKSEL, anahtar).setOrigin(0).setScale(PIKSEL * MUSTERI_OLCEK);
+    dunya.add(musteriResmi);
+    musteriKutusu = oyun({ x: mx, y: my, w: mw, h: mh });
+  }
+  // Sırada bekleyenler: pencerenin sağında duvarda "+N" rozeti (sayılar Press Start 2P)
+  let siraYazisi = null;
+  if (sira > 0) {
+    const rx = (P.x + P.w + 5) * PIKSEL;
+    const ry = (P.y + 58) * PIKSEL;
+    const g = sahne.add.graphics();
+    g.fillStyle(0x5a3820).fillRoundedRect(rx, ry, 76, 44, 8);
+    g.fillStyle(0xefe0c0).fillRoundedRect(rx + 4, ry + 4, 68, 36, 6);
+    siraYazisi = sahne.add.text(rx + 38, ry + 23, `+${sira}`, { fontFamily: SAYI, fontSize: '16px', color: '#5a3820' }).setOrigin(0.5);
+    dunya.add([g, siraYazisi]);
+  }
+
+  // Özel müşterilerin hatıraları duvarda, pencerenin iki yanında (son ziyarette bırakılır)
+  const hatiraKutulari = {};
+  for (const id of hatiralar) {
+    const h = HATIRALAR[id];
+    if (!h) continue;
+    const H = { x: P.x + h.x, y: P.y + h.y, w: h.w, h: h.h };
+    const g = sahne.add.graphics();
+    h.ciz((renk, x, y, w = 1, yk = 1) => g.fillStyle(renk).fillRect((H.x + x) * PIKSEL, (H.y + y) * PIKSEL, w * PIKSEL, yk * PIKSEL), H);
+    dunya.add(g);
+    hatiraKutulari[id] = oyun(H);
+  }
 
   const dokuAnahtari = (e) => {
     const anahtar = `tezgah-esya-${e.id}`;
@@ -156,7 +188,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     if (ad) resimler[ad] = r;
     return oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
   };
-  const api = { pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
+  const api = { musteriKutusu, musteriResmi, siraYazisi, hatiraKutulari, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
   // Her alet kendi ekranını açar (Sueda: tıkladığım istasyona gireyim); sanat pikseli kutuları, 2 px pay
   const aletler = [
     ['cam', 'Incele', { x: 8, y: 178, w: 20, h: 20 }], ['cam', 'Sabitle', { x: 50, y: 180, w: 23, h: 19 }],
@@ -269,3 +301,46 @@ function tilsimiCiz(c) {
   }
   nokta(c, '#6a4424', 3, 6, 1, 3); nokta(c, '#6a4424', 8, 6, 1, 3); nokta(c, '#6a4424', 5, 10, 2, 1); // sönük rünler
 }
+
+/** Müşterinin pencere dokusu (ifadeye göre ayrı anahtar); yoksa çizilir. -> doku anahtarı */
+export function musteriDokusu(sahne, musteri, ifade = 'normal') {
+  const anahtar = `musteri-${musteri.tip}-${musteri.varyant}${musteri.ozel ? `-${musteri.ozel}` : ''}-${ifade}`;
+  if (!sahne.textures.exists(anahtar)) {
+    const mt = sahne.textures.createCanvas(anahtar, MUSTERI_BOYUT.w, MUSTERI_BOYUT.h);
+    musteriyiBoya(mt.context, musteri, ifade);
+    mt.refresh();
+  }
+  return anahtar;
+}
+
+// Hatıraların yeri (pencereye göre, sanat pikseli) ve çizimi. px(renk, x, y, w, h) kutunun içine boyar.
+const CERCEVE = 0x5a3820;
+const HATIRALAR = {
+  'yildiz-haritasi': { x: -36, y: 34, w: 26, h: 20, ciz(px) { // Yaşlı Orin
+    px(CERCEVE, 0, 0, 26, 20); px(0x1c2a48, 2, 2, 22, 16);
+    const yildizlar = [[5, 5], [9, 8], [14, 6], [18, 10], [21, 5], [7, 13], [12, 15], [19, 14]];
+    for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [5, 6], [6, 7], [7, 3]]) {
+      const [x1, y1] = yildizlar[a]; const [x2, y2] = yildizlar[b];
+      for (let i = 1; i < 6; i++) px(0x4a6a9a, Math.round(x1 + (x2 - x1) * i / 6), Math.round(y1 + (y2 - y1) * i / 6));
+    }
+    for (const [x, y] of yildizlar) px(0xf0e070, x, y);
+    px(CERCEVE, 12, -2, 2, 2); // çivi
+  } },
+  'gumus-tuy': { x: -30, y: 62, w: 14, h: 22, ciz(px) { // Lirael
+    px(CERCEVE, 0, 0, 14, 22); px(0x2c3a2c, 2, 2, 10, 18);
+    for (let i = 0; i < 14; i++) px(0xc8d4e0, 4 + Math.floor(i / 3), 17 - i); // tüyün sapı
+    for (let i = 2; i < 13; i += 2) { px(0xe8eef4, 2 + Math.floor(i / 3), 17 - i, 2, 1); px(0xe8eef4, 6 + Math.floor(i / 3), 16 - i, 2, 1); }
+    px(CERCEVE, 6, -2, 2, 2);
+  } },
+  nal: { x: 98, y: 30, w: 14, h: 14, ciz(px) { // Grimsa
+    px(0x8a8a94, 1, 1, 3, 11); px(0x8a8a94, 10, 1, 3, 11); px(0x8a8a94, 3, 11, 8, 3); // U biçimi
+    px(0xb8b8c4, 1, 1, 1, 10); px(0xb8b8c4, 10, 1, 1, 10); // parlama
+    for (const y of [3, 7]) { px(0x3a3a44, 2, y); px(0x3a3a44, 11, y); } // çivi delikleri
+    px(CERCEVE, 6, 0, 2, 2);
+  } },
+  'bakir-para': { x: 98, y: 80, w: 14, h: 14, ciz(px) { // Pip
+    px(CERCEVE, 0, 0, 14, 14); px(0x2a2030, 2, 2, 10, 10);
+    px(0xc87a3a, 4, 3, 6, 8); px(0xc87a3a, 3, 4, 8, 6); px(0xe8a060, 4, 4, 2, 2); // bakır para
+    px(0x8a4a20, 6, 6, 2, 2); // ortası
+  } },
+};

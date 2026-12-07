@@ -5,7 +5,7 @@ import { RENK, YAZI } from '../ayarlar.js';
 import { EKRANLAR, hazirDurum, ekranEsyasi } from '../durum/hazirDurumlar.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
-const ADLAR = { incele: 'İncele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Rün' };
+const ADLAR = { incele: 'İncele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Rün', musteriler: 'Müşteriler' };
 const H = 48; // dokunmatik için en az 44 px
 const ARA = 10;
 

@@ -15,7 +15,7 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
   await oyunuAc(page);
   const d = await durum(page);
   expect(d.esya).toBe(null);
-  expect(d.dukkan).toEqual({ pencere: ['kristal-kure', 'koruyucu-tilsim'], raf: [] });
+  expect(d.dukkan).toMatchObject({ pencere: ['kristal-kure', 'koruyucu-tilsim'], raf: [] });
   expect(await ileti(page)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
   expect(await sahne(page, 'fisYazilari')).toBe(null); // tepsi boş: fiş kâğıdı yok
   const e = await sahne(page, 'pencereEsyaKutusu');
@@ -29,9 +29,9 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
 test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; ikisi de alınınca pencere boş', async ({ page }) => {
   await oyunuAc(page);
   await penceredenAl(page);
-  expect((await durum(page)).dukkan).toEqual({ pencere: ['koruyucu-tilsim'], raf: ['kristal-kure'] });
+  expect((await durum(page)).dukkan).toMatchObject({ pencere: ['koruyucu-tilsim'], raf: ['kristal-kure'] });
   await penceredenAl(page);
-  expect((await durum(page)).dukkan).toEqual({ pencere: [], raf: ['kristal-kure', 'koruyucu-tilsim'] });
+  expect((await durum(page)).dukkan).toMatchObject({ pencere: [], raf: ['kristal-kure', 'koruyucu-tilsim'] });
   expect(await sahne(page, 'pencereEsyaKutusu')).toBe(null);
   expect((await sahne(page, 'rafKutulari')).map((r) => r.id)).toEqual(['kristal-kure', 'koruyucu-tilsim']);
   expect(await ileti(page)).toBe('Raftan bir eşya seç: gelen tepsisine konur');
@@ -114,7 +114,7 @@ test('kilitli köşeye tıklayınca hangi köşe olduğu söylenir', async ({ pa
 test('sahne çizili: pencerede gece göğü, tezgâhın cam köşesi ahşap', async ({ page }) => {
   await oyunuAc(page);
   const p = await sahne(page, 'pencereKutusu');
-  const gok = await gorunenRenk(page, { x: p.x + 20, y: p.y + p.h - 30 }); // çerçeve 12 px
+  const gok = await gorunenRenk(page, { x: p.x + 28, y: p.y + 256 }); // çerçeve 12 px; müşterinin baş ve gövdesi arasında, alt köşede müşteri var
   expect(['47,90,138', '38,72,112']).toContain(String(gok));
   await bakisaGec(page, 'tezgah');
   const cam = (await sahne(page, 'koseKutulari'))[0].kutu;
@@ -257,7 +257,9 @@ test('raftan eşya seçince kamera kendiliğinden tezgâha iner, eşya tepside v
   const e = await sahne(page, 'tepsiKutusu');
   expect(e.y).toBeGreaterThan(GORUS.y);
   expect(e.y + e.h).toBeLessThan(GORUS.y + GORUS.h);
-  expect(await sahne(page, 'fisYazilari')).toEqual(['Kristal küre', '"Düşürdüm, artık geleceği bulanık gösteriyor."']);
+  const fis = await sahne(page, 'fisYazilari');
+  expect(fis[0]).toBe('Kristal küre');
+  expect(fis[1]).toContain('Düşürdüm, artık geleceği bulanık gösteriyor.'); // oyun başında Yaşlı Orin kendi sözüyle; + titizlik cümlesi
   const f = await sahne(page, 'fisKutusu');
   expect(String(await gorunenRenk(page, { x: f.x + 4, y: f.y + f.h - 8 }))).toBe('239,227,196'); // kâğıt
 });
