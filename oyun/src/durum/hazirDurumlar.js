@@ -5,9 +5,11 @@ import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, MUSTERILER } from '../veri/esyalar.js';
+import { yeniDukkan } from '../tezgah/dukkan.js';
 
 export const EKRANLAR = {
-  incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic',
+  incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
+  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', musteriler: 'Galeri',
 };
 
 /** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, diğerleri → kristal küre. */
@@ -40,10 +42,11 @@ const BITMIS = {
 /** ekran: EKRANLAR'daki bir anahtar. Eşyanın akışında o ekrandan önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
 export function hazirDurum(ekran, esya) {
   // Diğer müşteriler pencerede bekler; bu eşya tepside
-  const dukkan = { pencere: MUSTERILER.filter((e) => e.id !== esya.id).map((e) => e.id), raf: [] };
+  const dukkan = { pencere: MUSTERILER.filter((e) => e.id !== esya.id).map((e) => e.id), raf: [], musteriler: yeniDukkan(() => 0).musteriler };
   let d = gelenGuncelle(yeniOyunDurumu(esya, dukkan), { alindi: true });
   const sahneler = esya.akis.map((a) => a.sahne);
   const kacinci = sahneler.indexOf(EKRANLAR[ekran]);
+  if (kacinci < 0) return d; // akışta olmayan ekran (ör. Müşteriler galerisi): hiçbir adım bitmiş sayılmaz
   for (const s of sahneler.slice(1, kacinci)) if (BITMIS[s]) d = BITMIS[s](d, esya);
   return d;
 }

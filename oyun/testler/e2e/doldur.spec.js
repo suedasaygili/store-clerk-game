@@ -136,7 +136,7 @@ test('Teslim: dolu şişe, mutlu söz ve üç satır; taşırılmışsa müşter
   await sahneyeGec(page, 'Teslim');
   await page.waitForTimeout(100);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
-  expect(await t('balonYazisi')).toBe('Tek damla kaçmıyor, üstelik ağzına kadar dolu!');
+  expect(await t('balonYazisi')).toContain('Tek damla kaçmıyor, üstelik ağzına kadar dolu!'); // başta müşterinin tonu olabilir
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Çatlaklar bulundu', '✓ Çatlaklar kapandı', '✓ Şişe dolduruldu', 'Kalıcı iz:', '0']);
   await page.evaluate(() => {
     const o = window.__oyun;

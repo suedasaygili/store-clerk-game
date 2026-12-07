@@ -31,7 +31,9 @@ test('kristal küre teslim edilince tepsi boşalır, pencerede tılsım bekler; 
   await kaymaBitti(page, 'pencere'); // teslimden sonra pencere görünümü
   await esyayiAl(page, 'koruyucu-tilsim');
   expect(await sahne(page, 'Tezgah', 'adimDurumlari')).toEqual(['etkin', 'bekliyor', 'bekliyor']);
-  expect(await sahne(page, 'Tezgah', 'fisYazilari')).toEqual(['Koruyucu tılsım', '"Rünleri soldu, artık beni korumuyor."']);
+  const fis = await sahne(page, 'Tezgah', 'fisYazilari');
+  expect(fis[0]).toBe('Koruyucu tılsım');
+  expect(fis[1]).toContain('"Rünleri soldu, artık beni korumuyor."'); // + rastgele müşterinin ton başı / titizlik cümlesi
   expect(hatalar).toEqual([]);
 });
 
@@ -76,7 +78,7 @@ test('tılsım teslimde: mutlu söz ve satırlar tılsımdan; dükkân boşalın
   await page.waitForTimeout(100);
   expect(await sahne(page, 'Teslim', 'adimDurumlari')).toEqual(['bitti', 'bitti', 'etkin']);
   expect(await dugmeYazilari(page, 'Teslim')).toEqual([null, 'Pencereye dön ›']); // teslim edildi: geri yok
-  expect(await sahne(page, 'Teslim', 'balonYazisi')).toBe('Rünler yine parlıyor! Kendimi şimdiden güvende hissediyorum.');
+  expect(await sahne(page, 'Teslim', 'balonYazisi')).toBe('Kehanet doğru çıktı… Rünler yine parlıyor! Kendimi şimdiden güvende hissediyorum.'); // kısayol müşterisi İnsan · Cadı (gizemli)
   expect(await sahne(page, 'Teslim', 'panelYazilari')).toEqual(['TESLİM', '✓ Koruma rünü yandı', '✓ Işık rünü yandı', '✓ Bağ rünü yandı', 'Kalıcı iz:', '0']);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Tezgah');

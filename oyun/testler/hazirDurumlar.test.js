@@ -9,13 +9,13 @@ import { ayakParcalari, ayakBittiMi } from '../src/aletler/ayak/ayakKurallari.js
 
 const TUM = KRISTAL_KURE.kusurlar.map((k) => k.id);
 
-test('on bir ekran kısayolu, sahne anahtarlarıyla', () => {
-  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic' });
+test('on iki ekran kısayolu (müşteri galerisi dahil), sahne anahtarlarıyla', () => {
+  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', musteriler: 'Galeri' });
 });
 
 test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {
   expect(hazirDurum('incele', KRISTAL_KURE)).toEqual({
-    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'], raf: [] }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
+    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'], raf: [], musteriler: { 'kristal-kure': { tip: 'insan-cadi', varyant: 0 }, 'koruyucu-tilsim': { tip: 'insan-cadi', varyant: 0 }, 'iksir-sisesi': { tip: 'insan-cadi', varyant: 0 }, 'buyulu-yuzuk': { tip: 'insan-cadi', varyant: 0 }, 'buyulu-pelerin': { tip: 'insan-cadi', varyant: 0 }, 'buyulu-kalkan': { tip: 'insan-cadi', varyant: 0 } } }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
   });
 });
 
@@ -107,4 +107,10 @@ test('Teslim kısayolu kristal küreyle hâlâ her adımı bitmiş sayar', () =>
   const d = hazirDurum('teslim', KRISTAL_KURE);
   expect(d.ayak.dolanlar.length).toBeGreaterThan(0);
   expect(d.parlat.muhur).toBe(1);
+});
+
+test('kısayol dükkânında müşteriler İnsan · Cadı', async () => {
+  const { hazirDurum, ekranEsyasi } = await import('../src/durum/hazirDurumlar.js');
+  const d = hazirDurum('teslim', ekranEsyasi('teslim'));
+  expect(d.dukkan.musteriler['kristal-kure']).toEqual({ tip: 'insan-cadi', varyant: 0 });
 });

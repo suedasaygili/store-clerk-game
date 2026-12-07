@@ -3,19 +3,74 @@
 import { MUSTERILER, esyaBul } from '../veri/esyalar.js';
 import { yeniOyunDurumu, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { KOSELER } from './tezgahKurallari.js';
+import { musteriSec, tipBul, TURLER, meslekBul, VARSAYILAN_MUSTERI, titizlik, titizlikSozu, ton, tonSozleri, sabir, SABIR_SURESI } from '../veri/musteriTipleri.js';
+
+import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
 
-export const yeniDukkan = () => ({ pencere: MUSTERILER.map((e) => e.id), raf: [] });
+/** Pencerede bütün eşyalar; her eşyayı getiren müşteri rastgele bir tip (Sueda: 130 müşteri tipi). */
+export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = undefined) {
+  const musteriler = Object.fromEntries(MUSTERILER.map((e) => [e.id, musteriSec(rastgele)]));
+  if (hikaye) {
+    const ozeller = dalganinOzelleri(hikaye.dalga);
+    // Önceki dalgada kürede görülen müşteri gelir (yerinde özel müşteri yoksa)
+    if (hikaye.kehanet && !ozeller.some((o) => o.esya === MUSTERILER[0].id)) musteriler[MUSTERILER[0].id] = hikaye.kehanet;
+    let kehanet = null;
+    for (const o of ozeller) {
+      musteriler[o.esya] = ozelMusterisi(o); // özel müşteri (7. adım)
+      // Kehanet önceden belli: son ziyaret değilse bir sonraki dalgada küreyi o getirir
+      if (o.kehanet && ziyaretSirasi(o, hikaye.dalga) < o.dalgalar.length - 1) kehanet = musteriSec(rastgele);
+    }
+    hikaye = { ...hikaye, kehanet };
+  }
+  return {
+    pencere: MUSTERILER.map((e) => e.id),
+    raf: [],
+    musteriler,
+    gelis: Object.fromEntries(MUSTERILER.map((e) => [e.id, simdi])), // müşterinin pencereye geldiği an (sabır)
+    ...(hikaye ? { hikaye } : {}),
+  };
+}
+
+/** Oyunun hikâyesi: kaçıncı dalga, kürede görülen (sonraki dalgada gelecek) müşteri, duvardaki hatıralar. */
+export const yeniHikaye = () => ({ dalga: 1, kehanet: null, hatiralar: [] });
+
+/** Eşyayı getiren özel müşteri ve bu dalgadaki ziyaret sırası; sıradan müşteride null. */
+function ozelZiyaret(durum, esyaId) {
+  const o = ozelBul(musteriOf(durum, esyaId).ozel);
+  const dalga = durum.dukkan?.hikaye?.dalga;
+  if (!o) return null;
+  return { o, sira: Math.max(0, ziyaretSirasi(o, dalga)) };
+}
+
+/** Eşyayı getiren müşteri { tip, varyant }; kayıt yoksa (eski durum, kısayol) varsayılan. */
+export const musteriOf = (durum, esyaId) => durum.dukkan?.musteriler?.[esyaId] ?? VARSAYILAN_MUSTERI;
+
+/** Müşteri sabır süresinden uzun bekledi mi (geldiği andan beri)? Geliş kaydı yoksa hiç sabırsızlanmaz. */
+export function sabirsizMi(durum, esyaId, simdi = Date.now()) {
+  const gelis = durum.dukkan?.gelis?.[esyaId];
+  if (gelis == null) return false;
+  return simdi - gelis > SABIR_SURESI[sabir(musteriOf(durum, esyaId).tip)];
+}
+
+/** Fişteki söz: müşterinin ton başı + eşyanın sözü + titizlik cümlesi (varsa). */
+export function fisSozu(durum) {
+  const musteri = musteriOf(durum, durum.esya.id);
+  const tz = titizlikSozu(titizlik(musteri.tip));
+  const oz = ozelZiyaret(durum, durum.esya.id);
+  if (oz) return [oz.o.fisSozleri[oz.sira], tz].filter(Boolean).join(' ');
+  return [tonSozleri(ton(musteri.tip)).fisBasi, durum.esya.musteriSozu, tz].filter(Boolean).join(' ');
+}
 
 /** Tepsi boş, müşteriler pencerede. */
-export const baslangicDurumu = (dukkan = yeniDukkan()) => yeniOyunDurumu(null, dukkan);
+export const baslangicDurumu = (dukkan = yeniDukkan(Math.random, Date.now(), yeniHikaye())) => yeniOyunDurumu(null, dukkan);
 
 /** Penceredeki ilk müşterinin eşyası rafa konur; pencere boşsa değişmez. */
 export function penceredenAl(durum) {
   const [ilk, ...kalan] = durum.dukkan.pencere;
   if (!ilk) return durum;
-  return { ...durum, dukkan: { pencere: kalan, raf: [...durum.dukkan.raf, ilk] } };
+  return { ...durum, dukkan: { ...durum.dukkan, pencere: kalan, raf: [...durum.dukkan.raf, ilk] } };
 }
 
 /**
@@ -30,14 +85,34 @@ export function raftanSec(durum, id) {
   }
   const raf = dukkan.raf.filter((r) => r !== id);
   if (esya && gelen.alindi) raf.push(esya.id);
-  const yeni = yeniOyunDurumu(esyaBul(id), { pencere: dukkan.pencere, raf });
+  const yeni = yeniOyunDurumu(esyaBul(id), { ...dukkan, pencere: dukkan.pencere, raf });
   return { durum: { ...yeni, adim: 1, bakis: 'tezgah', gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null } }, ileti: null };
 }
 
 /** Eşya müşteriye verildi: tepsi boşalır; pencere ve raf da boşsa yeni müşteriler gelir. */
-export function teslimEt(durum) {
+export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   const { pencere, raf } = durum.dukkan;
-  return baslangicDurumu(pencere.length || raf.length ? { pencere, raf } : yeniDukkan());
+  let { hikaye } = durum.dukkan;
+  const oz = hikaye && durum.esya ? ozelZiyaret(durum, durum.esya.id) : null;
+  if (oz && oz.sira === oz.o.dalgalar.length - 1 && !hikaye.hatiralar.includes(oz.o.hatira)) {
+    hikaye = { ...hikaye, hatiralar: [...hikaye.hatiralar, oz.o.hatira] }; // son ziyaret: hatıra bırakır
+  }
+  if (pencere.length || raf.length) return baslangicDurumu(hikaye ? { ...durum.dukkan, hikaye } : durum.dukkan);
+  return baslangicDurumu(yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined));
+}
+
+/** Özel müşterinin Teslim'de ekleyeceği söz (ziyaret sözü, Orin'de kehanet, son ziyarette hatıra); sıradan müşteride null. */
+export function ozelSoz(durum) {
+  const oz = ozelZiyaret(durum, durum.esya?.id);
+  if (!oz) return null;
+  const { o, sira } = oz;
+  if (sira === o.dalgalar.length - 1) return o.hatiraSozu;
+  const { kehanet } = durum.dukkan.hikaye ?? {};
+  if (o.kehanet && kehanet) {
+    const tip = tipBul(kehanet.tip);
+    return o.kehanetSozu(`${TURLER.find((t) => t.id === tip.tur).ad} ${meslekBul(tip.meslek).ad}`.toLocaleLowerCase('tr'));
+  }
+  return o.teslimSozleri[sira];
 }
 
 /** Ana ekranda bakılan yer (Sueda: pencere üstte, tezgâh altta). */

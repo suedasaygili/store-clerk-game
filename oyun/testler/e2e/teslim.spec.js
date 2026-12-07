@@ -31,7 +31,7 @@ test('Teslim açılınca adım 7, Geri yok / Pencereye dön › (açık), müşt
   expect(yazilar).toEqual([null, 'Pencereye dön ›']);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   expect(await sahne(page, 'ruh')).toBe('mutlu');
-  expect(await sahne(page, 'balonYazisi')).toBe('Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!');
+  expect(await sahne(page, 'balonYazisi')).toBe('Kehanet doğru çıktı… Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!'); // kısayol müşterisi İnsan · Cadı (gizemli)
   expect(await sahne(page, 'panelYazilari')).toEqual([
     'TESLİM', '✓ Kusurlar bulundu', '✓ Çatlaklar kapandı', '✓ Sızıntı mühürlendi', '✓ Küre pırıl pırıl', '✓ Ayak sağlam', 'Kalıcı iz:', '0',
   ]);
@@ -41,7 +41,7 @@ test('Teslim açılınca adım 7, Geri yok / Pencereye dön › (açık), müşt
 test('kalıcı izler varsa müşteri gözlemlerini söyler', async ({ page }) => {
   await teslimeGit(page, ['catlak-buyudu', { tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }]);
   expect(await sahne(page, 'ruh')).toBe('uzgun');
-  expect(await sahne(page, 'balonYazisi')).toBe('Hmm… Berrak ama pek iç açıcı değil. Çatlak sıkılırken biraz büyümüş. Yüzeyde ince çizikler görüyorum.');
+  expect(await sahne(page, 'balonYazisi')).toBe('Gölgeler bundan hoşlanmadı. Çatlak sıkılırken biraz büyümüş. Yüzeyde ince çizikler görüyorum.');
   expect((await sahne(page, 'panelYazilari')).at(-1)).toBe('3');
 });
 
@@ -84,4 +84,114 @@ test('yazılar taşmıyor', async ({ page }) => {
   const b = await sahne(page, 'balonKutusu');
   const balon = await page.evaluate(() => window.__oyun.scene.getScene('Teslim').balon.getBounds().bottom);
   expect(balon).toBeLessThanOrEqual(b.y + b.h);
+});
+
+// Müşteri tipleri (Sueda): Teslim'de 12×12 yüz yerine eşyayı getiren müşterinin kendisi, ruh hâline göre ifadeyle
+test('Teslim: eşyayı getiren müşteri (kısayolda İnsan · Cadı) mutlu yüzle', async ({ page }) => {
+  const hatalar = await teslimeGit(page);
+  expect(await sahne(page, 'musteriTipi')).toEqual({ tip: 'insan-cadi', varyant: 0 });
+  expect(await sahne(page, 'musteriIfadesi')).toBe('mutlu');
+  expect(hatalar).toEqual([]);
+});
+
+test('Teslim: 3 kalıcı izde müşteri üzgün, 1 izde memnun yüz', async ({ page }) => {
+  await teslimeGit(page, ['catlak-buyudu', { tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }]);
+  expect(await sahne(page, 'musteriIfadesi')).toBe('uzgun');
+  await teslimeGit(page, ['catlak-buyudu']);
+  expect(await sahne(page, 'musteriIfadesi')).toBe('memnun');
+});
+
+test('Teslim: müşteri kaydı olmayan durumda varsayılan müşteri, konsol temiz', async ({ page }) => {
+  const hatalar = await teslimeGit(page);
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    const d = s.registry.get('durum');
+    s.registry.set('durum', { ...d, dukkan: { pencere: d.dukkan.pencere, raf: [] } });
+    s.scene.restart();
+  });
+  await page.waitForTimeout(200);
+  expect(await sahne(page, 'musteriTipi')).toEqual({ tip: 'insan-gezgin', varyant: 0 });
+  expect(hatalar).toEqual([]);
+});
+
+// Müşteri titizliği: eşikler eşyayı getiren müşteriden
+async function musteriyleTeslim(page, musteri, hasarlar) {
+  await teslimeGit(page);
+  await page.evaluate(({ m, h }) => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    const d = s.registry.get('durum');
+    const musteriler = m ? { ...d.dukkan.musteriler, 'kristal-kure': m } : undefined;
+    s.registry.set('durum', { ...d, hasarlar: h, dukkan: { pencere: d.dukkan.pencere, raf: [], ...(musteriler ? { musteriler } : {}) } });
+    s.scene.restart();
+  }, { m: musteri, h: hasarlar });
+  await page.waitForTimeout(200);
+}
+const ikiIz = [{ tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }];
+
+test('titizlik: titiz müşteri (İnsan · Soylu) 2 izde üzgün', async ({ page }) => {
+  await musteriyleTeslim(page, { tip: 'insan-soylu', varyant: 0 }, ikiIz);
+  expect(await sahne(page, 'musteriTitizligi')).toBe('titiz');
+  expect(await sahne(page, 'musteriIfadesi')).toBe('uzgun');
+});
+
+test('titizlik: rahat müşteri (İnsan · Gezgin) 2 izde mutlu; kaydı olmayan müşteri de rahat', async ({ page }) => {
+  await musteriyleTeslim(page, { tip: 'insan-gezgin', varyant: 1 }, ikiIz);
+  expect(await sahne(page, 'musteriTitizligi')).toBe('rahat');
+  expect(await sahne(page, 'musteriIfadesi')).toBe('mutlu');
+  await musteriyleTeslim(page, null, ikiIz);
+  expect(await sahne(page, 'musteriIfadesi')).toBe('mutlu');
+});
+
+test('titizlik: tepki penceredeki değil, eşyayı getiren müşteriden', async ({ page }) => {
+  await teslimeGit(page);
+  await page.evaluate((h) => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    const d = s.registry.get('durum');
+    s.registry.set('durum', { ...d, hasarlar: h, dukkan: { ...d.dukkan, musteriler: { 'kristal-kure': { tip: 'insan-soylu', varyant: 0 }, 'koruyucu-tilsim': { tip: 'insan-gezgin', varyant: 0 } } } });
+    s.scene.restart();
+  }, ikiIz);
+  await page.waitForTimeout(200);
+  expect(await sahne(page, 'musteriTitizligi')).toBe('titiz');
+});
+
+test('ton: huysuz müşteri (İnsan · Demirci) 1 izde "İdare eder" der', async ({ page }) => {
+  await musteriyleTeslim(page, { tip: 'insan-demirci', varyant: 0 }, ikiIz.slice(0, 1));
+  expect(await sahne(page, 'musteriTonu')).toBe('huysuz');
+  expect((await sahne(page, 'balonYazisi')).startsWith('İdare eder. Ama…')).toBe(true);
+});
+
+test('ton: kaydı olmayan müşteri neşeli, mutlu cümlesi "Oleey!" ile başlar', async ({ page }) => {
+  await musteriyleTeslim(page, null, []);
+  expect(await sahne(page, 'musteriTonu')).toBe('neseli');
+  expect((await sahne(page, 'balonYazisi')).startsWith('Oleey!')).toBe(true);
+});
+
+test('sabır: 10 dk önce gelen postacı Teslim\'de "Nihayet…" der; 3 dk önce gelen gezgin demez', async ({ page }) => {
+  await teslimeGit(page);
+  const kur = (m, dk) => page.evaluate(({ m, dk }) => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    const d = s.registry.get('durum');
+    s.registry.set('durum', { ...d, hasarlar: [], dukkan: { ...d.dukkan, musteriler: { 'kristal-kure': m }, gelis: { 'kristal-kure': Date.now() - dk * 60000 } } });
+    s.scene.restart();
+  }, { m, dk });
+  await kur({ tip: 'insan-postaci', varyant: 0 }, 10);
+  await page.waitForTimeout(200);
+  expect(await sahne(page, 'musteriSabirsiz')).toBe(true);
+  expect((await sahne(page, 'balonYazisi')).startsWith('Nihayet… Harika, hemen gidiyorum!')).toBe(true);
+  expect(await sahne(page, 'ruh')).toBe('mutlu'); // ceza yok
+  await kur({ tip: 'insan-gezgin', varyant: 0 }, 3);
+  await page.waitForTimeout(200);
+  expect(await sahne(page, 'musteriSabirsiz')).toBe(false);
+});
+
+test('Yaşlı Orin: Teslim balonunun sonunda kehanet', async ({ page }) => {
+  await teslimeGit(page);
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    const d = s.registry.get('durum');
+    s.registry.set('durum', { ...d, hasarlar: [], dukkan: { ...d.dukkan, musteriler: { 'kristal-kure': { tip: 'insan-buyucu', varyant: 2, ozel: 'yasli-orin' } }, hikaye: { dalga: 1, orin: 0, kehanet: { tip: 'cuce-demirci', varyant: 0 }, hatiralar: [] } } });
+    s.scene.restart();
+  });
+  await page.waitForTimeout(200);
+  expect((await sahne(page, 'balonYazisi')).endsWith('Kürede yakında gelecek birini görüyorum: bir cüce demirci.')).toBe(true);
 });

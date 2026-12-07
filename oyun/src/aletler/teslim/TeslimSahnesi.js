@@ -8,7 +8,12 @@ import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali, PIKSEL } from '../ince
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
-import { teslimEt } from '../../tezgah/dukkan.js';
+import { teslimEt, musteriOf, sabirsizMi, ozelSoz } from '../../tezgah/dukkan.js';
+import { musteriyiBoya } from '../../musteri/musteriCiz.js';
+import { titizlik, ton } from '../../veri/musteriTipleri.js';
+
+// Balonda müşterinin yalnız başı: 40 × 46 müşteriden x 7–32, ilk 32 satır (2× = 52 × 64 px, yazıya değmez)
+const BAS_KIRP = { x: 7, w: 26, h: 32 };
 import { runCiz } from '../run/runCiz.js';
 import { tasCiz } from '../tas/tasCiz.js';
 import { dikisCiz } from '../dikis/dikisCiz.js';
@@ -97,9 +102,13 @@ export class TeslimSahnesi extends AletEkrani {
   }
 
   balonuKur(alan) {
-    const tepki = musteriTepkisi(this.durum.hasarlar, this.durum.esya);
+    const tip = musteriOf(this.durum, this.durum.esya?.id).tip;
+    this.musteriTitizligi = titizlik(tip);
+    this.musteriTonu = ton(tip);
+    this.musteriSabirsiz = sabirsizMi(this.durum, this.durum.esya?.id);
+    const tepki = musteriTepkisi(this.durum.hasarlar, this.durum.esya, this.musteriTitizligi, this.musteriTonu, this.musteriSabirsiz);
     this.ruh = tepki.ruh;
-    this.balonYazisi = tepki.sozler.join(' ');
+    this.balonYazisi = [...tepki.sozler, ozelSoz(this.durum)].filter(Boolean).join(' '); // özel müşteri sözü sonda
     const kutu = { x: alan.x + 16, y: alan.y + 12, w: alan.w - 32, h: 0 };
     const g = this.add.graphics().setDepth(5);
     this.balon = this.add.text(kutu.x + 76, kutu.y + 14, this.balonYazisi, {
@@ -111,28 +120,19 @@ export class TeslimSahnesi extends AletEkrani {
     // Balonun kuyruğu (küreye doğru)
     g.fillStyle(sayiRenk(RENK.fisZemin)).fillTriangle(kutu.x + 300, kutu.y + kutu.h, kutu.x + 330, kutu.y + kutu.h, kutu.x + 320, kutu.y + kutu.h + 16);
     this.balonKutusu = kutu;
-    this.yuzuCiz(kutu.x + 12, kutu.y + 14);
+    this.yuzuCiz(kutu.x + 12, kutu.y + 6);
   }
 
-  /** Müşterinin 12×12 piksel yüzü; ağız ruh hâline göre. */
+  /** Eşyayı getiren müşterinin başı (Sueda: müşteri tipleri); ifadesi ruh hâline göre. */
   yuzuCiz(x, y) {
-    const anahtar = 'teslim-yuz';
+    this.musteriTipi = musteriOf(this.durum, this.durum.esya?.id);
+    this.musteriIfadesi = this.ruh;
+    const anahtar = 'teslim-musteri';
     if (this.textures.exists(anahtar)) this.textures.remove(anahtar);
-    const t = this.textures.createCanvas(anahtar, 12, 12);
-    const c = t.context;
-    const n = (renk, px, py, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(px, py, w, h); };
-    n('#3b2516', 2, 0, 8, 12); n('#3b2516', 0, 2, 12, 8); n('#3b2516', 1, 1, 10, 10);
-    n('#f0c8a0', 2, 1, 8, 10); n('#f0c8a0', 1, 2, 10, 8);
-    n('#7a4e2c', 2, 1, 8, 2); // saç
-    n('#3b2516', 3, 5, 1, 2); n('#3b2516', 8, 5, 1, 2); // gözler
-    const agiz = {
-      mutlu: [[3, 8], [4, 9], [5, 9], [6, 9], [7, 9], [8, 8]],
-      memnun: [[4, 9], [5, 9], [6, 9], [7, 9]],
-      uzgun: [[3, 9], [4, 8], [5, 8], [6, 8], [7, 8], [8, 9]],
-    }[this.ruh];
-    for (const [ax, ay] of agiz) n('#3b2516', ax, ay);
+    const t = this.textures.createCanvas(anahtar, BAS_KIRP.w, BAS_KIRP.h);
+    musteriyiBoya(t.context, this.musteriTipi, this.ruh, 1, -BAS_KIRP.x, 0);
     t.refresh();
-    this.add.image(x, y, anahtar).setOrigin(0).setScale(PIKSEL).setDepth(6);
+    this.add.image(x, y, anahtar).setOrigin(0).setScale(2).setDepth(6);
   }
 
   bilgiPaneliniKur(bolge) {

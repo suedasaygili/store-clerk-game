@@ -16,7 +16,7 @@
 
 Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi bekleniyor · ⏸️ İLERİDE / şimdilik seçilmedi · ❌ KÖTÜ / YANLIŞ / KULLANILMAYACAK (bir daha önerme).
 
-**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` = 2026-12-06'ya kadarki tam dosya (tüm tablolar, test hikâyeleri, oturum günlüğü). Gerekince `grep` ile ara, baştan okuma.
+**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`. Gerekince `grep` ile ara, baştan okuma.
 
 ---
 
@@ -81,28 +81,36 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ✅ İksir şişesi + Doldur (Sueda beğendi, 2026-12-06): huniyi ağza tak (koni ağızda, boru boyunda), kaba basılı tut, yeşil bantta (%80-90) bırak; bandın üstünde bırakmak/taşırmak kalıcı leke. Kısayol `?ekran=doldur`.
 - **Kusur bayrakları**: `onarilir`, `eksikParca`, `sikincaBuyur`, `kisaAd`, `onarNotu` (kimliğe bağlı kod yok); İleri/Geri düğmeleri akıştan (`'akis'`), son iş adımı "Hazır tepsisine ›".
 - **Müşteri tipleri** (w2teby dalı, PR 8): parçalardan kodla çizim (tür × meslek × aksesuar, 40×46 büst) ✅; her tipe özellik seti (bekleme, sabır, titizlik, eşya ailesi, konuşma tonu, nadirlik) + 10 hikâyeli özel müşteri ✅. Bırakan müşteri 2-3 müşteri sonra döner; pencerede tek müşteri, sıra varsa "+3". Tasarım `docs/superpowers/specs/2026-12-06-musteri-tipleri-design.md`.
+- **Titizlik** (2. mekanik): oyuncu sözden anlar (titiz "İz istemem, lütfen dikkatli ol!", rahat "Ufak bir iz dert değil."); Teslim eşikleri rahat 2/4, normal 0/2, titiz 0/1 ✅.
+- **Konuşma tonu** (3. mekanik): 6 ton meslekten (hayalet hep gizemli, ork hep huysuz); fiş başına ve Teslim cümlelerine kısa ton sözü eklenir, eşya cümlesi aynı kalır ✅. Sözler `docs/superpowers/specs/2026-12-06-musteri-ton-design.md`.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
+- 🧪 Müşteriler: pencerede tek müşteri (2× büyük) + "+N" rozeti, Teslim'de müşterinin başı, galeri `?ekran=musteriler` (sayfa, ifade, renk).
+- 🧪 Titizlik: fişte titiz/rahat sözü, Teslim'de titiz müşteri 1 izde üzülür, rahat 2 izde hâlâ mutlu.
+- 🧪 Grimsa / Lirael / Pip: sırayla 2.-12. dalgalarda gelir; görünüş `kontroller/ozel-musteriler.png`, duvar `kontroller/hatiralar.png`.
+- 🧪 Yaşlı Orin: oyun başında pencerede, fiş "Ben Orin…", Teslim'de kehanet, sonraki dalgada o müşteri gelir; 3. ziyarette duvarda harita (`kontroller/orin-hatira.png`).
+- 🧪 Sabır: uzun bekleyen pencerede "…" yüzü, Teslim'de "Nihayet…" (görüntü `kontroller/pencere-sabirsiz.png`).
+- 🧪 Ton: fişte "Hıh." / "Şey…" gibi başlar, Teslim'de tona göre mutlu/memnun/üzgün cümle.
 - 🧪 Her alet kendi ekranını açar (sırası gelmemişse "Sırası gelmedi: önce …").
 - 🧪 Fareyle etrafa bakma A (kenara yaklaşınca en çok 64 px yana kayma) **yalnız pencere görünümünde** + tekerlekle bakış ✅ (Sueda: "iyi olmuş"). Ayar `BAKMA` (`bakis.js`).
 - 🧪 Raf, rün çizgisinin iki ucu, büyük/dağınık aletler, hazır tepsisinden elle teslim.
-- 🧪 Büyülü yüzük + Taş yuvası: taşı yuvaya oturt, 4 tırnağı karşılıklı kapat; yan yana kapatınca taş eğri (kalıcı). Kısayol `?ekran=tas`; tezgâhta rün köşesinde kuyumcu pensesi.
-- 🧪 Büyülü pelerin + Dikiş: iğneyi al, makaraya tıkla (iplik), deliklere zikzak (Sol1, Sağ1, Sol2…); delik atlamak gevşek dikiş (kalıcı). Kâğıt ve kumaş köşesi açıldı (iğne yastığı). Kısayol `?ekran=dikis`.
-- 🧪 Büyülü kalkan + Çekiç: çekici al, göçüğün kenarındaki 6 noktaya basılı tut, güç yeşil bantta (%45-70) bırak; hafif düzeltmez, sert çekiç izi (kalıcı). Metal ve mekanik köşesi açıldı (örs + çekiç). Kısayol `?ekran=cekic`.
+- 🧪 **TEST EDİLMEDİ** (Sueda göz attı, sıkıntı görmedi; deneyince ✅ ONAYLANDI) · Büyülü yüzük + Taş yuvası: taşı yuvaya oturt, 4 tırnağı karşılıklı kapat; yan yana kapatınca taş eğri (kalıcı). Kısayol `?ekran=tas`; tezgâhta rün köşesinde kuyumcu pensesi.
+- 🧪 **TEST EDİLMEDİ** (Sueda göz attı, sıkıntı görmedi; deneyince ✅ ONAYLANDI) · Büyülü pelerin + Dikiş: iğneyi al, makaraya tıkla (iplik), deliklere zikzak (Sol1, Sağ1, Sol2…); delik atlamak gevşek dikiş (kalıcı). Kâğıt ve kumaş köşesi açıldı (iğne yastığı). Kısayol `?ekran=dikis`.
+- 🧪 **TEST EDİLMEDİ** (Sueda göz attı, sıkıntı görmedi; deneyince ✅ ONAYLANDI) · Büyülü kalkan + Çekiç: çekici al, göçüğün kenarındaki 6 noktaya basılı tut, güç yeşil bantta (%45-70) bırak; hafif düzeltmez, sert çekiç izi (kalıcı). Metal ve mekanik köşesi açıldı (örs + çekiç). Kısayol `?ekran=cekic`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
-- ⏸️ Depo / sandık, anahtar, para ("bi noktada hoş olabilir").
+- ⏸️ Depo / sandık, anahtar, para ("bi noktada hoş olabilir"; Sueda 2026-12-06: para sistemi ileride hedef olabilir).
 
 ## 🌙 Sabah bakılacak (Sueda yokken Claude'un kendi önerisiyle verdiği kararlar)
-- Yüzük: alttaki yardım satırı "Tırnakları karşılıklı kapat" diye ipucu veriyor (kural bilinsin, beceri uygulamakta).
-- Yüzük: ilk tırnak kapanınca taş yuvadan geri alınamaz (kilitli); hiç kapanmadıysa alınır.
-- Yüzük: müşteri sözleri "Taş yerinden çıktı." / "Taş yerinde, ışıl ışıl! Tam parmağıma göre."; eğri gözlemi "Taş biraz eğri duruyor."
-- Yüzük 4. müşteri (küre, tılsım, şişe, yüzük sırası).
-- Yüzükten sonra **Büyülü pelerin + Dikiş** seçildi (katalog önerisi 3: kâğıt ve kumaş köşesini açar, 8 eşyaya yol). Pelerin 5. müşteri.
-- Dikiş: yalnız ilk delik parlar; aynı tarafa/yukarı tık ceza değil yönlendirme; delik atlamak kalıcı "gevşek" iz.
-- Dikiş: iğne elde değilken deliğe tık → "Önce iğneyi al"; iplik makaraya tıklayınca geçer, iğne elde kalır.
-- Pelerinden sonra **Büyülü kalkan + Çekiç** (katalog önerisi 4); kalkan 6. müşteri. Köşe adı "Mekanik" → "Metal ve mekanik" (katalogdaki Claude önerisi). Artık dört köşe de açık.
-- Çekiç: güç 1 saniyede dolar; noktalar herhangi sırayla; vururken kalkan hafifçe sarsılır (kamera titremesi).
-- Teslim'de pelerinin üst yakası müşteri balonunun altında kalıyor (küçük görsel kusur, sonra bakılabilir).
+**Müşteri dalı (Oturum 10)**
+- Sabır (6. adım) bırakıp dönmeden (5.) önce yapıldı: 5. adım sürekli müşteri akışı + aynı eşyadan iki tane ister, eşya tasarımı dalı bitince.
+- Sabır değerleri: kısa postacı/simyacı/soylu/tüccar, uzun bahçıvan/gezgin/büyücü/okçu; elf/iskelet/hayalet +1, goblin/ork −1; süreler 2/4/6 dk.
+- Sabırsız müşteri: pencerede "…" yüz, Teslim'de "Nihayet… " + cümle; ruh/ceza değişmez, sayaç gösterilmez.
+- Yaşlı Orin: oyunun 1., 3., 5. dalgasında kürenin müşterisi (3 ziyaret), asasında mavi küre; fiş sözleri, kehanet (sonraki dalganın kürecisi), son ziyarette duvarda yıldız haritası. Sayfa yenilenince hikâye baştan.
+- Özel müşteriler genelleşti: Grimsa (cüce demirci, tılsım, dalga 2-4-6, nal), Lirael (elf okçu, küre, 7-9-11, gümüş tüy), Pip (goblin tüccar, tılsım, 8-10-12, bakır para); sözler `docs/superpowers/specs/2026-12-06-ozel-musteri-orin-design.md`. Kalan 6'sı kendi eşyalarını bekliyor.
+- Orin yüzünden oyun açılışında kürenin müşterisi artık hep Orin (rastgele değil).
+- Bilinen küçükler (inceleme): kısayolla açılan oyunda hikâye yok (Orin gelmez); Teslim'de Orin'in asa küresi kırpılıyor; sıradan Ak büyücü Orin'e benziyor.
+**Eşya dalı (Oturum 13)**: Sueda 2026-12-07 göz attı, sıkıntı görmedi; 10 kararın tam listesi `docs/hafiza/arsiv-3-oturum-9c-12.md` sonunda. Açık kalan: Teslim'de pelerin yakası balonun altında kalıyor.
+- Birleşimden sonra bir dalga = 6 eşya; 12 dalgalık özel müşteri hikâyesi 72 teslim sürer (çok uzun olabilir; dalga başına eşya sayısı sonra ayarlanabilir).
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
@@ -147,7 +155,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et; yanlış soruya verilen cevap yanlış işe götürür.
 
 - Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
-- Yeni müşteri eklemek, pencere listesini sabit yazan ~10 testi kırar (Vitest dukkan/hazirDurumlar/esyaAkisi, e2e tezgah/esyaAkisi/run/teslim/iksir/kisayol); hepsini aynı görevde güncelle.
+- Yeni eşya, pencere listesini/sırayı (+N) sabit yazan ~15 testi kırar: listeyi `MUSTERILER`'den kur, `dukkan`'ı `toMatchObject` ile karşılaştır; müşteri tonu yüzünden Teslim/fiş sözünü `toContain` ile sına.
 
 ## Kod haritası (mekanikler nerede)
 Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `npm run e2e` (Playwright). Oyun `window.__oyun` olarak testlere açık. Ekran 1320×640, sanat pikseli 4×.
@@ -159,7 +167,9 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Test yardımcıları: `testler/e2e/temel.js`, `yardimci.js` (`esyayiAl`, `penceredenAl`, `raftanSec`, `koseyeGir`, `musteriyeTikla`, `bakisaGec`).
 - Yeni eşya eklemek: veri + akış → kendi sahne(ler)i → `main.js` → `hazirDurumlar` → Tezgâh küçük resmi → Teslim çizimi. Eşya çizimi için hızlı yöntem: `docs/esya-tasarim/esya_cizim.py` (bölge + malzeme, 3 ton, kendiliğinden gölge).
 - Tasarım ve planlar: `docs/superpowers/specs/`, `docs/superpowers/plans/`. Ekran görüntüleri: proje klasörü `kontroller/`.
-- Son test sayıları (Oturum 13, yüzük + pelerin + kalkan): Vitest 324/324, Playwright 229/229.
+- `src/veri/musteriTipleri.js` (130 tip, `musteriSec`) · `src/musteri/` → `parcalar.js` (tür başı, meslek başlıkları, ifadeler), `musteriCiz.js` (saf; `musteriPikselleri`, `musteriyiBoya`), `GaleriSahnesi.js`. Eşyanın müşterisi `dukkan.musteriler`, okuma `musteriOf`. Titizlik `titizlik(tipId)` + `titizlikSozu`; fiş metni `fisSozu(durum)` (dukkan.js); eşikler `teslimKurallari.ESIKLER`. Ton `ton(tipId)` + `tonSozleri(ton)`; `musteriTepkisi(hasarlar, esya, titizlik, ton, sabirsiz)`. Sabır `sabir(tipId)`, `SABIR_SURESI`; `dukkan.gelis[esyaId]` + `sabirsizMi(durum, esyaId, simdi)`; pencere yüzü `musteriDokusu` (tezgahCiz), Tezgâh saniyede bir bakar.
+- `src/veri/ozelMusteriler.js` (OZEL_MUSTERILER: dalgalar, esya, fisSozleri, teslimSozleri, hatira) · hikâye `dukkan.hikaye {dalga, kehanet, hatiralar}`, `yeniHikaye()`, `yeniDukkan(r, simdi, hikaye)`, `teslimEt` hatıra ekler, `ozelSoz(durum)` Teslim'e; aksesuar `musteriCiz.OZEL_PARCA`; hatıra çizimi `tezgahCiz.HATIRALAR` → `hatiraKutulari`.
+- Son test sayıları (Oturum 14, main birleşimi): Vitest 369/369, Playwright 252/252.
 
 ## Verimlilik önerileri (Sueda için)
 - Ekranı denerken baştan oynama: "Deneme kısayolları ▸" ya da `?ekran=…`.
@@ -171,27 +181,14 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
 - **Oturum 1-8 (2026-12-05/06)**: kurulum, mağaza tasarımı, Phaser altyapısı, cam köşesinin 6 ekranı (İncele, Sabitle, Onar, Parlat, Ayak, Teslim), Tezgâh, rün köşesi + tılsım, raf ve müşteriye teslim, ana ekran iki bakış. Ayrıntı: arşiv.
 
-### 2026-12-06 — Oturum 10: Müşteri tipleri (dal `claude/project-thread-w2teby`, PR 8)
-- Taslak (20 örnek) ve tam örnek (İnsan × Cadı) çizildi; tasarım onaylandı.
-- Sıradaki adım: Sueda'nın tam örneğe geri bildirimi → plan → 1. mekanik: müşteri verisi + parçalardan çizim + pencerede tek müşteri ve sıra sayısı.
-
-### 2026-12-06 — Oturum 11: MEMORY.md kısaltma
-- Sueda: dosya çok uzadı, her konu başında token harcıyor. 109 KB'lık dosya `docs/hafiza/arsiv-1-oturum-1-9.md`'ye değiştirilmeden taşındı; burası tek satırlık özet oldu. KURAL 9 (dosya kısa kalır) eklendi; CLAUDE.md güncellendi.
-- Sıradaki adım: açık dallar (970woh, w2teby) birleşirken MEMORY.md çakışmasında **bu kısa sürümü** tut, o dalın yeni satırlarını tek satır olarak ekle.
-
-### 2026-12-06 — Oturum 12: İksir şişesi + Doldur (dal `claude/project-thread-970woh`, PR 6)
-- Tasarım `docs/superpowers/specs/2026-12-06-iksir-sisesi-design.md` (Sueda onayladı), plan `docs/superpowers/plans/2026-12-06-iksir-sisesi.md`. 5 görev, her birinde önce test + bilerek boz.
-- Deneme bağlantısı ayrı açıldı (ana bağlantı müşteri dalının sürümünü gösteriyordu, üstüne yazılmadı): https://claude.ai/artifact/Qw4jpxjQpPkVXp3DVC5U4T · yerelde konsol hatasız, 42 dosyanın özeti aynı.
-- Sueda denedi: %91'de takıldı (ölü bölge) → `birakinca` kuralı; huni ağza girmiş görünsün → koni kırpılır (`setCrop`), boru boyunda yarı saydam. Her ikisinde önce kırmızı test.
-- Sueda iki düzeltmeyi beğendi ("devam edebilirsin") → iksir ✅.
-- Sıradaki adım: katalogdaki sıradaki eşya (Sueda karttan seçer) → Oturum 13.
-
 ### 2026-12-06 — Oturum 13: Büyülü yüzük + Taş yuvası (aynı dal, PR 6)
 - Sueda kartta yüzüğü ve "çapraz sırayla kapat"ı seçti, tasarımı onayladı. Tasarım/plan `docs/superpowers/*/2026-12-06-buyulu-yuzuk*`. 4 görev, her birinde önce kırmızı test + bilerek boz. Deneme bağlantısı aynı (45 dosyanın özeti aynı, yerelde konsol temiz).
 - Sueda sabaha kadar yok: kararlar Claude'un önerisiyle ("Sabah bakılacak" listesi).
 - Sonra Büyülü pelerin + Dikiş (tasarım+plan `docs/superpowers/specs/2026-12-06-buyulu-pelerin-design.md`), kâğıt ve kumaş köşesi açıldı. Deneme bağlantısı güncel (48 dosya, özetler aynı).
 - Sonra Büyülü kalkan + Çekiç (`docs/superpowers/specs/2026-12-06-buyulu-kalkan-design.md`), metal köşesi açıldı. Deneme bağlantısı güncel (51 dosya, özetler aynı).
 - Sıradaki adım: sabah Sueda'nın denemesi (yüzük, pelerin, kalkan) ve PR 6 birleştirme. Beğenilmeyen olursa ❌ yaz, önce kırmızı testle düzelt.
-### 2026-12-06 — Oturum 9c: Tezgâhta yana kayma kaldırıldı
-- Sueda: tezgâhta fare sola gidince aletler kayıyor, hoş değil → tezgâh görünümünde yana kayma yok, pencerede kalır (önce kırmızı Playwright testi). Bakma + tezgah 32/32, Vitest 251/251. Deneme bağlantısında **müşteri dalının** TezgahSahnesi.js'i vardı; ana daldaki dosyayı yüklemek onu silerdi, bu yüzden yalnız o satır yerinde düzeltildi (edit_version). Ders: yayından önce yayındaki dosyanın özetini ana dalla karşılaştır.
-- Sıradaki adım: Sueda'nın denemesi.
+
+### 2026-12-07 — Oturum 14: PR 6 main ile birleşti (müşteri dalı + eşya dalı)
+- main (PR 8, müşteriler) PR 6'ya birleştirildi; 11 dosyada çakışma çözüldü. Dalga artık 6 eşya (12 dalgalık hikâye 72 teslim sürer → sabah bakılacak). Testlerde müşteri tonu nedeniyle Teslim/fiş sözleri `toContain`.
+- Sueda (sabah): "bir sıkıntı görmedim, devam edelim; ama yüzük/pelerin/kalkan **test edilmedi** olarak kalsın, deneyince onaylandıya çeviririz."
+- Sıradaki adım: Sueda PR 6'yı birleştirir; yeni eşya ya da müşteri 4-5. adım (Sueda seçer). Test edilmedi olanlar denenince ✅.

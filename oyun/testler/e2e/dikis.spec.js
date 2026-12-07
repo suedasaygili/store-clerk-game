@@ -96,7 +96,7 @@ test('Teslim: dikilmiş pelerin, mutlu söz ve iki satır; gevşekse müşteri f
   await sahneyeGec(page, 'Teslim');
   await page.waitForTimeout(100);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
-  expect(await t('balonYazisi')).toBe('Dikiş izi bile görünmüyor… ben de görünmüyorum!');
+  expect(await t('balonYazisi')).toContain('Dikiş izi bile görünmüyor… ben de görünmüyorum!'); // başta müşterinin tonu olabilir
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ İğneye iplik geçti', '✓ Yırtık zikzak dikildi', 'Kalıcı iz:', '0']);
   expect(await page.evaluate(() => window.__oyun.textures.exists('teslim-dikis-ust'))).toBe(true);
   await page.evaluate(() => {
