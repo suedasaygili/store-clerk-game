@@ -1,5 +1,5 @@
 # f_cizim.py'deki süsleri oyunun süs sözleşmesine çevirir -> f-susler.js
-# SUSLER satırı { id, ad, fiyat, yer } (+ boy, kategori) ve çizim kaydı { w, h, test:[x,y], ciz(px) }.
+# SUSLER satırı { id, ad, fiyat, yer: [...], boy, kategori } ve çizim kaydı { x, y, w, h, test:[x,y], ciz(px) } (ortak-kurallar §4).
 # px(renk, x, y, w, h): yatay aynı renkli koşular tek dikdörtgen olur. Birleşimi dekorasyon ana konusu yapar.
 import os
 import sys
@@ -33,6 +33,14 @@ def test_pikseli(img):
     return x, y
 
 
+def varsayilan_yer(s, img):
+    """Varsayılan yer (ortak-kurallar §3): yüzey süsü tezgâh üstüne (y 118) oturur, sol duvar şeridinin başında;
+    yalnız duvara konan süs sol duvar şeridinin üstünde. Oyuncu sonra kendisi taşır."""
+    if 'yuzey' in s['yer']:
+        return 70, 118 - img.height
+    return 74, 30
+
+
 def js(cikti):
     sat = ['// OTOMATİK: python3 f_disa_aktar.py (kaynak f_cizim.py). Elle değiştirme.',
            '// Kategori F · Büyücü masası. Fiyatlar Katalog birleşiminde belirlenir (null).', '']
@@ -45,7 +53,8 @@ def js(cikti):
         img = susu_ciz(s)
         tx, ty = test_pikseli(img)
         komut = ' '.join(f"px(0x{r:02x}{g:02x}{b:02x}, {x}, {y}, {n}, 1);" for (r, g, b), x, y, n in kosular(img))
-        sat.append(f"  '{s['id']}': {{ w: {img.width}, h: {img.height}, test: [{tx}, {ty}], ciz(px) {{ {komut} }} }},")
+        vx, vy = varsayilan_yer(s, img)
+        sat.append(f"  '{s['id']}': {{ x: {vx}, y: {vy}, w: {img.width}, h: {img.height}, test: [{tx}, {ty}], ciz(px) {{ {komut} }} }},")
     sat.append('};')
     open(cikti, 'w').write('\n'.join(sat) + '\n')
 

@@ -10,6 +10,9 @@ for (const s of SUSLER_F) {
   const [bw, bh] = BOY[s.boy];
   if (c.w > bw || c.h > bh) bildir(`${s.id}: ${c.w}x${c.h} > ${s.boy}`);
   if (!s.yer.length || s.yer.some((y) => !YER.includes(y))) bildir(`${s.id}: yer ${s.yer}`);
+  if (!Array.isArray(s.yer)) bildir(`${s.id}: yer dizi değil`);
+  if (!Number.isInteger(c.x) || !Number.isInteger(c.y)) bildir(`${s.id}: varsayılan x, y yok`);
+  if (s.yer.includes('yuzey') && c.y + c.h !== 118) bildir(`${s.id}: yüzey süsü tezgâha oturmuyor`);
   const dolu = new Set();
   c.ciz((renk, x, y, w, h) => {
     if (x < 0 || y < 0 || x + w > c.w || y + h > c.h) bildir(`${s.id}: kutu dışı ${x},${y}`);
