@@ -141,7 +141,22 @@ export const LANETLI_KOLYE = {
   runler: [{ ad: 'Huzur', orta: { x: 368, y: 300 }, olcek: 110, cizgiler: [[[0, 1], [0, -1]], [[0, -1], [0.6, -0.45], [0, 0.1]]] }],
   lanet: { orta: { x: 432, y: 300 }, olcek: 110, cizgiler: [[[0, -1], [0, 1]], [[0, 1], [-0.6, 0.45], [0, -0.1]]] },
 };
-export const OZEL_ESYALAR = [BUYULU_MIGFER, LANETLI_KOLYE];
+/** Morla Teyze'nin uçan süpürgesi: çalı demeti ortadan yarılmış; Dikiş'le zikzak bağlanır (katalog 18). */
+export const UCAN_SUPURGE = {
+  id: 'ucan-supurge',
+  ad: 'Uçan süpürge',
+  adDe: 'Uçan süpürgede',
+  kose: 'kagit',
+  cizim: 'supurge',
+  musteriSozu: '"Çalıları döküldü, yan yan uçuyor."',
+  mutluSoz: 'Çalılar sımsıkı! Artık dümdüz uçarım.',
+  teslimSatirlari: ['✓ Çalılar bağlandı', '✓ Süpürge yine dümdüz'],
+  gozlemler: { gevsek: 'Bağlardan biri gevşek, bir çalı sallanıyor.' },
+  bittiSozu: 'Çalılar bağlandı: hazır tepsisine koy',
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Dikis', ad: 'Dikiş' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+export const OZEL_ESYALAR = [BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE];
 
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);

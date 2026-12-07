@@ -10,7 +10,7 @@ import { ayakParcalari, ayakBittiMi } from '../src/aletler/ayak/ayakKurallari.js
 const TUM = KRISTAL_KURE.kusurlar.map((k) => k.id);
 
 test('on dört ekran kısayolu (müşteri galerisi dahil), sahne anahtarlarıyla', () => {
-  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', musteriler: 'Galeri' });
+  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', musteriler: 'Galeri' });
 });
 
 test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {

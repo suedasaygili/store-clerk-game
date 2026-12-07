@@ -6,18 +6,18 @@ import { esyaRunleri, runParcalari } from '../aletler/run/runKurallari.js';
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
-import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_MIGFER, LANETLI_KOLYE, MUSTERILER } from '../veri/esyalar.js';
+import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE, MUSTERILER } from '../veri/esyalar.js';
 import { yeniDukkan, baslangicDurumu } from '../tezgah/dukkan.js';
 import { OZEL_MUSTERILER, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 import { musteriSec } from '../veri/musteriTipleri.js';
 
 export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
-  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', musteriler: 'Galeri',
+  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', musteriler: 'Galeri',
 };
 
 /** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, diğerleri → kristal küre. */
-const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK, dikis: BUYULU_PELERIN, cekic: BUYULU_KALKAN, migfer: BUYULU_MIGFER, kolye: LANETLI_KOLYE };
+const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK, dikis: BUYULU_PELERIN, cekic: BUYULU_KALKAN, migfer: BUYULU_MIGFER, kolye: LANETLI_KOLYE, supurge: UCAN_SUPURGE };
 export const ekranEsyasi = (ekran) => KISAYOL_ESYASI[ekran] ?? KRISTAL_KURE;
 const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
 

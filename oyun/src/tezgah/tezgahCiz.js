@@ -186,7 +186,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.cizim === 'supurge') supurgeyiCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
       et.refresh();
     }
     return anahtar;
@@ -405,6 +405,13 @@ function pelerinCiz(c) {
     nokta(c, '#4a5ab0', 6 - yari, y, 1, 1);
   }
   nokta(c, '#3a1030', 6, 5, 1, 5); // yırtık
+}
+
+/** Küçük uçan süpürge (ESYA boyutunda): çapraz kahverengi sap, ucunda sarı çalı demeti, bir çalı sarkık. */
+function supurgeyiCiz(c) {
+  for (let i = 0; i < 9; i++) { nokta(c, R.siluet, 9 - i, i, 3, 2); nokta(c, '#7a4a2a', 10 - i, i, 1, 1); }
+  nokta(c, R.siluet, 0, 8, 6, 6); nokta(c, '#d8a84a', 1, 9, 4, 4); nokta(c, '#f0cc6a', 1, 9, 1, 3); nokta(c, '#8a5a2a', 3, 8, 2, 1);
+  nokta(c, '#d8a84a', 5, 13, 1, 1); // sarkan çalı
 }
 
 /** Küçük büyülü yüzük (ESYA boyutunda): altın halka, tepesinde mor taş. */

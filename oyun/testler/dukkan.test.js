@@ -57,7 +57,7 @@ test('teslim: tepsi boşalır, raftaki eşyalar kalır; pencere ve raf boşsa ye
   expect(t1.esya).toBe(null);
   expect(t1.dukkan).toMatchObject({ pencere: [], raf: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'] });
   const t2 = ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'].reduce((d, id) => teslimEt(raftanSec(d, id).durum), t1);
-  expect(t2.dukkan).toMatchObject({ pencere: yeniDukkan().pencere, raf: [] });
+  expect(t2.dukkan).toMatchObject({ pencere: [...yeniDukkan().pencere, 'ucan-supurge'], raf: [] }); // 2. dalga: Morla Teyze süpürgesini getirir
 });
 
 test('tezgâh iletisi duruma göre yönlendirir', () => {

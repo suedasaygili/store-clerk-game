@@ -89,14 +89,15 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
 - ✅ **Sueda denedi, onaylandı (2026-12-07, "hepsini denedim gayet iyi olmuş")**: iksir/Doldur, yüzük/Taş yuvası, pelerin/Dikiş, kalkan/Çekiç, miğfer, 130 müşteri + galeri, titizlik, ton, sabır, Orin ve özel müşteriler + hatıralar, fareyle/tekerlekle bakış, ⌂ Tezgâh, her aletin kendi ekranı, raf, Dalga seç, pelerin yakası.
-- 🧪 Lanetli kolye (Soluk Hanım): Sil (sünger, ters rünü ov) › Rün (Huzur); kısayol `?ekran=kolye`; görüntüler `kontroller/kolye-sil.png`, `kolye-run.png`.
+- ✅ Lanetli kolye (Sil › Huzur/Wunjo): Sueda "kolye güzel olmuş".
+- 🧪 Uçan süpürge (Morla Teyze): Dikiş ekranında çalı demetinin yarığı zikzak bağlanır; kısayol `?ekran=supurge`; görüntüler `kontroller/supurge-*.png`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - ⏸️ Depo / sandık, anahtar, para ("bi noktada hoş olabilir"; Sueda 2026-12-06: para sistemi ileride hedef olabilir).
 
 ## 🌙 Sabah bakılacak (Sueda yokken Claude'un kendi önerisiyle verdiği kararlar)
 **Müşteri dalı (Oturum 10)**: Sueda yokken verilen 9 karar `docs/hafiza/arsiv-5-oturum-13-14.md` ve `arsiv-6-sabah-kararlari.md` içinde. Açık kalan: Teslim'de Orin'in asa küresi kırpılıyor; sıradan Ak büyücü Orin'e benziyor.
 **Kalan 6 özel müşteri (Oturum 16)**
-- Kendi eşyaları yokken her biri en yakın var olan eşyayı getirdi; şimdi sırayla gerçek eşyalarına geçiyor (miğfer ✓, kolye ✓). Tablo: özel müşteri tasarımı "Ek 2".
+- Kendi eşyaları yokken her biri en yakın var olan eşyayı getirdi; şimdi sırayla gerçek eşyalarına geçiyor (miğfer ✓, kolye ✓, süpürge ✓). Tablo: özel müşteri tasarımı "Ek 2".
 - Soluk Hanım bir kez gelir (dalga 6); Bay Tak sonsuz sabırlı (`sonsuzSabir`); Morla'nın kedisi sol omuzda (sağda "…" balonu örtüyordu).
 - ✅ Özel müşterinin kendi eşyası **yalnız sahibiyle gelir** (Sueda kartta seçti): `OZEL_ESYALAR`, dalgada 6 eşyanın sonuna eklenir; sıra miğfer → kolye → süpürge → fener → telefon.
 - ✅ Rünler gerçek rün tablolarından (Elder Futhark, bağ rünleri) seçilir; Sueda'nın tabloları `docs/referanslar/runler/`. Kolyede Huzur = Wunjo, lanet = ters Wunjo.
@@ -164,7 +165,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Özel eşya eklemek: `esyalar.OZEL_ESYALAR` + sahibinin `esya`'sı; çizim farkı `cizim` alanından (Çekiç `sekil`, Teslim, `tezgahCiz` küçük resim); gözlem cümlesi `esya.gozlemler`; eşyanın kendi rünleri `esya.runler` (`esyaRunleri`).
 - `src/aletler/sil/` → `silKurallari.js` (`lanetHucreleri`, `silSur`, `SIL`), `silCiz.js` (runCiz zemini + lanet + sünger), `SilSahnesi.js`; durum `sil.asinma`.
 - Özel müşteri eklemek: `ozelMusteriler.js` (veri) + `musteriCiz.OZEL_PARCA` (aksesuar) + `tezgahCiz.HATIRALAR` (duvar yeri; raf sınırı pencereden ±51 sanat pikseli, testte denetlenir).
-- Dalga kısayolu: `hazirDurumlar.js` → `SON_DALGA`, `dalgaHikayesi`, `dalgaDurumu`, `adrestenDalga`; düğmeler `kisayollar.js` son satırı. Pelerin kaydırma `dikisCiz(…, { asagi })`, `YAKA`.
+- Dalga kısayolu: `hazirDurumlar.js` → `SON_DALGA`, `dalgaHikayesi`, `dalgaDurumu`, `adrestenDalga`; düğmeler `kisayollar.js` son satırı. Pelerin kaydırma `dikisCiz(…, { asagi })`, `YAKA`; süpürge `dikisCiz(…, { sekil:'supurge' })`, `SAP_NOKTASI`.
 - Son test sayıları (Oturum 17, PR 13 birleşince): Vitest 392/392, Playwright 277/277.
 
 ## Verimlilik önerileri (Sueda için)
@@ -175,11 +176,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Yeni işe yeni konuda başla; konu başında okunan bu dosya kısa olduğu için token az harcanır. Ayrıntı lazımsa "arşivde X'e bak" demen yeterli.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- Oturum 1-15: arşivde (`docs/hafiza/`).
-
-### 2026-12-07 — Oturum 16: Dalga seç + pelerin yakası (dal `claude/project-thread-vnu10q`)
-- Deneme kısayollarına ‹ Dalga N › satırı ve `?dalga=N` (önce kırmızı test); Teslim'de pelerin balonun altından başlıyor, yaka görünür (piksel testi). Vitest 377/377, Playwright 268/268.
-- Sıradaki adım: Sueda deneme bağlantısında ‹ Dalga › ile Orin/Grimsa/Lirael/Pip'i ve pelerin Teslim'ini dener; PR birleştirilir.
+- Oturum 1-15 ve 16 (Dalga seç): arşivde (`docs/hafiza/`).
 
 ### 2026-12-07 — Oturum 16: Kalan 6 özel müşteri (dal `claude/project-thread-vjfty8`)
 - PR 6, 8, 11 main'de. 6 müşteri var olan eşyalarla eklendi (önce kırmızı test): veri, Bay Tak sonsuz sabır, 6 aksesuar, 6 duvar hatırası. Vitest 371/371, Playwright 264/264. Deneme bağlantısı yenilendi.
@@ -187,4 +184,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-07 — Oturum 17: Özel müşterilerin kendi eşyaları (aynı dal, PR 12)
 - Sueda: "önce eşyaları ekleyelim"; kartlarda "yalnız sahibiyle gelsin" ve kolye için "Sil, sonra çiz". **Büyülü miğfer** (Bay Tak, Çekiç) ve **lanetli kolye** (Soluk Hanım, yeni Sil + Huzur rünü) eklendi, önce kırmızı test. PR 13 (Dalga seç) main'den birleştirildi. Sueda dünden beri eklenen her şeyi denedi ve onayladı.
-- Sıradaki adım: Sueda kolyeyi dener; 3. eşya uçan süpürge (Morla, Dikiş).
+- **Uçan süpürge** (Morla, Dikiş ekranı `sekil:'supurge'`, sap + çalı demeti; Teslim'de de süpürge) eklendi, önce kırmızı test.
+- Sıradaki adım: Sueda süpürgeyi dener; 4. eşya büyülü fener (Mırnav): yeni mekanik, önce tasarım.

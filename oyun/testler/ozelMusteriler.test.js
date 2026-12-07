@@ -26,7 +26,7 @@ describe('özel müşteriler: veri', () => {
     }
     expect(new Set(OZEL_MUSTERILER.map((o) => o.hatira)).size).toBe(10);
     expect(Object.fromEntries(OZEL_MUSTERILER.slice(4).map((o) => [o.id, [o.musteri.tip, o.esya]]))).toEqual({
-      'morla-teyze': ['insan-cadi', 'iksir-sisesi'], 'ser-tuylu': ['insan-sovalye', 'buyulu-kalkan'], 'soluk-hanim': ['hayalet-soylu', 'lanetli-kolye'],
+      'morla-teyze': ['insan-cadi', 'ucan-supurge'], 'ser-tuylu': ['insan-sovalye', 'buyulu-kalkan'], 'soluk-hanim': ['hayalet-soylu', 'lanetli-kolye'],
       mirnav: ['kedi-postaci', 'buyulu-pelerin'], 'bay-tak': ['iskelet-muhafiz', 'buyulu-migfer'], yabanci: ['insan-yabanci', 'koruyucu-tilsim'],
     });
     expect(ORIN).toEqual({ tip: 'insan-buyucu', varyant: 2, ozel: 'yasli-orin' });

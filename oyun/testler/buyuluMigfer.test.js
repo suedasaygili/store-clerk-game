@@ -18,7 +18,8 @@ it('Bay Tak miğferini getirir; miğfer yalnız onun dalgalarında, sıradakiler
   expect(BAY_TAK.esya).toBe('buyulu-migfer');
   for (const d of BAY_TAK.dalgalar) {
     const dk = yeniDukkan(() => 0, 5, hikaye(d));
-    expect(dk.pencere).toEqual([...MUSTERILER.map((e) => e.id), 'buyulu-migfer']);
+    expect(dk.pencere.slice(0, 6)).toEqual(MUSTERILER.map((e) => e.id)); // sıradakiler önde
+    expect(dk.pencere.slice(6)).toContain('buyulu-migfer'); // 8. dalgada Morla'nın süpürgesi de gelir
     expect(dk.musteriler['buyulu-migfer']).toEqual(ozelMusterisi(BAY_TAK));
     expect(dk.gelis['buyulu-migfer']).toBe(5);
     expect(dk.musteriler['buyulu-kalkan'].ozel).not.toBe('bay-tak');

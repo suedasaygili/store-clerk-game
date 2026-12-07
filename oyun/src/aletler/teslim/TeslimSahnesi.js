@@ -46,13 +46,13 @@ export class TeslimSahnesi extends AletEkrani {
       this.balonuKur(alan);
       return;
     }
-    if (this.durum.esya.cizim === 'pelerin') { // pelerin: yırtık zikzak dikilmiş; gevşek iz varsa bir dikiş sarkık
+    if (['pelerin', 'supurge'].includes(this.durum.esya.cizim)) { // pelerin/süpürge: yırtık zikzak dikilmiş; gevşek iz varsa bir dikiş sarkık
       const gevsek = this.durum.hasarlar.some((h) => h.tur === 'gevsek');
       // Sueda: yaka balonun altında kalıyordu → önce balon, pelerin balon kuyruğunun 8 px altından başlar
       this.balonuKur(alan);
       const b = this.balonKutusu;
       this.pelerinAsagi = Math.max(0, Math.ceil((b.y + b.h + BALON_KUYRUK + 8 - alan.y) / PIKSEL) - YAKA.y);
-      dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis', asagi: this.pelerinAsagi })
+      dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis', asagi: this.pelerinAsagi, sekil: this.durum.esya.cizim })
         .ciz({ dikilenler: this.durum.dikis.dikilenler, iplik: true, gevsekler: gevsek ? [4] : [] });
       return;
     }

@@ -74,20 +74,20 @@ export const PIP = {
   hatira: 'bakir-para',
 };
 
-/** Morla Teyze: süpürgeden düşüp duran cadı; kedisi Mırmır omzunda. Süpürge yok, düşerken iksir şişesi çatlar. */
+/** Morla Teyze: süpürgeden düşüp duran cadı; kedisi Mırmır omzunda. Kendi uçan süpürgesini getirir. */
 export const MORLA_TEYZE = {
   id: 'morla-teyze',
   ad: 'Morla Teyze',
   musteri: { tip: 'insan-cadi', varyant: 0 }, // omzunda kara kedi Mırmır
-  esya: 'iksir-sisesi',
+  esya: 'ucan-supurge', // kendi eşyası (Oturum 17)
   dalgalar: [2, 5, 8],
   fisSozleri: [
-    '"Morla Teyze derler bana. Süpürgeden düştüm, iksirim de benimle düştü… Mırmır, in pencereden!"',
-    '"Yine düştüm, evlat. Bu sefer baca yüzünden. Şişem yine çatladı."',
-    '"Yeni süpürge aldım, artık düşmem! Bu şişeyi son bir kez onar, eskisiyle vedalaşalım."',
+    '"Morla Teyze derler bana. Süpürgem yere çakıldı, çalıları döküldü… Mırmır, in pencereden!"',
+    '"Yine düştüm, evlat. Bu sefer baca yüzünden. Süpürgem yan yan uçuyor."',
+    '"Yeni süpürge aldım! Bu eskisini son bir kez bağla, vedalaşalım."',
   ],
-  teslimSozleri: ['Mırmır da beğendi, bak kuyruğunu sallıyor.', 'Bu iksirle bacayı da onarırım belki.', null],
-  hatiraSozu: 'Eski süpürgem sende kalsın. Duvarına as, uğur getirir.',
+  teslimSozleri: ['Mırmır da beğendi, bak kuyruğunu sallıyor.', 'Bacaya bir daha çarpmam artık!', null],
+  hatiraSozu: 'Bu eski süpürge artık sende kalsın. Duvarına as, uğur getirir.',
   hatira: 'supurge',
 };
 
