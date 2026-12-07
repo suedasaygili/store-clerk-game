@@ -37,6 +37,7 @@ const CAM_KAYMA = { buyutec: [3, 110], kiskac: [14, 110], lamba: [5, 133], tabla
 const ORS = { x: 272, y: 204 }; // metal ve mekanik köşesi: örs ve üstünde çekiç (Çekiç)
 const IGNE_YASTIGI = { x: 192, y: 196 }; // kâğıt ve kumaş köşesi: iğne yastığı + iplik makarası (Dikiş)
 const PENSE = { x: 132, y: 234 }; // kuyumcu pensesi: rün köşesinin sağ altı (Taş yuvası)
+const AG_YERI = { x: 56, y: 208 }; // ateşböceği ağı: cam köşesinde huninin sağı (Işık, büyülü fener)
 const SUNGER_YERI = { x: 118, y: 190 }; // sarı sünger: rün köşesinin ortası, kalemin altı (Sil, lanetli kolye)
 const RUN_KAYMA = { kalem: [21, 114], sise: [41, 110], tabla: [28, 116] };
 
@@ -125,6 +126,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     return { id: k.id, kutu: oyun({ x: x0, y: ON, w: x1 - x0, h: h - ON }) };
   });
   aletleriCiz(c);
+  agiCiz(c);
   const runAcik = koseler.find((k) => k.id === 'run')?.acik;
   const runIsareti = runAcik ? runAletleriniCiz(c) : null;
   if (runAcik) penseyiCiz(c);
@@ -186,7 +188,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.cizim === 'supurge') supurgeyiCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.cizim === 'supurge') supurgeyiCiz(et.context); else if (e.cizim === 'fener') feneriCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
       et.refresh();
     }
     return anahtar;
@@ -203,7 +205,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   const aletler = [
     ['cam', 'Incele', { x: 8, y: 178, w: 20, h: 20 }], ['cam', 'Sabitle', { x: 50, y: 180, w: 23, h: 19 }],
     ['cam', 'Onar', { x: 12, y: 226, w: 14, h: 19 }], ['cam', 'Parlat', { x: 48, y: 232, w: 25, h: 16 }],
-    ['cam', 'Doldur', { x: 29, y: 202, w: 21, h: 16 }],
+    ['cam', 'Doldur', { x: 29, y: 202, w: 21, h: 16 }], ['cam', 'Isik', { x: AG_YERI.x, y: AG_YERI.y, w: 20, h: 12 }],
   ];
   if (runAcik) aletler.push(['run', 'Tas', { x: PENSE.x, y: PENSE.y, w: 22, h: 12 }]);
   if (runAcik) aletler.push(['run', 'Sil', { x: SUNGER_YERI.x, y: SUNGER_YERI.y, w: 16, h: 11 }]);
@@ -304,6 +306,27 @@ function runAletleriniCiz(c) {
 }
 
 /** Kuyumcu pensesi (Taş yuvası): solda gümüş ince ağız, ortada mafsal, sağa açılan iki mor saplı kol. */
+/** Ateşböceği ağı (Işık): yuvarlak ağ çemberi, ahşap sap. */
+function agiCiz(c) {
+  const { x, y } = AG_YERI;
+  nokta(c, R.golge, x + 1, y + 11, 19, 2);
+  for (let j = 0; j < 12; j++) {
+    for (let i = 0; i < 12; i++) {
+      const u = Math.hypot(i + 0.5 - 6, j + 0.5 - 6);
+      if (u > 5.8) continue;
+      nokta(c, u > 4.6 ? R.siluet : (i + j) % 2 ? '#7a828a' : '#b8c0c8', x + i, y + j);
+    }
+  }
+  nokta(c, R.siluet, x + 11, y + 5, 9, 3); nokta(c, '#7a4a2a', x + 12, y + 6, 8, 1);
+}
+
+/** Küçük büyülü fener (ESYA boyutunda): halka, şapka, sönük cam, taban. */
+function feneriCiz(c) {
+  nokta(c, R.siluet, 4, 0, 4, 2); nokta(c, R.siluet, 2, 2, 8, 2); nokta(c, '#3a3a48', 3, 3, 6, 1);
+  nokta(c, R.siluet, 2, 4, 8, 8); nokta(c, '#4a4030', 3, 4, 6, 8); nokta(c, '#3a3a48', 6, 4, 1, 8); nokta(c, '#7a6430', 4, 6, 1, 2);
+  nokta(c, R.siluet, 1, 12, 10, 2); nokta(c, '#6a6a7a', 2, 12, 8, 1);
+}
+
 /** Sarı sünger (Sil): gölgesiyle, üstünde delikler. */
 function sungeriCiz(c) {
   const { x, y } = SUNGER_YERI;

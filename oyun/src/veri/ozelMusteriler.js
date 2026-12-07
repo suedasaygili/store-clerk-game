@@ -126,12 +126,12 @@ export const MIRNAV = {
   id: 'mirnav',
   ad: 'Mırnav',
   musteri: { tip: 'kedi-postaci', varyant: 0 }, // çantasından mektup taşıyor
-  esya: 'buyulu-pelerin',
+  esya: 'buyulu-fener',
   dalgalar: [4, 7, 10],
   fisSozleri: [
-    '"Miyav, posta! Pelerinim kapı koluna takılıp yırtıldı. Çabuk olur mu, mektuplar bekler!"',
-    '"Yine Mırnav! Bu sefer çite takıldı. Sana da bir mektup var: \'Dükkânın çok güzel.\' İmza yok."',
-    '"Son turum bu, emekli oluyorum! Pelerinimi bir kez daha diker misin?"',
+    '"Miyav, posta! Gece turunda fenerim söndü. Çabuk olur mu, mektuplar bekler!"',
+    '"Yine Mırnav! Fener yine karardı, ateşböcekleri kaçmış. Sana da bir mektup var: \'Dükkânın çok güzel.\' İmza yok."',
+    '"Son turum bu, emekli oluyorum! Fenerimi bir kez daha yakar mısın?"',
   ],
   teslimSozleri: ['Miyav! Tam zamanında, mektuplar beklemez.', 'Sağ ol! Senin mektuplarını hep önce getiririm.', null],
   hatiraSozu: 'Bu pul dükkânına gelen ilk mektuptan. Senin olsun.',

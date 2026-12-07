@@ -41,3 +41,7 @@ MEMORY.md'den 2026-12-07 (Oturum 16) taşındı; dosya 25 KB'ı geçmişti.
 ### 2026-12-07 — Oturum 16: Kalan 6 özel müşteri (dal `claude/project-thread-vjfty8`)
 - PR 6, 8, 11 main'de. 6 müşteri var olan eşyalarla eklendi (önce kırmızı test): veri, Bay Tak sonsuz sabır, 6 aksesuar, 6 duvar hatırası. Vitest 371/371, Playwright 264/264. Deneme bağlantısı yenilendi.
 - Sıradaki adım: Sueda'nın denemesi (aksesuarlar, duvar, sözler) ve PR birleştirme; sonra eşya seçimi (yeni eşya mı, müşteri 5. adım mı).
+
+## Kod haritasından taşındı (Oturum 17)
+
+- `src/veri/musteriTipleri.js` (130 tip, `musteriSec`) · `src/musteri/` → `parcalar.js` (tür başı, meslek başlıkları, ifadeler), `musteriCiz.js` (saf; `musteriPikselleri`, `musteriyiBoya`), `GaleriSahnesi.js`. Eşyanın müşterisi `dukkan.musteriler`, okuma `musteriOf`. Titizlik `titizlik(tipId)` + `titizlikSozu`; fiş metni `fisSozu(durum)` (dukkan.js); eşikler `teslimKurallari.ESIKLER`. Ton `ton(tipId)` + `tonSozleri(ton)`; `musteriTepkisi(hasarlar, esya, titizlik, ton, sabirsiz)`. Sabır `sabir(tipId)`, `SABIR_SURESI`; `dukkan.gelis[esyaId]` + `sabirsizMi(durum, esyaId, simdi)`; pencere yüzü `musteriDokusu` (tezgahCiz), Tezgâh saniyede bir bakar.

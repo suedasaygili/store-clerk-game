@@ -23,6 +23,7 @@ export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
     dikis: { iplik: false, dikilenler: [] }, // Dikiş: iğnede iplik var mı, dikilen delikler (sırasıyla)
     cekic: { duzelenler: [] }, // Çekiç: göçüğün kenarında düzelen noktalar
     sil: { asinma: [] }, // Sil: lanet rününün her parçası ne kadar silindi (0–1)
+    isik: { fenerde: [], agda: null }, // Işık topla: fenere giren ateşböcekleri, ağdaki böcek
     hasarlar: [],
   };
 }
@@ -69,6 +70,10 @@ export function cekicGuncelle(durum, degisiklik) {
 
 export function silGuncelle(durum, degisiklik) {
   return { ...durum, sil: { ...durum.sil, ...degisiklik } };
+}
+
+export function isikGuncelle(durum, degisiklik) {
+  return { ...durum, isik: { ...durum.isik, ...degisiklik } };
 }
 
 export function runGuncelle(durum, degisiklik) {

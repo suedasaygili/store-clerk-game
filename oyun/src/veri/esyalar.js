@@ -156,7 +156,21 @@ export const UCAN_SUPURGE = {
   akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Dikis', ad: 'Dikiş' }, { sahne: 'Teslim', ad: 'Hazır' }],
   kusurlar: [],
 };
-export const OZEL_ESYALAR = [BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE];
+/** Mırnav'ın büyülü feneri: ışığı sönmüş; uçuşan ateşböcekleri ağla yakalanıp fenere konur (katalog 30). */
+export const BUYULU_FENER = {
+  id: 'buyulu-fener',
+  ad: 'Büyülü fener',
+  adDe: 'Büyülü fenerde',
+  kose: 'cam',
+  cizim: 'fener',
+  musteriSozu: '"Işığı titriyor, sonra söndü."',
+  mutluSoz: 'Fenerim pırıl pırıl! Gece postası artık karanlıkta kalmaz.',
+  teslimSatirlari: ['✓ 5 ateşböceği fenerde', '✓ Fener yine yanıyor'],
+  bittiSozu: 'Fener doldu: hazır tepsisine koy',
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Isik', ad: 'Işık' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+export const OZEL_ESYALAR = [BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE, BUYULU_FENER];
 
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);

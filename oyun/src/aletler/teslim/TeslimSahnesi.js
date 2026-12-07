@@ -1,5 +1,7 @@
 // Teslim ekranı: onarılmış küre ayağında; müşteri kalıcı izlere bakıp sözlü tepki verir (para/yıldız yok).
 // "Yeni müşteri ›" oyunu baştan başlatır. Eli boşken küre sürüklenerek çevrilebilir (beğenmek için).
+import { isikCiz } from '../isik/isikCiz.js';
+import { FENER } from '../isik/isikKurallari.js';
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
@@ -54,6 +56,11 @@ export class TeslimSahnesi extends AletEkrani {
       this.pelerinAsagi = Math.max(0, Math.ceil((b.y + b.h + BALON_KUYRUK + 8 - alan.y) / PIKSEL) - YAKA.y);
       dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis', asagi: this.pelerinAsagi, sekil: this.durum.esya.cizim })
         .ciz({ dikilenler: this.durum.dikis.dikilenler, iplik: true, gevsekler: gevsek ? [4] : [] });
+      return;
+    }
+    if (this.durum.esya.cizim === 'fener') { // fener: 5 ateşböceği içinde, cam pırıl pırıl
+      isikCiz(this, alan, { alet: false, anahtar: 'teslim-isik' }).feneriCiz(FENER.bocekSayisi);
+      this.balonuKur(alan);
       return;
     }
     if (this.durum.esya.cizim === 'yuzuk') { // yüzük: taş yuvada, tırnaklar kapalı; eğri iz varsa eğri

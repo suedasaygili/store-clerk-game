@@ -33,7 +33,9 @@ it('miğfer teslim edilmeden dalga bitmez', () => {
   while (d.dukkan.pencere.length) d = penceredenAl(d);
   for (const id of MUSTERILER.map((e) => e.id)) d = teslimEt(raftanSec(d, id).durum, () => 0, 0);
   expect(d.dukkan.hikaye.dalga).toBe(4);
-  expect(d.dukkan.raf).toEqual(['buyulu-migfer']);
+  expect(d.dukkan.raf).toEqual(['buyulu-fener', 'buyulu-migfer']); // 4. dalgada Mırnav'ın feneri de gelir
+  d = teslimEt(raftanSec(d, 'buyulu-fener').durum, () => 0, 0);
+  expect(d.dukkan.hikaye.dalga).toBe(4);
   d = teslimEt(raftanSec(d, 'buyulu-migfer').durum, () => 0, 0);
   expect(d.dukkan.hikaye.dalga).toBe(5);
 });

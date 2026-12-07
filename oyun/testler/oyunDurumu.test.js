@@ -18,6 +18,7 @@ test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık baş
     dikis: { iplik: false, dikilenler: [] },
     cekic: { duzelenler: [] },
     sil: { asinma: [] },
+    isik: { fenerde: [], agda: null },
     hasarlar: [],
   });
 });
