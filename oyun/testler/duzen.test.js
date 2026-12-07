@@ -21,3 +21,10 @@ test('iki düğme eşit genişlikte ve panelin içini doldurur', () => {
   expect(geri.x).toBe(PANEL_IC.x);
   expect(ileri.x + ileri.w).toBe(PANEL_IC.x + PANEL_IC.w);
 });
+
+test('Tezgâh düğmesi adım çubuğunun sağında, panelin sağ kenarıyla hizalı, dokunmaya yetecek büyüklükte', () => {
+  const { tezgah } = dugmeKutulari();
+  expect(tezgah.x + tezgah.w).toBe(PANEL_IC.x + PANEL_IC.w);
+  expect(tezgah.h).toBeGreaterThanOrEqual(44);
+  expect(tezgah.y + tezgah.h).toBeLessThanOrEqual(64); // adım çubuğunun alt çizgisinin üstünde
+});
