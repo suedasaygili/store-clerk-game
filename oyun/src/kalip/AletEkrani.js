@@ -7,6 +7,7 @@ import { ADIMLAR, adimDurumlari, akisAdlari, akisKomsulari } from './adimCubugu.
 import { PANEL_IC, dugmeKutulari } from './duzen.js';
 import { adimaGec, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { GORUS } from '../tezgah/bakis.js';
+import { fisSozu, bakisaGec } from '../tezgah/dukkan.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
@@ -121,7 +122,7 @@ export class AletEkrani extends Phaser.Scene {
     const zemin = this.add.graphics();
     let y = PANEL_IC.y + 14;
     const fisAd = esya ? esya.ad : 'Tepsi boş';
-    const fisSoz = esya ? esya.musteriSozu : 'Raftan bir eşya seç.';
+    const fisSoz = esya ? fisSozu(this.durum) : 'Raftan bir eşya seç.';
     const baslik = this.add.text(ic.x, y, 'MÜŞTERİ FİŞİ', { fontFamily: YAZI, fontSize: '14px', color: RENK.fisBaslik }).setLetterSpacing(1);
     y += baslik.height + 6;
     const ad = this.add.text(ic.x, y, fisAd, { fontFamily: YAZI, fontSize: '22px', fontStyle: 'bold', color: RENK.fisYazi });
@@ -146,6 +147,8 @@ export class AletEkrani extends Phaser.Scene {
     alan.on('pointerup', () => {
       if (hangisi === 'ileri' && !this.ileriAcik) return;
       if (ayar.oncesinde) ayar.oncesinde(this); // ör. Teslim: yeni müşteri için durumu sıfırla
+      // İşten tezgâha dönüş (⌂ Tezgâh, ‹ Gelen, ‹ Tezgâha dön) tezgâh görünümünde açılır, pencerede değil (Sueda)
+      else if (ayar.sahne === 'Tezgah') this.registry.set('durum', bakisaGec(this.durum, 'tezgah'));
       this.scene.start(ayar.sahne);
     });
     return { kutu, g, yazi, alan };

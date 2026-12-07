@@ -8,9 +8,9 @@ import { AletEkrani } from '../kalip/AletEkrani.js';
 import { GENISLIK, YUKSEKLIK, RENK, YAZI } from '../ayarlar.js';
 import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
-import { tezgahCiz } from './tezgahCiz.js';
+import { tezgahCiz, musteriDokusu } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
-import { penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
+import { musteriOf, sabirsizMi, fisSozu, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
 import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas } from './bakis.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -32,6 +32,8 @@ export class TezgahSahnesi extends AletEkrani {
   // --- Testlere ve imlece: dünya kutularının o anki ekran yerleri ---
   ek(k) { return k ? ekranda(k, this.cameras.main.scrollY, this.cameras.main.scrollX) : null; }
 
+  get hatiraKutulari() { return Object.fromEntries(Object.entries(this.dk?.hatiraKutulari ?? {}).map(([id, k]) => [id, this.ek(k)])); }
+
   get rafKutulari() { return (this.dk?.rafKutulari ?? []).map((r) => ({ id: r.id, kutu: this.ek(r.kutu) })); }
 
   get aletKutulari() { return (this.dk?.aletKutulari ?? []).map((a) => ({ ...a, kutu: this.ek(a.kutu) })); }
@@ -51,15 +53,27 @@ export class TezgahSahnesi extends AletEkrani {
     this.ileti = veri.ileti ?? null; // yeniden çizimden önceki ileti
     const { esya, dukkan } = this.durum;
     this.dunya = this.add.container(0, 0);
+    // Pencerede hep tek müşteri (Sueda): eşya hazırsa onun sahibi, değilse sıradaki; diğerleri "+N" rozetinde
+    const sahibiBekliyor = this.alindi && this.hazir;
+    const penceredeki = sahibiBekliyor ? esya.id : dukkan.pencere[0];
+    this.musteriTipi = penceredeki ? musteriOf(this.durum, penceredeki) : null;
+    this.penceredeki = penceredeki ?? null;
+    this.musteriIfadesi = this.penceredekiIfade();
+    this.sabirSayaci = 0;
     this.dk = tezgahCiz(this, this.dunya, KOSELER, {
+      musteri: this.musteriTipi,
+      musteriIfadesi: this.musteriIfadesi,
+      hatiralar: dukkan.hikaye?.hatiralar ?? [],
+      sira: sahibiBekliyor ? dukkan.pencere.length : Math.max(0, dukkan.pencere.length - 1),
       // Eşya hazırsa pencerede onun sahibi bekler; sıradaki müşteri eşyasını sonra uzatır
-      pencere: dukkan.pencere.length && !(this.alindi && this.hazir) ? esyaBul(dukkan.pencere[0]) : null,
+      pencere: dukkan.pencere.length && !sahibiBekliyor ? esyaBul(dukkan.pencere[0]) : null,
       raf: dukkan.raf.map(esyaBul),
       tepsi: this.alindi && !this.hazir ? esya : null,
       hazir: this.alindi && this.hazir ? esya : null,
     });
     for (const a of DUNYA_KUTULARI) Object.defineProperty(this, a, { get: () => this.ek(this.dk[a]), configurable: true });
     this.hazirResmi = this.dk.hazirResmi;
+    this.siraYazisi = this.dk.siraYazisi;
     this.elResmi = this.dk.elResmi;
     this.fisiKur();
     this.tepsiEtiketleriniKur();
@@ -90,7 +104,7 @@ export class TezgahSahnesi extends AletEkrani {
     if (!k) { this.fisYazilari = null; return; }
     const { esya } = this.durum;
     const ad = this.add.text(k.x + 10, k.y + 6, esya.ad, { fontFamily: YAZI, fontSize: '16px', fontStyle: 'bold', color: RENK.fisYazi });
-    const soz = this.add.text(k.x + 10, ad.y + ad.height + 2, esya.musteriSozu, {
+    const soz = this.add.text(k.x + 10, ad.y + ad.height + 2, fisSozu(this.durum), {
       fontFamily: YAZI, fontSize: '13px', color: RENK.fisYazi, wordWrap: { width: k.w - 20 }, lineSpacing: 1,
     });
     this.dunya.add([ad, soz]);
@@ -146,8 +160,23 @@ export class TezgahSahnesi extends AletEkrani {
    * Her karede kamera fareye göre yana yaklaşır (yalnız pencere görünümünde; yalnız scrollX; yukarı-aşağı kaymayı tween yapar).
    * Testler `window.__fareBakisiKapali` ile kapatır: fare bir kutuya giderken kamera kayıp tıklama ıskalamasın.
    */
+  /** Penceredeki müşterinin yüzü: sabır süresi dolduysa sabırsız (Claude'un önerisi, 6. adım). */
+  penceredekiIfade() {
+    return this.penceredeki && sabirsizMi(this.durum, this.penceredeki) ? 'sabirsiz' : 'normal';
+  }
+
   update(_zaman, dt) {
     if (!this.dk) return;
+    // Sabır: saniyede bir bakılır; yüz değiştiyse yalnız müşteri dokusu değişir
+    this.sabirSayaci += dt;
+    if (this.sabirSayaci >= 1000) {
+      this.sabirSayaci = 0;
+      const ifade = this.penceredekiIfade();
+      if (ifade !== this.musteriIfadesi && this.dk.musteriResmi) {
+        this.musteriIfadesi = ifade;
+        this.dk.musteriResmi.setTexture(musteriDokusu(this, this.musteriTipi, ifade));
+      }
+    }
     // Sueda: tezgâhta yana kayma yok (fare sola gidince aletler kayıyordu); yalnız pencere görünümünde bakılır
     const kapali = window.__fareBakisiKapali || this.bakis === 'tezgah';
     this.bakmaHedefi = kapali ? 0 : bakmaHedefi(this.fareX, GENISLIK);

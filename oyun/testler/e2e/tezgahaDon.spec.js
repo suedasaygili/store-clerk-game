@@ -12,6 +12,9 @@ for (const [ekran, sahne] of [['incele', 'Incele'], ['sabitle', 'Sabitle'], ['on
     expect(d.esya).not.toBeNull(); // eşya tepside kalır
     expect(d.gelen.sonSahne).toBe(sahne); // köşeye tıklayınca buradan sürer
     expect(d.gelen.hazir ?? false).toBe(false); // hazır tepsisine konmaz
+    // Sueda: "Tezgâha basınca pencereye dönüyor" → kamera tezgâh görünümünde açılmalı
+    expect(d.bakis).toBe('tezgah');
+    await expect.poll(() => page.evaluate(() => window.__oyun.scene.getScene('Tezgah').cameras.main.scrollY)).toBe(520);
   });
 }
 
