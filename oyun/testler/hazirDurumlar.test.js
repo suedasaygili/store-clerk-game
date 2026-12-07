@@ -114,3 +114,56 @@ test('kısayol dükkânında müşteriler İnsan · Cadı', async () => {
   const d = hazirDurum('teslim', ekranEsyasi('teslim'));
   expect(d.dukkan.musteriler['kristal-kure']).toEqual({ tip: 'insan-cadi', varyant: 0 });
 });
+
+// "Dalga seç" kısayolu (Sueda, 2026-12-07): istenen dalgayı/özel müşteriyi beklemeden görmek için.
+import { dalgaHikayesi, dalgaDurumu, adrestenDalga, SON_DALGA } from '../src/durum/hazirDurumlar.js';
+import { OZEL_MUSTERILER } from '../src/veri/ozelMusteriler.js';
+
+test('son dalga, özel müşterilerin en son geldiği dalga (12)', () => {
+  expect(SON_DALGA).toBe(Math.max(...OZEL_MUSTERILER.flatMap((o) => o.dalgalar)));
+  expect(SON_DALGA).toBe(12);
+});
+
+test('dalga 1 hikâyesi yeni oyunun hikâyesiyle aynı', () => {
+  expect(dalgaHikayesi(1, () => 0)).toEqual({ dalga: 1, kehanet: null, hatiralar: [] });
+});
+
+test('önceki dalgalarda son ziyaretini bitiren özel müşterilerin hatıraları duvarda (bitiş sırasıyla)', () => {
+  // Yeni özel müşteriler eklenebilir: yalnız bilinenlere bak
+  const duvar = (n) => dalgaHikayesi(n, () => 0).hatiralar;
+  expect(duvar(1)).toEqual([]);
+  expect(duvar(5)).not.toContain('yildiz-haritasi');
+  expect(duvar(6)).toContain('yildiz-haritasi'); // Orin 5'te bitti
+  expect(duvar(6)).not.toContain('nal');
+  expect(duvar(7).indexOf('yildiz-haritasi')).toBeLessThan(duvar(7).indexOf('nal')); // Grimsa 6'da
+  expect(duvar(12)).toContain('gumus-tuy'); // Lirael 11'de
+  expect(duvar(12)).not.toContain('bakir-para'); // Pip 12'de, henüz bitmedi
+});
+
+test('önceki dalgada Orin kehanet verdiyse (dalga 2 ve 4) kehanetteki müşteri gelir', () => {
+  expect(dalgaHikayesi(2, () => 0).kehanet).not.toBeNull();
+  expect(dalgaHikayesi(4, () => 0).kehanet).not.toBeNull();
+  expect(dalgaHikayesi(3, () => 0).kehanet).toBeNull();
+  expect(dalgaHikayesi(6, () => 0).kehanet).toBeNull(); // 5. ziyaret son ziyaret: kehanet yok
+});
+
+test('dalgaDurumu: Tezgâh başında, o dalganın özel müşterileri pencerede', () => {
+  const d = dalgaDurumu(7, () => 0);
+  expect(d.esya).toBeNull();
+  expect(d.dukkan.hikaye.dalga).toBe(7);
+  expect(d.dukkan.musteriler['kristal-kure'].tip).toBe('elf-okcu'); // Lirael
+  expect(d.dukkan.pencere.length).toBe(6);
+});
+
+test('dalga sınırların dışındaysa 1..12 arasına çekilir', () => {
+  expect(dalgaDurumu(0, () => 0).dukkan.hikaye.dalga).toBe(1);
+  expect(dalgaDurumu(99, () => 0).dukkan.hikaye.dalga).toBe(SON_DALGA);
+});
+
+test('"?dalga=7" ya da "#dalga=7" → 7; yoksa ya da sayı değilse null', () => {
+  expect(adrestenDalga('?dalga=7', '')).toBe(7);
+  expect(adrestenDalga('', '#dalga=3')).toBe(3);
+  expect(adrestenDalga('?dalga=abc', '')).toBeNull();
+  expect(adrestenDalga('?ekran=parlat', '')).toBeNull();
+  expect(adrestenDalga('?dalga=40', '')).toBe(SON_DALGA);
+});

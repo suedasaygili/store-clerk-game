@@ -5,7 +5,9 @@ import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, MUSTERILER } from '../veri/esyalar.js';
-import { yeniDukkan } from '../tezgah/dukkan.js';
+import { yeniDukkan, baslangicDurumu } from '../tezgah/dukkan.js';
+import { OZEL_MUSTERILER, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
+import { musteriSec } from '../veri/musteriTipleri.js';
 
 export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
@@ -56,6 +58,34 @@ export function adrestenEkran(arama, diyez) {
   for (const parca of [arama, diyez]) {
     const ad = new URLSearchParams((parca ?? '').replace(/^[?#]/, '')).get('ekran');
     if (ad && EKRANLAR[ad.toLowerCase()]) return ad.toLowerCase();
+  }
+  return null;
+}
+
+// "Dalga seç" kısayolu (Sueda, 2026-12-07): istenen dalgayı ve özel müşteriyi beklemeden görmek için.
+
+/** Hikâyenin son dalgası: özel müşterilerin en son geldiği dalga. */
+export const SON_DALGA = Math.max(...OZEL_MUSTERILER.flatMap((o) => o.dalgalar));
+const sinirla = (dalga) => Math.min(SON_DALGA, Math.max(1, Math.round(dalga)));
+
+/** Önceki dalgalar hep iyi geçmiş gibi hikâye: biten özel müşterilerin hatıraları duvarda, önceki dalgada kehanet varsa o müşteri. */
+export function dalgaHikayesi(dalga, rastgele = Math.random) {
+  const n = sinirla(dalga);
+  const hatiralar = OZEL_MUSTERILER.filter((o) => o.dalgalar.at(-1) < n)
+    .sort((a, b) => a.dalgalar.at(-1) - b.dalgalar.at(-1)).map((o) => o.hatira);
+  const kehanetVar = dalganinOzelleri(n - 1).some((o) => o.kehanet && ziyaretSirasi(o, n - 1) < o.dalgalar.length - 1);
+  return { dalga: n, kehanet: kehanetVar ? musteriSec(rastgele) : null, hatiralar };
+}
+
+/** O dalganın başı: Tezgâh, pencerede o dalganın müşterileri. */
+export const dalgaDurumu = (dalga, rastgele = Math.random, simdi = Date.now()) =>
+  baslangicDurumu(yeniDukkan(rastgele, simdi, dalgaHikayesi(dalga, rastgele)));
+
+/** "?dalga=7" ya da "#dalga=7" → 7 (1..SON_DALGA arasına çekilir); yoksa ya da sayı değilse null. */
+export function adrestenDalga(arama, diyez) {
+  for (const parca of [arama, diyez]) {
+    const n = Number.parseInt(new URLSearchParams((parca ?? '').replace(/^[?#]/, '')).get('dalga'), 10);
+    if (Number.isFinite(n)) return sinirla(n);
   }
   return null;
 }

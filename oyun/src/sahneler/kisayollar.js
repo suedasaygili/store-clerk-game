@@ -1,8 +1,8 @@
 // Deneme kısayolları (Sueda: "her seferinde baştan denemek yerine direkt konunun olduğu kısmı test edebilir miyim"):
 // bir ekranı, önceki adımlar bitmiş hâlde doğrudan açar (adres: ?ekran=parlat da olur).
 import Phaser from 'phaser';
-import { RENK, YAZI } from '../ayarlar.js';
-import { EKRANLAR, hazirDurum, ekranEsyasi } from '../durum/hazirDurumlar.js';
+import { RENK, YAZI, SAYI } from '../ayarlar.js';
+import { EKRANLAR, hazirDurum, ekranEsyasi, dalgaDurumu, SON_DALGA } from '../durum/hazirDurumlar.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const ADLAR = {
@@ -19,7 +19,7 @@ const ARA = 10;
  */
 export function kisayollariKur(sahne, bolge, dugme, sutun = 4, { zemin = false } = {}) {
   const ekranlar = Object.keys(EKRANLAR);
-  const satir = Math.ceil(ekranlar.length / sutun);
+  const satir = Math.ceil(ekranlar.length / sutun) + 1; // + "Dalga seç" satırı
   const w = (bolge.w - (sutun - 1) * ARA) / sutun;
   const ust = bolge.alt - satir * H - (satir - 1) * ARA;
   const parcalar = [];
@@ -43,6 +43,41 @@ export function kisayollariKur(sahne, bolge, dugme, sutun = 4, { zemin = false }
     parcalar.push(g, yazi, alan);
     return { ad, ekran, kutu, gorunur: () => alan.visible };
   });
+  // "Dalga seç" (Sueda, 2026-12-07): ‹ Dalga N › — istenen dalgayı/özel müşteriyi beklemeden görmek için.
+  // Satır: ilk sütun ‹, ortadaki iki sütun "Dalga N ›" (o dalgayı açar), son sütun ›.
+  let dalga = sahne.registry.get('durum')?.dukkan?.hikaye?.dalga ?? 1; // açık olan dalgadan başlar
+  const dy = ust + (satir - 1) * (H + ARA);
+  const dalgaDugmesi = (ad, sutunNo, genislik, metin, tikla) => {
+    const kutu = { x: bolge.x + sutunNo * (w + ARA), y: dy, w: genislik * w + (genislik - 1) * ARA, h: H };
+    const g = sahne.add.graphics().fillStyle(sayiRenk(RENK.zemin)).fillRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4)
+      .lineStyle(3, sayiRenk(RENK.cizgi)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);
+    const yazi = sahne.add.text(kutu.x + kutu.w / 2, kutu.y + kutu.h / 2, metin, { fontFamily: YAZI, fontSize: '17px', color: RENK.yazi }).setOrigin(0.5);
+    const alan = sahne.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true })
+      .on('pointerup', () => { if (alan.visible) tikla(); });
+    parcalar.push(g, yazi, alan);
+    return { ad, kutu, yazi };
+  };
+  const orta = dalgaDugmesi('Dalga', 1, 2, '', () => {
+    sahne.registry.set('durum', dalgaDurumu(dalga));
+    sahne.scene.start('Tezgah', {}); // eski yeniden çizim verisi (bakış, fare) kalmasın
+  });
+  // Rakam Press Start 2P (KURAL): "Dalga " + sayı + " ›" üç parça, ortalanır
+  orta.yazi.setText('Dalga ');
+  const sayi = sahne.add.text(0, orta.kutu.y + H / 2 + 1, '', { fontFamily: SAYI, fontSize: '14px', color: RENK.yazi }).setLetterSpacing(1).setOrigin(0, 0.5);
+  const ok = sahne.add.text(0, orta.kutu.y + H / 2, ' ›', { fontFamily: YAZI, fontSize: '17px', color: RENK.yazi }).setOrigin(0, 0.5);
+  parcalar.push(sayi, ok);
+  orta.yazi.setOrigin(0, 0.5);
+  orta.metin = () => `Dalga ${sayi.text} ›`;
+  const dalgaYaz = () => {
+    sayi.setText(String(dalga));
+    const x = orta.kutu.x + (orta.kutu.w - orta.yazi.width - sayi.width - ok.width) / 2;
+    orta.yazi.setX(x); sayi.setX(x + orta.yazi.width); ok.setX(sayi.x + sayi.width);
+  };
+  const azalt = dalgaDugmesi('Dalga ‹', 0, 1, '‹', () => { dalga = Math.max(1, dalga - 1); dalgaYaz(); });
+  const artir = dalgaDugmesi('Dalga ›', sutun - 1, 1, '›', () => { dalga = Math.min(SON_DALGA, dalga + 1); dalgaYaz(); });
+  dalgaYaz();
+  for (const d of [azalt, orta, artir]) liste.push({ ad: d.ad, kutu: d.kutu, yazi: () => d.metin?.() ?? d.yazi.text, gorunur: () => d.yazi.visible });
+
   const goster = (acik) => {
     for (const p of parcalar) p.setVisible(acik);
     dugmeYazi.setText(acik ? 'Deneme kısayolları ▾' : 'Deneme kısayolları ▸');

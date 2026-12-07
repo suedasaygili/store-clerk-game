@@ -13,7 +13,7 @@ import { TasSahnesi } from './aletler/tas/TasSahnesi.js';
 import { DikisSahnesi } from './aletler/dikis/DikisSahnesi.js';
 import { CekicSahnesi } from './aletler/cekic/CekicSahnesi.js';
 import { GaleriSahnesi } from './musteri/GaleriSahnesi.js';
-import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi } from './durum/hazirDurumlar.js';
+import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
 import { baslangicDurumu } from './tezgah/dukkan.js';
 
 // Yazı tipleri yüklenmeden çizersek Phaser yedek yazı tipini kullanır; önce bekle.
@@ -44,6 +44,8 @@ await yaziTipleriniBekle();
 
 // Deneme kısayolu: adreste ?ekran=parlat (ya da #ekran=parlat) varsa o ekran, önceki adımlar bitmiş hâlde açılır.
 const ekran = adrestenEkran(window.location.search, window.location.hash);
+// "Dalga seç": ?dalga=7 → Tezgâh 7. dalganın başında (önceki dalgalar iyi geçmiş gibi; hatıralar duvarda).
+const dalga = ekran ? null : adrestenDalga(window.location.search, window.location.hash);
 
 const oyun = new Phaser.Game({
   type: Phaser.AUTO,
@@ -54,7 +56,7 @@ const oyun = new Phaser.Game({
   pixelArt: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: sahneler,
-  callbacks: { preBoot: (o) => o.registry.set('durum', ekran ? hazirDurum(ekran, ekranEsyasi(ekran)) : baslangicDurumu()) },
+  callbacks: { preBoot: (o) => o.registry.set('durum', ekran ? hazirDurum(ekran, ekranEsyasi(ekran)) : dalga ? dalgaDurumu(dalga) : baslangicDurumu()) },
 });
 
 if (ekran) {
