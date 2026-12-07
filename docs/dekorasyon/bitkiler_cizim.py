@@ -218,9 +218,44 @@ def dukkanda(arka, cikti, oy=73):
     W.convert('RGB').save(cikti)
 
 
+# ---------------------------------------------------------------- oyuna aktarım (süs sözleşmesi)
+# SUSLER satırı { id, ad, fiyat, yer } + çizim kaydı { w, h, test: [x, y], ciz(px) }; px(renk, x, y, w, h).
+# Birleşimi ana dekorasyon konusu yapar; bu dosya yalnız A kategorisinin önerisidir. Fiyat Katalog'da belirlenir (şimdilik null).
+def js_aktar(cikti):
+    satir, kayit = [], []
+    for id_, ad, boy, yer, f in S:
+        img = ciz(f)
+        w, h = img.size
+        calls = []
+        for y in range(h):
+            x = 0
+            while x < w:
+                r = img.getpixel((x, y))
+                if r[3] == 0:
+                    x += 1
+                    continue
+                x0 = x
+                while x < w and img.getpixel((x, y)) == r:
+                    x += 1
+                renk = '#%02x%02x%02x' % r[:3]
+                calls.append(f"px('{renk}', {x0}, {y}, {x - x0}, 1);")
+        # test pikseli: ortaya en yakın, kontur olmayan dolu piksel
+        aday = [(abs(x - w // 2) + abs(y - h // 2), x, y) for y in range(h) for x in range(w)
+                if img.getpixel((x, y))[3] and img.getpixel((x, y))[:3] != ec.KONTUR]
+        _, tx, ty = min(aday)
+        satir.append(f"  {{ id: '{id_}', ad: '{ad}', fiyat: null, yer: {yer!r}, boy: '{boy}', kategori: 'A' }},".replace('"', "'"))
+        kayit.append(f"  {id_}: {{\n    w: {w}, h: {h}, test: [{tx}, {ty}],\n    ciz(px) {{\n      " + '\n      '.join(calls) + "\n    },\n  },")
+    with open(cikti, 'w') as d:
+        d.write('// Dekorasyon A · Bitkiler ve mantarlar — bitkiler_cizim.py ile üretildi, elle değiştirme.\n')
+        d.write('// SUSLER satırları (src/veri/susler.js) ve çizim kayıtları (src/tezgah/susCiz.js) için öneri.\n\n')
+        d.write('export const SUSLER_A = [\n' + '\n'.join(satir) + '\n];\n\n')
+        d.write('export const SUS_CIZIM_A = {\n' + '\n'.join(kayit) + '\n};\n')
+
+
 if __name__ == '__main__':
     hedef = sys.argv[1] if len(sys.argv) > 1 else '.'
     denetle()
     katalog(os.path.join(hedef, 'A-bitkiler-taslak.png'))
+    js_aktar(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'A-bitkiler-susler.js'))
     if len(sys.argv) > 2:
         dukkanda(sys.argv[2], os.path.join(hedef, 'A-bitkiler-dukkanda.png'))

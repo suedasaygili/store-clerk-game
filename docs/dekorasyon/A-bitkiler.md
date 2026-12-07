@@ -27,6 +27,9 @@
 ## Veri biçimi (ortak kuraldaki öneri)
 `{ id, ad, kategori: 'A', boy, yer: [...], fiyat, tema? }` — çizim fonksiyonu süsün `id`'siyle eşleşir. Fiyat Katalog birleşiminde belirlenir.
 
+## Oyuna aktarım
+`A-bitkiler-susler.js` betikten üretilir: `SUSLER_A` (SUSLER satırları) ve `SUS_CIZIM_A` (`{ w, h, test, ciz(px) }`). `src/` dosyalarına dokunulmadı; birleşimi ana dekorasyon konusu yapar. `yer` dizi (ortak kurallar: birden çok olabilir); sözleşme tek değer isterse ilk eleman alınır. Denetim: her çizim kendi `w×h` içinde, test pikseli dolu (8/8 geçti).
+
 ## Sueda yokken verilen kararlar (sabah bakılacak)
 1. İlk taslakta her alt türden en az bir süs: saksı, kaktüs, asma (2), mantar (2), havan, büyük saksı. Toplam 8.
 2. Saksı rengi pişmiş toprak turuncusu; taş havan sıcak gri (duvarın mor-lacivertinden ayrışsın).
