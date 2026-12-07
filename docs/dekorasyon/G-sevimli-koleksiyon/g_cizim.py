@@ -307,17 +307,39 @@ if __name__ == '__main__':
     print(len(S), 'süs çizildi')
 
 
+# Varsayılan yer (sanat pikseli, sol üst; ortak-kurallar 4): ilk `yer`e göre, 4'lük ızgarada.
+# Yalnız başlangıç önerisi; oyuncu süsü kendisi dizer (dukkan.yerlesim). Aynı alandakiler sırayla yana dizilir.
+VARSAYILAN_ALAN = {'yuzey': (72, 118, 'alt'), 'duvar': (72, 40, 'ust'), 'tavan': (72, 10, 'ust'), 'zemin': (72, 118, 'alt')}
+
+
+def varsayilan_yerler():
+    """Aynı alandaki süsler sol duvar şeridine (x 72-118), dolunca sağına (x 212-260) dizilir; taşan başa döner (üst üste binebilir)."""
+    sira, yerler = {}, {}
+    for k, _, _, (w, h), yer, _, _ in S:
+        alan = yer[0]
+        _, y0, hiza = VARSAYILAN_ALAN[alan]
+        yuvalar = list(range(72, 118 - w + 1, 4)) + list(range(212, 260 - w + 1, 4))
+        i = sira.get(alan, 0)
+        # bir öncekinin genişliği kadar ilerle: yuvalar 4'lük, süs w/4 yuva kaplar
+        x = yuvalar[i % len(yuvalar)]
+        sira[alan] = i + (w + 3) // 4
+        y = y0 - h if hiza == 'alt' else y0
+        yerler[k] = (x, y)
+    return yerler
+
+
 def js_disa_aktar(cikti):
     """Süs sözleşmesi biçiminde JS: G_SUSLER satırları + G_SUS_CIZIMLERI { w, h, test, ciz(px) }.
     Her satırdaki aynı renkli ardışık pikseller tek px(renk, x, y, w, 1) çağrısı olur."""
     satirlar = ['// G · Sevimli koleksiyon — g_cizim.py ÜRETTİ, elle düzenleme (python3 g_cizim.py).',
-                '// Süs sözleşmesi: SUSLER satırı { id, ad, fiyat, yer } + çizim { w, h, test:[x,y], ciz(px) }.',
+                '// Süs sözleşmesi: SUSLER satırı { id, ad, fiyat, yer: [...] } + çizim { x, y, w, h, test:[x,y], ciz(px) }.',
                 '// Birleşimi dekorasyon ana konusu yapar; fiyat Katalog birleşiminde belirlenir.', '',
                 'export const G_SUSLER = [']
     for k, ad, boy, wh, yer, tema, f in S:
         t = f", tema: '{tema}'" if tema else ''
         satirlar.append(f"  {{ id: '{k}', ad: '{ad}', fiyat: null, yer: {yer!r}, boy: '{boy}', kategori: 'G'{t} }},".replace('"', "'"))
-    satirlar += ['];', '', 'export const G_SUS_CIZIMLERI = {']
+    satirlar += ['];', '', '// x, y: varsayılan yer (oyuncu yerleştirince dukkan.yerlesim[id] geçerli).', 'export const G_SUS_CIZIMLERI = {']
+    vy = varsayilan_yerler()
     for k, ad, boy, wh, yer, tema, f in S:
         img = susu_ciz(f, wh).convert('RGBA')
         w, h = wh
@@ -340,7 +362,7 @@ def js_disa_aktar(cikti):
                 if img.getpixel((x, y))[3] and img.getpixel((x, y))[:3] != ec.KONTUR]
         _, tx, ty = min(aday)
         govde = '\n'.join('    ' + ' '.join(cagri[i:i + 6]) for i in range(0, len(cagri), 6))
-        satirlar.append(f"  '{k}': {{ w: {w}, h: {h}, test: [{tx}, {ty}], ciz(px) {{\n{govde}\n  }} }},")
+        satirlar.append(f"  '{k}': {{ x: {vy[k][0]}, y: {vy[k][1]}, w: {w}, h: {h}, test: [{tx}, {ty}], ciz(px) {{\n{govde}\n  }} }},")
     satirlar += ['};', '']
     open(cikti, 'w').write('\n'.join(satirlar))
 

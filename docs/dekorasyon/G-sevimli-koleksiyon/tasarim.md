@@ -24,7 +24,7 @@
 | gomlek-turkuaz | Askıda çiçekli gömlek (turkuaz) | orta | 16×20 | duvar | — | 55, 92 |
 | gomlek-kirmizi | Askıda çiçekli gömlek (kırmızı) | orta | 16×20 | duvar | — | 55, 92 |
 
-**Kod biçimi (süs sözleşmesi):** `G-susler.js` (üretilir) → `G_SUSLER` satırları `{ id, ad, fiyat:null, yer, boy, kategori, tema? }` + `G_SUS_CIZIMLERI[id] = { w, h, test, ciz(px) }`; `node g_kontrol.mjs` taşma / test pikseli / boy / yer denetler (16 süs, 0 hata). `src/` dosyalarına dokunulmadı; birleşimi ana konu yapar.
+**Kod biçimi (süs sözleşmesi):** `G-susler.js` (üretilir) → `G_SUSLER` satırları `{ id, ad, fiyat:null, yer, boy, kategori, tema? }` + `G_SUS_CIZIMLERI[id] = { x, y, w, h, test, ciz(px) }` (x, y varsayılan yer: duvar şeritleri x 72–118 / 212–260, 4lük ızgara; oyuncu sonra kendisi dizer); `node g_kontrol.mjs` taşma / test pikseli / boy / yer dizisi / varsayılan yerin tamir rafına taşmaması denetler (16 süs, 0 hata). `src/` dosyalarına dokunulmadı; birleşimi ana konu yapar.
 
 Veri biçimi ortak kurallardaki gibi: `{ id, ad, kategori:'G', boy, yer:[…], fiyat (sonra), tema? }`. Kutu ölçüsü dış çizgiyi içerir; `g_cizim.py` taşmayı ve boy sınıfını `assert` ile denetler.
 
