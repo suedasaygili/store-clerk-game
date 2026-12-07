@@ -200,9 +200,10 @@ test('sikke: başta 0; teslimde müşterinin ödemesi eklenir, yeni dalgada koru
   d = teslimEt(t);
   expect(d.dukkan.sikke).toBe(13);
   // kalan dört eşya teslim edilince pencere ve raf boşalır, yeni dalga gelir; sikke korunur
-  d = ['iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'].reduce((d, id) => teslimEt(raftanSec(d, id).durum), d);
+  const kalan = MUSTERILER.map((e) => e.id).slice(2); // eşya listesi büyüyünce test kırılmasın
+  d = kalan.reduce((d, id) => teslimEt(raftanSec(d, id).durum), d);
   expect(d.dukkan.pencere).toEqual(yeniDukkan().pencere);
-  expect(d.dukkan.sikke).toBe(53);
+  expect(d.dukkan.sikke).toBe(13 + kalan.length * 10);
 });
 
 test('sikke: eşya yokken teslim bir şey kazandırmaz; eski durumda (sikke yok) 0 sayılır', async () => {
