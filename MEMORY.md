@@ -109,6 +109,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 **Müşteri dalı (Oturum 10)**: Sueda yokken verilen 9 karar (sabır değerleri, Orin, Grimsa/Lirael/Pip, bilinen küçükler) `docs/hafiza/arsiv-5-oturum-13-14.md` içinde.
 **Eşya dalı (Oturum 13)**: Sueda 2026-12-07 göz attı, sıkıntı görmedi; 10 kararın tam listesi `docs/hafiza/arsiv-3-oturum-9c-12.md` sonunda. Pelerin yakası balon altında kalıyordu → Oturum 16'da düzeltildi.
 - Birleşimden sonra bir dalga = 6 eşya; 12 dalgalık özel müşteri hikâyesi 72 teslim sürer (çok uzun olabilir; dalga başına eşya sayısı sonra ayarlanabilir).
+- **Duvar süsleri (C, 2026-12-07 gece)**: 13 süs taslağı + 7 gece kararı (vitray pano, yatay orta boy, hatıra yerleri dolu sayılır…) `docs/dekorasyon/C-duvar-susleri/tasarim.md`.
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
@@ -158,6 +159,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Yeni eşya, pencere listesini/sırayı (+N) sabit yazan ~15 testi kırar: listeyi `MUSTERILER`'den kur, `dukkan`'ı `toMatchObject` ile karşılaştır; müşteri tonu yüzünden Teslim/fiş sözünü `toContain` ile sına.
 
 ## Kod haritası (mekanikler nerede)
+- Dekorasyon C (duvar süsleri) taslak çizimi: `docs/dekorasyon/duvar_susleri.py` (esya_cizim.py aracını kullanır; oyun kodu değil).
 Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `npm run e2e` (Playwright). Oyun `window.__oyun` olarak testlere açık. Ekran 1320×640, sanat pikseli 4×.
 - `src/ayarlar.js` ölçü/renk/yazı · `src/main.js` sahneler · `src/durum/oyunDurumu.js` durum (her fonksiyon yeni nesne döner) · `src/durum/hazirDurumlar.js` kısayollar.
 - `src/kalip/AletEkrani.js`, `adimCubugu.js` (akış), `duzen.js` · `src/veri/esyalar.js` (eşya: `akis`, `kose`, kusurlar `{boylam, enlem}`).
