@@ -59,7 +59,10 @@ export class AletEkrani extends Phaser.Scene {
       return;
     }
     const fisAlti = this.fisiCiz();
-    this.dugmeler = { geri: this.dugmeYap('geri', geri), ileri: this.dugmeYap('ileri', ileri) };
+    // Tezgâh düğmesi: istasyondan adımları geri gitmeden tezgâha döner, iş kaldığı yerde kalır (Sueda).
+    // Teslim'de yok: orada eşya müşteriye verilir ("Pencereye dön").
+    const tezgah = this.scene.key === 'Teslim' ? null : { etiket: '⌂ Tezgâh', sahne: 'Tezgah' };
+    this.dugmeler = { geri: this.dugmeYap('geri', geri), ileri: this.dugmeYap('ileri', ileri), tezgah: this.dugmeYap('tezgah', tezgah) };
 
     this.calismaAlaniniKur(ALAN);
     this.bilgiPaneliniKur({ x: PANEL_IC.x, y: fisAlti + 18, w: PANEL_IC.w });
@@ -151,10 +154,11 @@ export class AletEkrani extends Phaser.Scene {
   /** İleri düğmesini bittiMi()'ye göre açar ya da söndürür. Alt sınıf durum değişince çağırır. */
   ileriyiGuncelle() {
     this.ileriAcik = this.bittiMi();
-    const { geri, ileri } = this.dugmeler;
-    if (geri) {
-      geri.g.clear().lineStyle(3, sayiRenk(RENK.cizgi)).strokeRoundedRect(geri.kutu.x, geri.kutu.y, geri.kutu.w, geri.kutu.h, 4);
-      geri.yazi.setColor('#cfc6dc');
+    const { geri, ileri, tezgah } = this.dugmeler;
+    for (const d of [geri, tezgah]) {
+      if (!d) continue;
+      d.g.clear().lineStyle(3, sayiRenk(RENK.cizgi)).strokeRoundedRect(d.kutu.x, d.kutu.y, d.kutu.w, d.kutu.h, 4);
+      d.yazi.setColor('#cfc6dc');
     }
     if (ileri) {
       const k = ileri.kutu;
