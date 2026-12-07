@@ -62,6 +62,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Phaser'da `setDepth(-1)` ile "arkaya at" — YANLIŞ | Her şeyin (panelin de) arkasına düşer; arkadakini önce ekle |
 | Akışında olmayan alete tıklayınca o ekranı açmak — YANLIŞ | Şişede Parlat açılıyordu; artık "İksir şişesinde parlatma tablası kullanılmaz" |
 | Doldur'da bant üstü ile taşma arasında "ölü bölge" bırakmak — YANLIŞ | Sueda %91'de takıldı; bandın üstünde bırakınca fazlası taşar (kalıcı iz), İleri açılır |
+| Rünü harfe benzeyen uydurma şekille çizmek (kolyede "A") — KÖTÜ | "A harfi olması hoşuma gitmedi"; gerçek rün kullan (`docs/referanslar/runler/`) |
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)
@@ -98,6 +99,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Kendi eşyaları yokken her biri en yakın var olan eşyayı getirdi; şimdi sırayla gerçek eşyalarına geçiyor (miğfer ✓, kolye ✓). Tablo: özel müşteri tasarımı "Ek 2".
 - Soluk Hanım bir kez gelir (dalga 6); Bay Tak sonsuz sabırlı (`sonsuzSabir`); Morla'nın kedisi sol omuzda (sağda "…" balonu örtüyordu).
 - ✅ Özel müşterinin kendi eşyası **yalnız sahibiyle gelir** (Sueda kartta seçti): `OZEL_ESYALAR`, dalgada 6 eşyanın sonuna eklenir; sıra miğfer → kolye → süpürge → fener → telefon.
+- ✅ Rünler gerçek rün tablolarından (Elder Futhark, bağ rünleri) seçilir; Sueda'nın tabloları `docs/referanslar/runler/`. Kolyede Huzur = Wunjo, lanet = ters Wunjo.
 - ✅ Kolye: **Sil, sonra çiz** (Sueda kartta seçti). Sil sayıları Claude'un: sünger 30 px, parça 16 px, parça başına 150 px ovma; uzun hızlı çizgi yalnız süngerin içinden geçtiği kadar sayılır.
 **Eşya dalı (Oturum 13)**: 10 kararın listesi `docs/hafiza/arsiv-3-oturum-9c-12.md` sonunda; Sueda onayladı.
 - Birleşimden sonra bir dalga = 6 eşya; 12 dalgalık özel müşteri hikâyesi 72 teslim sürer (çok uzun olabilir; dalga başına eşya sayısı sonra ayarlanabilir).
@@ -143,6 +145,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Playwright `page.evaluate`'e verilen kod metni tarayıcıda çalışır: testteki sabiti `${JSON.stringify(…)}` ile içine göm (ReferenceError kırmızısı sahte kırmızıdır, gerçek kırmızıyı "bilerek boz" ile gör).
 - Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
 - Balonla çakışan çizimin yerini sabit sayıyla değil balonun gerçek kutusundan hesapla (söz uzunluğu değişir); görünürlüğü `snapshotPixel` ile sına.
+- Uzun sürükleme e2e testleri 30 sn'yi aşabilir: gereken en az hareketi hesapla, `--repeat-each 3` ile kararlılığı sına.
 - Yeni eşya, pencere listesini/sırayı (+N) sabit yazan ~15 testi kırar: listeyi `MUSTERILER`'den kur, `dukkan`'ı `toMatchObject` ile karşılaştır; müşteri tonu yüzünden Teslim/fiş sözünü `toContain` ile sına.
 
 ## Kod haritası (mekanikler nerede)

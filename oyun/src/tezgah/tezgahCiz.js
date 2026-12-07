@@ -378,7 +378,7 @@ function kolyeyiCiz(c) {
       nokta(c, u > 4.4 ? R.siluet : x + y < 12 ? '#e6ecf4' : '#b8c2d0', x, y);
     }
   }
-  nokta(c, '#5a1a6a', 4, 6); nokta(c, '#5a1a6a', 7, 6); nokta(c, '#5a1a6a', 5, 7, 2, 1); nokta(c, '#5a1a6a', 5, 8, 2, 2); // ters rün
+  nokta(c, '#5a1a6a', 6, 5, 1, 7); nokta(c, '#5a1a6a', 5, 9); nokta(c, '#5a1a6a', 4, 10); nokta(c, '#5a1a6a', 5, 11); // ters Wunjo
 }
 
 /** Küçük büyülü miğfer (ESYA boyutunda): gümüş kubbe, tepede göçük, deri siperlik, yanak korumaları. */

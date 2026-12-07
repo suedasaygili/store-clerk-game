@@ -25,7 +25,7 @@ async function hepsiniOv(page, tur) {
   for (const yol of LANET) {
     await git(page, yol[0]);
     await page.mouse.down();
-    for (let t = 0; t < tur; t++) for (const n of [...yol.slice(1), ...yol.slice(0, -1).reverse()]) await git(page, n, 12);
+    for (let t = 0; t < tur; t++) for (const n of [...yol.slice(1), ...yol.slice(0, -1).reverse()]) await git(page, n, 4); // uzun adım da sayılır: süngerin içinden geçen kısım ölçülür
     await page.mouse.up();
   }
   await page.waitForTimeout(40);
@@ -65,7 +65,7 @@ test('süngerle ovunca rün solar; hepsi silinince İleri Rün’e götürür, k
   const a = (await durum(page)).sil.asinma;
   expect(a[0]).toBeGreaterThan(0);
   expect(a[0]).toBeLessThan(1); // tek ovuşta silinmez
-  await hepsiniOv(page, 3);
+  await hepsiniOv(page, 2); // 2 tur = 4 geçiş × 60 px ≥ 150 px
   expect((await durum(page)).sil.asinma.filter((v) => v >= 1)).toHaveLength(H.length);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   expect(String(await gorunenRenk(page, await sahne(page, 'lanetPikseli')))).not.toBe('90,26,106');

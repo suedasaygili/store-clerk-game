@@ -20,6 +20,12 @@ describe('veri', () => {
     expect(dk.pencere.at(-1)).toBe('lanetli-kolye');
     expect(dk.musteriler['lanetli-kolye'].ozel).toBe('soluk-hanim');
   });
+  it('Huzur rünü Wunjo (Sueda: A harfi gibi olmasın, gerçek rün); lanet onun 180° ters çevrilmişi', () => {
+    const [huzur] = LANETLI_KOLYE.runler;
+    expect(huzur.cizgiler).toEqual([[[0, 1], [0, -1]], [[0, -1], [0.6, -0.45], [0, 0.1]]]);
+    const ters = (c) => c.map((cz) => cz.map(([x, y]) => [-x || 0, -y || 0]));
+    expect(LANETLI_KOLYE.lanet.cizgiler).toEqual(ters(huzur.cizgiler));
+  });
   it('kolyenin tek rünü Huzur; tılsım eski rünlerini kullanır', () => {
     expect(esyaRunleri(KORUYUCU_TILSIM)).toBe(RUNLER);
     expect(esyaRunleri(LANETLI_KOLYE).map((r) => r.ad)).toEqual(['Huzur']);

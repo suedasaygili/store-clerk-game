@@ -136,9 +136,10 @@ export const LANETLI_KOLYE = {
   teslimSatirlari: ['✓ Lanet rünü silindi', '✓ Huzur rünü parlıyor'],
   akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Sil', ad: 'Sil' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
   kusurlar: [],
-  // Huzur: "A" biçimi (iki çizgi). Lanet: aynısının ters çevrilmişi (silinecek).
-  runler: [{ ad: 'Huzur', orta: { x: 400, y: 300 }, olcek: 100, cizgiler: [[[-0.7, 0.8], [0, -0.9], [0.7, 0.8]], [[-0.4, 0.25], [0.4, 0.25]]] }],
-  lanet: { orta: { x: 400, y: 300 }, olcek: 100, cizgiler: [[[-0.7, -0.8], [0, 0.9], [0.7, -0.8]], [[-0.4, -0.25], [0.4, -0.25]]] },
+  // Huzur: Wunjo rünü (neşe, uyum; Sueda'nın rün tablosundan — A harfi gibi olan ilk sürüm beğenilmedi).
+  // Lanet: aynı rünün 180° ters çevrilmişi (ters Wunjo), silinecek.
+  runler: [{ ad: 'Huzur', orta: { x: 368, y: 300 }, olcek: 110, cizgiler: [[[0, 1], [0, -1]], [[0, -1], [0.6, -0.45], [0, 0.1]]] }],
+  lanet: { orta: { x: 432, y: 300 }, olcek: 110, cizgiler: [[[0, -1], [0, 1]], [[0, 1], [-0.6, 0.45], [0, -0.1]]] },
 };
 export const OZEL_ESYALAR = [BUYULU_MIGFER, LANETLI_KOLYE];
 
