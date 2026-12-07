@@ -49,9 +49,9 @@ export function bittiMi({ guvenli, pedler, sikildi }) {
   return guvenli && pedler && sikildi;
 }
 
-/** Fazla sıkmanın kalıcı izi: her 'catlak-buyudu' büyük çatlağı %25 uzatır (en çok 2 katı). Yeni nesneler döner. */
+/** Fazla sıkmanın kalıcı izi: her 'catlak-buyudu' sikincaBuyur bayraklı çatlağı (kürede büyük çatlak) %25 uzatır (en çok 2 katı). Yeni nesneler döner. */
 export function buyumusKusurlar(kusurlar, hasarlar) {
   const kac = hasarlar.filter((h) => h === 'catlak-buyudu').length;
   const kat = Math.min(2, 1 + 0.25 * kac);
-  return kusurlar.map((k) => (k.id === 'buyuk-catlak' ? { ...k, r: k.r * kat } : { ...k }));
+  return kusurlar.map((k) => (k.sikincaBuyur ? { ...k, r: k.r * kat } : { ...k }));
 }

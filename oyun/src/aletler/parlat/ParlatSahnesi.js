@@ -6,7 +6,7 @@ import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { parlatGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
-import { alaniCiz, kureSanati, kusurTuvali } from '../incele/kureCiz.js';
+import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali } from '../incele/kureCiz.js';
 import { gorunenKusurlar, kusurKonumu, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { kapandiMi } from '../onar/onarKurallari.js';
@@ -29,8 +29,8 @@ export class ParlatSahnesi extends AletEkrani {
     super({
       key: 'Parlat',
       adim: 5,
-      geri: { etiket: '‹ Onar', sahne: 'Onar' },
-      ileri: { etiket: 'Ayak ›', sahne: 'Ayak' },
+      geri: 'akis',
+      ileri: 'akis',
     });
   }
 
@@ -55,8 +55,8 @@ export class ParlatSahnesi extends AletEkrani {
     this.sonX = 0;
     this.surtunme = {}; // durumda tutulmaz: ekran her açılışta 0
     this.surtunmeDonduruldu = false; // yalnızca testler için
-    alaniCiz(this, alan, this.kure); // ayaklı
-    this.kureResmi = kureSanati(this, alan, this.kure);
+    alaniCiz(this, alan, this.kure, esyaSecenegi(this.durum)); // ayaklı
+    this.kureResmi = kureSanati(this, alan, this.kure, esyaSecenegi(this.durum));
     this.parlat = parlatCiz(this, alan, this.kure);
     this.kusurKatmani = kusurTuvali(this, alan, 'parlat-kusurlar');
     this.kureyiCiz();

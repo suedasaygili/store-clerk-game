@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { alanIcindeMi, mercegiUygula, bittiMi } from './inceleKurallari.js';
-import { alaniCiz, kureSanati, kusurTuvali } from './kureCiz.js';
+import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali } from './kureCiz.js';
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 
@@ -15,7 +15,7 @@ export class InceleSahnesi extends AletEkrani {
       key: 'Incele',
       adim: 2,
       geri: { etiket: '‹ Tezgâha dön', sahne: 'Tezgah' },
-      ileri: { etiket: 'Sabitle ›', sahne: 'Sabitle' },
+      ileri: 'akis',
     });
   }
 
@@ -29,8 +29,8 @@ export class InceleSahnesi extends AletEkrani {
     this.kure = this.durum.esya.kure;
 
     // Piksel sanat: keçe + ayak (dönmez), küre (her dönüşte yeniden boyanır).
-    alaniCiz(this, alan, this.kure);
-    this.kureResmi = kureSanati(this, alan, this.kure);
+    alaniCiz(this, alan, this.kure, esyaSecenegi(this.durum));
+    this.kureResmi = kureSanati(this, alan, this.kure, esyaSecenegi(this.durum));
 
     // Kusurlar yalnızca mercek dairesinin içinde görünsün: daire şeklinde maske (Phaser 4: filtre).
     this.gizliKusurlar = kusurTuvali(this, alan, 'incele-gizli-kusurlar');

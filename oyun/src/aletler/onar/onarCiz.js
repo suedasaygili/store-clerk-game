@@ -33,7 +33,7 @@ const ALEV_H = ALEV_SATIRLARI.length;
  * @returns {{ alev:{ goster(nokta|null, bolge), gorunur, renkNoktasi }, tepsiKutusu, eriyenleriCiz(noktalar), isaretler }}
  * Noktalar ve kutular oyun koordinatında; eriyenleriCiz'in noktaları çalışma alanına göre.
  */
-export function onarCiz(sahne, alan) {
+export function onarCiz(sahne, alan, { parcalar = true } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const oyun = (x, y) => ({ x: alan.x + x * PIKSEL + PIKSEL / 2, y: alan.y + y * PIKSEL + PIKSEL / 2 });
@@ -52,22 +52,24 @@ export function onarCiz(sahne, alan) {
   for (const p of uc) nokta(c, R_.metalCerceve, p.x - 1, p.y - 1, 3, 3);
   for (const p of uc) nokta(c, R_.metal, p.x, p.y);
   nokta(c, ALEV_RENGI.soguk, 174, 86, 1, 1); // ağız
-  // Cam parçası tepsisi
-  const tepsi = { x: 8, y: 8, w: 26, h: 10 };
-  blok(c, tepsi.x, tepsi.y, tepsi.w, tepsi.h, R_.cerceve, { koyu: R_.ahsapKoyu, orta: R_.ahsap, acik: R_.ahsapAcik });
-  nokta(c, R_.ahsapKoyu, tepsi.x + 2, tepsi.y + 2, tepsi.w - 4, tepsi.h - 4);
-  for (const [x, y, pw, ph] of [[tepsi.x + 4, tepsi.y + 3, 5, 4], [tepsi.x + 11, tepsi.y + 4, 4, 3], [tepsi.x + 17, tepsi.y + 3, 5, 4]]) {
-    nokta(c, R_.cam, x, y, pw, ph);
-    nokta(c, R_.camAcik, x, y, 1, 1);
-  }
   // Maşa: tepsinin sağında, iki kol solda birleşir
   const masaKollari = [
     pikselCizgisi({ x: 38, y: 13 }, { x: 60, y: 9 }),
     pikselCizgisi({ x: 38, y: 13 }, { x: 60, y: 17 }),
   ];
+  // Cam parçası tepsisi ve maşa: yalnızca eksik parçası olan eşyada (kürede dal çatlak)
+  const tepsi = { x: 8, y: 8, w: 26, h: 10 };
+  if (parcalar) {
+    blok(c, tepsi.x, tepsi.y, tepsi.w, tepsi.h, R_.cerceve, { koyu: R_.ahsapKoyu, orta: R_.ahsap, acik: R_.ahsapAcik });
+    nokta(c, R_.ahsapKoyu, tepsi.x + 2, tepsi.y + 2, tepsi.w - 4, tepsi.h - 4);
+    for (const [x, y, pw, ph] of [[tepsi.x + 4, tepsi.y + 3, 5, 4], [tepsi.x + 11, tepsi.y + 4, 4, 3], [tepsi.x + 17, tepsi.y + 3, 5, 4]]) {
+      nokta(c, R_.cam, x, y, pw, ph);
+      nokta(c, R_.camAcik, x, y, 1, 1);
+  }
   for (const kol of masaKollari) for (const p of kol) nokta(c, R_.metalCerceve, p.x - 1, p.y - 1, 3, 3);
   for (const kol of masaKollari) for (const p of kol) nokta(c, R_.metal, p.x, p.y, 1, 2);
   for (const kol of masaKollari) for (const p of kol) nokta(c, R_.metalAcik, p.x, p.y);
+  }
   t.refresh();
   sahne.add.image(alan.x, alan.y, 'onar-aletler').setOrigin(0).setScale(PIKSEL).setDepth(2);
 
@@ -187,7 +189,7 @@ export function onarCiz(sahne, alan) {
     alev,
     tutulanParca,
     parlama,
-    tepsiKutusu: { ...kutuBas, w: (tepsi.w + 2) * PIKSEL, h: (tepsi.h + 2) * PIKSEL },
+    tepsiKutusu: parcalar ? { ...kutuBas, w: (tepsi.w + 2) * PIKSEL, h: (tepsi.h + 2) * PIKSEL } : { x: -1, y: -1, w: 0, h: 0 },
     eriyenleriCiz,
     isaretler: {
       ufluc: oyun(184, 104),

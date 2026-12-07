@@ -21,8 +21,21 @@ function tuval(sahne, anahtar, w, h) {
 
 const nokta = (ctx, renk, x, y, w = 1, h = 1) => { ctx.fillStyle = renk; ctx.fillRect(x, y, w, h); };
 
-/** Keçe, masa kenarı, ayak ve gölge: dönmeyen her şey. Bir kez çizilir. Sabitle'de ayak yok (küre kıskaçta). */
-export function alaniCiz(sahne, alan, kure, { ayak = true } = {}) {
+/**
+ * Eşyaya göre çizim seçeneği: iksir şişesinde { sise: { seviye } } (seviye Doldur'dan, yoksa eşyanın kendi seviyesi).
+ * alaniCiz ve kureSanati'ye verilir; kristal kürede boş nesne.
+ */
+export function esyaSecenegi(durum) {
+  const { esya } = durum;
+  if (esya?.cizim !== 'sise') return {};
+  return { sise: { seviye: durum.doldur?.seviye ?? esya.seviye } };
+}
+
+/**
+ * Keçe, masa kenarı, ayak ve gölge: dönmeyen her şey. Bir kez çizilir. Sabitle'de ayak yok (küre kıskaçta).
+ * Şişede ayak yerine her ekranda boyun ve mantar tıpa (sise seçeneği).
+ */
+export function alaniCiz(sahne, alan, kure, { ayak = true, sise = null } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const t = tuval(sahne, 'incele-alan', w, h);
@@ -45,7 +58,8 @@ export function alaniCiz(sahne, alan, kure, { ayak = true } = {}) {
   nokta(ctx, '#5f3b22', 0, 120, w, 1);
   for (let x = 0; x < w; x += 23) nokta(ctx, '#3b2416', x, 121, 1, h - 121);
 
-  if (!ayak) {
+  if (sise) boynuCiz(ctx, kure, sise);
+  if (!ayak || sise) {
     t.refresh();
     return sahne.add.image(alan.x, alan.y, 'incele-alan').setOrigin(0).setScale(PIKSEL);
   }
@@ -95,8 +109,33 @@ export function ayagiCiz(ctx, kure) {
   nokta(ctx, '#6b4423', cx - 30, govdeAlt + 1, 60, 1);
 }
 
-/** Küre görüntüsü: her dönüşte yeniden boyanır. */
-export function kureSanati(sahne, alan, kure) {
+/** İksir şişesinin boynu (cam) ve mantar tıpası, gövdenin tepesinde. sise.tipa === false ise tıpa çizilmez (Doldur). */
+export function boynuCiz(ctx, kure, sise = {}) {
+  const cx = Math.round(kure.x / PIKSEL);
+  const tepe = Math.round((kure.y - kure.r) / PIKSEL); // gövdenin üst kenarı
+  const yari = 6;
+  const boyunUst = tepe - 12;
+  // Boyun: kontur, cam, sol kenar ışık, sağ kenar gölge
+  nokta(ctx, '#0f1830', cx - yari - 1, boyunUst, 2 * yari + 2, tepe - boyunUst + 2);
+  nokta(ctx, '#4677ad', cx - yari, boyunUst, 2 * yari, tepe - boyunUst + 2);
+  nokta(ctx, '#9ccbe8', cx - yari, boyunUst, 2, tepe - boyunUst + 2);
+  nokta(ctx, '#2e5487', cx + yari - 2, boyunUst, 2, tepe - boyunUst + 2);
+  // Ağız halkası
+  nokta(ctx, '#0f1830', cx - yari - 2, boyunUst - 3, 2 * yari + 4, 4);
+  nokta(ctx, '#6aa0cf', cx - yari - 1, boyunUst - 2, 2 * yari + 2, 2);
+  nokta(ctx, '#c4e6f6', cx - yari - 1, boyunUst - 2, 2 * yari + 2, 1);
+  if (sise.tipa === false) return;
+  // Mantar tıpa
+  const tipaUst = boyunUst - 10;
+  nokta(ctx, '#2a180e', cx - yari, tipaUst, 2 * yari, 8);
+  nokta(ctx, '#a0683a', cx - yari + 1, tipaUst + 1, 2 * yari - 2, 6);
+  nokta(ctx, '#c8905a', cx - yari + 1, tipaUst + 1, 2 * yari - 2, 1);
+  nokta(ctx, '#6a4424', cx + yari - 3, tipaUst + 2, 2, 5);
+  for (const [x, y] of [[-2, 3], [2, 4], [0, 5]]) nokta(ctx, '#7a4a28', cx + x, tipaUst + y);
+}
+
+/** Küre görüntüsü: her dönüşte yeniden boyanır. secenek: esyaSecenegi(durum) (şişede iksir). */
+export function kureSanati(sahne, alan, kure, secenek = {}) {
   const R = kure.r / PIKSEL;
   const boyut = 2 * R + 3;
   const t = tuval(sahne, 'incele-kure', boyut, boyut);
@@ -109,7 +148,7 @@ export function kureSanati(sahne, alan, kure) {
   return {
     resim,
     ciz(aci) {
-      const d = kureyiBoya(R, aci);
+      const d = kureyiBoya(R, aci, secenek);
       for (let i = 0; i < d.length; i++) {
         const [r, g, b] = PALET[d[i]];
         veri.data[i * 4] = r;

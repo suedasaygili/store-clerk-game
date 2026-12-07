@@ -2,13 +2,14 @@ import { describe, test, expect } from 'vitest';
 import { YASLI_ORIN, OZEL_MUSTERILER, ozelBul, ozelMusterisi, dalganinOzelleri } from '../src/veri/ozelMusteriler.js';
 import { yeniDukkan, yeniHikaye, baslangicDurumu, fisSozu, musteriOf, teslimEt, ozelSoz, penceredenAl, raftanSec } from '../src/tezgah/dukkan.js';
 import { musteriPikselleri } from '../src/musteri/musteriCiz.js';
-import { KRISTAL_KURE, KORUYUCU_TILSIM } from '../src/veri/esyalar.js';
+import { KRISTAL_KURE, KORUYUCU_TILSIM, MUSTERILER } from '../src/veri/esyalar.js';
 
 const ORIN = ozelMusterisi(YASLI_ORIN);
 const hikaye = (dalga, ek = {}) => ({ ...yeniHikaye(), dalga, ...ek });
-// Bir eşyayı teslim edilmiş say: ikisini de rafa al, birini seç, teslim et
-const teslim = (d, id) => teslimEt(raftanSec(penceredenAl(penceredenAl(d)), id).durum, () => 0, 0);
-const dalgayiBitir = (d) => teslim(teslim(d, 'kristal-kure'), 'koruyucu-tilsim');
+// Bir eşyayı teslim edilmiş say: penceredekilerin hepsini rafa al, birini seç, teslim et
+const hepsiniAl = (d) => (d.dukkan.pencere.length ? hepsiniAl(penceredenAl(d)) : d);
+const teslim = (d, id) => teslimEt(raftanSec(hepsiniAl(d), id).durum, () => 0, 0);
+const dalgayiBitir = (d) => MUSTERILER.reduce((s, e) => teslim(s, e.id), d);
 
 describe('özel müşteriler: veri', () => {
   test('dört özel müşteri; her biri 3 ziyaret, kendi eşyası, dalgaları çakışmaz', () => {

@@ -7,7 +7,7 @@ import { ADIMLAR, adimDurumlari, akisAdlari, akisKomsulari } from './adimCubugu.
 import { PANEL_IC, dugmeKutulari } from './duzen.js';
 import { adimaGec, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { GORUS } from '../tezgah/bakis.js';
-import { fisSozu } from '../tezgah/dukkan.js';
+import { hazirla, fisSozu } from '../tezgah/dukkan.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
@@ -41,7 +41,11 @@ export class AletEkrani extends Phaser.Scene {
     const bosIleri = { etiket: 'İleri ›', sahne: this.scene.key };
     const akistan = (ayar, k, yap, bos) => (ayar === 'akis' ? (k ? yap(k) : bos) : ayar);
     const geri = akistan(this.geriAyar, komsu?.onceki, (k) => ({ etiket: `‹ ${k.ad}`, sahne: k.sahne }), null);
-    const ileri = akistan(this.ileriAyar, komsu?.sonraki, (k) => ({ etiket: `${k.ad} ›`, sahne: k.sahne }), esya ? null : bosIleri);
+    // Akışta sonraki adım Teslim (Hazır) ise son iş adımıdır: eşya hazır tepsisine konur, Tezgâh'a dönülür.
+    const sonrakine = (k) => (k.sahne === 'Teslim'
+      ? { etiket: 'Hazır tepsisine ›', sahne: 'Tezgah', oncesinde: (s) => s.registry.set('durum', hazirla(s.durum)) }
+      : { etiket: `${k.ad} ›`, sahne: k.sahne });
+    const ileri = akistan(this.ileriAyar, komsu?.sonraki, sonrakine, esya ? null : bosIleri);
     this.registry.set('durum', adimaGec(this.durum, this.adim));
     // Tezgâh'tan sonraki bir adıma geçildiyse eşyaya başlanmıştır (raftan başka eşya artık seçilmez).
     // sonSahne: köşeye yeniden tıklanınca iş kaldığı yerden sürer.

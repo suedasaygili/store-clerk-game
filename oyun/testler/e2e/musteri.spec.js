@@ -19,7 +19,7 @@ async function durumuKur(page, kur) {
   await page.waitForTimeout(100);
 }
 
-test('açılışta pencerede kürenin müşterisi, sırada 1 kişi daha (+1), konsol temiz', async ({ page }) => {
+test('açılışta pencerede kürenin müşterisi, sırada 5 kişi daha (+5), konsol temiz', async ({ page }) => {
   const hatalar = [];
   page.on('pageerror', (e) => hatalar.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') hatalar.push(m.text()); });
@@ -27,22 +27,23 @@ test('açılışta pencerede kürenin müşterisi, sırada 1 kişi daha (+1), ko
   await bakisaGec(page, 'pencere');
   const d = await durum(page);
   expect(await sahne(page, 'musteriTipi')).toEqual(d.dukkan.musteriler['kristal-kure']);
-  expect(await sahne(page, 'siraYazisi')).toBe('+1');
+  expect(await sahne(page, 'siraYazisi')).toBe('+5');
   expect(hatalar).toEqual([]);
 });
 
-test('kürenin eşyası alınınca pencereye tılsımın müşterisi gelir, sıra kalmaz', async ({ page }) => {
+test('kürenin eşyası alınınca pencereye tılsımın müşterisi gelir, sırada 4 kişi', async ({ page }) => {
   await oyunuAc(page);
   await penceredenAl(page);
   const d = await durum(page);
   expect(await sahne(page, 'musteriTipi')).toEqual(d.dukkan.musteriler['koruyucu-tilsim']);
-  expect(await sahne(page, 'siraYazisi')).toBe(null);
+  expect(await sahne(page, 'siraYazisi')).toBe('+4');
+  for (let k = 0; k < 4; k++) await penceredenAl(page);
+  expect(await sahne(page, 'siraYazisi')).toBe(null); // son müşteri: sıra kalmaz
 });
 
-test('iki eşya da alınınca pencere boş: müşteri yok, eski siyah siluet de yok', async ({ page }) => {
+test('bütün eşyalar alınınca pencere boş: müşteri yok, eski siyah siluet de yok', async ({ page }) => {
   await oyunuAc(page);
-  await penceredenAl(page);
-  await penceredenAl(page);
+  for (let k = 0; k < 6; k++) await penceredenAl(page);
   expect(await sahne(page, 'musteriTipi')).toBe(null);
   expect(await sahne(page, 'siraYazisi')).toBe(null);
   const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pencereKutusu);
@@ -50,7 +51,7 @@ test('iki eşya da alınınca pencere boş: müşteri yok, eski siyah siluet de 
   expect(b).toBeGreaterThan(r + 30); // gece göğü, siluet (#120f1c) değil
 });
 
-test('küre hazırken pencerede kürenin sahibi bekler, tılsımın müşterisi sırada (+1)', async ({ page }) => {
+test('küre hazırken pencerede kürenin sahibi bekler, sıradakiler bekler (+5)', async ({ page }) => {
   await oyunuAc(page);
   await durumuKur(page, `
     let x = d.penceredenAl(durum);
@@ -60,7 +61,7 @@ test('küre hazırken pencerede kürenin sahibi bekler, tılsımın müşterisi 
   const st = await durum(page);
   expect(st.gelen.hazir).toBe(true);
   expect(await sahne(page, 'musteriTipi')).toEqual(st.dukkan.musteriler['kristal-kure']);
-  expect(await sahne(page, 'siraYazisi')).toBe('+1');
+  expect(await sahne(page, 'siraYazisi')).toBe('+5');
 });
 
 test('müşteri kaydı olmayan eski durumda varsayılan müşteri (İnsan · Gezgin) görünür', async ({ page }) => {
