@@ -1,0 +1,23 @@
+# Arşiv 5 — Sabah bakılacak kararlar (Oturum 10, müşteri dalı)
+
+MEMORY.md'den 2026-12-07 (Oturum 16) taşındı; dosya 25 KB'ı geçmişti.
+
+**Müşteri dalı (Oturum 10)**
+- Sabır (6. adım) bırakıp dönmeden (5.) önce yapıldı: 5. adım sürekli müşteri akışı + aynı eşyadan iki tane ister, eşya tasarımı dalı bitince.
+- Sabır değerleri: kısa postacı/simyacı/soylu/tüccar, uzun bahçıvan/gezgin/büyücü/okçu; elf/iskelet/hayalet +1, goblin/ork −1; süreler 2/4/6 dk.
+- Sabırsız müşteri: pencerede "…" yüz, Teslim'de "Nihayet… " + cümle; ruh/ceza değişmez, sayaç gösterilmez.
+- Yaşlı Orin: oyunun 1., 3., 5. dalgasında kürenin müşterisi (3 ziyaret), asasında mavi küre; fiş sözleri, kehanet (sonraki dalganın kürecisi), son ziyarette duvarda yıldız haritası. Sayfa yenilenince hikâye baştan.
+- Özel müşteriler genelleşti: Grimsa (cüce demirci, tılsım, dalga 2-4-6, nal), Lirael (elf okçu, küre, 7-9-11, gümüş tüy), Pip (goblin tüccar, tılsım, 8-10-12, bakır para); sözler `docs/superpowers/specs/2026-12-06-ozel-musteri-orin-design.md`.
+
+## Yüzük / pelerin / kalkan (MEMORY 🧪 satırlarının tam hâli)
+- 🧪 **TEST EDİLMEDİ** (Sueda göz attı, sıkıntı görmedi; deneyince ✅ ONAYLANDI) · Büyülü yüzük + Taş yuvası: taşı yuvaya oturt, 4 tırnağı karşılıklı kapat; yan yana kapatınca taş eğri (kalıcı). Kısayol `?ekran=tas`; tezgâhta rün köşesinde kuyumcu pensesi.
+- 🧪 **TEST EDİLMEDİ** (Sueda göz attı, sıkıntı görmedi; deneyince ✅ ONAYLANDI) · Büyülü pelerin + Dikiş: iğneyi al, makaraya tıkla (iplik), deliklere zikzak (Sol1, Sağ1, Sol2…); delik atlamak gevşek dikiş (kalıcı). Kâğıt ve kumaş köşesi açıldı (iğne yastığı). Kısayol `?ekran=dikis`.
+- 🧪 **TEST EDİLMEDİ** (Sueda göz attı, sıkıntı görmedi; deneyince ✅ ONAYLANDI) · Büyülü kalkan + Çekiç: çekici al, göçüğün kenarındaki 6 noktaya basılı tut, güç yeşil bantta (%45-70) bırak; hafif düzeltmez, sert çekiç izi (kalıcı). Metal ve mekanik köşesi açıldı (örs + çekiç). Kısayol `?ekran=cekic`.
+
+## Test dersleri: piksel çizim
+- İnce renkli işaretleri (ok, çizgi) piksellemeden **sonra** doğrudan pikselle çiz; yarı saydam gradyan kullanma.
+- Bayer titremede iki rengi (x+y)%2 ile sıralamak dama tahtası yapar. Sayı içeren panel satırını yazı / sayı / yazı diye böl.
+- Küre üstündeki şekli düz çizme, uçlarını da küre üzerinde yansıt. "Görünmüyor" bildirimi çizim hatası olmayabilir: kare kare görüntü al, kontrasta bak.
+- Çok sayıda küçük çizimi tek katalog görüntüsünde karşılaştır. 40 px büstte tür farkını kulak, ten rengi ve başlıkla ver.
+- Bir eşyanın "aleti yeniden kullanır" demeden önce aletin koduna bak: şekle (küre) bağlı mı?
+

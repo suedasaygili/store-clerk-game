@@ -462,4 +462,42 @@ const HATIRALAR = {
     px(0xc87a3a, 4, 3, 6, 8); px(0xc87a3a, 3, 4, 8, 6); px(0xe8a060, 4, 4, 2, 2); // bakır para
     px(0x8a4a20, 6, 6, 2, 2); // ortası
   } },
+  arma: { x: -48, y: 6, w: 14, h: 16, ciz(px) { // Kemikçi Bay Tak: kale arması
+    px(0x8a8a94, 0, 0, 14, 11); px(0x8a8a94, 1, 11, 12, 2); px(0x8a8a94, 3, 13, 8, 2); px(0x8a8a94, 5, 15, 4, 1); // kalkan kenarı
+    px(0xa83030, 1, 1, 12, 10); px(0xa83030, 2, 11, 10, 2); px(0xa83030, 4, 13, 6, 1);
+    px(0xf0c040, 6, 2, 2, 10); px(0xf0c040, 3, 5, 8, 2); // altın haç
+    px(CERCEVE, 6, -2, 2, 2);
+  } },
+  'ejderha-pulu': { x: -28, y: 8, w: 14, h: 14, ciz(px) { // Ser Tüylü
+    px(CERCEVE, 0, 0, 14, 14); px(0x2a2030, 2, 2, 10, 10);
+    px(0x2e8a6a, 4, 3, 6, 6); px(0x2e8a6a, 5, 9, 4, 1); px(0x2e8a6a, 6, 10, 2, 1); // yeşil pul
+    px(0x5ac09a, 5, 4, 2, 3); px(0x1c5a44, 4, 8, 6, 1); // parlama, gölge
+    px(CERCEVE, 6, -2, 2, 2);
+  } },
+  'solgun-gul': { x: -44, y: 88, w: 26, h: 14, ciz(px) { // Soluk Hanım: kurutulmuş gül
+    px(CERCEVE, 0, 0, 26, 14); px(0xe8e0d0, 2, 2, 22, 10);
+    for (let i = 0; i < 14; i++) px(0x7a9a6a, 4 + i, 8 - Math.floor(i / 7)); // sap
+    px(0x7a9a6a, 9, 9, 2, 1); px(0x7a9a6a, 13, 6, 2, 1); // yapraklar
+    px(0xc8a0b0, 17, 4, 4, 4); px(0xe0c0cc, 18, 5, 2, 2); px(0xa07888, 17, 7, 4, 1); // soluk gül
+    px(CERCEVE, 12, -2, 2, 2);
+  } },
+  'posta-pulu': { x: 98, y: 8, w: 14, h: 14, ciz(px) { // Mırnav
+    px(0xf0e8d0, 0, 0, 14, 14);
+    for (let i = 1; i < 14; i += 2) { px(0x2a2030, i, 0); px(0x2a2030, i, 13); px(0x2a2030, 0, i); px(0x2a2030, 13, i); } // dişli kenar
+    px(0x3a5a8a, 3, 3, 8, 8); px(0xe0a050, 5, 6, 4, 3); px(0xe0a050, 5, 5); px(0xe0a050, 8, 5); // mavi pul, kedi başı
+    px(CERCEVE, 6, -2, 2, 2);
+  } },
+  telefon: { x: 120, y: 8, w: 10, h: 16, ciz(px) { // Yabancı: çalışmayan telefon
+    px(0x20202a, 0, 0, 10, 16); px(0x3a3a48, 1, 2, 8, 11); // kasa, kararmış ekran
+    px(0x5a5a6a, 2, 3, 2, 1); px(0x5a5a6a, 3, 4); px(0x5a5a6a, 5, 7); px(0x5a5a6a, 6, 8, 2, 1); // ekran çatlağı
+    px(0x5a5a6a, 4, 14, 2, 1); // düğme
+    px(CERCEVE, 4, -2, 2, 2);
+  } },
+  supurge: { x: 120, y: 32, w: 10, h: 60, ciz(px) { // Morla Teyze: eski süpürge
+    px(0x7a4a2a, 4, 0, 2, 42); px(0x9a6a3a, 4, 0, 1, 42); // sap
+    px(0xa83030, 3, 40, 4, 3); // bağ
+    px(0xd8b060, 2, 43, 6, 5); px(0xd8b060, 1, 48, 8, 6); px(0xd8b060, 0, 54, 10, 6); // saman
+    for (const x of [2, 4, 6, 8]) px(0xa88040, x, 50, 1, 10); // saman çizgileri
+    px(CERCEVE, 4, -2, 2, 2);
+  } },
 };

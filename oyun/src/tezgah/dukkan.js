@@ -51,6 +51,7 @@ export const musteriOf = (durum, esyaId) => durum.dukkan?.musteriler?.[esyaId] ?
 export function sabirsizMi(durum, esyaId, simdi = Date.now()) {
   const gelis = durum.dukkan?.gelis?.[esyaId];
   if (gelis == null) return false;
+  if (ozelBul(musteriOf(durum, esyaId).ozel)?.sonsuzSabir) return false; // Bay Tak hiç sabırsızlanmaz
   return simdi - gelis > SABIR_SURESI[sabir(musteriOf(durum, esyaId).tip)];
 }
 

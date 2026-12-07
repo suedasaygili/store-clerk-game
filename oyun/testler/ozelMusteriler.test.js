@@ -2,7 +2,8 @@ import { describe, test, expect } from 'vitest';
 import { YASLI_ORIN, OZEL_MUSTERILER, ozelBul, ozelMusterisi, dalganinOzelleri } from '../src/veri/ozelMusteriler.js';
 import { yeniDukkan, yeniHikaye, baslangicDurumu, fisSozu, musteriOf, teslimEt, ozelSoz, penceredenAl, raftanSec } from '../src/tezgah/dukkan.js';
 import { musteriPikselleri } from '../src/musteri/musteriCiz.js';
-import { KRISTAL_KURE, KORUYUCU_TILSIM, MUSTERILER } from '../src/veri/esyalar.js';
+import { KRISTAL_KURE, KORUYUCU_TILSIM, MUSTERILER, esyaBul } from '../src/veri/esyalar.js';
+import { sabirsizMi } from '../src/tezgah/dukkan.js';
 
 const ORIN = ozelMusterisi(YASLI_ORIN);
 const hikaye = (dalga, ek = {}) => ({ ...yeniHikaye(), dalga, ...ek });
@@ -12,27 +13,42 @@ const teslim = (d, id) => teslimEt(raftanSec(hepsiniAl(d), id).durum, () => 0, 0
 const dalgayiBitir = (d) => MUSTERILER.reduce((s, e) => teslim(s, e.id), d);
 
 describe('özel müşteriler: veri', () => {
-  test('dört özel müşteri; her biri 3 ziyaret, kendi eşyası, dalgaları çakışmaz', () => {
-    expect(OZEL_MUSTERILER.map((o) => o.id)).toEqual(['yasli-orin', 'grimsa', 'pip', 'lirael']);
+  test('on özel müşteri; her biri kendi eşyası, ziyaret sayısı kadar söz, aynı dalgada aynı eşya çakışmaz', () => {
+    expect(OZEL_MUSTERILER.map((o) => o.id)).toEqual(['yasli-orin', 'grimsa', 'pip', 'lirael', 'morla-teyze', 'ser-tuylu', 'soluk-hanim', 'mirnav', 'bay-tak', 'yabanci']);
     const yerler = new Set();
     for (const o of OZEL_MUSTERILER) {
-      expect(o.dalgalar).toHaveLength(3);
-      expect(o.fisSozleri).toHaveLength(3);
-      expect(o.teslimSozleri).toHaveLength(3);
-      expect(['kristal-kure', 'koruyucu-tilsim']).toContain(o.esya);
+      expect(o.dalgalar.length).toBe(o.id === 'soluk-hanim' ? 1 : 3); // Soluk Hanım nadir: bir kez gelir
+      expect(o.fisSozleri).toHaveLength(o.dalgalar.length);
+      expect(o.teslimSozleri).toHaveLength(o.dalgalar.length);
+      expect(esyaBul(o.esya)).not.toBe(null);
+      expect(o.dalgalar.every((d) => d >= 1 && d <= 12)).toBe(true);
       for (const d of o.dalgalar) { const y = `${d}-${o.esya}`; expect(yerler.has(y)).toBe(false); yerler.add(y); }
     }
+    expect(new Set(OZEL_MUSTERILER.map((o) => o.hatira)).size).toBe(10);
+    expect(Object.fromEntries(OZEL_MUSTERILER.slice(4).map((o) => [o.id, [o.musteri.tip, o.esya]]))).toEqual({
+      'morla-teyze': ['insan-cadi', 'iksir-sisesi'], 'ser-tuylu': ['insan-sovalye', 'buyulu-kalkan'], 'soluk-hanim': ['hayalet-soylu', 'buyulu-yuzuk'],
+      mirnav: ['kedi-postaci', 'buyulu-pelerin'], 'bay-tak': ['iskelet-muhafiz', 'buyulu-kalkan'], yabanci: ['insan-yabanci', 'koruyucu-tilsim'],
+    });
     expect(ORIN).toEqual({ tip: 'insan-buyucu', varyant: 2, ozel: 'yasli-orin' });
     expect(ozelBul('grimsa').musteri.tip).toBe('cuce-demirci');
     expect(ozelBul('yok')).toBe(null);
     expect(dalganinOzelleri(1).map((o) => o.id)).toEqual(['yasli-orin']);
-    expect(dalganinOzelleri(2).map((o) => o.id)).toEqual(['grimsa']);
+    expect(dalganinOzelleri(2).map((o) => o.id)).toEqual(['grimsa', 'morla-teyze']);
+    expect(dalganinOzelleri(4).map((o) => o.id)).toEqual(['grimsa', 'mirnav', 'bay-tak']);
   });
   test('görünüş: her özel müşteri kendi tipinin sıradan hâlinden farklı', () => {
     for (const o of OZEL_MUSTERILER) {
       expect(JSON.stringify(musteriPikselleri(ozelMusterisi(o)))).not.toBe(JSON.stringify(musteriPikselleri(o.musteri)));
     }
     expect(musteriPikselleri(ORIN)[12][36]).toBe('#8fd0f0'); // Orin: asa ucunda parlayan küre
+    const px = (id, x, y) => musteriPikselleri(ozelMusterisi(ozelBul(id)))[y][x];
+    expect(px('morla-teyze', 9, 26)).toBe('#8fe060'); // kara kedinin yeşil gözü
+    expect(musteriPikselleri(ozelMusterisi(ozelBul('morla-teyze')), 'sabirsiz')[26][9]).toBe('#8fe060'); // sabırsız balonu kediyi örtmez
+    expect(px('ser-tuylu', 22, 1)).toBe('#f4f4f4'); // beyaz tüy
+    expect(px('soluk-hanim', 18, 33)).toBe('#f4f0e8'); // inci
+    expect(px('mirnav', 9, 35)).toBe('#c03030'); // mektubun mührü
+    expect(px('bay-tak', 18, 34)).toBe('#f0c040'); // arma
+    expect(px('yabanci', 25, 36)).toBe('#7ad8f0'); // telefon ekranı
   });
 });
 
@@ -62,7 +78,7 @@ describe('özel müşteriler: gelir', () => {
   test('fiş: ziyarete özel söz + titizlik cümlesi', () => {
     for (const o of OZEL_MUSTERILER) {
       o.dalgalar.forEach((dalga, i) => {
-        const esya = o.esya === 'kristal-kure' ? KRISTAL_KURE : KORUYUCU_TILSIM;
+        const esya = esyaBul(o.esya);
         expect(fisSozu({ esya, dukkan: yeniDukkan(() => 0, 0, hikaye(dalga)) }).startsWith(o.fisSozleri[i])).toBe(true);
       });
     }
@@ -92,20 +108,31 @@ describe('özel müşteriler: Teslim sözü, kehanet, hatıra', () => {
   });
   test('son ziyarette hatıra sözü; teslim edilince hatıra bir kez eklenir, sonra gelmez', () => {
     for (const o of OZEL_MUSTERILER) {
-      const son = o.dalgalar[2];
+      const son = o.dalgalar.at(-1);
       let d = baslangicDurumu(yeniDukkan(() => 0, 0, hikaye(son)));
-      const esya = o.esya === 'kristal-kure' ? KRISTAL_KURE : KORUYUCU_TILSIM;
-      expect(ozelSoz({ ...d, esya })).toBe(o.hatiraSozu);
+      expect(ozelSoz({ ...d, esya: esyaBul(o.esya) })).toBe(o.hatiraSozu);
       d = dalgayiBitir(d);
-      expect(d.dukkan.hikaye.hatiralar).toEqual([o.hatira]);
+      expect(d.dukkan.hikaye.hatiralar).toEqual(dalganinOzelleri(son).filter((x) => x.dalgalar.at(-1) === son).map((x) => x.hatira));
+      expect(d.dukkan.hikaye.hatiralar).toContain(o.hatira);
       expect(d.dukkan.hikaye.dalga).toBe(son + 1);
     }
     expect(yeniDukkan(() => 0, 0, hikaye(5)).hikaye.kehanet).toBe(null); // Orin'in son ziyaretinde kehanet yok
   });
-  test('hikâye sırayla oynanınca 12 dalgada dört hatıra toplanır', () => {
+  test('hikâye sırayla oynanınca 12 dalgada on hatıra toplanır', () => {
     let d = baslangicDurumu(yeniDukkan(() => 0.3, 0, yeniHikaye()));
     for (let i = 0; i < 12; i++) d = dalgayiBitir(d);
     expect(d.dukkan.hikaye.dalga).toBe(13);
     expect([...d.dukkan.hikaye.hatiralar].sort()).toEqual(OZEL_MUSTERILER.map((o) => o.hatira).sort());
+  });
+});
+
+describe('Kemikçi Bay Tak: sonsuz sabır', () => {
+  test('ne kadar beklerse beklesin sabırsızlanmaz; aynı tipin sıradanı sabırsızlanır', () => {
+    const dk = yeniDukkan(() => 0, 0, hikaye(4));
+    expect(dk.musteriler['buyulu-kalkan'].ozel).toBe('bay-tak');
+    const birGun = 24 * 3600 * 1000;
+    expect(sabirsizMi({ dukkan: dk }, 'buyulu-kalkan', birGun)).toBe(false);
+    const siradan = { ...dk, musteriler: { ...dk.musteriler, 'buyulu-kalkan': { tip: 'iskelet-muhafiz', varyant: 0 } } };
+    expect(sabirsizMi({ dukkan: siradan }, 'buyulu-kalkan', birGun)).toBe(true);
   });
 });
