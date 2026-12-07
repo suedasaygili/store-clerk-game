@@ -1,23 +1,23 @@
 // Kategori C · Duvar süsleri — duvar_susleri.py üretir, elle değiştirme.
 // Sözleşme: SUSLER satırı (src/veri/susler.js) + çizim kaydı (src/tezgah/susCiz.js). fiyat Katalog birleşiminde.
 export const SUSLER_C = [
-  { id: 'vitray-cicek', ad: 'Çiçekli vitray', fiyat: null, yer: 'duvar', boy: 'buyuk', kategori: 'C' },
-  { id: 'vitray-ay', ad: 'Ay ve yıldız vitrayı', fiyat: null, yer: 'duvar', boy: 'buyuk', kategori: 'C' },
-  { id: 'vitray-gul', ad: 'Gül pencere (yuvarlak vitray)', fiyat: null, yer: 'duvar', boy: 'buyuk', kategori: 'C' },
-  { id: 'vitray-balkabagi', ad: 'Balkabağı vitrayı', fiyat: null, yer: 'duvar', boy: 'buyuk', kategori: 'C', tema: 'cadilar' },
-  { id: 'vitray-kar', ad: 'Kar tanesi vitrayı', fiyat: null, yer: 'duvar', boy: 'buyuk', kategori: 'C', tema: 'kis' },
-  { id: 'harita', ad: 'Hazine haritası', fiyat: null, yer: 'duvar', boy: 'orta', kategori: 'C' },
-  { id: 'arma', ad: 'Dükkân arması (kalkan)', fiyat: null, yer: 'duvar', boy: 'orta', kategori: 'C' },
-  { id: 'palet', ad: 'Ressam paleti', fiyat: null, yer: 'duvar', boy: 'orta', kategori: 'C' },
-  { id: 'tablo-manzara', ad: 'Küçük tablo: gece dağı', fiyat: null, yer: 'duvar', boy: 'orta', kategori: 'C' },
-  { id: 'tablo-iksir', ad: 'Küçük tablo: iksir natürmort', fiyat: null, yer: 'duvar', boy: 'orta', kategori: 'C' },
-  { id: 'pul-kedi', ad: 'Pul: aydaki kedi', fiyat: null, yer: 'duvar', boy: 'kucuk', kategori: 'C' },
-  { id: 'pul-mantar', ad: 'Pul: mantar', fiyat: null, yer: 'duvar', boy: 'kucuk', kategori: 'C' },
-  { id: 'pul-yildiz', ad: 'Pul: kayan yıldız', fiyat: null, yer: 'duvar', boy: 'kucuk', kategori: 'C' },
+  { id: 'vitray-cicek', ad: 'Çiçekli vitray', fiyat: null, yer: ['duvar'], boy: 'buyuk', kategori: 'C' },
+  { id: 'vitray-ay', ad: 'Ay ve yıldız vitrayı', fiyat: null, yer: ['duvar'], boy: 'buyuk', kategori: 'C' },
+  { id: 'vitray-gul', ad: 'Gül pencere (yuvarlak vitray)', fiyat: null, yer: ['duvar'], boy: 'buyuk', kategori: 'C' },
+  { id: 'vitray-balkabagi', ad: 'Balkabağı vitrayı', fiyat: null, yer: ['duvar'], boy: 'buyuk', kategori: 'C', tema: 'cadilar' },
+  { id: 'vitray-kar', ad: 'Kar tanesi vitrayı', fiyat: null, yer: ['duvar'], boy: 'buyuk', kategori: 'C', tema: 'kis' },
+  { id: 'harita', ad: 'Hazine haritası', fiyat: null, yer: ['duvar'], boy: 'orta', kategori: 'C' },
+  { id: 'arma', ad: 'Dükkân arması (kalkan)', fiyat: null, yer: ['duvar'], boy: 'orta', kategori: 'C' },
+  { id: 'palet', ad: 'Ressam paleti', fiyat: null, yer: ['duvar'], boy: 'orta', kategori: 'C' },
+  { id: 'tablo-manzara', ad: 'Küçük tablo: gece dağı', fiyat: null, yer: ['duvar'], boy: 'orta', kategori: 'C' },
+  { id: 'tablo-iksir', ad: 'Küçük tablo: iksir natürmort', fiyat: null, yer: ['duvar'], boy: 'orta', kategori: 'C' },
+  { id: 'pul-kedi', ad: 'Pul: aydaki kedi', fiyat: null, yer: ['duvar'], boy: 'kucuk', kategori: 'C' },
+  { id: 'pul-mantar', ad: 'Pul: mantar', fiyat: null, yer: ['duvar'], boy: 'kucuk', kategori: 'C' },
+  { id: 'pul-yildiz', ad: 'Pul: kayan yıldız', fiyat: null, yer: ['duvar'], boy: 'kucuk', kategori: 'C' },
 ];
 
-export const SUS_CIZIM_C = {
-  'vitray-cicek': { w: 24, h: 31, test: [12, 15], ciz(px) {
+export const SUS_YERLERI_C = {
+  'vitray-cicek': { x: 220, y: 12, w: 24, h: 31, test: [12, 15], ciz(px) {
     px(0x1b1020, 8, 0, 8, 1);
     px(0x1b1020, 6, 1, 2, 1);
     px(0xb07442, 8, 1, 7, 1);
@@ -501,7 +501,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 23, 29);
     px(0x1b1020, 1, 30, 22, 1);
   } },
-  'vitray-ay': { w: 24, h: 31, test: [12, 15], ciz(px) {
+  'vitray-ay': { x: 76, y: 12, w: 24, h: 31, test: [12, 15], ciz(px) {
     px(0x1b1020, 8, 0, 8, 1);
     px(0x1b1020, 6, 1, 2, 1);
     px(0xb07442, 8, 1, 7, 1);
@@ -911,7 +911,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 23, 29);
     px(0x1b1020, 1, 30, 22, 1);
   } },
-  'vitray-gul': { w: 24, h: 27, test: [12, 13], ciz(px) {
+  'vitray-gul': { x: 76, y: 12, w: 24, h: 27, test: [12, 13], ciz(px) {
     px(0x1b1020, 8, 0, 7, 1);
     px(0x1b1020, 6, 1, 2, 1);
     px(0xb07442, 8, 1, 6, 1);
@@ -1252,7 +1252,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 14, 25);
     px(0x1b1020, 9, 26, 5, 1);
   } },
-  'vitray-balkabagi': { w: 24, h: 31, test: [12, 15], ciz(px) {
+  'vitray-balkabagi': { x: 76, y: 12, w: 24, h: 31, test: [12, 15], ciz(px) {
     px(0x1b1020, 8, 0, 8, 1);
     px(0x1b1020, 6, 1, 2, 1);
     px(0xb07442, 8, 1, 7, 1);
@@ -1648,7 +1648,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 23, 29);
     px(0x1b1020, 1, 30, 22, 1);
   } },
-  'vitray-kar': { w: 24, h: 31, test: [12, 15], ciz(px) {
+  'vitray-kar': { x: 76, y: 12, w: 24, h: 31, test: [12, 15], ciz(px) {
     px(0x1b1020, 8, 0, 8, 1);
     px(0x1b1020, 6, 1, 2, 1);
     px(0xb07442, 8, 1, 7, 1);
@@ -2048,7 +2048,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 23, 29);
     px(0x1b1020, 1, 30, 22, 1);
   } },
-  'harita': { w: 24, h: 16, test: [12, 8], ciz(px) {
+  'harita': { x: 76, y: 76, w: 24, h: 16, test: [12, 8], ciz(px) {
     px(0x1b1020, 1, 0, 3, 1);
     px(0x1b1020, 20, 0, 3, 1);
     px(0x1b1020, 0, 1);
@@ -2253,7 +2253,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 1, 15, 3, 1);
     px(0x1b1020, 20, 15, 3, 1);
   } },
-  'arma': { w: 17, h: 22, test: [8, 11], ciz(px) {
+  'arma': { x: 224, y: 48, w: 17, h: 22, test: [8, 11], ciz(px) {
     px(0x1b1020, 2, 0, 12, 1);
     px(0x1b1020, 1, 1);
     px(0xffe278, 2, 1, 11, 1);
@@ -2465,7 +2465,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 1, 21, 2, 1);
     px(0x1b1020, 14, 21, 2, 1);
   } },
-  'palet': { w: 17, h: 17, test: [8, 8], ciz(px) {
+  'palet': { x: 76, y: 48, w: 17, h: 17, test: [8, 8], ciz(px) {
     px(0x1b1020, 14, 0, 2, 1);
     px(0x1b1020, 13, 1);
     px(0xffc4d6, 14, 1);
@@ -2611,7 +2611,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 11, 15, 2, 1);
     px(0x1b1020, 6, 16, 5, 1);
   } },
-  'tablo-manzara': { w: 18, h: 15, test: [9, 7], ciz(px) {
+  'tablo-manzara': { x: 96, y: 48, w: 18, h: 15, test: [9, 7], ciz(px) {
     px(0x1b1020, 1, 0, 16, 1);
     px(0x1b1020, 0, 1);
     px(0xb07442, 1, 1, 15, 1);
@@ -2754,7 +2754,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 17, 13);
     px(0x1b1020, 1, 14, 16, 1);
   } },
-  'tablo-iksir': { w: 14, h: 18, test: [7, 9], ciz(px) {
+  'tablo-iksir': { x: 220, y: 76, w: 14, h: 18, test: [7, 9], ciz(px) {
     px(0x1b1020, 1, 0, 12, 1);
     px(0x1b1020, 0, 1);
     px(0xffe278, 1, 1, 11, 1);
@@ -2909,7 +2909,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 13, 16);
     px(0x1b1020, 1, 17, 12, 1);
   } },
-  'pul-kedi': { w: 12, h: 12, test: [6, 6], ciz(px) {
+  'pul-kedi': { x: 104, y: 12, w: 12, h: 12, test: [6, 6], ciz(px) {
     px(0x1b1020, 1, 0);
     px(0x1b1020, 3, 0);
     px(0x1b1020, 5, 0);
@@ -3009,7 +3009,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 7, 11);
     px(0x1b1020, 9, 11);
   } },
-  'pul-mantar': { w: 12, h: 12, test: [6, 6], ciz(px) {
+  'pul-mantar': { x: 104, y: 28, w: 12, h: 12, test: [6, 6], ciz(px) {
     px(0x1b1020, 1, 0);
     px(0x1b1020, 3, 0);
     px(0x1b1020, 5, 0);
@@ -3107,7 +3107,7 @@ export const SUS_CIZIM_C = {
     px(0x1b1020, 7, 11);
     px(0x1b1020, 9, 11);
   } },
-  'pul-yildiz': { w: 12, h: 12, test: [6, 6], ciz(px) {
+  'pul-yildiz': { x: 240, y: 76, w: 12, h: 12, test: [6, 6], ciz(px) {
     px(0x1b1020, 1, 0);
     px(0x1b1020, 3, 0);
     px(0x1b1020, 5, 0);

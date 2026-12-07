@@ -1,5 +1,7 @@
 # Kategori C · Duvar süsleri — tasarım (ilk taslak, 2026-12-07 gece)
 
+> Sueda (20:42): "çok tatlı olmuşlaaarrr" → görünüş ✅; gece kararları sabah gözden geçirilecek. Öneri ✅: tüm kategoriler bitince her birinden 2-3 süs tek bir "duvarda" görselinde birleştirilip stil tutarlılığına bakılacak.
+
 > Ortak kurallara uyar (`../ortak-kurallar.md`). İlham: 2 (vitray), 19 (harita), 42 (arma), 63 (pullar), 71 (palet), 81 (tablo). Kopya yok: yalnız fikir.
 > Çizim kodu: depoda `docs/dekorasyon/duvar_susleri.py` (eşya taslak aracını kullanır). Görseller: `C-duvar-susleri.png` (katalog), `C-duvarda.png` (pencere yanındaki duvarda gerçek ölçek).
 
@@ -37,4 +39,4 @@ Veri (ortak biçim): `{ id, ad, kategori: 'C', boy, yer: ['duvar'], tema? }` —
 - Daha sonra eklenebilir: duvar halısı/flama (uzun ince), duvar saati, ay takvimi, çerçeveli rün tabelası.
 
 ## Süs sözleşmesi çıktısı
-`susler-C.js` (betik üretir): `SUSLER_C` satırları `{ id, ad, fiyat: null, yer: 'duvar', boy, kategori: 'C', tema? }` + `SUS_CIZIM_C[id] = { w, h, test: [x, y], ciz(px) }`; `px(renk, x, y, w, h)` (w, h verilmezse 1). Birleşimi ana dekorasyon konusu yapar (`src/veri/susler.js`, `src/tezgah/susCiz.js`); bu konu o dosyalara dokunmaz. Denetim: 13 süs, her `px` çağrısı kutu içinde, test pikseli dolu (node betiği, hata 0).
+`susler-C.js` (betik üretir): `SUSLER_C` satırları `{ id, ad, fiyat: null, yer: ['duvar'], boy, kategori: 'C', tema? }` + `SUS_YERLERI_C[id] = { x, y, w, h, test: [x, y], ciz(px) }` (x, y varsayılan yer: duvar şeridinde, 4'lük ızgarada); `px(renk, x, y, w, h)` (w, h verilmezse 1). Birleşimi ana dekorasyon konusu yapar (`src/veri/susler.js`, `src/tezgah/susCiz.js`); bu konu o dosyalara dokunmaz. Denetim: 13 süs, her `px` çağrısı kutu içinde, test pikseli dolu, varsayılan yer duvar şeridinde ve 4'lük ızgarada (node betiği, hata 0).

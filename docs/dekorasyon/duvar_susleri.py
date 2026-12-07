@@ -287,6 +287,17 @@ def duvarda(cikti, olcek=4):
     W.save(cikti)
 
 
+# Varsayılan yer (sanat pikseli, sol üst; 4'lük ızgara): C-duvarda.png denemesindeki dizilim, gerçek duvar şeritlerine
+# (x 70–118 sol, 212–260 sağ) taşındı. Mevsim vitrayları sol vitray yerini paylaşır (aynı anda bir tema asılı).
+YER = {'vitray-ay': (76, 12), 'vitray-gul': (76, 12), 'vitray-balkabagi': (76, 12), 'vitray-kar': (76, 12),
+       'pul-kedi': (104, 12), 'pul-mantar': (104, 28), 'palet': (76, 48), 'tablo-manzara': (96, 48), 'harita': (76, 76),
+       'vitray-cicek': (220, 12), 'arma': (224, 48), 'tablo-iksir': (220, 76), 'pul-yildiz': (240, 76)}
+
+
+def varsayilan_yer(id_):
+    return YER[id_]
+
+
 def js_ciktisi(cikti):
     """Süs sözleşmesi biçimi: SUSLER satırı { id, ad, fiyat, yer } + çizim kaydı { w, h, test:[x,y], ciz(px) }.
     Birleşimi ana dekorasyon konusu yapar; bu dosya yalnız kategori C'nin hazır parçasıdır."""
@@ -311,14 +322,15 @@ def js_ciktisi(cikti):
         if img.getpixel((tx, ty))[3] == 0:
             tx, ty = next((x, y) for y in range(h) for x in range(w) if img.getpixel((x, y))[3])
         tema_s = f", tema: '{tema}'" if tema else ''
-        satir.append(f"  {{ id: '{id_}', ad: '{ad}', fiyat: null, yer: 'duvar', boy: '{boy}', kategori: 'C'{tema_s} }},")
+        satir.append(f"  {{ id: '{id_}', ad: '{ad}', fiyat: null, yer: ['duvar'], boy: '{boy}', kategori: 'C'{tema_s} }},")
         govde = '\n'.join(f'    px({c});' for c in cagri)
-        kayit.append(f"  '{id_}': {{ w: {w}, h: {h}, test: [{tx}, {ty}], ciz(px) {{\n{govde}\n  }} }},")
+        vx, vy = varsayilan_yer(id_)
+        kayit.append(f"  '{id_}': {{ x: {vx}, y: {vy}, w: {w}, h: {h}, test: [{tx}, {ty}], ciz(px) {{\n{govde}\n  }} }},")
     with open(cikti, 'w', encoding='utf-8') as d:
         d.write('// Kategori C · Duvar süsleri — duvar_susleri.py üretir, elle değiştirme.\n')
         d.write('// Sözleşme: SUSLER satırı (src/veri/susler.js) + çizim kaydı (src/tezgah/susCiz.js). fiyat Katalog birleşiminde.\n')
         d.write('export const SUSLER_C = [\n' + '\n'.join(satir) + '\n];\n\n')
-        d.write('export const SUS_CIZIM_C = {\n' + '\n'.join(kayit) + '\n};\n')
+        d.write('export const SUS_YERLERI_C = {\n' + '\n'.join(kayit) + '\n};\n')
 
 
 if __name__ == '__main__':

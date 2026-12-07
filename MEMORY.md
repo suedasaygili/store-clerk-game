@@ -109,7 +109,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 **Müşteri dalı (Oturum 10)**: Sueda yokken verilen 9 karar (sabır değerleri, Orin, Grimsa/Lirael/Pip, bilinen küçükler) `docs/hafiza/arsiv-5-oturum-13-14.md` içinde.
 **Eşya dalı (Oturum 13)**: Sueda 2026-12-07 göz attı, sıkıntı görmedi; 10 kararın tam listesi `docs/hafiza/arsiv-3-oturum-9c-12.md` sonunda. Pelerin yakası balon altında kalıyordu → Oturum 16'da düzeltildi.
 - Birleşimden sonra bir dalga = 6 eşya; 12 dalgalık özel müşteri hikâyesi 72 teslim sürer (çok uzun olabilir; dalga başına eşya sayısı sonra ayarlanabilir).
-- **Duvar süsleri (C, 2026-12-07 gece)**: 13 süs taslağı + 7 gece kararı (vitray pano, yatay orta boy, hatıra yerleri dolu sayılır…) `docs/dekorasyon/C-duvar-susleri/tasarim.md`.
+- **Duvar süsleri (C, 2026-12-07 gece)**: 13 süs taslağı (Sueda: "çok tatlı" ✅; sonra tüm kategorilerden ortak duvar görseli ✅) + 7 gece kararı (vitray pano, yatay orta boy, hatıra yerleri dolu sayılır…) `docs/dekorasyon/C-duvar-susleri/tasarim.md`.
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
