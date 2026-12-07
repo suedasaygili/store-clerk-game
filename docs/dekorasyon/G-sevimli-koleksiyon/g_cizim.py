@@ -6,6 +6,7 @@ import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
+sys.dont_write_bytecode = True  # esya-tasarim/ içine __pycache__ bırakma
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'esya-tasarim'))
 import esya_cizim as ec  # noqa: E402
 
