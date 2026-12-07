@@ -39,3 +39,7 @@
 ## Sonraki adımlar
 - Sabah Sueda'nın beğenmediklerini ❌ olarak işaretle, beğenilenleri çoğalt (renk çeşitleri, 2. sıra süsler: kum saati, mantar tıpalı küçük kavanozlar, açık kitap, harita rulosu).
 - Fiyat ve Katalog'a ekleme: birleşim aşamasında (PR 15'e dokunulmaz).
+
+## Oyun sözleşmesine dışa aktarım (2026-12-07)
+- `f_disa_aktar.py` → `f-susler.js`: `SUSLER_F` satırları `{ id, ad, fiyat: null, yer, boy, kategori }` + `CIZIM_F[id] = { w, h, test:[x,y], ciz(px) }` (`px(0xRRGGBB, x, y, w, 1)`, aynı renkli yatay koşular).
+- `node f-susler.test.mjs`: boy sınırı, yer, kutu dışı boyama, test pikseli dolu mu (bilerek bozma denendi: genişlik 1 azaltılınca kırmızı). Birleşimi dekorasyon ana konusu yapar; `src/` dosyalarına dokunulmadı.

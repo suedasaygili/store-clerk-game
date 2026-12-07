@@ -94,7 +94,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 Raf, rün çizgisinin iki ucu, büyük/dağınık aletler, hazır tepsisinden elle teslim.
 - 🧪 **TEST EDİLMEDİ** yüzük (Taş yuvası `?ekran=tas`), pelerin (Dikiş `?ekran=dikis`), kalkan (Çekiç `?ekran=cekic`); Sueda göz attı, sıkıntı görmedi. Kurallar: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 - 🧪 Dalga seç (Oturum 16): kısayollarda alt satır ‹ Dalga N › (ortası o dalgayı açar) ya da `?dalga=N`; önceki dalgalar iyi geçmiş sayılır (hatıralar duvarda, Orin'in kehaneti). Görüntü `kontroller/dalga-sec.png`.
-- 🧪 Dekorasyon F · Büyücü masası: 15 süs ilk taslak (iksir, kitap, küre, kuzgun, asa, anahtar…) `docs/dekorasyon/F-buyucu-masasi/` (`f_cizim.py` + test); Claude'un 7 gece kararı `tasarim.md`'de.
+- 🧪 Dekorasyon F · Büyücü masası: 15 süs ilk taslak (iksir, kitap, küre, kuzgun, asa, anahtar…) `docs/dekorasyon/F-buyucu-masasi/` (`f_cizim.py` + test; oyun biçimi `f-susler.js`); Claude'un 7 gece kararı `tasarim.md`'de.
 - 🧪 Teslim'de pelerin balon kuyruğunun altından başlar, yaka ve toka görünür (etek alttan kesilir). Görüntü `kontroller/teslim-pelerin-yaka.png`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
