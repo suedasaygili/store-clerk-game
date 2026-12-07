@@ -28,7 +28,7 @@
 `{ id, ad, kategori: 'A', boy, yer: [...], fiyat, tema? }` — çizim fonksiyonu süsün `id`'siyle eşleşir. Fiyat Katalog birleşiminde belirlenir.
 
 ## Oyuna aktarım
-`A-bitkiler-susler.js` betikten üretilir: `SUSLER_A` (SUSLER satırları) ve `SUS_CIZIM_A` (`{ w, h, test, ciz(px) }`). `src/` dosyalarına dokunulmadı; birleşimi ana dekorasyon konusu yapar. `yer` dizi (ortak kurallar: birden çok olabilir); sözleşme tek değer isterse ilk eleman alınır. Denetim: her çizim kendi `w×h` içinde, test pikseli dolu (8/8 geçti).
+`A-bitkiler-susler.js` betikten üretilir (ortak-kurallar.md 4. bölüm): `SUSLER_A` satırları `{ id, ad, fiyat: null, yer: [...], boy, kategori }` ve `SUS_CIZIM_A` kayıtları `{ x, y, w, h, test, ciz(px) }`. x, y varsayılan yer = örnek dizilim (4'lük ızgara, yan raflar dışında, çakışmasız; büyük saksı zemin süsü olduğu için bugün duvar önünde örnek). `src/` dosyalarına dokunulmadı; birleşimi ana dekorasyon konusu yapar. Denetim `node A-bitkiler-denetim.mjs`: yer dizi, çizim kutuda, test pikseli dolu, varsayılan yerler çakışmıyor (8/8 geçti).
 
 ## Sueda yokken verilen kararlar (sabah bakılacak)
 1. İlk taslakta her alt türden en az bir süs: saksı, kaktüs, asma (2), mantar (2), havan, büyük saksı. Toplam 8.

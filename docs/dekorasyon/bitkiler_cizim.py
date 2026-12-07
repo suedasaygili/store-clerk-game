@@ -200,11 +200,19 @@ def katalog(cikti, olcek=6):
 
 # Pencere görünümünde örnek dizilim (sanat pikseli; oyuncu kendisi dizer, burası yalnız örnek).
 # Yüzey = tezgâh üst kenarı y 118; tavan = duvar tepesi y 8'den asılı. Yan raflar (x<66, x>264) boş kalır.
+# Sol üst köşeler 4'lük ızgarada; üst üste binmez. Büyük saksı zemin süsü: bugün zemin görünmediği için duvarın önünde örnek.
 ORNEK = [
     ('asma_sarmasik', 76, 8, 'ust'), ('asma_sepet', 236, 8, 'ust'),
-    ('saksi_cicek', 84, 118, 'alt'), ('kaktus', 104, 118, 'alt'), ('havan_lavanta', 218, 118, 'alt'),
-    ('mantar_isik', 236, 118, 'alt'), ('mantar_yildiz', 250, 118, 'alt'),
+    ('saksi_cicek', 72, 118, 'alt'), ('buyuk_saksi', 92, 118, 'alt'), ('kaktus', 212, 118, 'alt'),
+    ('havan_lavanta', 224, 118, 'alt'), ('mantar_isik', 236, 118, 'alt'), ('mantar_yildiz', 248, 118, 'alt'),
 ]
+
+
+def varsayilan_yer(id_, h):
+    for i, x, y, hiza in ORNEK:
+        if i == id_:
+            return x, (y - h if hiza == 'alt' else y)
+    raise KeyError(id_)
 
 
 def dukkanda(arka, cikti, oy=73):
@@ -219,7 +227,7 @@ def dukkanda(arka, cikti, oy=73):
 
 
 # ---------------------------------------------------------------- oyuna aktarım (süs sözleşmesi)
-# SUSLER satırı { id, ad, fiyat, yer } + çizim kaydı { w, h, test: [x, y], ciz(px) }; px(renk, x, y, w, h).
+# SUSLER satırı { id, ad, fiyat, yer } + çizim kaydı { x, y, w, h, test: [x, y], ciz(px) }; px(renk, x, y, w, h). yer her zaman dizi.
 # Birleşimi ana dekorasyon konusu yapar; bu dosya yalnız A kategorisinin önerisidir. Fiyat Katalog'da belirlenir (şimdilik null).
 def js_aktar(cikti):
     satir, kayit = [], []
@@ -243,11 +251,12 @@ def js_aktar(cikti):
         aday = [(abs(x - w // 2) + abs(y - h // 2), x, y) for y in range(h) for x in range(w)
                 if img.getpixel((x, y))[3] and img.getpixel((x, y))[:3] != ec.KONTUR]
         _, tx, ty = min(aday)
+        vx, vy = varsayilan_yer(id_, h)
         satir.append(f"  {{ id: '{id_}', ad: '{ad}', fiyat: null, yer: {yer!r}, boy: '{boy}', kategori: 'A' }},".replace('"', "'"))
-        kayit.append(f"  {id_}: {{\n    w: {w}, h: {h}, test: [{tx}, {ty}],\n    ciz(px) {{\n      " + '\n      '.join(calls) + "\n    },\n  },")
+        kayit.append(f"  {id_}: {{\n    x: {vx}, y: {vy}, w: {w}, h: {h}, test: [{tx}, {ty}],\n    ciz(px) {{\n      " + '\n      '.join(calls) + "\n    },\n  },")
     with open(cikti, 'w') as d:
         d.write('// Dekorasyon A · Bitkiler ve mantarlar — bitkiler_cizim.py ile üretildi, elle değiştirme.\n')
-        d.write('// SUSLER satırları (src/veri/susler.js) ve çizim kayıtları (src/tezgah/susCiz.js) için öneri.\n\n')
+        d.write('// SUSLER satırları (src/veri/susler.js) ve SUS_YERLERI kayıtları (src/tezgah/susCiz.js) için öneri; biçim ortak-kurallar.md 4.\n\n')
         d.write('export const SUSLER_A = [\n' + '\n'.join(satir) + '\n];\n\n')
         d.write('export const SUS_CIZIM_A = {\n' + '\n'.join(kayit) + '\n};\n')
 

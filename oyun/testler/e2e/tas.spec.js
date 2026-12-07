@@ -112,7 +112,7 @@ test('Teslim: taşlı yüzük, mutlu söz ve iki satır; eğriyse müşteri fark
   await page.waitForTimeout(100);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
   expect(await t('balonYazisi')).toContain('Taş yerinde, ışıl ışıl! Tam parmağıma göre.'); // başta müşterinin tonu olabilir
-  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Taş yuvaya oturdu', '✓ Tırnaklar karşılıklı kapandı', 'Kalıcı iz:', '0']);
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Taş yuvaya oturdu', '✓ Tırnaklar karşılıklı kapandı', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(await page.evaluate(() => window.__oyun.textures.exists('teslim-tas-ust'))).toBe(true); // yüzük çizildi
   await page.evaluate(() => {
     const o = window.__oyun;

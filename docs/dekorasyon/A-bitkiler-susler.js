@@ -1,5 +1,5 @@
 // Dekorasyon A · Bitkiler ve mantarlar — bitkiler_cizim.py ile üretildi, elle değiştirme.
-// SUSLER satırları (src/veri/susler.js) ve çizim kayıtları (src/tezgah/susCiz.js) için öneri.
+// SUSLER satırları (src/veri/susler.js) ve SUS_YERLERI kayıtları (src/tezgah/susCiz.js) için öneri; biçim ortak-kurallar.md 4.
 
 export const SUSLER_A = [
   { id: 'kaktus', ad: 'Çiçekli kaktüs', fiyat: null, yer: ['yuzey'], boy: 'kucuk', kategori: 'A' },
@@ -14,7 +14,7 @@ export const SUSLER_A = [
 
 export const SUS_CIZIM_A = {
   kaktus: {
-    w: 11, h: 12, test: [5, 6],
+    x: 212, y: 106, w: 11, h: 12, test: [5, 6],
     ciz(px) {
       px('#1b1020', 5, 0, 1, 1);
       px('#1b1020', 4, 1, 1, 1);
@@ -75,7 +75,7 @@ export const SUS_CIZIM_A = {
     },
   },
   mantar_isik: {
-    w: 12, h: 12, test: [7, 6],
+    x: 236, y: 106, w: 12, h: 12, test: [7, 6],
     ciz(px) {
       px('#1b1020', 3, 0, 3, 1);
       px('#1b1020', 2, 1, 1, 1);
@@ -138,7 +138,7 @@ export const SUS_CIZIM_A = {
     },
   },
   havan_lavanta: {
-    w: 12, h: 12, test: [6, 6],
+    x: 224, y: 106, w: 12, h: 12, test: [6, 6],
     ciz(px) {
       px('#1b1020', 3, 0, 1, 1);
       px('#1b1020', 7, 0, 1, 1);
@@ -206,7 +206,7 @@ export const SUS_CIZIM_A = {
     },
   },
   saksi_cicek: {
-    w: 13, h: 22, test: [6, 11],
+    x: 72, y: 96, w: 13, h: 22, test: [6, 11],
     ciz(px) {
       px('#1b1020', 5, 0, 3, 1);
       px('#1b1020', 4, 1, 1, 1);
@@ -323,7 +323,7 @@ export const SUS_CIZIM_A = {
     },
   },
   mantar_yildiz: {
-    w: 16, h: 20, test: [8, 10],
+    x: 248, y: 98, w: 16, h: 20, test: [8, 10],
     ciz(px) {
       px('#1b1020', 4, 0, 6, 1);
       px('#1b1020', 3, 1, 1, 1);
@@ -438,7 +438,7 @@ export const SUS_CIZIM_A = {
     },
   },
   asma_sarmasik: {
-    w: 16, h: 24, test: [8, 12],
+    x: 76, y: 8, w: 16, h: 24, test: [8, 12],
     ciz(px) {
       px('#1b1020', 7, 0, 2, 1);
       px('#1b1020', 6, 1, 1, 1);
@@ -634,7 +634,7 @@ export const SUS_CIZIM_A = {
     },
   },
   asma_sepet: {
-    w: 16, h: 22, test: [8, 11],
+    x: 236, y: 8, w: 16, h: 22, test: [8, 11],
     ciz(px) {
       px('#1b1020', 7, 0, 2, 1);
       px('#1b1020', 6, 1, 1, 1);
@@ -771,7 +771,7 @@ export const SUS_CIZIM_A = {
     },
   },
   buyuk_saksi: {
-    w: 23, h: 32, test: [11, 16],
+    x: 92, y: 86, w: 23, h: 32, test: [11, 16],
     ciz(px) {
       px('#1b1020', 11, 0, 1, 1);
       px('#1b1020', 10, 1, 1, 1);
