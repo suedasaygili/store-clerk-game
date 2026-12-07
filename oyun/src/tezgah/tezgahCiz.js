@@ -184,7 +184,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
       et.refresh();
     }
     return anahtar;
@@ -355,6 +355,20 @@ function kalkaniCiz(c) {
       nokta(c, u > 5.2 ? R.siluet : u > 4.2 ? '#e0a83a' : u < 1.8 ? '#4a5268' : x + y < 12 ? '#e6ecf4' : '#b8c2d0', x, y);
     }
   }
+}
+
+/** Küçük büyülü miğfer (ESYA boyutunda): gümüş kubbe, tepede göçük, deri siperlik, yanak korumaları. */
+function migferiCiz(c) {
+  for (let y = 2; y < 10; y++) {
+    for (let x = 0; x < 12; x++) {
+      const u = Math.hypot(x + 0.5 - 6, y + 0.5 - 10);
+      if (u > 6) continue;
+      nokta(c, u > 5.2 ? R.siluet : y === 9 ? '#e0a83a' : x + y < 10 ? '#e6ecf4' : '#b8c2d0', x, y);
+    }
+  }
+  nokta(c, '#4a5268', 5, 4, 2, 2); // göçük
+  nokta(c, R.siluet, 0, 10, 12, 2); nokta(c, '#7a4a28', 1, 10, 10, 1); // siperlik
+  for (const x of [1, 8]) { nokta(c, R.siluet, x - 1, 11, 4, 3); nokta(c, '#b8c2d0', x, 11, 2, 2); } // yanaklar
 }
 
 /** Küçük büyülü pelerin (ESYA boyutunda): mor yaka, altın toka, koyu mavi gövde, ortada yırtık. */

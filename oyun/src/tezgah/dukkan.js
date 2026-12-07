@@ -12,8 +12,11 @@ const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('t
 /** Pencerede bütün eşyalar; her eşyayı getiren müşteri rastgele bir tip (Sueda: 130 müşteri tipi). */
 export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = undefined) {
   const musteriler = Object.fromEntries(MUSTERILER.map((e) => [e.id, musteriSec(rastgele)]));
+  const pencere = MUSTERILER.map((e) => e.id);
   if (hikaye) {
     const ozeller = dalganinOzelleri(hikaye.dalga);
+    // Kendi eşyasını getiren özel müşteri: eşya sıradakilerin sonuna eklenir (Sueda: yalnız sahibiyle gelsin)
+    for (const o of ozeller) if (!pencere.includes(o.esya)) pencere.push(o.esya);
     // Önceki dalgada kürede görülen müşteri gelir (yerinde özel müşteri yoksa)
     if (hikaye.kehanet && !ozeller.some((o) => o.esya === MUSTERILER[0].id)) musteriler[MUSTERILER[0].id] = hikaye.kehanet;
     let kehanet = null;
@@ -25,10 +28,10 @@ export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = 
     hikaye = { ...hikaye, kehanet };
   }
   return {
-    pencere: MUSTERILER.map((e) => e.id),
+    pencere,
     raf: [],
     musteriler,
-    gelis: Object.fromEntries(MUSTERILER.map((e) => [e.id, simdi])), // müşterinin pencereye geldiği an (sabır)
+    gelis: Object.fromEntries(pencere.map((id) => [id, simdi])), // müşterinin pencereye geldiği an (sabır)
     ...(hikaye ? { hikaye } : {}),
   };
 }

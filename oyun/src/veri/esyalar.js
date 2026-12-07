@@ -109,9 +109,26 @@ export const BUYULU_KALKAN = {
 
 export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN];
 
+// Özel müşterilerin kendi eşyaları (Sueda: "yalnız sahibiyle gelsin"): sıradan dalgada yok, sahibi gelince dalgaya eklenir.
+/** Kemikçi Bay Tak'ın armalı miğferi: tepesi göçük; kalkanla aynı Çekiç adımı, çizimi miğfer. */
+export const BUYULU_MIGFER = {
+  id: 'buyulu-migfer',
+  ad: 'Büyülü miğfer',
+  adDe: 'Büyülü miğferde',
+  kose: 'mekanik',
+  cizim: 'migfer',
+  musteriSozu: '"Tepesi göçtü."',
+  mutluSoz: 'Tepesi yine yuvarlak. Kafatasım rahatladı.',
+  teslimSatirlari: ['✓ Göçük düzeldi', '✓ Miğfer yine yuvarlak'],
+  gozlemler: { 'cekic-izi': 'Miğferde çekiç izleri var.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Cekic', ad: 'Çekiç' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+export const OZEL_ESYALAR = [BUYULU_MIGFER];
+
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);
   return MUSTERILER[(i + 1) % MUSTERILER.length];
 }
 
-export const esyaBul = (id) => MUSTERILER.find((e) => e.id === id) ?? null;
+export const esyaBul = (id) => [...MUSTERILER, ...OZEL_ESYALAR].find((e) => e.id === id) ?? null;

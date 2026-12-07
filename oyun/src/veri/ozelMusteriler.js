@@ -143,15 +143,15 @@ export const BAY_TAK = {
   id: 'bay-tak',
   ad: 'Kemikçi Bay Tak',
   musteri: { tip: 'iskelet-muhafiz', varyant: 0 }, // göğsünde kale arması
-  esya: 'buyulu-kalkan',
+  esya: 'buyulu-migfer', // kendi eşyası (Oturum 17)
   dalgalar: [4, 8, 12],
   sonsuzSabir: true,
   fisSozleri: [
-    '"Kemikçi Bay Tak. Unutulmuş kalenin son muhafızı. Kalkanın armasını göçük örtüyor. Acele etme, ben beklerim."',
-    '"Yine geldim. Kaleye kimse saldırmadı… ama kalkan düştü. Kemiklerim gibi."',
-    '"Kale müze olacakmış. Kalkan son kez düzelsin, sonra duvara asılacak."',
+    '"Kemikçi Bay Tak. Unutulmuş kalenin son muhafızı. Miğferimin tepesi göçmüş. Acele etme, ben beklerim."',
+    '"Yine geldim. Kaleye kimse saldırmadı… ama miğfer kafamdan düştü. Kemiklerim gibi."',
+    '"Kale müze olacakmış. Miğferim son kez düzelsin, sonra vitrine konacak."',
   ],
-  teslimSozleri: ['Arma yine görünüyor. Kale gururlandı.', 'Kemik kemiğe, kalkan kalkana. Teşekkürler.', null],
+  teslimSozleri: ['Tıpkı yeni gibi. Kale gururlandı.', 'Kemik kemiğe, miğfer başa. Teşekkürler.', null],
   hatiraSozu: 'Kalenin armasını sana bırakıyorum. Artık burayı da ben korurum.',
   hatira: 'arma',
 };

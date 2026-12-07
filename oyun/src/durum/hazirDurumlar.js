@@ -4,16 +4,16 @@ import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGunc
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
-import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, MUSTERILER } from '../veri/esyalar.js';
+import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_MIGFER, MUSTERILER } from '../veri/esyalar.js';
 import { yeniDukkan } from '../tezgah/dukkan.js';
 
 export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
-  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', musteriler: 'Galeri',
+  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', musteriler: 'Galeri',
 };
 
 /** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, diğerleri → kristal küre. */
-const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK, dikis: BUYULU_PELERIN, cekic: BUYULU_KALKAN };
+const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK, dikis: BUYULU_PELERIN, cekic: BUYULU_KALKAN, migfer: BUYULU_MIGFER };
 export const ekranEsyasi = (ekran) => KISAYOL_ESYASI[ekran] ?? KRISTAL_KURE;
 const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
 

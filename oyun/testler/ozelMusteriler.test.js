@@ -10,7 +10,7 @@ const hikaye = (dalga, ek = {}) => ({ ...yeniHikaye(), dalga, ...ek });
 // Bir eşyayı teslim edilmiş say: penceredekilerin hepsini rafa al, birini seç, teslim et
 const hepsiniAl = (d) => (d.dukkan.pencere.length ? hepsiniAl(penceredenAl(d)) : d);
 const teslim = (d, id) => teslimEt(raftanSec(hepsiniAl(d), id).durum, () => 0, 0);
-const dalgayiBitir = (d) => MUSTERILER.reduce((s, e) => teslim(s, e.id), d);
+const dalgayiBitir = (d) => [...d.dukkan.pencere].reduce((s, id) => teslim(s, id), d); // özel eşya da dahil
 
 describe('özel müşteriler: veri', () => {
   test('on özel müşteri; her biri kendi eşyası, ziyaret sayısı kadar söz, aynı dalgada aynı eşya çakışmaz', () => {
@@ -27,7 +27,7 @@ describe('özel müşteriler: veri', () => {
     expect(new Set(OZEL_MUSTERILER.map((o) => o.hatira)).size).toBe(10);
     expect(Object.fromEntries(OZEL_MUSTERILER.slice(4).map((o) => [o.id, [o.musteri.tip, o.esya]]))).toEqual({
       'morla-teyze': ['insan-cadi', 'iksir-sisesi'], 'ser-tuylu': ['insan-sovalye', 'buyulu-kalkan'], 'soluk-hanim': ['hayalet-soylu', 'buyulu-yuzuk'],
-      mirnav: ['kedi-postaci', 'buyulu-pelerin'], 'bay-tak': ['iskelet-muhafiz', 'buyulu-kalkan'], yabanci: ['insan-yabanci', 'koruyucu-tilsim'],
+      mirnav: ['kedi-postaci', 'buyulu-pelerin'], 'bay-tak': ['iskelet-muhafiz', 'buyulu-migfer'], yabanci: ['insan-yabanci', 'koruyucu-tilsim'],
     });
     expect(ORIN).toEqual({ tip: 'insan-buyucu', varyant: 2, ozel: 'yasli-orin' });
     expect(ozelBul('grimsa').musteri.tip).toBe('cuce-demirci');
@@ -129,10 +129,10 @@ describe('özel müşteriler: Teslim sözü, kehanet, hatıra', () => {
 describe('Kemikçi Bay Tak: sonsuz sabır', () => {
   test('ne kadar beklerse beklesin sabırsızlanmaz; aynı tipin sıradanı sabırsızlanır', () => {
     const dk = yeniDukkan(() => 0, 0, hikaye(4));
-    expect(dk.musteriler['buyulu-kalkan'].ozel).toBe('bay-tak');
+    expect(dk.musteriler['buyulu-migfer'].ozel).toBe('bay-tak');
     const birGun = 24 * 3600 * 1000;
-    expect(sabirsizMi({ dukkan: dk }, 'buyulu-kalkan', birGun)).toBe(false);
-    const siradan = { ...dk, musteriler: { ...dk.musteriler, 'buyulu-kalkan': { tip: 'iskelet-muhafiz', varyant: 0 } } };
-    expect(sabirsizMi({ dukkan: siradan }, 'buyulu-kalkan', birGun)).toBe(true);
+    expect(sabirsizMi({ dukkan: dk }, 'buyulu-migfer', birGun)).toBe(false);
+    const siradan = { ...dk, musteriler: { ...dk.musteriler, 'buyulu-migfer': { tip: 'iskelet-muhafiz', varyant: 0 } } };
+    expect(sabirsizMi({ dukkan: siradan }, 'buyulu-migfer', birGun)).toBe(true);
   });
 });
