@@ -106,6 +106,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ⏸️ Depo / sandık, anahtar, para ("bi noktada hoş olabilir"; Sueda 2026-12-06: para sistemi ileride hedef olabilir).
 
 ## 🌙 Sabah bakılacak (Sueda yokken Claude'un kendi önerisiyle verdiği kararlar)
+- **D · Mobilya (2026-12-07 gece)**: 7 taslak (3 temalı koltuk, duvar rafı, iksir dolabı, hazine sandığı, taşınma kutusu); 5 karar `docs/superpowers/specs/2026-12-07-mobilya-susleri-design.md` sonunda; görseller proje `dekorasyon/D-mobilya/`.
 **Müşteri dalı (Oturum 10)**: Sueda yokken verilen 9 karar (sabır değerleri, Orin, Grimsa/Lirael/Pip, bilinen küçükler) `docs/hafiza/arsiv-5-oturum-13-14.md` içinde.
 **Eşya dalı (Oturum 13)**: Sueda 2026-12-07 göz attı, sıkıntı görmedi; 10 kararın tam listesi `docs/hafiza/arsiv-3-oturum-9c-12.md` sonunda. Pelerin yakası balon altında kalıyordu → Oturum 16'da düzeltildi.
 - Birleşimden sonra bir dalga = 6 eşya; 12 dalgalık özel müşteri hikâyesi 72 teslim sürer (çok uzun olabilir; dalga başına eşya sayısı sonra ayarlanabilir).
@@ -171,6 +172,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - `src/veri/musteriTipleri.js` (130 tip, `musteriSec`) · `src/musteri/` → `parcalar.js` (tür başı, meslek başlıkları, ifadeler), `musteriCiz.js` (saf; `musteriPikselleri`, `musteriyiBoya`), `GaleriSahnesi.js`. Eşyanın müşterisi `dukkan.musteriler`, okuma `musteriOf`. Titizlik `titizlik(tipId)` + `titizlikSozu`; fiş metni `fisSozu(durum)` (dukkan.js); eşikler `teslimKurallari.ESIKLER`. Ton `ton(tipId)` + `tonSozleri(ton)`; `musteriTepkisi(hasarlar, esya, titizlik, ton, sabirsiz)`. Sabır `sabir(tipId)`, `SABIR_SURESI`; `dukkan.gelis[esyaId]` + `sabirsizMi(durum, esyaId, simdi)`; pencere yüzü `musteriDokusu` (tezgahCiz), Tezgâh saniyede bir bakar.
 - `src/veri/ozelMusteriler.js` (OZEL_MUSTERILER: dalgalar, esya, fisSozleri, teslimSozleri, hatira) · hikâye `dukkan.hikaye {dalga, kehanet, hatiralar}`, `yeniHikaye()`, `yeniDukkan(r, simdi, hikaye)`, `teslimEt` hatıra ekler, `ozelSoz(durum)` Teslim'e; aksesuar `musteriCiz.OZEL_PARCA`; hatıra çizimi `tezgahCiz.HATIRALAR` → `hatiraKutulari`.
 - Dalga kısayolu: `hazirDurumlar.js` → `SON_DALGA`, `dalgaHikayesi`, `dalgaDurumu`, `adrestenDalga`; düğmeler `kisayollar.js` son satırı. Pelerin kaydırma `dikisCiz(…, { asagi })`, `YAKA`.
+- D · Mobilya süsleri: `src/veri/dekorasyon/mobilya.js` (veri) + `mobilyaCiz.js` (ÜRETİLİR: `docs/dekorasyon/mobilya_cizim.py`, elle düzenleme) · test `mobilyaSusleri.test.js`.
 - Son test sayıları (Oturum 16): Vitest 377/377, Playwright 268/268.
 
 ## Verimlilik önerileri (Sueda için)
