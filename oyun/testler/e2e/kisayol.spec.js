@@ -65,10 +65,49 @@ test('kısayol düğmeleri ekranın içinde, açma düğmesinin üstünde, çak�
     const s = window.__oyun.scene.getScene('Tezgah');
     return { kutular: s.kisayollar.map((k) => k.kutu), geri: s.kisayolDugmesi };
   });
-  expect(kutular.length).toBe(14); // + Doldur, Taş yuvası, Dikiş, Çekiç, Miğfer, Kolye, Müşteriler
+  expect(kutular.length).toBe(17); // 14 ekran (+ Miğfer, Kolye) + Dalga ‹, Dalga, Dalga ›
   for (const k of kutular) {
     expect(k.x).toBeGreaterThanOrEqual(0);
     expect(k.x + k.w).toBeLessThanOrEqual(GENISLIK);
     expect(k.y + k.h).toBeLessThanOrEqual(geri.y - 8);
   }
+});
+
+// "Dalga seç" (Sueda, 2026-12-07): istenen dalgayı/özel müşteriyi beklemeden görmek için.
+test('adreste ?dalga=7 varsa Tezgâh 7. dalgayla açılır: pencerede Lirael, duvarda Orin ile Grimsa’nın hatıraları', async ({ page }) => {
+  await acVeBekle(page, '/?dalga=7');
+  await sahneyeGec(page, 'Tezgah');
+  const d = await durum(page);
+  expect(d.dukkan.hikaye.dalga).toBe(7);
+  expect(d.dukkan.musteriler['kristal-kure'].tip).toBe('elf-okcu');
+  expect(Object.keys(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutulari))).toEqual(expect.arrayContaining(['nal', 'yildiz-haritasi']));
+});
+
+test('kısayollardaki "Dalga" satırı: ‹ › ile sayı değişir, ortadaki düğme o dalgayı açar', async ({ page }) => {
+  await oyunuAc(page);
+  await kisayollariAc(page);
+  const tikla = async (ad) => {
+    const kutu = await page.evaluate((a) => window.__oyun.scene.getScene('Tezgah').kisayollar.find((k) => k.ad === a).kutu, ad);
+    expect(kutu.h).toBeGreaterThanOrEqual(44);
+    const p = await oyunNoktasi(page, { x: kutu.x + kutu.w / 2, y: kutu.y + kutu.h / 2 });
+    await page.mouse.click(p.x, p.y);
+    await page.waitForTimeout(50);
+  };
+  const dalgaYazisi = () => page.evaluate(() => window.__oyun.scene.getScene('Tezgah').kisayollar.find((k) => k.ad === 'Dalga').yazi());
+  expect(await dalgaYazisi()).toBe('Dalga 1 ›');
+  await tikla('Dalga ‹'); // 1'in altına inmez
+  expect(await dalgaYazisi()).toBe('Dalga 1 ›');
+  await tikla('Dalga ›');
+  await tikla('Dalga ›');
+  expect(await dalgaYazisi()).toBe('Dalga 3 ›');
+  await tikla('Dalga');
+  await expect.poll(async () => (await durum(page)).dukkan.hikaye.dalga).toBe(3);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').bakis)).toBe('pencere');
+  expect((await durum(page)).dukkan.musteriler['kristal-kure'].tip).toBe('insan-buyucu'); // Orin'in 2. ziyareti
+});
+
+test('?dalga=7 ile açılınca kısayollardaki Dalga sayacı 7’den başlar', async ({ page }) => {
+  await acVeBekle(page, '/?dalga=7');
+  await sahneyeGec(page, 'Tezgah');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').kisayollar.find((k) => k.ad === 'Dalga').yazi())).toBe('Dalga 7 ›');
 });

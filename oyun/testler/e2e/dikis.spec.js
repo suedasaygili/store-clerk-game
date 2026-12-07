@@ -1,6 +1,9 @@
 // Dikiş (Büyülü pelerin): iğneye iplik geçir, yırtığın iki yanındaki deliklere zikzak sırayla dik.
 import { test, expect } from './temel.js';
 import { oyunuAc, oyunNoktasi, durum, sahneyeGec, dugmeyeTikla } from './yardimci.js';
+import { ALAN } from '../../src/ayarlar.js';
+import { YAKA } from '../../src/aletler/dikis/dikisCiz.js';
+import { PIKSEL } from '../../src/aletler/incele/kureCiz.js';
 
 const sahne = (page, a) => page.evaluate((x) => window.__oyun.scene.getScene('Dikis')[x], a);
 const orta = (k) => ({ x: k.x + k.w / 2, y: k.y + k.h / 2 });
@@ -120,4 +123,23 @@ test('ekrandan çıkıp yeniden girince dikişler korunur, konsol temiz', async 
   expect((await durum(page)).dikis).toEqual({ iplik: true, dikilenler: [0, 1] });
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Dikis').durumYazisi.text)).toBe('İplik: geçti\nDikiş: 1/9');
   expect(hatalar).toEqual([]);
+});
+
+// Sueda (Oturum 13 incelemesi): Teslim'de pelerinin yakası konuşma balonunun altında kalıyordu.
+test('Teslim: pelerinin yakası balonun altında kalmaz, mor astarı görünür', async ({ page }) => {
+  await ac(page);
+  await page.evaluate(() => window.__oyun.scene.getScene('Dikis').scene.start('Teslim'));
+  await sahneyeGec(page, 'Teslim');
+  await page.waitForTimeout(150);
+  const { balon, asagi } = await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Teslim');
+    return { balon: s.balonKutusu, asagi: s.pelerinAsagi ?? 0 };
+  });
+  const yakaUstu = ALAN.y + (YAKA.y + asagi) * PIKSEL;
+  expect(yakaUstu).toBeGreaterThan(balon.y + balon.h + 16); // balon kuyruğunun ucundan aşağıda
+  // Yakanın astarı (toka dışında, sol yarıda bir piksel) balonun değil astarın renginde
+  const renk = await page.evaluate(([x, y]) => new Promise((coz) => {
+    window.__oyun.renderer.snapshotPixel(x, y, (c) => coz([c.r, c.g, c.b]));
+  }), [ALAN.x + (YAKA.x + 4) * PIKSEL + 2, ALAN.y + (YAKA.y + 2 + asagi) * PIKSEL + 2]);
+  expect(renk).toEqual([0x6a, 0x2a, 0x5a]);
 });

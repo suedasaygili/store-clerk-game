@@ -17,6 +17,7 @@ const nokta = (c, renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(
 // Sanat pikseli: yırtık x=100, delikler iki yanında
 export const YIRTIK = { x: 100, ust: 38, alt: 104 };
 export const delikYeri = (i) => ({ x: DELIKLER[i].yan === 'sol' ? 93 : 107, y: 44 + DELIKLER[i].sira * 13 });
+export const YAKA = { x: 76, y: 10, w: 48, h: 7 }; // astar konturla birlikte
 export const IGNE = { w: 18, h: 5 };
 export const MAKARA = { w: 12, h: 14 };
 
@@ -26,8 +27,10 @@ function tuval(sahne, anahtar, w, h) {
 }
 
 /** Keçe, pelerin (yaka, toka, kıvrımlar), yırtık ve delikler. */
-function zeminiBoya(c, w, h) {
+function zeminiBoya(c, w, h, asagi = 0) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) nokta(c, bayer(x, y) < 0.18 ? R.keceKoyu : R.kece, x, y);
+  c.save();
+  c.translate(0, asagi); // keçe yerinde, pelerin aşağı kayar (Teslim'de yaka balonun altında kalmasın)
   // Pelerin: yukarıda dar (omuz), aşağı genişleyen yamuk
   for (let y = 14; y < 130; y++) {
     const yari = Math.round(24 + (y - 14) * 0.42);
@@ -42,7 +45,7 @@ function zeminiBoya(c, w, h) {
   }
   nokta(c, R.kontur, 57, 129, 87, 2);
   // Yaka (astar) ve altın toka
-  nokta(c, R.kontur, 76, 10, 48, 7); nokta(c, R.astar, 77, 11, 46, 5);
+  nokta(c, R.kontur, YAKA.x, YAKA.y, YAKA.w, YAKA.h); nokta(c, R.astar, YAKA.x + 1, YAKA.y + 1, YAKA.w - 2, YAKA.h - 2);
   nokta(c, R.kontur, 96, 12, 8, 6); nokta(c, R.toka, 97, 13, 6, 4); nokta(c, R.tokaAcik, 97, 13, 2, 1);
   // Yırtık: zikzaklı koyu yarık (altından keçe değil, astarın koyusu görünür)
   for (let y = YIRTIK.ust; y < YIRTIK.alt; y++) {
@@ -55,6 +58,7 @@ function zeminiBoya(c, w, h) {
     nokta(c, R.delikKenar, x - 1, y - 1, 3, 3);
     nokta(c, R.delik, x, y, 1, 1);
   }
+  c.restore();
 }
 
 /** İğne (yatay, solda göz) — iplikli ise gözden sarkan gümüş iplik. */
@@ -77,14 +81,14 @@ function makarayiBoya(c) {
 }
 
 /**
- * Çalışma alanını kurar. Dönüş: { igne, makara, ciz({ dikilenler, iplik, gevsekler }) }.
+ * Çalışma alanını kurar. asagi: pelerin kaç sanat pikseli aşağıda çizilsin (Teslim'de balonun altından çıksın diye). Dönüş: { igne, makara, ciz({ dikilenler, iplik, gevsekler }) }.
  * igne/makara: ölçek 4 Phaser görüntüleri; ciz: dikişleri ve ilk deliğin ipucunu yeniden çizer.
  */
-export function dikisCiz(sahne, alan, { aletler = true, anahtar = 'dikis' } = {}) {
+export function dikisCiz(sahne, alan, { aletler = true, anahtar = 'dikis', asagi = 0 } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const zemin = tuval(sahne, `${anahtar}-zemin`, w, h);
-  zeminiBoya(zemin.context, w, h);
+  zeminiBoya(zemin.context, w, h, asagi);
   zemin.refresh();
   sahne.add.image(alan.x, alan.y, `${anahtar}-zemin`).setOrigin(0).setScale(PIKSEL);
   const ust = tuval(sahne, `${anahtar}-ust`, w, h);
@@ -112,6 +116,8 @@ export function dikisCiz(sahne, alan, { aletler = true, anahtar = 'dikis' } = {}
     ciz({ dikilenler, iplik, gevsekler = [] }) {
       const c = ust.context;
       c.clearRect(0, 0, w, h);
+      c.save();
+      c.translate(0, asagi);
       if (igne) igne.setTexture(`${anahtar}-${iplik ? 'igne-iplik' : 'igne'}`);
       if (iplik && dikilenler.length === 0) { // yalnız ilk delik parlar; sonrası kuraldan bulunur
         const { x, y } = delikYeri(0);
@@ -126,6 +132,7 @@ export function dikisCiz(sahne, alan, { aletler = true, anahtar = 'dikis' } = {}
           for (const n of pikselCizgisi(p, q)) { nokta(c, R.kontur, n.x, n.y + 1, 1, 1); nokta(c, R.iplik, n.x, n.y, 1, 1); }
         }
       }
+      c.restore();
       ust.refresh();
     },
   };

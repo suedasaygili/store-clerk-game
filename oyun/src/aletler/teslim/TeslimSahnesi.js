@@ -16,13 +16,14 @@ import { titizlik, ton } from '../../veri/musteriTipleri.js';
 const BAS_KIRP = { x: 7, w: 26, h: 32 };
 import { runCiz } from '../run/runCiz.js';
 import { tasCiz } from '../tas/tasCiz.js';
-import { dikisCiz } from '../dikis/dikisCiz.js';
+import { dikisCiz, YAKA } from '../dikis/dikisCiz.js';
 import { cekicCiz } from '../cekic/cekicCiz.js';
 import { lekeCiz } from '../doldur/doldurCiz.js';
 import { RUNLER, esyaRunleri, runParcalari } from '../run/runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const IZ_YARICAP = 14;
+const BALON_KUYRUK = 16; // balon kuyruğunun boyu (px)
 const alanda = (p) => ({ x: p.x - ALAN.x, y: p.y - ALAN.y });
 
 export class TeslimSahnesi extends AletEkrani {
@@ -47,9 +48,12 @@ export class TeslimSahnesi extends AletEkrani {
     }
     if (this.durum.esya.cizim === 'pelerin') { // pelerin: yırtık zikzak dikilmiş; gevşek iz varsa bir dikiş sarkık
       const gevsek = this.durum.hasarlar.some((h) => h.tur === 'gevsek');
-      dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis' })
-        .ciz({ dikilenler: this.durum.dikis.dikilenler, iplik: true, gevsekler: gevsek ? [4] : [] });
+      // Sueda: yaka balonun altında kalıyordu → önce balon, pelerin balon kuyruğunun 8 px altından başlar
       this.balonuKur(alan);
+      const b = this.balonKutusu;
+      this.pelerinAsagi = Math.max(0, Math.ceil((b.y + b.h + BALON_KUYRUK + 8 - alan.y) / PIKSEL) - YAKA.y);
+      dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis', asagi: this.pelerinAsagi })
+        .ciz({ dikilenler: this.durum.dikis.dikilenler, iplik: true, gevsekler: gevsek ? [4] : [] });
       return;
     }
     if (this.durum.esya.cizim === 'yuzuk') { // yüzük: taş yuvada, tırnaklar kapalı; eğri iz varsa eğri
@@ -118,7 +122,7 @@ export class TeslimSahnesi extends AletEkrani {
     g.fillStyle(sayiRenk(RENK.fisBaslik)).fillRoundedRect(kutu.x - 3, kutu.y - 3, kutu.w + 6, kutu.h + 6, 6);
     g.fillStyle(sayiRenk(RENK.fisZemin)).fillRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 6);
     // Balonun kuyruğu (küreye doğru)
-    g.fillStyle(sayiRenk(RENK.fisZemin)).fillTriangle(kutu.x + 300, kutu.y + kutu.h, kutu.x + 330, kutu.y + kutu.h, kutu.x + 320, kutu.y + kutu.h + 16);
+    g.fillStyle(sayiRenk(RENK.fisZemin)).fillTriangle(kutu.x + 300, kutu.y + kutu.h, kutu.x + 330, kutu.y + kutu.h, kutu.x + 320, kutu.y + kutu.h + BALON_KUYRUK);
     this.balonKutusu = kutu;
     this.yuzuCiz(kutu.x + 12, kutu.y + 6);
   }
