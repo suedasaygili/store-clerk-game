@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { EKRANLAR, hazirDurum, adrestenEkran } from '../src/durum/hazirDurumlar.js';
+import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi } from '../src/durum/hazirDurumlar.js';
 import { yeniOyunDurumu } from '../src/durum/oyunDurumu.js';
 import { KRISTAL_KURE } from '../src/veri/esyalar.js';
 import { guvenliMi } from '../src/aletler/sabitle/sabitleKurallari.js';
@@ -9,13 +9,13 @@ import { ayakParcalari, ayakBittiMi } from '../src/aletler/ayak/ayakKurallari.js
 
 const TUM = KRISTAL_KURE.kusurlar.map((k) => k.id);
 
-test('sekiz ekran kısayolu (müşteri galerisi dahil), sahne anahtarlarıyla', () => {
-  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', musteriler: 'Galeri' });
+test('on iki ekran kısayolu (müşteri galerisi dahil), sahne anahtarlarıyla', () => {
+  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', musteriler: 'Galeri' });
 });
 
 test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {
   expect(hazirDurum('incele', KRISTAL_KURE)).toEqual({
-    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: ['koruyucu-tilsim'], raf: [], musteriler: { 'kristal-kure': { tip: 'insan-cadi', varyant: 0 }, 'koruyucu-tilsim': { tip: 'insan-cadi', varyant: 0 } } }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
+    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'], raf: [], musteriler: { 'kristal-kure': { tip: 'insan-cadi', varyant: 0 }, 'koruyucu-tilsim': { tip: 'insan-cadi', varyant: 0 }, 'iksir-sisesi': { tip: 'insan-cadi', varyant: 0 }, 'buyulu-yuzuk': { tip: 'insan-cadi', varyant: 0 }, 'buyulu-pelerin': { tip: 'insan-cadi', varyant: 0 }, 'buyulu-kalkan': { tip: 'insan-cadi', varyant: 0 } } }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
   });
 });
 
@@ -89,6 +89,24 @@ test('yeni oyun durumunda run alanı; runGuncelle yeni nesne döner', async () =
   const d2 = runGuncelle(d, { dolanlar: [0, 1] });
   expect(d2.run.dolanlar).toEqual([0, 1]);
   expect(d.run.dolanlar).toEqual([]);
+});
+
+test('Doldur kısayolu iksir şişesiyle: İncele, Sabitle, Onar bitmiş; doldurma başlamamış', async () => {
+  const { IKSIR_SISESI } = await import('../src/veri/esyalar.js');
+  const { onarBittiMi } = await import('../src/aletler/onar/onarKurallari.js');
+  expect(ekranEsyasi('doldur')).toBe(IKSIR_SISESI);
+  const d = hazirDurum('doldur', IKSIR_SISESI);
+  expect(d.bulunanlar).toEqual(['boyun-catlak', 'arka-catlak']);
+  expect(d.sabitle.sikildi).toBe(true);
+  expect(onarBittiMi({ kusurlar: IKSIR_SISESI.kusurlar, eriyenler: d.onar.eriyenler, kure: IKSIR_SISESI.kure })).toBe(true);
+  expect(d.doldur).toEqual({ seviye: 0.5, huni: false });
+  expect(d.dukkan.pencere).toEqual(['kristal-kure', 'koruyucu-tilsim', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan']);
+});
+
+test('Teslim kısayolu kristal küreyle hâlâ her adımı bitmiş sayar', () => {
+  const d = hazirDurum('teslim', KRISTAL_KURE);
+  expect(d.ayak.dolanlar.length).toBeGreaterThan(0);
+  expect(d.parlat.muhur).toBe(1);
 });
 
 test('kısayol dükkânında müşteriler İnsan · Cadı', async () => {

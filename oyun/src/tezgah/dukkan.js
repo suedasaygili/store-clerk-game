@@ -137,11 +137,15 @@ export function koseHedefi(durum, koseId) {
  * Tezgâhta bir alete tıklandı (Sueda: tıkladığım istasyona gireyim). Köşe kuralları koseHedefi'ninkiyle aynı;
  * alet, işin en ileri gelinen adımına kadar açılır, sonrası yönlendirir (ceza yok). -> { sahne } | { ileti }
  */
+// Tezgâhtaki aletlerin adları (yönlendirme iletisi için)
+const ALET_ADI = { Incele: 'büyüteç', Sabitle: 'kıskaç', Onar: 'alev lambası', Parlat: 'parlatma tablası', Doldur: 'huni', Run: 'rün kalemi', Tas: 'kuyumcu pensesi', Dikis: 'iğne', Cekic: 'çekiç' };
+
 export function aletHedefi(durum, koseId, sahne) {
   const kose = koseHedefi(durum, koseId);
   if (kose.ileti) return kose;
   const { akis } = durum.esya;
   const sira = (s) => akis.findIndex((a) => a.sahne === s);
+  if (sira(sahne) < 0) return { ileti: `${durum.esya.adDe} ${ALET_ADI[sahne] ?? 'bu alet'} kullanılmaz` };
   const enIleri = Math.max(sira(akis[1].sahne), sira(durum.gelen.enIleri ?? akis[1].sahne), sira(durum.gelen.sonSahne ?? akis[1].sahne));
   if (sira(sahne) > enIleri) return { ileti: `Sırası gelmedi: önce ${akis[enIleri].ad}` };
   return { sahne };

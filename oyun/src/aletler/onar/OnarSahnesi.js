@@ -5,13 +5,13 @@ import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, ALAN } from '../../ayarlar.js';
 import { sabitleGuncelle, onarGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
-import { alaniCiz, kureSanati, kusurTuvali } from '../incele/kureCiz.js';
+import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali } from '../incele/kureCiz.js';
 import { gorunenKusurlar, kusurKonumu, surukle, kureUstundeMi, ekrandanKureye } from '../../mekanik/dondurme.js';
 import { kiskacCiz } from '../sabitle/kiskacCiz.js';
 import { guvenliMi, buyumusKusurlar, kolCekilebilirMi, kolGucu, YESIL } from '../sabitle/sabitleKurallari.js';
 import { sikmayiUygula, SIKMA_ILETILERI } from '../sabitle/sikma.js';
 import { onarCiz } from './onarCiz.js';
-import { ONARILACAKLAR, ISI, isiBolgesi, isiGuncelle, alevUygula, parcaHedefteMi, kapandiMi, onarBittiMi, ilerlemeSatirlari, catlakParcalari } from './onarKurallari.js';
+import { onarilacaklar, ISI, isiBolgesi, isiGuncelle, alevUygula, parcaHedefteMi, kapandiMi, onarBittiMi, ilerlemeSatirlari, catlakParcalari } from './onarKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { soguk: '#2f4f7a', erime: '#c8782a', asiri: '#8a2a2a', zemin: '#2a2440', isaretci: '#f6ead2', h: 28 };
@@ -25,8 +25,8 @@ export class OnarSahnesi extends AletEkrani {
     super({
       key: 'Onar',
       adim: 4,
-      geri: { etiket: '‹ Sabitle', sahne: 'Sabitle' },
-      ileri: { etiket: 'Parlat ›', sahne: 'Parlat' },
+      geri: 'akis',
+      ileri: 'akis', // şişede: Hazır tepsisine
     });
   }
 
@@ -34,6 +34,8 @@ export class OnarSahnesi extends AletEkrani {
   get onarDurumu() { return this.durum.onar; }
   // Sabitle'de fazla sıkmanın izi burada da görünür ve işi uzatır.
   get kusurlar() { return buyumusKusurlar(this.durum.esya.kusurlar, this.durum.hasarlar); }
+  /** Önce maşayla parça takılması gereken kusur (kürede dal çatlak); yoksa undefined. */
+  get eksikParcali() { return this.kusurlar.find((k) => k.eksikParca); }
   get guvenli() { return guvenliMi(this.kusurlar, this.sabitle.aci); }
   /** Aşırı ısının bıraktığı kalıcı küçük çatlaklar, kusur gibi çizilir. */
   get izler() {
@@ -54,17 +56,19 @@ export class OnarSahnesi extends AletEkrani {
     this.kolTutuluyor = false;
     this.guc = this.sabitle.sikildi ? ORTA_GUC : 0;
 
-    alaniCiz(this, alan, this.kure, { ayak: false });
+    alaniCiz(this, alan, this.kure, { ayak: false, ...esyaSecenegi(this.durum) });
     this.kiskac = kiskacCiz(this, alan, this.kure);
-    this.kureResmi = kureSanati(this, alan, this.kure);
+    this.kureResmi = kureSanati(this, alan, this.kure, esyaSecenegi(this.durum));
     this.kusurKatmani = kusurTuvali(this, alan, 'onar-kusurlar');
-    this.onar = onarCiz(this, alan);
+    this.onar = onarCiz(this, alan, { parcalar: Boolean(this.eksikParcali) });
     this.kiskac.pedleriGoster(this.sabitle.pedler);
     this.kiskac.kol.ciz(this.guc);
     this.gevsetDugmesiniKur(alan);
     this.kureyiCiz();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Basılı tut: alevle ısıt · Tepsiye tıkla, sonra dal çatlağa: parça tak', {
+    const ipucu = this.eksikParcali ? 'Basılı tut: alevle ısıt · Tepsiye tıkla, sonra dal çatlağa: parça tak'
+      : 'Basılı tut: alevle ısıt · Arkadaki çatlak için kıskacı gevşet, çevir';
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, ipucu, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -178,7 +182,7 @@ export class OnarSahnesi extends AletEkrani {
 
   /** Tamamen kapanmış çatlaklar. */
   kapalilar() {
-    return this.kusurlar.filter((k) => ONARILACAKLAR.includes(k.id) && kapandiMi(k, this.onarDurumu.eriyenler, this.kure));
+    return onarilacaklar(this.kusurlar).filter((k) => kapandiMi(k, this.onarDurumu.eriyenler, this.kure));
   }
 
   gevset() {
@@ -228,7 +232,9 @@ export class OnarSahnesi extends AletEkrani {
   }
 
   parcayiAl() {
-    if (this.onarDurumu.parcaTakili) {
+    if (!this.eksikParcali) {
+      this.ileti = 'Bu eşyada eksik parça yok';
+    } else if (this.onarDurumu.parcaTakili) {
       this.ileti = 'Parça zaten takılı';
     } else if (this.masaDolu) {
       this.masaDolu = false; // tepsiye geri koy
@@ -243,7 +249,7 @@ export class OnarSahnesi extends AletEkrani {
 
   /** Parça dal çatlağa oturursa takar ve true döner; oturmazsa ne yapılacağını söyler, false döner. */
   parcayiBirak(nokta) {
-    const dal = this.kusurlar.find((k) => k.id === 'dal-catlak');
+    const dal = this.eksikParcali;
     const { aci } = this.sabitle;
     if (parcaHedefteMi(nokta, dal, aci, this.kure)) {
       this.masaDolu = false;
@@ -301,9 +307,9 @@ export class OnarSahnesi extends AletEkrani {
       const parcalar = catlakParcalari(k, this.kure);
       return (eriyenler[k.id] ?? []).map((i) => kusurKonumu(parcalar[i], aci, this.kure)).filter((n) => n.gorunur);
     });
-    const dal = this.kusurlar.find((k) => k.id === 'dal-catlak');
-    const dalYeri = kusurKonumu(dal, aci, this.kure);
-    const parca = this.onarDurumu.parcaTakili && dalYeri.gorunur && !kapandiMi(dal, eriyenler, this.kure) ? dalYeri : null;
+    const dal = this.eksikParcali;
+    const dalYeri = dal ? kusurKonumu(dal, aci, this.kure) : null;
+    const parca = dal && this.onarDurumu.parcaTakili && dalYeri.gorunur && !kapandiMi(dal, eriyenler, this.kure) ? dalYeri : null;
     this.onar.eriyenleriCiz(noktalar, parca);
   }
 

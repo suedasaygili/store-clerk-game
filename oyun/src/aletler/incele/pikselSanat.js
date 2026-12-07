@@ -19,6 +19,13 @@ const ADLAR = [
   ['sis1', '#4fb0bf'],
   ['sis2', '#8fe0e6'],
   ['yildiz', '#fff6d8'],
+  // İksir şişesi: kırmızı iksir (koyudan açığa) ve yüzey çizgisi
+  ['iksir0', '#5a1428'],
+  ['iksir1', '#8a2036'],
+  ['iksir2', '#b8323f'],
+  ['iksir3', '#de5560'],
+  ['iksir4', '#f28c8c'],
+  ['iksirYuzey', '#ffc0b0'],
 ];
 export const PALET = ADLAR.map(([, h]) => hex(h));
 export const RENK_NO = Object.fromEntries(ADLAR.map(([ad], i) => [ad, i]));
@@ -64,8 +71,11 @@ const ISIK = (() => { const v = [-0.55, -0.6, 0.58]; const u = Math.hypot(...v);
  * Küreyi palet indeksleriyle boyar. Dizi (2R+3)×(2R+3), satır satır; merkez (R+1, R+1).
  * @param yaricap sanat pikseli cinsinden (ekrandaki yarıçap / 4)
  * @param aci     dönme açısı (derece)
+ * @param secenek { sise: { seviye } } → iksir şişesi gövdesi: sis ve yıldız yok, seviyenin altı kırmızı iksir
+ *                (iksirin yüzeyi yatay, şişe dönünce yerinde kalır). seviye 0 = boş, 1 = gövde tepesine kadar.
  */
-export function kureyiBoya(yaricap, aci) {
+export function kureyiBoya(yaricap, aci, secenek = {}) {
+  const sise = secenek.sise ?? null;
   const R = yaricap;
   const boyut = 2 * R + 3;
   const c = R + 1;
@@ -94,6 +104,15 @@ export function kureyiBoya(yaricap, aci) {
       // Işık tarafındaki ince cam kenarı
       if (uzaklik > R - 1.5 && dx + dy < -R * 0.7) renk = RENK_NO.kenarParlak;
 
+      if (sise) {
+        // İksir: seviye çizgisinin altı; yüzey satırı açık renk
+        const yuzey = Math.round(c + R - 2 * R * sise.seviye);
+        if (py === yuzey && uzaklik < R - 1) renk = RENK_NO.iksirYuzey;
+        else if (py > yuzey && uzaklik < R - 0.5) renk = RENK_NO.iksir0 + Math.min(4, Math.max(0, t));
+        d[i] = renk;
+        continue;
+      }
+
       // İçteki sis: küre koordinatında desen, küreyle döner
       const boylam = Math.atan2(nx, nz) - donme;
       const enlem = Math.asin(Math.max(-1, Math.min(1, -ny)));
@@ -108,9 +127,9 @@ export function kureyiBoya(yaricap, aci) {
     }
   }
 
-  // Yıldızlar (önde olanlar), tek piksel
+  // Yıldızlar (önde olanlar), tek piksel; şişede yok
   const kure = { x: c, y: c, r: R };
-  for (const y of YILDIZLAR) {
+  for (const y of sise ? [] : YILDIZLAR) {
     const k = kusurKonumu(y, aci, kure);
     if (!k.gorunur) continue;
     const x = Math.round(k.x);

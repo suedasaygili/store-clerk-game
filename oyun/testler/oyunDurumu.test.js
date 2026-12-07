@@ -13,6 +13,10 @@ test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık baş
     parlat: yeniParlat(),
     ayak: { dolanlar: [] },
     run: { dolanlar: [] },
+    doldur: { seviye: 1, huni: false },
+    tas: { yuvada: false, kapali: [] },
+    dikis: { iplik: false, dikilenler: [] },
+    cekic: { duzelenler: [] },
     hasarlar: [],
   });
 });

@@ -2,7 +2,7 @@
 import { test, expect } from './temel.js';
 import { oyunuAc, etkinSahne, durum, dugmeyeTikla, sahneyeGec } from './yardimci.js';
 
-for (const [ekran, sahne] of [['incele', 'Incele'], ['sabitle', 'Sabitle'], ['onar', 'Onar'], ['parlat', 'Parlat'], ['ayak', 'Ayak'], ['run', 'Run']]) {
+for (const [ekran, sahne] of [['incele', 'Incele'], ['sabitle', 'Sabitle'], ['onar', 'Onar'], ['parlat', 'Parlat'], ['ayak', 'Ayak'], ['run', 'Run'], ['doldur', 'Doldur'], ['tas', 'Tas'], ['dikis', 'Dikis'], ['cekic', 'Cekic']]) {
   test(`${sahne}: Tezgâh düğmesi tek tıkla tezgâha döndürür, iş kaldığı yerde kalır`, async ({ page }) => {
     await oyunuAc(page, `/?ekran=${ekran}`);
     await sahneyeGec(page, sahne);

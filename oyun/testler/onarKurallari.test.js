@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import {
-  catlakParcalari, PARCA_ARALIGI, ONARILACAKLAR, ISI, ALEV_YARICAP,
+  catlakParcalari, PARCA_ARALIGI, onarilacaklar, ISI, ALEV_YARICAP,
   isiGuncelle, isiBolgesi, alevUygula, parcaHedefteMi, kapandiMi, onarBittiMi, ilerlemeSatirlari,
 } from '../src/aletler/onar/onarKurallari.js';
 import { catlakCizgileri } from '../src/aletler/incele/catlakSekli.js';
@@ -15,7 +15,7 @@ const uzaklik = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 describe('catlakParcalari', () => {
   test('onarılacaklar büyük çatlak ve dal çatlak', () => {
-    expect(ONARILACAKLAR).toEqual(['buyuk-catlak', 'dal-catlak']);
+    expect(onarilacaklar(KRISTAL_KURE.kusurlar).map((k) => k.id)).toEqual(['buyuk-catlak', 'dal-catlak']);
   });
 
   test('büyük çatlak en az 7 parçaya bölünür, ilki kusurun kendi yeri', () => {

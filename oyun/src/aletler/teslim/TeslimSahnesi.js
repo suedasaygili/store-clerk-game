@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { parlatGuncelle } from '../../durum/oyunDurumu.js';
-import { alaniCiz, kureSanati, kusurTuvali, PIKSEL } from '../incele/kureCiz.js';
+import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali, PIKSEL } from '../incele/kureCiz.js';
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
@@ -15,6 +15,10 @@ import { titizlik, ton } from '../../veri/musteriTipleri.js';
 // Balonda müşterinin yalnız başı: 40 × 46 müşteriden x 7–32, ilk 32 satır (2× = 52 × 64 px, yazıya değmez)
 const BAS_KIRP = { x: 7, w: 26, h: 32 };
 import { runCiz } from '../run/runCiz.js';
+import { tasCiz } from '../tas/tasCiz.js';
+import { dikisCiz } from '../dikis/dikisCiz.js';
+import { cekicCiz } from '../cekic/cekicCiz.js';
+import { lekeCiz } from '../doldur/doldurCiz.js';
 import { RUNLER, runParcalari } from '../run/runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -35,6 +39,25 @@ export class TeslimSahnesi extends AletEkrani {
   get aci() { return this.durum.parlat.aci ?? this.durum.sabitle.aci; }
 
   calismaAlaniniKur(alan) {
+    if (this.durum.esya.cizim === 'kalkan') { // kalkan: göçük düzelmiş; sert vuruşlar çekiç izi olarak görünür
+      const izler = this.durum.hasarlar.filter((h) => h.tur === 'cekic-izi').length;
+      cekicCiz(this, alan, { alet: false, anahtar: 'teslim-cekic' }).ciz({ duzelenler: [0, 1, 2, 3, 4, 5], izler });
+      this.balonuKur(alan);
+      return;
+    }
+    if (this.durum.esya.cizim === 'pelerin') { // pelerin: yırtık zikzak dikilmiş; gevşek iz varsa bir dikiş sarkık
+      const gevsek = this.durum.hasarlar.some((h) => h.tur === 'gevsek');
+      dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis' })
+        .ciz({ dikilenler: this.durum.dikis.dikilenler, iplik: true, gevsekler: gevsek ? [4] : [] });
+      this.balonuKur(alan);
+      return;
+    }
+    if (this.durum.esya.cizim === 'yuzuk') { // yüzük: taş yuvada, tırnaklar kapalı; eğri iz varsa eğri
+      const egri = this.durum.hasarlar.some((h) => h.tur === 'egri');
+      tasCiz(this, alan, 'teslim-tas').ciz({ yuvada: true, kapali: [0, 1, 2, 3], egri });
+      this.balonuKur(alan);
+      return;
+    }
     if (!this.durum.esya.kure) { // tılsım: bütün rünler yanmış
       const parcalar = runParcalari(RUNLER);
       runCiz(this, alan, { kalem: false, anahtar: 'teslim-run' }).runleriCiz(parcalar, parcalar.map((_, i) => i));
@@ -42,10 +65,11 @@ export class TeslimSahnesi extends AletEkrani {
       return;
     }
     this.kure = this.durum.esya.kure;
-    alaniCiz(this, alan, this.kure);
-    this.kureResmi = kureSanati(this, alan, this.kure);
+    alaniCiz(this, alan, this.kure, esyaSecenegi(this.durum));
+    this.kureResmi = kureSanati(this, alan, this.kure, esyaSecenegi(this.durum));
     this.kusurKatmani = kusurTuvali(this, alan, 'teslim-kusurlar');
     this.kureyiCiz();
+    if (this.durum.hasarlar.some((h) => h.tur === 'tasma')) lekeCiz(this, { x: alan.x + this.kure.x, y: alan.y + this.kure.y }, this.kure.r);
     this.balonuKur(alan);
 
     this.surukleniyor = false;
@@ -72,7 +96,7 @@ export class TeslimSahnesi extends AletEkrani {
       .filter((k) => k.renk !== 'sizinti')
       .map((k) => ({ ...k, renk: 'onarildi' }));
     const izler = this.durum.hasarlar
-      .filter((h) => typeof h === 'object')
+      .filter((h) => typeof h === 'object' && h.boylam !== undefined) // küre üstündeki izler (taşma lekesi ayrı)
       .map((h, i) => ({ id: `iz-${i}`, boylam: h.boylam, enlem: h.enlem, r: IZ_YARICAP, ...(h.tur === 'cizik' ? { renk: 'cizik' } : {}) }));
     this.kusurKatmani.ciz(gorunenKusurlar([...kusurlar, ...izler], aci, this.kure), aci, this.kure);
   }

@@ -1,10 +1,13 @@
 // Müşterilerin getirdiği eşyalar. Kusur konumları çalışma alanına göre (800×560).
 // Konumlar yer tutucu küre çizimine göre; gerçek piksel resim gelince ayarlanacak.
 // Küredeki kusur: { boylam, enlem } (derece, 0/0 = tam ön orta). Ayaktaki kusur: { x, y }.
+// Bayraklar: onarilir (Onar'da alevle kapanır), eksikParca (önce maşayla parça takılır), sikincaBuyur (fazla sıkınca büyür).
+// kisaAd: Onar panelindeki satır adı; onarNotu: Onar panelinde gösterilen, başka adımda yapılacak işin satırı.
 
 export const KRISTAL_KURE = {
   id: 'kristal-kure',
   ad: 'Kristal küre',
+  adDe: 'Kristal kürede', // "…-de" hâli (yönlendirme iletileri için)
   kose: 'cam',
   musteriSozu: '"Düşürdüm, artık geleceği bulanık gösteriyor."',
   mutluSoz: 'Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!',
@@ -17,9 +20,9 @@ export const KRISTAL_KURE = {
   // Kürenin merkezi ve yarıçapı (çalışma alanına göre). Kusurlar boylam/enlem ile küreye bağlı, küreyle döner.
   kure: { x: 420, y: 248, r: 164 }, // r ve x, y 4'e bölünebilir: piksel sanatıyla tam hizalı
   kusurlar: [
-    { id: 'buyuk-catlak', ad: 'Büyük çatlak (üstte)', boylam: -5, enlem: 35, r: 40 },
-    { id: 'dal-catlak', ad: 'Dal çatlak (arkada)', boylam: 160, enlem: 10, r: 35 },
-    { id: 'buyu-sizintisi', ad: 'Büyü sızıntısı (mor)', boylam: -30, enlem: -15, r: 35, renk: 'sizinti' },
+    { id: 'buyuk-catlak', ad: 'Büyük çatlak (üstte)', kisaAd: 'Büyük çatlak', boylam: -5, enlem: 35, r: 40, onarilir: true, sikincaBuyur: true },
+    { id: 'dal-catlak', ad: 'Dal çatlak (arkada)', kisaAd: 'Dal çatlak', boylam: 160, enlem: 10, r: 35, onarilir: true, eksikParca: true },
+    { id: 'buyu-sizintisi', ad: 'Büyü sızıntısı (mor)', boylam: -30, enlem: -15, r: 35, renk: 'sizinti', onarNotu: '○ Büyü sızıntısı (Parlat adımında)' },
     { id: 'kilcal-catlak', ad: 'Kılcal çatlak (ayakta)', x: 430, y: 440, r: 25 }, // ayak dönmez
   ],
 };
@@ -29,6 +32,7 @@ export const KRISTAL_KURE = {
 export const KORUYUCU_TILSIM = {
   id: 'koruyucu-tilsim',
   ad: 'Koruyucu tılsım',
+  adDe: 'Koruyucu tılsımda',
   kose: 'run',
   musteriSozu: '"Rünleri soldu, artık beni korumuyor."',
   mutluSoz: 'Rünler yine parlıyor! Kendimi şimdiden güvende hissediyorum.',
@@ -37,8 +41,73 @@ export const KORUYUCU_TILSIM = {
   kusurlar: [],
 };
 
+// Cam köşesinin ikinci eşyası (listeden 21: Potion bottles). Gövde küre gibi döner (aynı aletler);
+// ayak yerine boyun + mantar tıpa, içinde seviyeye kadar kırmızı iksir (seviye: gövde yüksekliğinin dolu oranı).
+export const IKSIR_SISESI = {
+  id: 'iksir-sisesi',
+  ad: 'İksir şişesi',
+  adDe: 'İksir şişesinde',
+  kose: 'cam',
+  cizim: 'sise',
+  seviye: 0.5,
+  musteriSozu: '"Sızdırıyor, yarısı gitti."',
+  mutluSoz: 'Tek damla kaçmıyor, üstelik ağzına kadar dolu!',
+  teslimSatirlari: ['✓ Çatlaklar bulundu', '✓ Çatlaklar kapandı', '✓ Şişe dolduruldu'],
+  akis: [
+    { sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Incele', ad: 'İncele' }, { sahne: 'Sabitle', ad: 'Sabitle' },
+    { sahne: 'Onar', ad: 'Onar' }, { sahne: 'Doldur', ad: 'Doldur' }, { sahne: 'Teslim', ad: 'Hazır' },
+  ],
+  kure: { x: 420, y: 280, r: 148 }, // boyun için küreden biraz aşağıda ve küçük
+  kusurlar: [
+    { id: 'boyun-catlak', ad: 'Boyun dibinde çatlak', kisaAd: 'Boyun çatlağı', boylam: 10, enlem: 50, r: 36, onarilir: true, sikincaBuyur: true },
+    { id: 'arka-catlak', ad: 'Küçük çatlak (arkada)', kisaAd: 'Arka çatlak', boylam: 170, enlem: -10, r: 30, onarilir: true },
+  ],
+};
+
 /** Pencereye sırayla gelen müşterilerin eşyaları; sonuncudan sonra başa döner. */
-export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM];
+// Rün köşesinin ikinci eşyası (listeden 9: Enchanted rings). Tek adımı Taş yuvası: taşı oturt, tırnakları karşılıklı kapat.
+export const BUYULU_YUZUK = {
+  id: 'buyulu-yuzuk',
+  ad: 'Büyülü yüzük',
+  adDe: 'Büyülü yüzükte',
+  kose: 'run',
+  cizim: 'yuzuk',
+  musteriSozu: '"Taş yerinden çıktı."',
+  mutluSoz: 'Taş yerinde, ışıl ışıl! Tam parmağıma göre.',
+  teslimSatirlari: ['✓ Taş yuvaya oturdu', '✓ Tırnaklar karşılıklı kapandı'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Tas', ad: 'Taş yuvası' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+
+// Kâğıt ve kumaş köşesinin ilk eşyası (listeden 19: Cloaks). Tek adımı Dikiş: iğneye iplik geçir, yırtığı zikzak dik.
+export const BUYULU_PELERIN = {
+  id: 'buyulu-pelerin',
+  ad: 'Büyülü pelerin',
+  adDe: 'Büyülü pelerinde',
+  kose: 'kagit',
+  cizim: 'pelerin',
+  musteriSozu: '"Yırtıldı, görünmezlik yarım çalışıyor."',
+  mutluSoz: 'Dikiş izi bile görünmüyor… ben de görünmüyorum!',
+  teslimSatirlari: ['✓ İğneye iplik geçti', '✓ Yırtık zikzak dikildi'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Dikis', ad: 'Dikiş' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+
+// Metal ve mekanik köşesinin ilk eşyası (listeden 15: Shields). Tek adımı Çekiç: göçüğün kenarındaki noktalara doğru güçte vur.
+export const BUYULU_KALKAN = {
+  id: 'buyulu-kalkan',
+  ad: 'Büyülü kalkan',
+  adDe: 'Büyülü kalkanda',
+  kose: 'mekanik',
+  cizim: 'kalkan',
+  musteriSozu: '"Ortası göçtü."',
+  mutluSoz: 'Pürüzsüz! Ejderha nefesine bile hazırım.',
+  teslimSatirlari: ['✓ Göçük düzeldi', '✓ Kalkan yine yuvarlak'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Cekic', ad: 'Çekiç' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+
+export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN];
 
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);
