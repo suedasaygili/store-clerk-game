@@ -359,6 +359,20 @@ def js_yaz(cikti):
         sat.append(f"      {satirlar});")
         sat.append('  } },')
     sat.append('};')
+    # Varsayılan yer (x, y; sanat pikseli, sol üst): yüzey çizgisi y=118, pencerenin iki yanı (70–118, 212–260),
+    # 4'lük ızgara. Yer dolunca baştan döner (üst üste binebilir); oyuncu zaten kendisi dizer.
+    sat.append('')
+    sat.append('// Varsayılan yerler (yüzey y=118 üstüne oturur; pencere iki yanı, 4 piksel ızgara).')
+    sat.append('for (const [id, x] of Object.entries({')
+    bolgeler, i, x = [(72, 120), (212, 260)], 0, 72
+    for s in S:
+        g = (s['G'] + 3) // 4 * 4
+        if x + g > bolgeler[i][1]:
+            i = (i + 1) % 2
+            x = bolgeler[i][0]
+        sat.append(f"  {s['id']}: {x},")
+        x += g
+    sat.append('})) Object.assign(KAFE_CIZIMLER[id], { x, y: 118 - KAFE_CIZIMLER[id].h });')
     with open(cikti, 'w', encoding='utf-8') as f:
         f.write('\n'.join(sat) + '\n')
 

@@ -81,3 +81,21 @@ export const KAFE_CIZIMLER = {
       [[], [[5, 3, 0]], [[4, 1, 0], [5, 2, 1], [7, 1, 2], [8, 1, 0]], [[3, 2, 0], [5, 3, 2], [8, 2, 0], [14, 1, 0]], [[2, 1, 0], [3, 7, 3], [10, 1, 0], [13, 1, 0], [14, 1, 3], [15, 1, 0]], [[0, 2, 0], [2, 8, 4], [10, 1, 3], [11, 2, 0], [13, 1, 4], [14, 1, 3], [15, 1, 0]], [[0, 1, 4], [1, 1, 3], [2, 1, 4], [3, 7, 5], [10, 2, 3], [12, 1, 4], [13, 1, 3], [14, 1, 0]], [[0, 1, 3], [1, 1, 4], [2, 9, 5], [11, 2, 3], [13, 1, 0]], [[0, 1, 3], [1, 1, 4], [2, 1, 5], [3, 1, 6], [4, 2, 5], [6, 1, 6], [7, 2, 5], [9, 1, 6], [10, 1, 5], [11, 2, 3], [13, 1, 0]], [[0, 2, 3], [2, 9, 5], [11, 1, 3], [12, 1, 0]], [[0, 2, 0], [2, 1, 4], [3, 7, 5], [10, 1, 3], [11, 1, 0]], [[1, 1, 0], [2, 2, 3], [4, 5, 5], [9, 2, 3], [11, 1, 0]], [[2, 2, 0], [4, 5, 3], [9, 2, 0]], [[4, 5, 0]]]);
   } },
 };
+
+// Varsayılan yerler (yüzey y=118 üstüne oturur; pencere iki yanı, 4 piksel ızgara).
+for (const [id, x] of Object.entries({
+  kafe_fincan: 72,
+  kafe_kis_kupasi: 84,
+  kafe_cilekli_sut: 96,
+  kafe_donut: 108,
+  kafe_kruvasan: 212,
+  kafe_cupcake: 224,
+  kafe_pasta_dilimi: 236,
+  kafe_kurabiye: 248,
+  kafe_buyulu_kupa: 72,
+  kafe_bubble_tea: 88,
+  kafe_kahve_makinesi: 100,
+  kafe_pankek: 212,
+  kafe_cekirdek_kavanozu: 228,
+  kafe_demlik: 240,
+})) Object.assign(KAFE_CIZIMLER[id], { x, y: 118 - KAFE_CIZIMLER[id].h });
