@@ -110,6 +110,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 **Eşya dalı (Oturum 13)**: Sueda 2026-12-07 göz attı, sıkıntı görmedi; 10 kararın tam listesi `docs/hafiza/arsiv-3-oturum-9c-12.md` sonunda. Pelerin yakası balon altında kalıyordu → Oturum 16'da düzeltildi.
 - Birleşimden sonra bir dalga = 6 eşya; 12 dalgalık özel müşteri hikâyesi 72 teslim sürer (çok uzun olabilir; dalga başına eşya sayısı sonra ayarlanabilir).
 
+- 🌙 Işık süsleri (B, 2026-12-07): 7 süs taslağı; ışık = 2 karelik alev titremesi (duvar parıltısı ⏸️), id'ler `samdan`'la çakışmaz, fiyat boya göre öneri. `docs/dekorasyon/isiklar/isiklar-tasarim.md`.
+
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
 - Önce test, kırmızısını gör, sonra kod. Hata bildirimini önce **kırmızı yanan** testle yeniden üret; yeşil başlayan test hatayı kanıtlamaz.
@@ -172,6 +174,8 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - `src/veri/ozelMusteriler.js` (OZEL_MUSTERILER: dalgalar, esya, fisSozleri, teslimSozleri, hatira) · hikâye `dukkan.hikaye {dalga, kehanet, hatiralar}`, `yeniHikaye()`, `yeniDukkan(r, simdi, hikaye)`, `teslimEt` hatıra ekler, `ozelSoz(durum)` Teslim'e; aksesuar `musteriCiz.OZEL_PARCA`; hatıra çizimi `tezgahCiz.HATIRALAR` → `hatiraKutulari`.
 - Dalga kısayolu: `hazirDurumlar.js` → `SON_DALGA`, `dalgaHikayesi`, `dalgaDurumu`, `adrestenDalga`; düğmeler `kisayollar.js` son satırı. Pelerin kaydırma `dikisCiz(…, { asagi })`, `YAKA`.
 - Son test sayıları (Oturum 16): Vitest 377/377, Playwright 268/268.
+
+- Işık süsleri: `docs/dekorasyon/isiklar/isik_cizim.py` → `oyun/src/veri/susler/isiklar.js` (ISIK_SUSLERI + ISIK_CIZIMLERI, üretilir, elle değiştirme) · test `isiklar.test.js` (Vitest 384/384).
 
 ## Verimlilik önerileri (Sueda için)
 - Ekranı denerken baştan oynama: "Deneme kısayolları ▸" ya da `?ekran=…`; belli müşteri/dalga için `?dalga=7` ya da ‹ Dalga N ›.
