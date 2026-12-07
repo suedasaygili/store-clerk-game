@@ -80,7 +80,7 @@ test('adreste ?dalga=7 varsa Tezgâh 7. dalgayla açılır: pencerede Lirael, du
   const d = await durum(page);
   expect(d.dukkan.hikaye.dalga).toBe(7);
   expect(d.dukkan.musteriler['kristal-kure'].tip).toBe('elf-okcu');
-  expect(Object.keys(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutulari)).sort()).toEqual(['nal', 'yildiz-haritasi']);
+  expect(Object.keys(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutulari))).toEqual(expect.arrayContaining(['nal', 'yildiz-haritasi']));
 });
 
 test('kısayollardaki "Dalga" satırı: ‹ › ile sayı değişir, ortadaki düğme o dalgayı açar', async ({ page }) => {

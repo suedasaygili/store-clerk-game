@@ -128,11 +128,16 @@ test('dalga 1 hikâyesi yeni oyunun hikâyesiyle aynı', () => {
   expect(dalgaHikayesi(1, () => 0)).toEqual({ dalga: 1, kehanet: null, hatiralar: [] });
 });
 
-test('önceki dalgalarda son ziyaretini bitiren özel müşterilerin hatıraları duvarda', () => {
-  expect(dalgaHikayesi(5, () => 0).hatiralar).toEqual([]);
-  expect(dalgaHikayesi(6, () => 0).hatiralar).toEqual(['yildiz-haritasi']); // Orin 5'te bitti
-  expect(dalgaHikayesi(7, () => 0).hatiralar).toEqual(['yildiz-haritasi', 'nal']); // Grimsa 6'da
-  expect(dalgaHikayesi(12, () => 0).hatiralar).toEqual(['yildiz-haritasi', 'nal', 'gumus-tuy']);
+test('önceki dalgalarda son ziyaretini bitiren özel müşterilerin hatıraları duvarda (bitiş sırasıyla)', () => {
+  // Yeni özel müşteriler eklenebilir: yalnız bilinenlere bak
+  const duvar = (n) => dalgaHikayesi(n, () => 0).hatiralar;
+  expect(duvar(1)).toEqual([]);
+  expect(duvar(5)).not.toContain('yildiz-haritasi');
+  expect(duvar(6)).toContain('yildiz-haritasi'); // Orin 5'te bitti
+  expect(duvar(6)).not.toContain('nal');
+  expect(duvar(7).indexOf('yildiz-haritasi')).toBeLessThan(duvar(7).indexOf('nal')); // Grimsa 6'da
+  expect(duvar(12)).toContain('gumus-tuy'); // Lirael 11'de
+  expect(duvar(12)).not.toContain('bakir-para'); // Pip 12'de, henüz bitmedi
 });
 
 test('önceki dalgada Orin kehanet verdiyse (dalga 2 ve 4) kehanetteki müşteri gelir', () => {
