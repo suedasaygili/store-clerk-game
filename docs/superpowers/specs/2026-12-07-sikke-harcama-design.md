@@ -6,9 +6,9 @@
 
 ## Kurallar (öneri)
 - Alt şeritte "Katalog" düğmesi bir panel açar: 3 süs, her biri resim + ad + fiyat.
-  - Saksı bitkisi 20, Mum şamdanı 40, Yıldız halısı 60 (ilk dalgada ~50 sikke kazanılır).
+  - Saksı bitkisi 20, Mum şamdanı 40, Yıldız bayrakları 60 (ilk dalgada ~50 sikke kazanılır). Halı yerine bayrak dizisi: halı pencere görünümünde görünecek yer bulamadı (taban görünmüyor).
 - Yetecek sikke varsa "Satın al" açık; yoksa düğme sönük ve "N sikke daha lazım" (ceza yok, yönlendirme).
-- Alınan süs dükkânda sabit yerinde görünür (pencere görünümünde pencerenin yanları / alt duvar); bir kez alınır.
+- Alınan süs pencere görünümünde sabit yerinde: saksı pencerenin solunda, şamdan sağında tezgâh üstünde, bayraklar duvarın tepesinde; bir kez alınır.
 - Alınanlar `dukkan.susler` listesinde, sikke gibi yeni dalgaya taşınır.
 - Süsler kodla piksel piksel çizilir.
 

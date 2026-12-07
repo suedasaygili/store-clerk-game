@@ -5,8 +5,8 @@ import { baslangicDurumu, yeniDukkan, satinAl, susDurumu, teslimEt, raftanSec, p
 
 const sikkeli = (n, susler = []) => baslangicDurumu({ ...yeniDukkan(), sikke: n, susler });
 
-test('katalog: saksı 20, mum şamdanı 40, yıldız halısı 60', () => {
-  expect(SUSLER.map((s) => [s.id, s.fiyat])).toEqual([['saksi', 20], ['samdan', 40], ['hali', 60]]);
+test('katalog: saksı 20, mum şamdanı 40, yıldız bayrakları 60', () => {
+  expect(SUSLER.map((s) => [s.id, s.fiyat])).toEqual([['saksi', 20], ['samdan', 40], ['flama', 60]]);
   expect(susBul('samdan').ad).toBe('Mum şamdanı');
 });
 
@@ -41,9 +41,9 @@ test('süs durumu: alindi / alinabilir / pahali', () => {
 });
 
 test('süsler teslimde ve yeni dalgada korunur', () => {
-  let d = sikkeli(100, ['hali']);
+  let d = sikkeli(100, ['flama']);
   for (let i = 0; i < d.dukkan.pencere.length + 1; i++) d = penceredenAl(d);
   for (const id of [...d.dukkan.raf]) d = teslimEt(raftanSec(d, id).durum);
   expect(d.dukkan.pencere.length).toBeGreaterThan(0); // yeni dalga geldi
-  expect(d.dukkan.susler).toEqual(['hali']);
+  expect(d.dukkan.susler).toEqual(['flama']);
 });

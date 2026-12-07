@@ -2,7 +2,7 @@
 export const SUSLER = [
   { id: 'saksi', ad: 'Saksı bitkisi', fiyat: 20 },
   { id: 'samdan', ad: 'Mum şamdanı', fiyat: 40 },
-  { id: 'hali', ad: 'Yıldız halısı', fiyat: 60 },
+  { id: 'flama', ad: 'Yıldız bayrakları', fiyat: 60 },
 ];
 
 export const susBul = (id) => SUSLER.find((s) => s.id === id);

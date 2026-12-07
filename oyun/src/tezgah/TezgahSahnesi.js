@@ -7,11 +7,13 @@ import Phaser from 'phaser';
 import { AletEkrani } from '../kalip/AletEkrani.js';
 import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI } from '../ayarlar.js';
 import { sikkeKoy, SIKKE } from './sikkeCiz.js';
+import { SUS_YERLERI } from './susCiz.js';
+import { SUSLER } from '../veri/susler.js';
 import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz, musteriDokusu } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
-import { musteriOf, sabirsizMi, fisSozu, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
+import { satinAl, susDurumu, musteriOf, sabirsizMi, fisSozu, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
 import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas } from './bakis.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -32,6 +34,10 @@ export class TezgahSahnesi extends AletEkrani {
 
   // --- Testlere ve imlece: dünya kutularının o anki ekran yerleri ---
   ek(k) { return k ? ekranda(k, this.cameras.main.scrollY, this.cameras.main.scrollX) : null; }
+
+  get susKutulari() {
+    return Object.fromEntries(Object.entries(this.dk?.susKutulari ?? {}).map(([id, k]) => [id, { ...this.ek(k), test: ekranda({ ...k.test, w: 0, h: 0 }, this.cameras.main.scrollY, this.cameras.main.scrollX) }]));
+  }
 
   get hatiraKutulari() { return Object.fromEntries(Object.entries(this.dk?.hatiraKutulari ?? {}).map(([id, k]) => [id, this.ek(k)])); }
 
@@ -65,6 +71,7 @@ export class TezgahSahnesi extends AletEkrani {
       musteri: this.musteriTipi,
       musteriIfadesi: this.musteriIfadesi,
       hatiralar: dukkan.hikaye?.hatiralar ?? [],
+      susler: dukkan.susler ?? [],
       sira: sahibiBekliyor ? dukkan.pencere.length : Math.max(0, dukkan.pencere.length - 1),
       // Eşya hazırsa pencerede onun sahibi bekler; sıradaki müşteri eşyasını sonra uzatır
       pencere: dukkan.pencere.length && !sahibiBekliyor ? esyaBul(dukkan.pencere[0]) : null,
@@ -81,6 +88,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.eldeki = null; // elde taşınan hazır eşyanın kimliği
     this.seridiKur();
     this.sikkeSayaciniKur();
+    this.katalogKur(Boolean(veri.katalogAcik));
     // Fareyle etrafa bakma (Sueda): yeniden çizimde yan bakış korunur; başka ekrandan gelince ortadan başlar
     this.fareX = veri.oncekiFareX ?? null;
     this.kameralariKur(veri.oncekiBakis ?? this.bakis, veri.oncekiX ?? 0);
@@ -136,6 +144,75 @@ export class TezgahSahnesi extends AletEkrani {
     const boy = SIKKE.boy * SIKKE.olcek;
     const sikke = sikkeKoy(this, sayi.x - sayi.width - 10 - boy, 32 - boy / 2);
     this.sikkeTestNoktasi = sikke.nokta;
+  }
+
+  /**
+   * Süs kataloğu (Sueda, 2026-12-07: sikke harcama, önce dekorasyon). Alt şeritteki "Katalog" düğmesi açar/kapatır.
+   * Her kart: süsün resmi, adı, fiyatı ve "Satın al" düğmesi. Yetmezse ileti yönlendirir (ceza yok).
+   */
+  katalogKur(acik) {
+    const dk = { x: this.kisayolDugmesi.x - 150, y: this.kisayolDugmesi.y, w: 140, h: this.kisayolDugmesi.h };
+    this.katalogDugmesi = dk;
+    this.add.graphics().lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(dk.x, dk.y, dk.w, dk.h, 4);
+    this.add.text(dk.x + dk.w / 2, dk.y + dk.h / 2, 'Katalog', { fontFamily: YAZI, fontSize: '16px', color: RENK.vurgu }).setOrigin(0.5);
+    this.add.zone(dk.x, dk.y, dk.w, dk.h).setOrigin(0).setInteractive({ useHandCursor: true })
+      .on('pointerup', () => this.katalogGoster(!this.katalogAcik));
+
+    const P = { x: 300, y: 120, w: 720, h: 380 };
+    const parcalar = [];
+    const g = this.add.graphics().setDepth(20);
+    g.fillStyle(sayiRenk(RENK.panel)).fillRoundedRect(P.x, P.y, P.w, P.h, 8).lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(P.x, P.y, P.w, P.h, 8);
+    parcalar.push(g, this.add.text(P.x + 24, P.y + 20, 'KATALOG · dükkânı süsle', { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu }).setDepth(21));
+    const kapat = { x: P.x + P.w - 120, y: P.y + 12, w: 104, h: 36 };
+    parcalar.push(this.add.graphics().setDepth(21).lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(kapat.x, kapat.y, kapat.w, kapat.h, 4),
+      this.add.text(kapat.x + kapat.w / 2, kapat.y + kapat.h / 2, 'Kapat ✕', { fontFamily: YAZI, fontSize: '16px', color: RENK.yazi }).setOrigin(0.5).setDepth(21),
+      this.add.zone(kapat.x, kapat.y, kapat.w, kapat.h).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => { if (this.katalogAcik) this.katalogGoster(false); }));
+
+    const kw = 208;
+    const kartlar = SUSLER.map((sus, i) => {
+      const k = { x: P.x + 24 + i * (kw + 20), y: P.y + 64, w: kw, h: P.h - 88 };
+      const hal = susDurumu(this.durum, sus.id);
+      const kg = this.add.graphics().setDepth(21);
+      kg.fillStyle(sayiRenk(RENK.zemin)).fillRoundedRect(k.x, k.y, k.w, k.h, 6).lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(k.x, k.y, k.w, k.h, 6);
+      // Süsün resmi: ortada, 6× (flama yalnız ilk iki bayrağıyla)
+      const y = SUS_YERLERI[sus.id];
+      const w = Math.min(y.w, 26);
+      const olcek = 6;
+      const rx = k.x + (k.w - w * olcek) / 2;
+      const ry = k.y + 20 + (132 - y.h * olcek) / 2;
+      y.ciz((renk, x, yy, pw = 1, ph = 1) => {
+        const x2 = Math.min(x + pw, w);
+        if (x >= w) return;
+        kg.fillStyle(renk).fillRect(rx + x * olcek, ry + yy * olcek, (x2 - x) * olcek, ph * olcek);
+      });
+      const ad = this.add.text(k.x + k.w / 2, k.y + 168, sus.ad, { fontFamily: YAZI, fontSize: '17px', color: RENK.yazi }).setOrigin(0.5, 0).setDepth(21);
+      const fiyat = this.add.text(k.x + k.w / 2 + 12, k.y + 204, String(sus.fiyat), { fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu }).setOrigin(0, 0.5).setDepth(21);
+      const sikke = sikkeKoy(this, fiyat.x - 8 - SIKKE.boy * SIKKE.olcek, k.y + 204 - (SIKKE.boy * SIKKE.olcek) / 2, 21);
+      const dugme = { x: k.x + 16, y: k.y + k.h - 52, w: k.w - 32, h: 40 };
+      const renk = hal === 'alinabilir' ? RENK.vurgu : RENK.bekleyenYazi;
+      const dg = this.add.graphics().setDepth(21).lineStyle(2, sayiRenk(renk)).strokeRoundedRect(dugme.x, dugme.y, dugme.w, dugme.h, 4);
+      const dy = this.add.text(dugme.x + dugme.w / 2, dugme.y + dugme.h / 2, hal === 'alindi' ? 'Dükkânda ✓' : 'Satın al ›', { fontFamily: YAZI, fontSize: '16px', color: renk }).setOrigin(0.5).setDepth(21);
+      const z = this.add.zone(dugme.x, dugme.y, dugme.w, dugme.h).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => this.susAl(sus.id));
+      parcalar.push(kg, ad, fiyat, sikke.resim, dg, dy, z);
+      return { id: sus.id, ad: sus.ad, fiyat: sus.fiyat, hal, kutu: k, dugme };
+    });
+    this.katalogParcalari = parcalar;
+    this.katalogVerisi = { kapat, kartlar };
+    this.katalogGoster(acik);
+  }
+
+  get katalog() { return { acik: this.katalogAcik, ...this.katalogVerisi }; }
+
+  katalogGoster(acik) {
+    this.katalogAcik = acik;
+    for (const p of this.katalogParcalari) p.setVisible(acik);
+  }
+
+  susAl(id) {
+    if (!this.katalogAcik) return;
+    const { durum, ileti } = satinAl(this.durum, id);
+    if (ileti) { this.ileti = ileti; this.paneliGuncelle(); return; }
+    this.yenidenCiz(durum, `${SUSLER.find((s) => s.id === id).ad} dükkâna kondu`, { katalogAcik: true });
   }
 
   /** Alt şerit: ileti, deneme kısayolları, bakış düğmesi. */
@@ -224,15 +301,15 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   /** Durum değişince sahne baştan çizilir (raf, tepsi, fiş, adım çubuğu birlikte güncellensin). */
-  yenidenCiz(durum, ileti = null) {
+  yenidenCiz(durum, ileti = null, ek = {}) {
     const oncekiBakis = this.bakis;
     this.registry.set('durum', durum);
     this.input.setDefaultCursor('default');
-    this.scene.restart({ ileti, oncekiBakis, oncekiX: this.cameras.main.scrollX, oncekiFareX: this.fareX });
+    this.scene.restart({ ileti, oncekiBakis, oncekiX: this.cameras.main.scrollX, oncekiFareX: this.fareX, ...ek });
   }
 
   bas(p) {
-    if (this.kayiyor || this.kisayollar.some((k) => k.gorunur())) return;
+    if (this.kayiyor || this.kisayollar.some((k) => k.gorunur()) || this.katalogAcik) return;
     const d = this.dunyaNoktasi(p);
     if (!d) return; // şerit ya da adım çubuğu: dünyaya tıklama değil
     const k = this.dk;
