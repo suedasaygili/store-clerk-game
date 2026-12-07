@@ -1,0 +1,170 @@
+[
+ {
+  "id": "kafe_fincan",
+  "ad": "Kahve fincanı",
+  "boy": "kucuk",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_kis_kupasi",
+  "ad": "Kış kupası",
+  "boy": "kucuk",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": "kis",
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_cilekli_sut",
+  "ad": "Çilekli süt kutusu",
+  "boy": "kucuk",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_donut",
+  "ad": "Pembe donut",
+  "boy": "kucuk",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_kruvasan",
+  "ad": "Kruvasan",
+  "boy": "kucuk",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_cupcake",
+  "ad": "Cupcake",
+  "boy": "kucuk",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_pasta_dilimi",
+  "ad": "Çilekli pasta dilimi",
+  "boy": "kucuk",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_kurabiye",
+  "ad": "Damla çikolatalı kurabiye",
+  "boy": "kucuk",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_buyulu_kupa",
+  "ad": "Büyülü kupa (yıldızlı buhar)",
+  "boy": "orta",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_bubble_tea",
+  "ad": "Bubble tea (taro)",
+  "boy": "orta",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_kahve_makinesi",
+  "ad": "Kahve makinesi",
+  "boy": "orta",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_pankek",
+  "ad": "Yaban mersinli pankek",
+  "boy": "orta",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_cekirdek_kavanozu",
+  "ad": "Kahve çekirdeği kavanozu",
+  "boy": "orta",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ },
+ {
+  "id": "kafe_demlik",
+  "ad": "Demlik",
+  "boy": "orta",
+  "yer": [
+   "yuzey",
+   "duvar_rafi"
+  ],
+  "tema": null,
+  "kategori": "E",
+  "fiyat": null
+ }
+]
