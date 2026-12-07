@@ -113,9 +113,9 @@ export const SOLUK_HANIM = {
   id: 'soluk-hanim',
   ad: 'Soluk Hanım',
   musteri: { tip: 'hayalet-soylu', varyant: 0 }, // boynunda inci kolye
-  esya: 'buyulu-yuzuk',
+  esya: 'lanetli-kolye', // kendi eşyası (Oturum 17)
   dalgalar: [6],
-  fisSozleri: ['"Yüz yıl önce bu yüzüğü takardım… Taşı yerinden oynamış. Onarırsan huzur bulurum."'],
+  fisSozleri: ['"Yüz yıl önce bu kolyeyi takardım… Biri üstüne ters bir rün kazıdı. Lanetini silersen huzur bulurum."'],
   teslimSozleri: [null],
   hatiraSozu: 'Teşekkürler… Artık gidebilirim. Bu gül senin olsun.',
   hatira: 'solgun-gul',

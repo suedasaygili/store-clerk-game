@@ -7,7 +7,7 @@ import { EKRANLAR, hazirDurum, ekranEsyasi } from '../durum/hazirDurumlar.js';
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const ADLAR = {
   incele: 'İncele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Rün',
-  doldur: 'Doldur', tas: 'Taş yuvası', dikis: 'Dikiş', cekic: 'Çekiç', migfer: 'Miğfer', musteriler: 'Müşteriler',
+  doldur: 'Doldur', tas: 'Taş yuvası', dikis: 'Dikiş', cekic: 'Çekiç', migfer: 'Miğfer', kolye: 'Kolye', musteriler: 'Müşteriler',
 };
 const H = 48; // dokunmatik için en az 44 px
 const ARA = 10;

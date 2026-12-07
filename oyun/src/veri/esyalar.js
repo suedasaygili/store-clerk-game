@@ -124,7 +124,23 @@ export const BUYULU_MIGFER = {
   akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Cekic', ad: 'Çekiç' }, { sahne: 'Teslim', ad: 'Hazır' }],
   kusurlar: [],
 };
-export const OZEL_ESYALAR = [BUYULU_MIGFER];
+/** Soluk Hanım'ın lanetli kolyesi: gümüş madalyon; ters (lanet) rün silinir, yerine Huzur rünü çizilir. */
+export const LANETLI_KOLYE = {
+  id: 'lanetli-kolye',
+  ad: 'Lanetli kolye',
+  adDe: 'Lanetli kolyede',
+  kose: 'run',
+  cizim: 'kolye',
+  musteriSozu: '"Üstüne lanet düştü."',
+  mutluSoz: 'Lanet gitti… içim ilk kez hafifledi.',
+  teslimSatirlari: ['✓ Lanet rünü silindi', '✓ Huzur rünü parlıyor'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Sil', ad: 'Sil' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  // Huzur: "A" biçimi (iki çizgi). Lanet: aynısının ters çevrilmişi (silinecek).
+  runler: [{ ad: 'Huzur', orta: { x: 400, y: 300 }, olcek: 100, cizgiler: [[[-0.7, 0.8], [0, -0.9], [0.7, 0.8]], [[-0.4, 0.25], [0.4, 0.25]]] }],
+  lanet: { orta: { x: 400, y: 300 }, olcek: 100, cizgiler: [[[-0.7, -0.8], [0, 0.9], [0.7, -0.8]], [[-0.4, -0.25], [0.4, -0.25]]] },
+};
+export const OZEL_ESYALAR = [BUYULU_MIGFER, LANETLI_KOLYE];
 
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);

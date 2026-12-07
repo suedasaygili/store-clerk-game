@@ -35,7 +35,10 @@ export const RUNLER = [
 ];
 
 /** Bir rün çizgisinin köşe noktaları (çalışma alanı koordinatı). */
-export const cizgiNoktalari = (run, cizgi) => cizgi.map(([x, y]) => ({ x: run.orta.x + x * RUN.olcek, y: run.orta.y + y * RUN.olcek }));
+export const cizgiNoktalari = (run, cizgi) => cizgi.map(([x, y]) => ({ x: run.orta.x + x * (run.olcek ?? RUN.olcek), y: run.orta.y + y * (run.olcek ?? RUN.olcek) }));
+
+/** Eşyanın rünleri: eşya kendi rünlerini taşıyorsa onlar (lanetli kolye), yoksa tılsımın üç rünü. */
+export const esyaRunleri = (esya) => esya?.runler ?? RUNLER;
 
 /** Bütün çizgiler sırayla, baştan sona parçalara bölünür: { x, y, run, cizgi, bas }. */
 export function runParcalari(runler) {
@@ -138,7 +141,7 @@ export function yanlisYerdeMi(dolanlar, parcalar, nokta) {
 }
 
 /** Rün başına { ad, bitti }. */
-export function runSatirlari(dolanlar, parcalar) {
+export function runSatirlari(dolanlar, parcalar, runler = RUNLER) {
   const yanan = new Set(dolanlar);
-  return RUNLER.map((run, ri) => ({ ad: run.ad, bitti: parcalar.every((p, i) => p.run !== ri || yanan.has(i)) }));
+  return runler.map((run, ri) => ({ ad: run.ad, bitti: parcalar.every((p, i) => p.run !== ri || yanan.has(i)) }));
 }

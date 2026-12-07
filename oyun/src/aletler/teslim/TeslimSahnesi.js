@@ -19,7 +19,7 @@ import { tasCiz } from '../tas/tasCiz.js';
 import { dikisCiz } from '../dikis/dikisCiz.js';
 import { cekicCiz } from '../cekic/cekicCiz.js';
 import { lekeCiz } from '../doldur/doldurCiz.js';
-import { RUNLER, runParcalari } from '../run/runKurallari.js';
+import { RUNLER, esyaRunleri, runParcalari } from '../run/runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const IZ_YARICAP = 14;
@@ -58,9 +58,9 @@ export class TeslimSahnesi extends AletEkrani {
       this.balonuKur(alan);
       return;
     }
-    if (!this.durum.esya.kure) { // tılsım: bütün rünler yanmış
-      const parcalar = runParcalari(RUNLER);
-      runCiz(this, alan, { kalem: false, anahtar: 'teslim-run' }).runleriCiz(parcalar, parcalar.map((_, i) => i));
+    if (!this.durum.esya.kure) { // tılsım (ya da kolye): bütün rünler yanmış
+      const parcalar = runParcalari(esyaRunleri(this.durum.esya));
+      runCiz(this, alan, { kalem: false, anahtar: 'teslim-run', esya: this.durum.esya }).runleriCiz(parcalar, parcalar.map((_, i) => i));
       this.balonuKur(alan);
       return;
     }

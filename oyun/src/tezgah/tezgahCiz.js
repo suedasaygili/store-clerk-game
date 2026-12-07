@@ -37,6 +37,7 @@ const CAM_KAYMA = { buyutec: [3, 110], kiskac: [14, 110], lamba: [5, 133], tabla
 const ORS = { x: 272, y: 204 }; // metal ve mekanik köşesi: örs ve üstünde çekiç (Çekiç)
 const IGNE_YASTIGI = { x: 192, y: 196 }; // kâğıt ve kumaş köşesi: iğne yastığı + iplik makarası (Dikiş)
 const PENSE = { x: 132, y: 234 }; // kuyumcu pensesi: rün köşesinin sağ altı (Taş yuvası)
+const SUNGER_YERI = { x: 118, y: 190 }; // sarı sünger: rün köşesinin ortası, kalemin altı (Sil, lanetli kolye)
 const RUN_KAYMA = { kalem: [21, 114], sise: [41, 110], tabla: [28, 116] };
 
 function tuval(sahne, anahtar, w, h) {
@@ -127,6 +128,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   const runAcik = koseler.find((k) => k.id === 'run')?.acik;
   const runIsareti = runAcik ? runAletleriniCiz(c) : null;
   if (runAcik) penseyiCiz(c);
+  if (runAcik) sungeriCiz(c);
   const kagitAcik = koseler.find((k) => k.id === 'kagit')?.acik;
   if (kagitAcik) dikisAletleriniCiz(c);
   const metalAcik = koseler.find((k) => k.id === 'mekanik')?.acik;
@@ -184,7 +186,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
       et.refresh();
     }
     return anahtar;
@@ -204,6 +206,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     ['cam', 'Doldur', { x: 29, y: 202, w: 21, h: 16 }],
   ];
   if (runAcik) aletler.push(['run', 'Tas', { x: PENSE.x, y: PENSE.y, w: 22, h: 12 }]);
+  if (runAcik) aletler.push(['run', 'Sil', { x: SUNGER_YERI.x, y: SUNGER_YERI.y, w: 16, h: 11 }]);
   if (kagitAcik) aletler.push(['kagit', 'Dikis', { x: IGNE_YASTIGI.x, y: IGNE_YASTIGI.y, w: 30, h: 16 }]);
   if (metalAcik) aletler.push(['mekanik', 'Cekic', { x: ORS.x, y: ORS.y - 6, w: 34, h: 24 }]);
   if (runAcik) aletler.push(['run', 'Run', { x: 95, y: 182, w: 19, h: 9 }], ['run', 'Run', { x: 140, y: 190, w: 12, h: 21 }], ['run', 'Run', { x: 100, y: 222, w: 24, h: 18 }]);
@@ -301,6 +304,14 @@ function runAletleriniCiz(c) {
 }
 
 /** Kuyumcu pensesi (Taş yuvası): solda gümüş ince ağız, ortada mafsal, sağa açılan iki mor saplı kol. */
+/** Sarı sünger (Sil): gölgesiyle, üstünde delikler. */
+function sungeriCiz(c) {
+  const { x, y } = SUNGER_YERI;
+  nokta(c, R.golge, x + 1, y + 9, 15, 2);
+  nokta(c, R.siluet, x, y, 16, 10); nokta(c, '#e8c040', x + 1, y + 1, 14, 8); nokta(c, '#f4dc78', x + 1, y + 1, 14, 1);
+  for (const [dx, dy] of [[3, 3], [8, 4], [12, 3], [5, 6], [10, 6]]) nokta(c, '#b8902a', x + dx, y + dy);
+}
+
 function penseyiCiz(c) {
   const { x, y } = PENSE;
   nokta(c, R.golge, x + 1, y + 10, 21, 2);
@@ -355,6 +366,19 @@ function kalkaniCiz(c) {
       nokta(c, u > 5.2 ? R.siluet : u > 4.2 ? '#e0a83a' : u < 1.8 ? '#4a5268' : x + y < 12 ? '#e6ecf4' : '#b8c2d0', x, y);
     }
   }
+}
+
+/** Küçük lanetli kolye (ESYA boyutunda): V zincir, gümüş madalyon, ortasında mor (ters) rün. */
+function kolyeyiCiz(c) {
+  for (let i = 0; i < 4; i++) { nokta(c, '#9aa4b8', 2 + i, i); nokta(c, '#9aa4b8', 9 - i, i); } // zincir
+  for (let y = 3; y < 14; y++) {
+    for (let x = 0; x < 12; x++) {
+      const u = Math.hypot(x + 0.5 - 6, y + 0.5 - 8.5);
+      if (u > 5.2) continue;
+      nokta(c, u > 4.4 ? R.siluet : x + y < 12 ? '#e6ecf4' : '#b8c2d0', x, y);
+    }
+  }
+  nokta(c, '#5a1a6a', 4, 6); nokta(c, '#5a1a6a', 7, 6); nokta(c, '#5a1a6a', 5, 7, 2, 1); nokta(c, '#5a1a6a', 5, 8, 2, 2); // ters rün
 }
 
 /** Küçük büyülü miğfer (ESYA boyutunda): gümüş kubbe, tepede göçük, deri siperlik, yanak korumaları. */
