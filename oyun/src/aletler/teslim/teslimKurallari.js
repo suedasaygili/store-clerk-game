@@ -12,6 +12,7 @@ const GOZLEMLER = [
   ['gevsek', 'Dikişlerden biri gevşek duruyor.'],
   ['cekic-izi', 'Kalkanda çekiç izleri var.'],
   ['kasa-cizik', 'Pusulanın kasası çizilmiş.'],
+  ['centik', 'Ağızda küçük çentikler var.'],
 ];
 
 // Titizliğe göre eşikler (Sueda, müşteri tipleri 2. adım): en çok kaç izde mutlu, en çok kaç izde memnun

@@ -24,6 +24,7 @@ export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
     dikis: { iplik: false, dikilenler: [] }, // Dikiş: iğnede iplik var mı, dikilen delikler (sırasıyla)
     cekic: { duzelenler: [] }, // Çekiç: göçüğün kenarında düzelen noktalar
     halka: { acilar: [...HALKA.baslangic], kilitli: [] }, // Halka hizala: halkaların açısı (0 = kuzey), yerine oturanlar
+    bile: { yol: 0, bilenen: 0, cizildi: false }, // Bile: bu darbede sürtülen yol (px), bilenen bölüm, bu darbede çentik açıldı mı
     hasarlar: [],
   };
 }
@@ -72,6 +73,10 @@ export function halkaGuncelle(durum, degisiklik) {
   return { ...durum, halka: { ...durum.halka, ...degisiklik } };
 }
 
+export function bileGuncelle(durum, degisiklik) {
+  return { ...durum, bile: { ...durum.bile, ...degisiklik } };
+}
+
 export function runGuncelle(durum, degisiklik) {
   return { ...durum, run: { ...durum.run, ...degisiklik } };
 }
@@ -79,7 +84,7 @@ export function runGuncelle(durum, degisiklik) {
 // hasar: 'catlak-buyudu' (fazla sıkma) ya da { tur: 'asiri-isi', boylam, enlem } (Onar'da aşırı ısı)
 // ya da { tur: 'cizik', boylam, enlem } (Parlat'ta fazla ovma) ya da { tur: 'tasma' } (Doldur'da taşırma)
 // ya da { tur: 'egri' } (Taş yuvasında tırnakları yan yana kapatma) ya da { tur: 'gevsek' } (Dikişte delik atlama)
-// ya da { tur: 'cekic-izi' } (Çekiçte sert vuruş) ya da { tur: 'kasa-cizik', halka } (Halkayı çok hızlı çevirme)
+// ya da { tur: 'cekic-izi' } (Çekiçte sert vuruş) ya da { tur: 'kasa-cizik', halka } (Halkayı çok hızlı çevirme) ya da { tur: 'centik' } (Bile'de dik açı)
 export function hasarEkle(durum, hasar) {
   return { ...durum, hasarlar: [...durum.hasarlar, hasar] };
 }
