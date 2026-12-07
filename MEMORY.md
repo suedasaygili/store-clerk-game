@@ -98,7 +98,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 Raf, rün çizgisinin iki ucu, büyük/dağınık aletler, hazır tepsisinden elle teslim.
 - 🧪 **TEST EDİLMEDİ** yüzük (`?ekran=tas`), pelerin (`?ekran=dikis`), kalkan (`?ekran=cekic`): Sueda göz attı, sıkıntı görmedi; deneyince ✅. Kurallar arsiv-6 sonunda.
 - 🧪 Dalga seç (Oturum 16): kısayollarda alt satır ‹ Dalga N › (ortası o dalgayı açar) ya da `?dalga=N`; önceki dalgalar iyi geçmiş sayılır (hatıralar duvarda, Orin'in kehaneti). Görüntü `kontroller/dalga-sec.png`.
-- 🧪 **TEST EDİLMEDİ** Büyülü pusula + Halka hizala (Oturum 18, Sueda kartta seçti): iki halkayı sürükleyip çevir, işaret altın çentiğe ±6° yakınken bırak → tık; önce dış halka; 540°/s'den hızlı çevirmek kasayı çizer (kalıcı, halka başına bir). Kısayol `?ekran=halka`; tezgâhta metal köşesinin sol altında halka anahtarı. Görüntüler `kontroller/pusula-*.png`.
+- ✅ Büyülü pusula + Halka hizala (Oturum 18; Sueda denedi: "güzel olmuş"): iki halkayı sürükleyip çevir, işaret altın çentiğe ±6° yakınken bırak → tık; önce dış halka; 540°/s'den hızlı çevirmek kasayı çizer (kalıcı, halka başına bir). Kısayol `?ekran=halka`; tezgâhta metal köşesinin sol altında halka anahtarı. Görüntüler `kontroller/pusula-*.png`.
 - 🧪 Teslim'de pelerin balon kuyruğunun altından başlar, yaka ve toka görünür (etek alttan kesilir). Görüntü `kontroller/teslim-pelerin-yaka.png`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - ⏸️ Depo / sandık, anahtar, para ("bi noktada hoş olabilir"; Sueda 2026-12-06: para sistemi ileride hedef olabilir).
