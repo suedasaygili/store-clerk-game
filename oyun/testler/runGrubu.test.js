@@ -69,11 +69,11 @@ describe('esyadaMi', () => {
 
 describe('Büyü parşömeni', () => {
   const e = esya('buyu-parsomeni');
-  it('veri: katalog sözü, Rün akışı, kısayol, üç yazı rünü (Ansuz, Raidho, Jera)', () => {
+  it('veri: katalog sözü, Rün akışı, kısayol, üç yazı rünü (Ansuz, Othala, Jera)', () => {
     expect(e.musteriSozu).toBe('"Yırtıldı, yazısı soldu."');
     expect(sahneler(e)).toEqual(['Tezgah', 'Run', 'Teslim']);
     expect(e.kisayollar).toEqual({ parsomen: 'Run' });
-    expect(e.runler.map((r) => r.ad)).toEqual(['Söz', 'Yol', 'Hasat']);
+    expect(e.runler.map((r) => r.ad)).toEqual(['Söz', 'Miras', 'Hasat']);
   });
 });
 
@@ -85,5 +85,18 @@ describe('Büyülü mum', () => {
     expect(e.kisayollar).toEqual({ mum: 'Run' });
     expect(e.runler.map((r) => r.ad)).toEqual(['Meşale']);
     expect(typeof RUN_ZEMINLERI.mum.bitince).toBe('function');
+  });
+});
+
+describe('Büyülü küpe', () => {
+  const e = esya('buyulu-kupe');
+  it('veri: katalog sözü, Rün akışı, kısayol; sönük küpede Fehu, parlak küpede aynısı (eşlenir)', () => {
+    expect(e.musteriSozu).toBe('"Biri sönük, biri parlak."');
+    expect(sahneler(e)).toEqual(['Tezgah', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ kupe: 'Run' });
+    expect(e.runler.map((r) => r.ad)).toEqual(['Servet']);
+    expect(e.parlakKupe.cizgiler).toBe(undefined); // parlak küpe aynı rünü taşır, yalnız yeri farklı
+    expect(e.parlakKupe.orta.x).toBeLessThan(e.runler[0].orta.x);
+    expect(typeof RUN_ZEMINLERI.kupe.bitince).toBe('function');
   });
 });

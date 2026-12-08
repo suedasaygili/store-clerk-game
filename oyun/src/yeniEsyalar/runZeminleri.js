@@ -4,9 +4,24 @@
 // bitince(c, esya): rünler bitince ışık katmanına eklenen (ör. mumun alevi). Çizimler esya_cizim.py tasarımına sadık,
 // istasyon için büyütülüp rünlere yer açılmış hâli. Phaser kullanmaz.
 import { bolgeCizim } from './bolgeCiz.js';
+import { pikselCizgisi } from '../aletler/incele/pikselSanat.js';
+import { cizgiNoktalari } from '../aletler/run/runKurallari.js';
 
+// Rün ekranındaki ışık mürekkebinin renkleri (runCiz.RUN_RENK ile aynı; döngüsel import olmasın diye burada)
+const ISIK = { koyu: '#2a8aa8', ana: '#7fe8ff', acik: '#e8ffff' };
 const W = 200;
 const H = 140;
+
+/** Bir rünü yanmış hâliyle (Rün ekranındaki gibi 2 piksel kalın ışık) c'ye çizer; run.orta px, c sanat pikseli. */
+function isikliRun(c, run) {
+  const nokta = (renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(x, y, w, h); };
+  for (const cizgi of run.cizgiler) {
+    const n = cizgiNoktalari(run, cizgi).map((p) => ({ x: Math.floor(p.x / 4), y: Math.floor(p.y / 4) }));
+    for (let k = 1; k < n.length; k++) {
+      for (const p of pikselCizgisi(n[k - 1], n[k])) { nokta(ISIK.koyu, p.x + 1, p.y + 1, 2, 2); nokta(ISIK.ana, p.x, p.y, 2, 2); nokta(ISIK.acik, p.x, p.y); }
+    }
+  }
+}
 
 /** ops(c) ile bölge çizimini kurar ve tuvale boyar (gölge 3 piksel sağ altta, kenar bandı 2 piksel). */
 function ciz(c, golge, ops) {
@@ -52,6 +67,31 @@ export const RUN_ZEMINLERI = {
       b.elips(100, 42, 3, 4, 'sari');
       b.ust(99, 41, 100, 43, '#fffbe0');
       b.boya(c, 0, 0, { bant: 2 });
+    },
+  },
+  // Büyülü küpe: çift altın küpe, damla yeşil taşlı. Soldaki parlak (rünü ışıkta), sağdaki sönük (gri taş, oyuk rün).
+  // Sağdakinin rünü çizilince taşı da parlar: ikisi eşlenir.
+  kupe: {
+    boya(c, esya, { golge }) {
+      const sol = esya.parlakKupe.orta.x / 4;
+      const sag = esya.runler[0].orta.x / 4;
+      ciz(c, golge, (b) => {
+        for (const x of [sol, sag]) {
+          b.halka(x, 22, 7, 2, 'altin');
+          b.cizgi(x - 1, 30, x - 1, 39, 'altin', 3);
+          b.poly([[x, 40], [x + 26, 80], [x, 122], [x - 26, 80]], x === sol ? 'camYesil' : 'camSonuk');
+        }
+        b.ust(sol - 8, 58, sol - 7, 60, '#ffffff');
+      });
+      isikliRun(c, { ...esya.runler[0], orta: esya.parlakKupe.orta });
+    },
+    bitince(c, esya) {
+      const x = esya.runler[0].orta.x / 4;
+      const b = bolgeCizim(W, H, 1);
+      b.poly([[x, 40], [x + 26, 80], [x, 122], [x - 26, 80]], 'camYesil');
+      b.ust(x - 8, 58, x - 7, 60, '#ffffff');
+      b.boya(c, 0, 0, { bant: 2 });
+      isikliRun(c, esya.runler[0]);
     },
   },
 };

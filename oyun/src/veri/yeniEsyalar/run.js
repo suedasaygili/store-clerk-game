@@ -6,7 +6,7 @@
 
 const AKIS_RUN = [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }];
 
-/** 24: Büyü parşömeni. Yazısı solmuş; üç rün (Ansuz, Raidho, Jera) rün kalemiyle yeniden yazılır. */
+/** 24: Büyü parşömeni. Yazısı solmuş; üç rün (Ansuz, Othala, Jera) rün kalemiyle yeniden yazılır. */
 export const BUYU_PARSOMENI = {
   id: 'buyu-parsomeni',
   ad: 'Büyü parşömeni',
@@ -15,7 +15,7 @@ export const BUYU_PARSOMENI = {
   cizim: 'parsomen',
   musteriSozu: '"Yırtıldı, yazısı soldu."',
   mutluSoz: 'Yazı yine okunuyor! Büyüyü bu akşam deneyeceğim.',
-  teslimSatirlari: ['✓ Söz rünü yazıldı', '✓ Yol rünü yazıldı', '✓ Hasat rünü yazıldı'],
+  teslimSatirlari: ['✓ Söz rünü yazıldı', '✓ Miras rünü yazıldı', '✓ Hasat rünü yazıldı'],
   akis: AKIS_RUN,
   kusurlar: [],
   kisayollar: { parsomen: 'Run' },
@@ -23,7 +23,7 @@ export const BUYU_PARSOMENI = {
   runRenk: { oyuk: '#bfa070', oyukGolge: '#d8c090' },
   runler: [
     { ad: 'Söz', orta: { x: 280, y: 236 }, olcek: 40, cizgiler: [[[-0.4, -1], [-0.4, 1]], [[-0.4, -1], [0.45, -0.45]], [[-0.4, -0.45], [0.45, 0.1]]] }, // Ansuz
-    { ad: 'Yol', orta: { x: 400, y: 236 }, olcek: 40, cizgiler: [[[-0.45, -1], [-0.45, 1]], [[-0.45, -1], [0.4, -0.5], [-0.45, 0], [0.45, 1]]] }, // Raidho
+    { ad: 'Miras', orta: { x: 400, y: 236 }, olcek: 40, cizgiler: [[[0, -1], [-0.5, -0.4], [0.55, 1]], [[0, -1], [0.5, -0.4], [-0.55, 1]]] }, // Othala
     { ad: 'Hasat', orta: { x: 520, y: 236 }, olcek: 40, cizgiler: [[[-0.1, -1], [-0.6, -0.45], [-0.1, 0.1]], [[0.1, -0.1], [0.6, 0.45], [0.1, 1]]] }, // Jera
   ],
 };
@@ -46,4 +46,24 @@ export const BUYULU_MUM = {
   runler: [{ ad: 'Meşale', orta: { x: 400, y: 348 }, olcek: 52, cizgiler: [[[0.5, -1], [-0.5, 0]], [[-0.5, 0], [0.5, 1]]] }], // Kenaz
 };
 
-export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM];
+/** 33: Büyülü küpe. Çiftin biri sönük, biri parlak: sönüğün Fehu (servet, değerli taş) rünü yeniden çizilir, ikisi eşlenir. */
+const FEHU = [[[-0.45, -1], [-0.45, 1]], [[-0.45, -0.3], [0.45, -0.9]], [[-0.45, 0.2], [0.45, -0.4]]];
+export const BUYULU_KUPE = {
+  id: 'buyulu-kupe',
+  ad: 'Büyülü küpe',
+  adDe: 'Büyülü küpede',
+  kose: 'run',
+  cizim: 'kupe',
+  musteriSozu: '"Biri sönük, biri parlak."',
+  mutluSoz: 'İkisi de aynı parlıyor! Tam bir çift oldular.',
+  teslimSatirlari: ['✓ Servet rünü yandı', '✓ Küpeler eşlendi'],
+  akis: AKIS_RUN,
+  kusurlar: [],
+  kisayollar: { kupe: 'Run' },
+  alanlar: [{ x: 120, y: 48, w: 560, h: 448 }],
+  runRenk: { oyuk: '#3e4844', oyukGolge: '#a4b2a8' },
+  parlakKupe: { orta: { x: 256, y: 328 } }, // soldaki küpe: aynı rün, baştan ışıkta
+  runler: [{ ad: 'Servet', orta: { x: 544, y: 328 }, olcek: 56, cizgiler: FEHU }], // Fehu
+};
+
+export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE];

@@ -96,3 +96,16 @@ test('Büyülü mum: Kenaz yeniden çizilince fitilin üstünde alev yanar (Rün
   await runIsi(page, 'buyulu-mum', 'mum');
   expect([renk('#2e5238'), renk('#294a32'), renk('#34593f')]).not.toContainEqual(await gorunenRenk(page, ALEV));
 });
+
+test('Büyülü küpe: parlak küpenin rünü baştan ışıkta; sönük küpe çizilince ikisi eşleşir', async ({ page }) => {
+  const e = esya('buyulu-kupe');
+  await ac(page, 'kupe', 'Run');
+  const P = runParcalari(esyaRunleri(e));
+  const parlak = (p) => ({ x: p.x - e.runler[0].orta.x + e.parlakKupe.orta.x, y: p.y });
+  const ikinci = P.findIndex((p, i) => i > 0 && !p.bas);
+  const n = (p) => oyunda({ x: Math.floor(p.x / 4) * 4 + 1, y: Math.floor(p.y / 4) * 4 + 1 });
+  expect(ISIK).toContainEqual(await gorunenRenk(page, n(parlak(P[ikinci]))));
+  expect(ISIK).not.toContainEqual(await gorunenRenk(page, n(P[ikinci])));
+  await page.goto('about:blank');
+  await runIsi(page, 'buyulu-kupe', 'kupe');
+});
