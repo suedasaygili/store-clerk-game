@@ -64,6 +64,7 @@ test('pencerenin önüne bırakılan saksı eski yerine döner, ileti nedenini s
   expect((await durum(page)).dukkan.yerlesim?.saksi).toBeUndefined();
   expect((await s(page, 'susKutulari')).saksi).toEqual(once);
   expect(await s(page, 'iletiYazisi')).toBe('Pencerenin önünü kapatır');
+  expect(renkler('saksi')).toContain(String(await gorunenRenk(page, once.test))); // gerçekten eski yerinde boyalı
 });
 
 test('şamdanın üstüne bırakılamaz; Bitti ile Tezgâh pencere bakışında, süs yeni yerinde', async ({ page }) => {
