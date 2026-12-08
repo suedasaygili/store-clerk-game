@@ -59,7 +59,7 @@ test('teslim: tepsi boşalır, raftaki eşyalar kalır; pencere ve raf boşsa ye
   expect(t1.esya).toBe(null);
   expect(t1.dukkan).toMatchObject({ pencere: [], raf: haric('kristal-kure') });
   const t2 = haric('kristal-kure').reduce((d, id) => teslimEt(raftanSec(d, id).durum), t1);
-  expect(t2.dukkan).toMatchObject({ pencere: yeniDukkan().pencere, raf: [] });
+  expect(t2.dukkan).toMatchObject({ pencere: [...yeniDukkan().pencere, 'ucan-supurge'], raf: [] }); // 2. dalga: Morla Teyze süpürgesini getirir
 });
 
 test('tezgâh iletisi duruma göre yönlendirir', () => {
@@ -204,7 +204,7 @@ test('sikke: başta 0; teslimde müşterinin ödemesi eklenir, yeni dalgada koru
   // kalan dört eşya teslim edilince pencere ve raf boşalır, yeni dalga gelir; sikke korunur
   const kalan = MUSTERILER.map((e) => e.id).slice(2); // eşya listesi büyüyünce test kırılmasın
   d = kalan.reduce((d, id) => teslimEt(raftanSec(d, id).durum), d);
-  expect(d.dukkan.pencere).toEqual(yeniDukkan().pencere);
+  expect(d.dukkan.pencere).toEqual([...yeniDukkan().pencere, 'ucan-supurge']); // 2. dalga: Morla Teyze süpürgesini getirir
   expect(d.dukkan.sikke).toBe(13 + kalan.length * 10);
 });
 
