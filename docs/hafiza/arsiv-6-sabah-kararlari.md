@@ -75,3 +75,6 @@ MEMORY.md'den 2026-12-07 (Oturum 16) taşındı; dosya 25 KB'ı geçmişti.
 - **Büyülü fener** (Mırnav, yeni Işık ekranı, ateşböceği yakala; Sueda kartta seçti). Gece modu: main (sikke + katalog) birleştirildi.
 - **Tuhaf telefon** (Yabancı, Sil ekranı `cizim:'telefon'`, `lekeRenk`, `silBaslik`). 5 özel eşya tamam.
 - Sıradaki adım: Sueda süpürge, fener, telefonu dener; sonra fenerde camı onarma ya da PR 12 birleştirme.
+
+- ✅ **Sueda denedi, onaylandı (2026-12-07, "hepsini denedim gayet iyi olmuş")**: iksir/Doldur, yüzük/Taş yuvası, pelerin/Dikiş, kalkan/Çekiç, miğfer, 130 müşteri + galeri, titizlik, ton, sabır, Orin ve özel müşteriler + hatıralar, fareyle/tekerlekle bakış, ⌂ Tezgâh, her aletin kendi ekranı, raf, Dalga seç, pelerin yakası.
+- Kendi eşyaları yokken her biri en yakın var olan eşyayı getirdi; şimdi sırayla gerçek eşyalarına geçiyor (miğfer ✓, kolye ✓, süpürge ✓, fener ✓, telefon ✓). Tablo: özel müşteri tasarımı "Ek 2".
