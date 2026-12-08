@@ -86,6 +86,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Titizlik** (2. mekanik): oyuncu sözden anlar (titiz "İz istemem, lütfen dikkatli ol!", rahat "Ufak bir iz dert değil."); Teslim eşikleri rahat 2/4, normal 0/2, titiz 0/1 ✅.
 - **Altın sikke** (para 1. adım, Sueda kartta seçti 2026-12-07): ödeme ruh hâlinden mutlu 10 / memnun 6 / üzgün 3 (kayıp yok); Teslim panelinde "Ödeme: +N", Tezgâh'ta sağ üstte sayaç. Tasarım `docs/superpowers/specs/2026-12-07-altin-sikke-design.md`.
 - **Konuşma tonu** (3. mekanik): 6 ton meslekten (hayalet hep gizemli, ork hep huysuz); fiş başına ve Teslim cümlelerine kısa ton sözü eklenir, eşya cümlesi aynı kalır ✅. Sözler `docs/superpowers/specs/2026-12-06-musteri-ton-design.md`.
+- **Dekorasyon** (Oturum 18): ortak kurallar ✅ (proje klasörü `dekorasyon/ortak-kurallar.md`: 3 ton + koyu çizgi, boy küçük 12×12 / orta 16×24 / büyük 24×32 / mobilya 40×48, alan duvar/tavan/yüzey/zemin, yan raflar süse kapalı); 7 kategori ayrı konularda; süs = `SUSLER {id, ad, fiyat, yer: [...]}` + `SUS_YERLERI` çizimi; oyuncu kendisi dizer → `dukkan.yerlesim`.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
 - 🧪 Müşteri mekanikleri denemesi (tek müşteri + "+N", titizlik, Grimsa/Lirael/Pip, Orin, sabır, ton): ayrıntı `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
@@ -98,6 +99,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
 - 🧪 Katalog (para 2. adım, Sueda kartta dekorasyonu seçti): alt şeritte Katalog, 3 süs (saksı 20, şamdan 40, yıldız bayrakları 60), yetmezse "N sikke daha lazım"; süs pencere görünümünde. Çizimler **yer tutucu**: gerçek süsleri Sueda ayrı konuda tasarlatıyor (`decoration_design` klasörü), sonra `SUSLER` + `SUS_YERLERI`'ne birleştirilecek. Görüntü `kontroller/katalog.png`, `susler-dukkanda.png`.
+- 🧪 Dükkânı düzenle (Oturum 18, `?ekran=duzenle` ya da kısayollarda "Düzenle"): süsü sürükle, yeşil gölge konur / kırmızı konmaz + neden; Bitti → Tezgâh'ta yeni yerinde. Oyuna giriş düğmesi henüz yok. Görüntü `kontroller/duzenle-surukle.png`, stil denemesi `dekorasyon/stil-birlikte-duvarda.png`.
 - ⏸️ Sonra: alet yükseltmesi, yeni alet. Çok ileride: pet/companion sistemi, sikkeyle alınır (Sueda 2026-12-07).
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
@@ -117,6 +119,7 @@ Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13)
 - Başlangıç durumu değişince testleri hazır durumla aç (`oyunuAc(page, '/?ekran=…')`); ekrana kilit eklerken ondan geçen tüm test kurulumlarını ara.
 - Sahne değiştiren düğmenin testinde varılan sahneyle yetinme; **görünümü** de (ör. `bakis`, `scrollY`) sına: ⌂ Tezgâh ilk sürümde pencerede açılıyordu.
 - Görünen her şeye etkileşim de çalışmalı: kuralı "bölge merkezi"ne değil oyuncunun gördüğü noktaya bağla. Çizgiler değiyorsa "yoldan geçti" ile "oradan başladı"yı ayır.
+- Döngü sınırını döngüde küçülen diziden okuma (`i < d.pencere.length`): "yeni dalgada korunur" testi yeni dalgaya hiç varmadan yeşil yandı; `while (pencere.length)` + önce `toEqual([])`.
 
 **Phaser / tarayıcı**
 - Phaser 4'te maske WebGL'de filtre: `katman.enableFilters(); katman.filters.external.addMask(daire)`. Phaser belgeleri `node_modules/phaser/skills/`.
@@ -169,7 +172,8 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Dalga kısayolu: `hazirDurumlar.js` → `SON_DALGA`, `dalgaHikayesi`, `dalgaDurumu`, `adrestenDalga`; düğmeler `kisayollar.js` son satırı. Pelerin kaydırma `dikisCiz(…, { asagi })`, `YAKA`.
 - Sikke: `teslimKurallari.ODEME`/`odeme(ruh)`, `dukkan.sikke` + `teslimOdemesi(durum)` (teslimEt ekler, yeni dalgaya taşır), çizim `tezgah/sikkeCiz.js` (`sikkeKoy`), sayaç `TezgahSahnesi.sikkeSayaciniKur`; testler `testler/e2e/sikke.spec.js`.
 - Süsler: `veri/susler.js` (`SUSLER`), `dukkan.susler` + `satinAl`/`susDurumu`, yer ve çizim `tezgah/susCiz.js` (`SUS_YERLERI`, `SUS_RENKLERI`), Katalog `TezgahSahnesi.katalogKur` (`katalog`, `susKutulari`); testler `susler.test.js`, `e2e/katalog.spec.js`.
-- Son test sayıları (Oturum 17): Vitest 389/389, Playwright 277/277.
+- Dekor: `src/dekor/` → `alanlar.js` (`ALANLAR`, `IZGARA`, `BOYLAR`, `PENCERE_ICI`), `yerlesimKurallari.js` (`konumOner`, `yerlesebilirMi`, `yerlestir`, `susKonumu`), `DuzenleSahnesi.js`; `susOnizle` (susCiz.js); testler `yerlesim.test.js`, `e2e/duzenle.spec.js`, `e2e/yerlesim.spec.js`.
+- Son test sayıları (Oturum 18): Vitest 406/406, Playwright 282/282.
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
@@ -185,3 +189,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Sueda: para teslim kalitesine göre, altın sikke; harcama alet + dekorasyon (sonra), pet ileride, ceza yok. Kartta 10/6/3 seçti. Önce kırmızı testler; teslimde sikke eklenir, Teslim panelinde ödeme, Tezgâh'ta sayaç. Vitest 382/382, Playwright 272/272.
 - Para 2. adım: Sueda kartta dekorasyonu seçti; Katalog + satın alma + süslerin çizimi (yer tutucu), önce testler. Vitest 389/389, Playwright 277/277. Deneme bağlantısı PR 12/14 dosyalarıyla birleştirilip yerelde denendi.
 - Sıradaki adım: Sueda Katalog'u dener; gerçek süsler "dekorasyon" konusundan gelince `SUSLER`/`SUS_YERLERI`'ne birleştirilir.
+
+### 2026-12-08 — Oturum 18: Dekorasyon yapısı (dal `claude/project-thread-w8xcnf`, gece modu)
+- 97 ilham görseli 7 kategoriye ayrıldı (`dekorasyon/kategoriler.md`), ortak kurallar onaylandı; yerleştirme kuralları + Dükkânı düzenle ekranı + `dukkan.yerlesim` (önce testler). Vitest 406/406, Playwright 282/282.
+- Sıradaki adım: Sueda `?ekran=duzenle`'yi ve stil görselini dener; kategori süsleri `SUSLER`/`SUS_YERLERI`'ne birleştirilir; şeride "Düzenle" düğmesi.
