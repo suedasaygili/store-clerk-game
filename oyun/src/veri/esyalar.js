@@ -139,9 +139,43 @@ export const BUYULU_HANCER = {
 
 export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_PUSULA, BUYULU_HANCER];
 
+// Özel müşterilerin kendi eşyaları (Sueda: "yalnız sahibiyle gelsin"): sıradan dalgada yok, sahibi gelince dalgaya eklenir.
+/** Kemikçi Bay Tak'ın armalı miğferi: tepesi göçük; kalkanla aynı Çekiç adımı, çizimi miğfer. */
+export const BUYULU_MIGFER = {
+  id: 'buyulu-migfer',
+  ad: 'Büyülü miğfer',
+  adDe: 'Büyülü miğferde',
+  kose: 'mekanik',
+  cizim: 'migfer',
+  musteriSozu: '"Tepesi göçtü."',
+  mutluSoz: 'Tepesi yine yuvarlak. Kafatasım rahatladı.',
+  teslimSatirlari: ['✓ Göçük düzeldi', '✓ Miğfer yine yuvarlak'],
+  gozlemler: { 'cekic-izi': 'Miğferde çekiç izleri var.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Cekic', ad: 'Çekiç' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+/** Soluk Hanım'ın lanetli kolyesi: gümüş madalyon; ters (lanet) rün silinir, yerine Huzur rünü çizilir. */
+export const LANETLI_KOLYE = {
+  id: 'lanetli-kolye',
+  ad: 'Lanetli kolye',
+  adDe: 'Lanetli kolyede',
+  kose: 'run',
+  cizim: 'kolye',
+  musteriSozu: '"Üstüne lanet düştü."',
+  mutluSoz: 'Lanet gitti… içim ilk kez hafifledi.',
+  teslimSatirlari: ['✓ Lanet rünü silindi', '✓ Huzur rünü parlıyor'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Sil', ad: 'Sil' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  // Huzur: Wunjo rünü (neşe, uyum; Sueda'nın rün tablosundan — A harfi gibi olan ilk sürüm beğenilmedi).
+  // Lanet: aynı rünün 180° ters çevrilmişi (ters Wunjo), silinecek.
+  runler: [{ ad: 'Huzur', orta: { x: 368, y: 300 }, olcek: 110, cizgiler: [[[0, 1], [0, -1]], [[0, -1], [0.6, -0.45], [0, 0.1]]] }],
+  lanet: { orta: { x: 432, y: 300 }, olcek: 110, cizgiler: [[[0, -1], [0, 1]], [[0, 1], [-0.6, 0.45], [0, -0.1]]] },
+};
+export const OZEL_ESYALAR = [BUYULU_MIGFER, LANETLI_KOLYE];
+
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);
   return MUSTERILER[(i + 1) % MUSTERILER.length];
 }
 
-export const esyaBul = (id) => MUSTERILER.find((e) => e.id === id) ?? null;
+export const esyaBul = (id) => [...MUSTERILER, ...OZEL_ESYALAR].find((e) => e.id === id) ?? null;

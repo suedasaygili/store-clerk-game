@@ -22,7 +22,7 @@ import { cekicCiz } from '../cekic/cekicCiz.js';
 import { halkaCiz, PUSULA } from '../halka/halkaCiz.js';
 import { bileCiz } from '../bile/bileCiz.js';
 import { lekeCiz } from '../doldur/doldurCiz.js';
-import { RUNLER, runParcalari } from '../run/runKurallari.js';
+import { RUNLER, esyaRunleri, runParcalari } from '../run/runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const IZ_YARICAP = 14;
@@ -63,9 +63,9 @@ export class TeslimSahnesi extends AletEkrani {
       this.balonuKur(alan);
       return;
     }
-    if (this.durum.esya.cizim === 'kalkan') { // kalkan: göçük düzelmiş; sert vuruşlar çekiç izi olarak görünür
+    if (['kalkan', 'migfer'].includes(this.durum.esya.cizim)) { // kalkan/miğfer: göçük düzelmiş; sert vuruşlar çekiç izi
       const izler = this.durum.hasarlar.filter((h) => h.tur === 'cekic-izi').length;
-      cekicCiz(this, alan, { alet: false, anahtar: 'teslim-cekic' }).ciz({ duzelenler: [0, 1, 2, 3, 4, 5], izler });
+      cekicCiz(this, alan, { alet: false, anahtar: 'teslim-cekic', sekil: this.durum.esya.cizim }).ciz({ duzelenler: [0, 1, 2, 3, 4, 5], izler });
       this.balonuKur(alan);
       return;
     }
@@ -85,9 +85,9 @@ export class TeslimSahnesi extends AletEkrani {
       this.balonuKur(alan);
       return;
     }
-    if (!this.durum.esya.kure) { // tılsım: bütün rünler yanmış
-      const parcalar = runParcalari(RUNLER);
-      runCiz(this, alan, { kalem: false, anahtar: 'teslim-run' }).runleriCiz(parcalar, parcalar.map((_, i) => i));
+    if (!this.durum.esya.kure) { // tılsım (ya da kolye): bütün rünler yanmış
+      const parcalar = runParcalari(esyaRunleri(this.durum.esya));
+      runCiz(this, alan, { kalem: false, anahtar: 'teslim-run', esya: this.durum.esya }).runleriCiz(parcalar, parcalar.map((_, i) => i));
       this.balonuKur(alan);
       return;
     }

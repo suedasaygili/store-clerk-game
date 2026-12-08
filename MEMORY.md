@@ -94,6 +94,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 Raf, rün çizgisinin iki ucu, büyük/dağınık aletler, hazır tepsisinden elle teslim.
 - 🧪 **TEST EDİLMEDİ** yüzük (Taş yuvası `?ekran=tas`), pelerin (Dikiş `?ekran=dikis`), kalkan (Çekiç `?ekran=cekic`); Sueda göz attı, sıkıntı görmedi. Kurallar: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 - 🧪 Dalga seç (Oturum 16): kısayollarda alt satır ‹ Dalga N › (ortası o dalgayı açar) ya da `?dalga=N`; önceki dalgalar iyi geçmiş sayılır (hatıralar duvarda, Orin'in kehaneti). Görüntü `kontroller/dalga-sec.png`.
+- 🧪 **TEST EDİLMEDİ** Büyülü hançer + Bile (Sueda kartta seçti): hançeri al, taşta basılı tutup sürt; yükseklik = açı, 15–30° biler, dik = kalıcı çentik; 6 bölüm. `?ekran=bile`, tezgâhta bileği taşı. Görüntü `kontroller/hancer-*.png`.
 - ✅ Büyülü pusula + Halka hizala (Sueda: "güzel olmuş"): halkaları çevir, çentikte ±6° bırak; önce dış; 540°/s üstü kasa çiziği. `?ekran=halka`.
 - 🧪 Teslim'de pelerin balon kuyruğunun altından başlar, yaka ve toka görünür (etek alttan kesilir). Görüntü `kontroller/teslim-pelerin-yaka.png`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
@@ -104,6 +105,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 
 ## 🌙 Sabah bakılacak
 Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13) ve dalga uzunluğu notu: `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
+- 🌙 Hançer (Oturum 18 gecesi, Claude'un önerisi): açı = farenin taştan yüksekliği (px/4), bant 15–30°, 200 px sürtme = 1 bölüm, darbede en çok 1 çentik; uç 6 bölümde sivrilir. Beğenmezsen numara/söz yeter.
 - Pusulayla bir dalga = 7 eşya, hançerle 8 (özel hikâye uzar; kısaltma işi bunu hesaba katsın).
 
 ## Test dersleri (aynı hatayı tekrarlama)
@@ -173,7 +175,8 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Halka hizala: `src/aletler/halka/` (`halkaKurallari` HALKA, `dondur`, `birak`; `halkaCiz` ImageData ile her açıda yeniden boyar, `PUSULA`, `asagi`); `durum.halka {acilar, kilitli}`; hasar `{tur:'kasa-cizik', halka}`.
 - Sikke: `teslimKurallari.ODEME`/`odeme(ruh)`, `dukkan.sikke` + `teslimOdemesi(durum)` (teslimEt ekler, yeni dalgaya taşır), çizim `tezgah/sikkeCiz.js` (`sikkeKoy`), sayaç `TezgahSahnesi.sikkeSayaciniKur`; testler `testler/e2e/sikke.spec.js`.
 - Süsler: `veri/susler.js` (`SUSLER`), `dukkan.susler` + `satinAl`/`susDurumu`, yer ve çizim `tezgah/susCiz.js` (`SUS_YERLERI`, `SUS_RENKLERI`), Katalog `TezgahSahnesi.katalogKur` (`katalog`, `susKutulari`); testler `susler.test.js`, `e2e/katalog.spec.js`.
-- Son test sayıları (Oturum 18, main + pusula): Vitest 406/406, Playwright 285/285.
+- Bile: `src/aletler/bile/` (`bileKurallari` BILE, `surt`, `aciHesapla`; `bileCiz` TAS, HANCER, `hanceriBoya`); `durum.bile {yol, bilenen, cizildi}`; hasar `{tur:'centik'}`.
+- Son test sayıları (Oturum 18, main + pusula + hançer): Vitest 419/419, Playwright 292/292.
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
@@ -185,4 +188,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-07 — Oturum 18: Büyülü pusula + Halka hizala (dal `claude/project-thread-3jpfqe`)
 - Pusula + Halka hizala (Sueda kartta seçti, denedi: "güzel olmuş"); PR 15 (sikke) sonrası main birleştirildi (Teslim'e Ödeme satırı). Vitest 406/406, Playwright 285/285.
-- Sıradaki adım: PR 14 birleşince Büyülü hançer + Bile (Sueda kartta seçti; yerelde hazır) yeni PR olarak açılır.
+- Gece: Büyülü hançer + Bile (Sueda kartta seçti), önce testler; deneme bağlantısına eklendi. Dal: PR 14 birleşince aynı dal adıyla yeni PR (yedek: proje klasörü `store-clerk-game/yedek/hancer.bundle`).
+- Sıradaki adım: Sueda sabah `?ekran=bile` dener, PR 14'ü birleştirir; sonra hançer PR'ı.
