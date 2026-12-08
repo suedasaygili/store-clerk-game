@@ -9,3 +9,7 @@ MEMORY.md'den 2026-12-07'de (Oturum 15) taşındı, değiştirilmeden.
 - Sonra Büyülü kalkan + Çekiç (`docs/superpowers/specs/2026-12-06-buyulu-kalkan-design.md`), metal köşesi açıldı. Deneme bağlantısı güncel (51 dosya, özetler aynı).
 - Sıradaki adım: sabah Sueda'nın denemesi (yüzük, pelerin, kalkan) ve PR 6 birleştirme. Beğenilmeyen olursa ❌ yaz, önce kırmızı testle düzelt.
 
+### 2026-12-07 — Oturum 14: PR 6 main ile birleşti (müşteri dalı + eşya dalı)
+- main (PR 8, müşteriler) PR 6'ya birleştirildi; 11 dosyada çakışma çözüldü. Dalga artık 6 eşya (12 dalgalık hikâye 72 teslim sürer → sabah bakılacak). Testlerde müşteri tonu nedeniyle Teslim/fiş sözleri `toContain`.
+- Sueda (sabah): "bir sıkıntı görmedim, devam edelim; ama yüzük/pelerin/kalkan **test edilmedi** olarak kalsın, deneyince onaylandıya çeviririz."
+- Sıradaki adım: Sueda PR 6'yı birleştirir; yeni eşya ya da müşteri 4-5. adım (Sueda seçer). Test edilmedi olanlar denenince ✅.

@@ -3,7 +3,7 @@
 // Yarı saydam renk yok (pikselleme dersi).
 import { PIKSEL } from '../incele/kureCiz.js';
 import { bayer, pikselCizgisi } from '../incele/pikselSanat.js';
-import { RUNLER, TILSIM_MERKEZ, TILSIM_YARICAP, cizgiNoktalari } from './runKurallari.js';
+import { RUNLER, TILSIM_MERKEZ, TILSIM_YARICAP, cizgiNoktalari, esyaRunleri } from './runKurallari.js';
 
 export const RUN_RENK = {
   kece: '#2e5238', keceKoyu: '#294a32', keceAcik: '#34593f',
@@ -13,7 +13,13 @@ export const RUN_RENK = {
   ipucu: '#ffe066', ipucuKenar: '#3b2416',
   kalem: '#cfd8e0', kalemKoyu: '#8a96a0', kalemSap: '#3a2a5a', cerceve: '#1c1410',
 };
-const R = RUN_RENK;
+// Lanetli kolye: aynı disk, gümüş madalyon renkleriyle ve ince zincirle (Sil ve Rün ekranları)
+const KOLYE_RENK = {
+  ...RUN_RENK, bronzKenar: '#2a2a3a', bronzKoyu: '#7a8498', bronz: '#b8c2d0', bronzGolge: '#9aa4b8', bronzAcik: '#e6ecf4',
+  oyuk: '#5a6478', oyukGolge: '#3a4050', kordon: '#9aa4b8',
+};
+let R = RUN_RENK;
+const renklerAyarla = (esya) => { R = esya?.cizim === 'kolye' ? KOLYE_RENK : RUN_RENK; };
 const KALEM = { x: 176, y: 104, w: 5, h: 28 }; // sanat pikseli, keçenin sağ altı
 
 function tuval(sahne, anahtar, w, h) {
@@ -35,7 +41,8 @@ export function tilsimiBoya(c) {
       if (u <= 5 && u > 3) nokta(c, u > 4.3 ? R.bronzKenar : R.bronzKoyu, x, y);
     }
   }
-  nokta(c, '#7a4e2c', cx - 1, 0, 2, cy - r - 9);
+  if (R.kordon) for (let y = 0; y < cy - r - 9; y += 2) nokta(c, R.kordon, cx - 1, y, 2, 1); // zincir
+  else nokta(c, '#7a4e2c', cx - 1, 0, 2, cy - r - 9);
   // Disk: kenar, dış halka, gövde (sol üstten ışık), iç oyma çember
   for (let y = cy - r; y < cy + r; y++) {
     for (let x = cx - r; x < cx + r; x++) {
@@ -63,8 +70,8 @@ export function tilsimiBoya(c) {
 }
 
 /** Rünlerin sönük oyukları: 2 sanat pikseli kalın, sağ altında gölge. */
-function oyuklariBoya(c) {
-  for (const run of RUNLER) {
+function oyuklariBoya(c, runler = RUNLER) {
+  for (const run of runler) {
     for (const cizgi of run.cizgiler) {
       const n = cizgiNoktalari(run, cizgi).map(sp);
       for (let k = 1; k < n.length; k++) {
@@ -77,10 +84,12 @@ function oyuklariBoya(c) {
 }
 
 /**
- * @param {{ kalem?: boolean, anahtar?: string }} ayar kalem: false → masada kalem yok (Teslim)
+ * @param {{ kalem?: boolean, anahtar?: string, esya?: object, oyuklar?: boolean }} ayar kalem: false → masada kalem yok (Teslim);
+ *   esya: kolyede gümüş renkler ve kendi rünleri; oyuklar: false → sönük rün oyukları çizilmez (Sil)
  * @returns {{ tilsimKutusu, kalemKutusu, el, eldekiniGoster(tur, n), aletiKoy(n), runleriCiz(parcalar, dolanlar, ipuclari) }}
  */
-export function runCiz(sahne, alan, { kalem = true, anahtar = 'run' } = {}) {
+export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null, oyuklar = true } = {}) {
+  renklerAyarla(esya);
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
 
@@ -105,7 +114,7 @@ export function runCiz(sahne, alan, { kalem = true, anahtar = 'run' } = {}) {
     }
   }
   tilsimiBoya(c);
-  oyuklariBoya(c);
+  if (oyuklar) oyuklariBoya(c, esyaRunleri(esya));
   // Işık mürekkebi şişesi (sol üst, süs)
   nokta(c, R.cerceve, 14, 12, 10, 12); nokta(c, R.isikKoyu, 15, 15, 8, 8); nokta(c, R.isik, 16, 16, 3, 3); nokta(c, '#7a4e2c', 17, 9, 4, 3);
   z.refresh();
