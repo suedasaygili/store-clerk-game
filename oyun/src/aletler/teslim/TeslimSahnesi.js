@@ -23,6 +23,7 @@ import { runCiz } from '../run/runCiz.js';
 import { tasCiz } from '../tas/tasCiz.js';
 import { dikisCiz, YAKA } from '../dikis/dikisCiz.js';
 import { cekicCiz } from '../cekic/cekicCiz.js';
+import { halkaCiz, PUSULA } from '../halka/halkaCiz.js';
 import { lekeCiz } from '../doldur/doldurCiz.js';
 import { RUNLER, esyaRunleri, runParcalari } from '../run/runKurallari.js';
 
@@ -45,6 +46,17 @@ export class TeslimSahnesi extends AletEkrani {
   get aci() { return this.durum.parlat.aci ?? this.durum.sabitle.aci; }
 
   calismaAlaniniKur(alan) {
+    if (this.durum.esya.cizim === 'pusula') { // pusula: iki halka yerinde, iğne kuzeyde; hızlı çevirme çizikleri kasada
+      const cizikler = this.durum.hasarlar.filter((h) => h.tur === 'kasa-cizik').map((h) => h.halka);
+      // Kuzey çentiği balon kuyruğunun altında kalsın (pelerin dersi): yer balonun gerçek kutusundan, en çok alanın dibine kadar
+      this.balonuKur(alan);
+      const bk = this.balonKutusu;
+      const ust = Math.ceil((bk.y + bk.h + BALON_KUYRUK + 4 - alan.y) / PIKSEL);
+      const asagi = Math.min(alan.h / PIKSEL - 2 - (PUSULA.cy + PUSULA.kasa), Math.max(0, ust - (PUSULA.cy - PUSULA.kasa)));
+      this.pusula = halkaCiz(this, alan, 'teslim-halka', asagi);
+      this.pusula.ciz({ acilar: [0, 0], kilitli: [0, 1], cizikler, bitti: true });
+      return;
+    }
     if (['kalkan', 'migfer'].includes(this.durum.esya.cizim)) { // kalkan/miğfer: göçük düzelmiş; sert vuruşlar çekiç izi
       const izler = this.durum.hasarlar.filter((h) => h.tur === 'cekic-izi').length;
       cekicCiz(this, alan, { alet: false, anahtar: 'teslim-cekic', sekil: this.durum.esya.cizim }).ciz({ duzelenler: [0, 1, 2, 3, 4, 5], izler });

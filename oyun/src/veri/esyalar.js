@@ -107,7 +107,22 @@ export const BUYULU_KALKAN = {
   kusurlar: [],
 };
 
-export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN];
+// Metal ve mekanik köşesinin ikinci eşyası (katalog 49; Sueda kartta seçti, 2026-12-07). Tek adımı Halka hizala:
+// iki halkayı sürükleyip çevir, işaretleri kuzey çentiğine getir.
+export const BUYULU_PUSULA = {
+  id: 'buyulu-pusula',
+  ad: 'Büyülü pusula',
+  adDe: 'Büyülü pusulada',
+  kose: 'mekanik',
+  cizim: 'pusula',
+  musteriSozu: '"Hep yanlış yönü gösteriyor."',
+  mutluSoz: 'Kuzey yine kuzeyde! Artık kaybolmam.',
+  teslimSatirlari: ['✓ Dış halka hizalandı', '✓ İç halka hizalandı', '✓ İğne kuzeyi gösteriyor'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Halka', ad: 'Halka' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+
+export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_PUSULA];
 
 // Özel müşterilerin kendi eşyaları (Sueda: "yalnız sahibiyle gelsin"): sıradan dalgada yok, sahibi gelince dalgaya eklenir.
 /** Kemikçi Bay Tak'ın armalı miğferi: tepesi göçük; kalkanla aynı Çekiç adımı, çizimi miğfer. */
