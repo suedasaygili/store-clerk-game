@@ -20,8 +20,8 @@ export const KATEGORILER = [
   { id: 'E', ad: 'Kafe' }, { id: 'F', ad: 'Büyücü' }, { id: 'G', ad: 'Sevimli' },
 ];
 
-/** Fiyat (Claude'un önerisi, 2026-12-08; rehber aralıklarının içinde): taslakta fiyat yoksa boya göre. */
-export const BOY_FIYATI = { kucuk: 20, orta: 45, buyuk: 90, mobilya: 160 };
+/** Fiyat boya göre, ikinin kuvveti (Sueda 2026-12-08: "yazılımcı tadı, piksel temasına uygun"); taslak fiyatları kullanılmaz. */
+export const BOY_FIYATI = { kucuk: 16, orta: 32, buyuk: 64, mobilya: 128 };
 
 const KAYNAKLAR = [
   ['A', SUSLER_A, SUS_CIZIM_A], ['B', ISIK_SUSLERI, ISIK_CIZIMLERI], ['C', SUSLER_C, SUS_YERLERI_C], ['D', MOBILYA, MOBILYA_CIZIM],
@@ -36,7 +36,7 @@ const sar = (c) => ({ ...c, ciz: (px, ...ek) => c.ciz((r, ...b) => px(sayiRengi(
 export const SUS_CIZIMLERI = Object.fromEntries(KAYNAKLAR.flatMap(([, liste, cizim]) => liste.map((s) => [s.id, sar(cizim[s.id])])));
 
 export const SUSLER = KAYNAKLAR.flatMap(([kategori, liste]) => liste.map((s) => ({
-  id: s.id, ad: s.ad, fiyat: s.fiyat ?? BOY_FIYATI[s.boy], yer: s.yer, boy: s.boy, kategori,
+  id: s.id, ad: s.ad, fiyat: BOY_FIYATI[s.boy], yer: s.yer, boy: s.boy, kategori,
   w: SUS_CIZIMLERI[s.id].w, h: SUS_CIZIMLERI[s.id].h, ...(s.tema ? { tema: s.tema } : {}),
 })));
 

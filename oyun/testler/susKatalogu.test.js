@@ -22,14 +22,14 @@ test('yer tutucu 3 süs (saksı, şamdan, bayrak) kalktı; kimlikler tek', () =>
   expect(new Set(idler).size).toBe(idler.length);
 });
 
-test('her süsün fiyatı var: ışıklar kendi fiyatıyla, ötekiler boya göre (küçük 20, orta 45, büyük 90, mobilya 160)', () => {
-  expect(BOY_FIYATI).toEqual({ kucuk: 20, orta: 45, buyuk: 90, mobilya: 160 });
+test('her süsün fiyatı boya göre, ikinin kuvveti (Sueda 2026-12-08): küçük 16, orta 32, büyük 64, mobilya 128', () => {
+  expect(BOY_FIYATI).toEqual({ kucuk: 16, orta: 32, buyuk: 64, mobilya: 128 });
   for (const s of SUSLER) {
     expect(Number.isInteger(s.fiyat) && s.fiyat > 0, s.id).toBe(true);
-    if (s.kategori !== 'B') expect(s.fiyat, s.id).toBe(BOY_FIYATI[s.boy]);
+    expect(s.fiyat, s.id).toBe(BOY_FIYATI[s.boy]); // ışıklar da (taslak fiyatları geçersiz)
   }
-  expect(susBul('avize').fiyat).toBe(80);
-  expect(susBul('kaktus').fiyat).toBe(20);
+  expect(susBul('avize').fiyat).toBe(64);
+  expect(susBul('kaktus').fiyat).toBe(16);
 });
 
 test('her süsün çizimi var, renkler sayı (bitkilerin "#rrggbb" yazısı çevrilir), kutudan taşmaz', () => {

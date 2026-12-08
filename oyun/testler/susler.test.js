@@ -5,8 +5,8 @@ import { baslangicDurumu, yeniDukkan, satinAl, susDurumu, teslimEt, raftanSec, p
 
 const sikkeli = (n, susler = []) => baslangicDurumu({ ...yeniDukkan(), sikke: n, susler });
 
-test('katalog (2026-12-08 gerçek süsler): çiçekli kaktüs 20, üç kollu şamdan 40, asma fener 60', () => {
-  expect(['kaktus', 'uc-kollu-samdan', 'asma-fener'].map((id) => susBul(id).fiyat)).toEqual([20, 40, 60]);
+test('katalog (2026-12-08 gerçek süsler): fiyatlar ikinin kuvveti (Sueda 2026-12-08): çiçekli kaktüs 16, üç kollu şamdan 32, asma fener 64', () => {
+  expect(['kaktus', 'uc-kollu-samdan', 'asma-fener'].map((id) => susBul(id).fiyat)).toEqual([16, 32, 64]);
   expect(susBul('uc-kollu-samdan').ad).toBe('Üç kollu şamdan');
 });
 
@@ -17,7 +17,7 @@ test('başta süs yok', () => {
 test('yeterli sikke varsa alınır: sikke düşer, süs listeye girer', () => {
   const { durum, ileti } = satinAl(sikkeli(50), 'uc-kollu-samdan');
   expect(ileti).toBe(null);
-  expect(durum.dukkan.sikke).toBe(10);
+  expect(durum.dukkan.sikke).toBe(18);
   expect(durum.dukkan.susler).toEqual(['uc-kollu-samdan']);
 });
 
@@ -25,7 +25,7 @@ test('sikke yetmezse alınmaz, ileti ne kadar lazım olduğunu söyler', () => {
   const d = sikkeli(15);
   const { durum, ileti } = satinAl(d, 'kaktus');
   expect(durum).toBe(d);
-  expect(ileti).toBe('Çiçekli kaktüs için 5 sikke daha lazım');
+  expect(ileti).toBe('Çiçekli kaktüs için 1 sikke daha lazım');
 });
 
 test('aynı süs iki kez alınmaz', () => {

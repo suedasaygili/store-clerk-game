@@ -89,7 +89,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Konuşma tonu** (3. mekanik): 6 ton meslekten (hayalet hep gizemli, ork hep huysuz); fiş başına ve Teslim cümlelerine kısa ton sözü eklenir, eşya cümlesi aynı kalır ✅. Sözler `docs/superpowers/specs/2026-12-06-musteri-ton-design.md`.
 - **Dekorasyon** (Oturum 19): ortak kurallar ✅ (`dekorasyon/ortak-kurallar.md`: 3 ton, 4 boy, 4 alan, yan raflar kapalı); süs = `SUSLER` + `SUS_YERLERI`; oyuncu dizer → `dukkan.yerlesim`.
 - ✅ Dükkânı düzenle + gece kararları (Sueda 2026-12-08: "çok tatlı olmuş, kararlar gayet iyi"): ayrı ekran, 4 px ızgara, tavan asılır / yüzey tezgâhta / duvar serbest, pencere-rozet-hatıra örtülmez, yeşil/kırmızı gölge (`dekorasyon/sabah-yapi-kararlari.md`).
-- 🌙 **Süsleri bağlama** (Oturum 20, Claude'un kararları): fiyat boya göre 20/45/90/160 (ışıklar kendi fiyatı); 3 yer tutucu süs kalktı; yalnız zemine konan 7 süs "Yakında"; yer yoksa alınmaz, ileti "Düzenle'de sıkıştır".
+- ✅ **Süs fiyatı** (Sueda 2026-12-08): boya göre 16/32/64/128, ışıklar dahil (ikinin kuvveti, piksel teması). ❌ 20/45/90/160 "bi tık çok".
+- 🌙 **Süsleri bağlama** (Oturum 20, Claude'un kararları): 3 yer tutucu süs kalktı; yalnız zemine konan 7 süs "Yakında"; yer yoksa alınmaz, ileti "Düzenle'de sıkıştır".
 - **Dekorasyon kategorileri** (PR 16-22, 2026-12-08): ✅ A bitki 8, B ışık 7, C duvar 13, D mobilya 7, E kafe 14, F büyücü 15, G sevimli 16 (Sueda onayladı); 🧪 ek: F 9, G 5, B 3 fikir. Ayrıntı ve gece kararları her kategorinin `docs/dekorasyon/<kat>/tasarim.md`'sinde. Sıradaki: hepsini `SUSLER`/`SUS_YERLERI`'ne birleştir.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride

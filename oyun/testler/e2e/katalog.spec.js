@@ -64,7 +64,7 @@ test('sikke yetmezse alınmaz, şerit ne kadar lazım olduğunu söyler', async 
   await tikla(page, await s(page, 'katalogDugmesi'));
   await tikla(page, (await kart(page, 'kaktus')).dugme);
   expect((await durum(page)).dukkan).toMatchObject({ sikke: 15, susler: [] });
-  expect(await s(page, 'ileti')).toBe('Çiçekli kaktüs için 5 sikke daha lazım');
+  expect(await s(page, 'ileti')).toBe('Çiçekli kaktüs için 1 sikke daha lazım');
 });
 
 test('sikke yetince alınır: sayaç düşer, kart "Dükkânda", süs ilk boş yerde pencere görünümünde çizilir', async ({ page }) => {
@@ -74,9 +74,9 @@ test('sikke yetince alınır: sayaç düşer, kart "Dükkânda", süs ilk boş y
   expect((await kart(page, 'kaktus')).hal).toBe('alinabilir');
   await tikla(page, (await kart(page, 'kaktus')).dugme);
   await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive() && window.__oyun.scene.getScene('Tezgah').katalog?.acik);
-  expect((await durum(page)).dukkan).toMatchObject({ sikke: 30, susler: ['kaktus'] });
+  expect((await durum(page)).dukkan).toMatchObject({ sikke: 34, susler: ['kaktus'] });
   expect((await durum(page)).dukkan.yerlesim.kaktus).toBeTruthy();
-  expect(await s(page, 'sikkeSayaci')).toBe('30');
+  expect(await s(page, 'sikkeSayaci')).toBe('34');
   expect((await kart(page, 'kaktus')).hal).toBe('alindi'); // katalog açık kalır
   await tikla(page, (await s(page, 'katalog')).kapat);
   await bakisaGec(page, 'pencere');
