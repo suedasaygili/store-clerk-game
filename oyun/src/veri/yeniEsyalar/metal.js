@@ -100,4 +100,33 @@ export const BUYU_ELDIVENI = {
   },
 };
 
-export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI];
+const PIRINC = { acik: '#ffe08a', orta: '#e0a83a', koyu: '#9a6a1c' };
+
+/** Minyatür büyülü şato (katalog 43): kapı dişlisi kaymış (kapı açılmıyor), kule dişlisi kaymış (kule yıkık).
+ *  Önce kapı dişlisi (çentik yukarıda), sonra kule dişlisi (çentik sağda). */
+export const MINYATUR_SATO = {
+  id: 'minyatur-sato',
+  ad: 'Minyatür büyülü şato',
+  adDe: 'Minyatür şatoda',
+  kose: 'mekanik',
+  cizim: 'sato',
+  musteriSozu: '"Kapısı açılmıyor, kulesi düştü."',
+  mutluSoz: 'Kapı gıcırdamadan açılıyor, kule dimdik! Minik şövalyelerim çok sevinecek.',
+  teslimSatirlari: ['✓ Kapı dişlisi oturdu', '✓ Kule dişlisi oturdu', '✓ Kapı açılıyor, kule dik'],
+  gozlemler: { 'kasa-cizik': 'Şatonun duvarı çizilmiş.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Halka', ad: 'Halka' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { sato: 'Halka' },
+  halka: {
+    halkalar: [
+      { ad: 'Kapı dişlisi', cx: 100, cy: 82, ic: 6, dis: 14, disli: 12, baslangic: -120, hedef: 0, renk: PIRINC },
+      { ad: 'Kule dişlisi', cx: 159, cy: 80, ic: 4, dis: 9, disli: 8, baslangic: 150, hedef: 90, renk: CELIK },
+    ],
+    metin: {
+      ipucu: 'Dişliyi sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'Kapı açık, kule dik: hazır tepsisine koy',
+      ilk: 'Kapı dişlisini tut, işaretini üstteki çentiğe çevir', sonra: 'Şimdi kule dişlisini sağdaki çentiğe çevir', sira: 'Önce kapı dişlisini hizala',
+    },
+  },
+};
+
+export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO];

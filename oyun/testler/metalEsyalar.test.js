@@ -138,3 +138,29 @@ describe('Büyü eldiveni (Halka)', () => {
     expect(c.renkler().size).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('Minyatür büyülü şato (Halka)', () => {
+  const e = esya('minyatur-sato');
+  it('veri: Gelen › Halka › Hazır, katalog sözü, kısayol; iki dişli, çentikleri ve dişleri eldivenden farklı', () => {
+    expect(e).toMatchObject({ ad: 'Minyatür büyülü şato', kose: 'mekanik', cizim: 'sato', musteriSozu: '"Kapısı açılmıyor, kulesi düştü."' });
+    expect(akis(e)).toEqual(['Tezgah', 'Halka', 'Teslim']);
+    expect(e.kisayollar).toEqual({ sato: 'Halka' });
+    expect(halkaSayisi(e)).toBe(2);
+    expect(e.halka.halkalar.every((h) => h.disli > 0)).toBe(true);
+    expect(e.halka.halkalar.map((h) => h.hedef)).not.toEqual([0, 0]);
+    expect(hazirDurum('teslim', e).halka.kilitli).toEqual([0, 1]);
+  });
+  it('kapı dişlisi oturunca kapı açılır, kule dişlisi oturunca kule dikilir (gövde durumu çizer)', () => {
+    const kapali = sahteTuval();
+    CIZIMLER.sato.halka.zemin(kapali, 200, 140, { bitti: false, kilitli: [] });
+    const acik = sahteTuval();
+    CIZIMLER.sato.halka.zemin(acik, 200, 140, { bitti: true, kilitli: [0, 1] });
+    expect(kapali.piksel(100, 120)).not.toBe(acik.piksel(100, 120));
+    expect(kapali.piksel(159, 30)).not.toBe(acik.piksel(159, 30));
+  });
+  it('küçük resim çizer', () => {
+    const c = sahteTuval();
+    CIZIMLER.sato.kucuk(c);
+    expect(c.renkler().size).toBeGreaterThanOrEqual(3);
+  });
+});

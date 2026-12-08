@@ -162,3 +162,15 @@ test('Büyü eldiveni: ?ekran=eldiven Halka açar, 3 eklem sırayla, sıra ileti
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Üç eklem halkası hizalandı', '✓ Parmaklar rahat oynuyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(hatalar).toEqual([]);
 });
+
+test('Minyatür şato: ?ekran=sato Halka açar, iki dişli sırayla oturur, Teslim şatoyu çizer', async ({ page }) => {
+  const hatalar = await ac(page, 'sato', 'Halka');
+  expect((await durum(page)).esya.id).toBe('minyatur-sato');
+  expect(await sahneden(page, 'Halka', 'panelSatirlari')).toEqual(['Kapı dişlisi 120°', 'Kule dişlisi 150°']);
+  expect(await halkalariHizala(page)).toBe(2);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Kapı açık, kule dik: hazır tepsisine koy');
+  const t = await hazirVeTeslim(page, 'Halka', 'teslim-sato-zemin');
+  expect(await t('balonYazisi')).toContain('kule dimdik!');
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Kapı dişlisi oturdu', '✓ Kule dişlisi oturdu', '✓ Kapı açılıyor, kule dik', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
+  expect(hatalar).toEqual([]);
+});

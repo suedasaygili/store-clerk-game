@@ -234,7 +234,61 @@ function eldivenKucuk(c) {
   nokta(c, K, 10, 6, 2, 3); nokta(c, K, 2, 10, 8, 4); nokta(c, DEMIR2.orta, 3, 11, 6, 2);
 }
 
+// ---------------------------------------------------------------- Minyatür büyülü şato (Halka)
+const TAS = { acik: '#d8dee8', orta: '#a8b0c0', koyu: '#6a7084' };
+const MAVI = { acik: '#6e96ec', orta: '#3c5cbe', koyu: '#243478' };
+const KAHVE = { acik: '#966038', orta: '#6e442a', koyu: '#482a1c' };
+/** Konik kule çatısı: tabanı (x0..x1, y), tepesi (tx, ty). */
+function cati(c, x0, x1, y, tx, ty) {
+  for (let yy = ty; yy <= y; yy++) {
+    const t = (yy - ty) / (y - ty);
+    const a = Math.round(tx + (x0 - tx) * t);
+    const b = Math.round(tx + (x1 - tx) * t);
+    nokta(c, K, a - 1, yy, b - a + 3, 1);
+    if (yy > ty && yy < y) { nokta(c, MAVI.orta, a, yy, b - a + 1, 1); nokta(c, MAVI.acik, a, yy, Math.max(1, Math.round((b - a) / 3)), 1); nokta(c, MAVI.koyu, b, yy, 1, 1); }
+  }
+}
+function pencere(c, x, y) { nokta(c, K, x - 1, y - 1, 6, 9); nokta(c, '#ffd23c', x, y, 4, 7); nokta(c, '#fff096', x, y, 2, 2); nokta(c, K, x, y + 3, 4, 1); }
+/** Şato: duvar ve dişli burçlar, sol kule, sağ kule (yıkık ya da dik), ortada kapı (kapalı ya da açık). */
+function satoZemin(c, w, h, { bitti, kilitli }) {
+  keceBoya(c, w, h);
+  nokta(c, KECE.golge, 30, 30, 150, 104);
+  plaka(c, 36, 52, 128, 78, TAS); // duvar
+  for (let x = 36; x < 164; x += 10) plaka(c, x, 44, 6, 7, TAS); // burçlar
+  for (let y = 60; y < 128; y += 8) for (let x = 40 + ((y / 8) % 2) * 6; x < 160; x += 12) nokta(c, TAS.koyu, x, y, 5, 1); // taş sıraları
+  plaka(c, 24, 26, 30, 104, TAS); cati(c, 22, 56, 26, 39, 4); pencere(c, 37, 50); // sol kule
+  if (bitti) { plaka(c, 144, 26, 30, 104, TAS); cati(c, 142, 176, 26, 159, 4); pencere(c, 157, 50); }
+  else { // sağ kule yıkık: kırık gövde, çatısı keçede yatıyor
+    plaka(c, 144, 66, 30, 64, TAS);
+    for (let x = 144; x < 174; x += 6) nokta(c, KECE.orta, x, 64, 3, 3 + ((x / 6) % 2) * 2);
+    for (let k = 0; k <= 20; k++) { nokta(c, K, 176 + k, 112 - Math.round(k * 0.4), 1, 20 - k + 2); if (k > 0 && k < 20) nokta(c, MAVI.orta, 176 + k, 113 - Math.round(k * 0.4), 1, 20 - k); }
+  }
+  pencere(c, 62, 70); pencere(c, 134, 70);
+  // Kapı: kemerli; kapalı: ahşap kanatlar, açık: karanlık geçit ve yukarı çekilmiş parmaklık
+  for (let y = 102; y <= 130; y++) for (let x = 86; x <= 114; x++) {
+    const ust = y < 110 && Math.hypot(x + 0.5 - 100, y + 0.5 - 110) > 14;
+    if (ust) continue;
+    const kenar = Math.hypot(x + 0.5 - 100, y + 0.5 - 110) > 13 && y < 110 || x === 86 || x === 114;
+    let r;
+    if (kenar) r = K;
+    else if (kilitli.includes(0)) r = y < 106 ? (x % 4 === 0 ? '#5a6078' : '#1a1420') : '#1a1420';
+    else r = x === 100 ? K : x % 5 === 0 ? KAHVE.koyu : x < 100 ? KAHVE.acik : KAHVE.orta;
+    nokta(c, r, x, y);
+  }
+}
+function satoKucuk(c) {
+  nokta(c, K, 0, 4, 4, 10); nokta(c, TAS.orta, 1, 5, 2, 8); nokta(c, MAVI.orta, 0, 2, 4, 2); nokta(c, MAVI.acik, 1, 1, 2, 1);
+  nokta(c, K, 8, 7, 4, 7); nokta(c, TAS.orta, 9, 8, 2, 5); // yıkık sağ kule
+  nokta(c, K, 3, 6, 6, 8); nokta(c, TAS.acik, 4, 7, 4, 6); nokta(c, KAHVE.orta, 5, 10, 2, 3); nokta(c, '#ffd23c', 5, 8, 2, 1);
+  nokta(c, K, 0, 13, 12, 1);
+}
+
 export const CIZIMLER = {
+  sato: {
+    kucuk: satoKucuk,
+    halka: { zemin: satoZemin },
+    teslim(sahne, alan) { halkaTeslim(sahne, alan, 'sato', CIZIMLER.sato.halka, 4); },
+  },
   eldiven: {
     kucuk: eldivenKucuk,
     halka: { zemin: eldivenZemin },
