@@ -5,6 +5,8 @@ import { yeniOyunDurumu, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { KOSELER } from './tezgahKurallari.js';
 import { musteriSec, tipBul, TURLER, meslekBul, VARSAYILAN_MUSTERI, titizlik, titizlikSozu, ton, tonSozleri, sabir, SABIR_SURESI } from '../veri/musteriTipleri.js';
 
+import { musteriTepkisi, odeme } from '../aletler/teslim/teslimKurallari.js';
+import { susBul } from '../veri/susler.js';
 import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
@@ -32,6 +34,8 @@ export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = 
     raf: [],
     musteriler,
     gelis: Object.fromEntries(pencere.map((id) => [id, simdi])), // müşterinin pencereye geldiği an (sabır)
+    sikke: 0, // altın sikke (Sueda, 2026-12-07); teslimEt yeni dalgaya taşır
+    susler: [], // sikkeyle alınan süslerin kimlikleri (taşınır)
     ...(hikaye ? { hikaye } : {}),
   };
 }
@@ -101,8 +105,33 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   if (oz && oz.sira === oz.o.dalgalar.length - 1 && !hikaye.hatiralar.includes(oz.o.hatira)) {
     hikaye = { ...hikaye, hatiralar: [...hikaye.hatiralar, oz.o.hatira] }; // son ziyaret: hatıra bırakır
   }
-  if (pencere.length || raf.length) return baslangicDurumu(hikaye ? { ...durum.dukkan, hikaye } : durum.dukkan);
-  return baslangicDurumu(yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined));
+  const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum);
+  if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke });
+  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [] });
+}
+
+/** Süs kataloğunda bir süsün hâli: 'alindi' | 'alinabilir' | 'pahali'. */
+export function susDurumu(durum, id) {
+  const { sikke = 0, susler = [] } = durum.dukkan;
+  if (susler.includes(id)) return 'alindi';
+  return sikke >= susBul(id).fiyat ? 'alinabilir' : 'pahali';
+}
+
+/** Süsü sikkeyle al (ceza yok: yetmezse ya da zaten varsa durum aynı kalır, ileti yönlendirir). -> { durum, ileti } */
+export function satinAl(durum, id) {
+  const sus = susBul(id);
+  const hal = susDurumu(durum, id);
+  if (hal === 'alindi') return { durum, ileti: `${sus.ad} zaten dükkânda` };
+  if (hal === 'pahali') return { durum, ileti: `${sus.ad} için ${sus.fiyat - (durum.dukkan.sikke ?? 0)} sikke daha lazım` };
+  const dukkan = { ...durum.dukkan, sikke: durum.dukkan.sikke - sus.fiyat, susler: [...(durum.dukkan.susler ?? []), id] };
+  return { durum: { ...durum, dukkan }, ileti: null };
+}
+
+/** Teslimde müşterinin ödediği altın sikke: kalıcı izlere ve titizliğe göre ruh hâli → ODEME. Eşya yoksa 0. */
+export function teslimOdemesi(durum) {
+  if (!durum.esya) return 0;
+  const tip = musteriOf(durum, durum.esya.id).tip;
+  return odeme(musteriTepkisi(durum.hasarlar, durum.esya, titizlik(tip)).ruh);
 }
 
 /** Özel müşterinin Teslim'de ekleyeceği söz (ziyaret sözü, Orin'de kehanet, son ziyarette hatıra); sıradan müşteride null. */

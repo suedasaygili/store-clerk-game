@@ -45,3 +45,24 @@ MEMORY.md'den 2026-12-07 (Oturum 16) taşındı; dosya 25 KB'ı geçmişti.
 ## Kod haritasından taşındı (Oturum 17)
 
 - `src/veri/musteriTipleri.js` (130 tip, `musteriSec`) · `src/musteri/` → `parcalar.js` (tür başı, meslek başlıkları, ifadeler), `musteriCiz.js` (saf; `musteriPikselleri`, `musteriyiBoya`), `GaleriSahnesi.js`. Eşyanın müşterisi `dukkan.musteriler`, okuma `musteriOf`. Titizlik `titizlik(tipId)` + `titizlikSozu`; fiş metni `fisSozu(durum)` (dukkan.js); eşikler `teslimKurallari.ESIKLER`. Ton `ton(tipId)` + `tonSozleri(ton)`; `musteriTepkisi(hasarlar, esya, titizlik, ton, sabirsiz)`. Sabır `sabir(tipId)`, `SABIR_SURESI`; `dukkan.gelis[esyaId]` + `sabirsizMi(durum, esyaId, simdi)`; pencere yüzü `musteriDokusu` (tezgahCiz), Tezgâh saniyede bir bakar.
+
+## Test dersleri: Phaser / tarayıcı ve ortam (Oturum 17'de taşındı)
+
+**Phaser / tarayıcı**
+- Phaser 4'te maske WebGL'de filtre: `katman.enableFilters(); katman.filters.external.addMask(daire)`. Phaser belgeleri `node_modules/phaser/skills/`.
+- `scene.start(key)` veri vermeden çağrılınca eski `restart({…})` verisi kalır: tek seferlik veriyi okuyunca sıfırla.
+- Sınıfta aynı adlı iki yöntem: sonraki öncekini sessizce ezer; yenisini eklerken eskisini sil.
+- Bir aleti "fareyle hep elde" yapma; basılı tutma = kullan, bırakma = el boş.
+- Tekerlek: `input.on('wheel', (p, nesneler, dx, dy) => …)`, dy > 0 aşağı.
+- Görsel hatalar için `renderer.snapshotPixel(x,y)` ile renk testi; işaretlerin test pikselini kod dışarı versin. Piksel sanatında renk testleri sınıra duyarlı, ortak noktaları (ipucu altı) seçme.
+- Fareye bağlı kamera tüm testleri bozar: `testler/e2e/temel.js` bakmayı kapatır, yalnız bakma testlerinde `bakmayiAc`. Yeni spec `test`'i `./temel.js`'den alır.
+- Vitest'te test edilecek yardımcıyı Phaser içe aktaran dosyaya koyma ("window is not defined").
+- Boş favicon koy (`<link rel="icon" href="data:,">`), yoksa "konsol temiz" testi kırılır. Yazı tipi yüklü mü: `[...document.fonts].some(f => f.family===… && f.status==='loaded')`.
+- Ortak ekranlar sabit adım yerine eşyanın `akis` listesinden okur; yeni eşya = veri + kendi ekranları.
+- Eşya verisindeki bir alan yeni bir hasar türüyle karşılaşınca çizen her yeri ara (Teslim, taşma `{tur:'tasma'}`'yı küre izi sanıp çöktü).
+- Superdesign CLI bulutta çalışmaz (403); web arayüzü Sueda'nın tarayıcısında çalışır, her üretim kredi harcar → önce sor.
+- Yeni depoda Claude GitHub App erişimi verilmeli. SVG → PNG için `pip install cairosvg`.
+
+- **Oturum 13-15 (2026-12-06/07)**: yüzük, pelerin, kalkan (PR 6), main ile birleşim; ⌂ Tezgâh düğmesi (PR 11). Ayrıntı: `docs/hafiza/arsiv-5-oturum-13-14.md`, `arsiv-7-oturum-15-16.md`.
+- **Oturum 16 (2026-12-07)**: Dalga seç (‹ Dalga N ›, `?dalga=N`) + Teslim'de pelerin yakası (PR 13). Ayrıntı: `arsiv-7-oturum-15-16.md`.
+- Soluk Hanım bir kez gelir (dalga 6); Bay Tak sonsuz sabırlı (`sonsuzSabir`); Morla'nın kedisi sol omuzda (sağda "…" balonu örtüyordu).

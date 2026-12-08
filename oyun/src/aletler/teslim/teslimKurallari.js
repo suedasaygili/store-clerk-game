@@ -41,3 +41,7 @@ export function teslimSatirlari(hasarlar, esya) {
     izSayisi: hasarlar.length,
   };
 }
+
+// Altın sikke (Sueda, 2026-12-07): müşteri işin kalitesine (ruh hâline) göre öder; üzgün müşteri de öder (ceza yok)
+export const ODEME = { mutlu: 10, memnun: 6, uzgun: 3 };
+export const odeme = (ruh) => ODEME[ruh] ?? 0;
