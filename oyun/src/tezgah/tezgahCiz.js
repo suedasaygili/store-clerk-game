@@ -160,6 +160,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   }
   // Sırada bekleyenler: pencerenin sağında duvarda "+N" rozeti (sayılar Press Start 2P)
   let siraYazisi = null;
+  let rozetKutusu = null;
   if (sira > 0) {
     const rx = (P.x + P.w + 5) * PIKSEL;
     const ry = (P.y + 58) * PIKSEL;
@@ -168,6 +169,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     g.fillStyle(0xefe0c0).fillRoundedRect(rx + 4, ry + 4, 68, 36, 6);
     siraYazisi = sahne.add.text(rx + 38, ry + 23, `+${sira}`, { fontFamily: SAYI, fontSize: '16px', color: '#5a3820' }).setOrigin(0.5);
     dunya.add([g, siraYazisi]);
+    rozetKutusu = { x: rx, y: ry, w: 76, h: 44 };
   }
 
   // Özel müşterilerin hatıraları duvarda, pencerenin iki yanında (son ziyarette bırakılır)
@@ -209,7 +211,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     if (ad) resimler[ad] = r;
     return oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
   };
-  const api = { musteriKutusu, musteriResmi, siraYazisi, hatiraKutulari, susKutulari, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
+  const api = { musteriKutusu, musteriResmi, siraYazisi, rozetKutusu, hatiraKutulari, susKutulari, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
   // Her alet kendi ekranını açar (Sueda: tıkladığım istasyona gireyim); sanat pikseli kutuları, 2 px pay
   const aletler = [
     ['cam', 'Incele', { x: 8, y: 178, w: 20, h: 20 }], ['cam', 'Sabitle', { x: 50, y: 180, w: 23, h: 19 }],

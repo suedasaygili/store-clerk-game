@@ -111,3 +111,14 @@ describe('yeni dalga', () => {
     expect(d.dukkan.yerlesim).toEqual({ saksi: { x: 228, y: 98 } });
   });
 });
+
+describe('deneme kısayolu', () => {
+  it('?ekran=duzenle: dükkânın başı, bütün süsler alınmış, eşya yok', async () => {
+    const { hazirDurum, ekranEsyasi, EKRANLAR } = await import('../src/durum/hazirDurumlar.js');
+    const { SUSLER } = await import('../src/veri/susler.js');
+    expect(EKRANLAR.duzenle).toBe('Duzenle');
+    const d = hazirDurum('duzenle', ekranEsyasi('duzenle'));
+    expect(d.dukkan.susler).toEqual(SUSLER.map((s) => s.id));
+    expect(d.esya).toBeFalsy();
+  });
+});

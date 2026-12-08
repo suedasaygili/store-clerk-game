@@ -8,10 +8,11 @@ import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELER
 import { yeniDukkan, baslangicDurumu } from '../tezgah/dukkan.js';
 import { OZEL_MUSTERILER, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 import { musteriSec } from '../veri/musteriTipleri.js';
+import { SUSLER } from '../veri/susler.js';
 
 export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
-  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', musteriler: 'Galeri',
+  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', musteriler: 'Galeri', duzenle: 'Duzenle',
 };
 
 /** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, diğerleri → kristal küre. */
@@ -43,6 +44,8 @@ const BITMIS = {
 
 /** ekran: EKRANLAR'daki bir anahtar. Eşyanın akışında o ekrandan önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
 export function hazirDurum(ekran, esya) {
+  // Dükkânı düzenle: dükkânın başı, bütün süsler alınmış (denemek için)
+  if (ekran === 'duzenle') return baslangicDurumu({ ...yeniDukkan(() => 0), susler: SUSLER.map((s) => s.id) });
   // Diğer müşteriler pencerede bekler; bu eşya tepside
   const dukkan = { pencere: MUSTERILER.filter((e) => e.id !== esya.id).map((e) => e.id), raf: [], musteriler: yeniDukkan(() => 0).musteriler };
   let d = gelenGuncelle(yeniOyunDurumu(esya, dukkan), { alindi: true });
