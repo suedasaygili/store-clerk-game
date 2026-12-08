@@ -50,7 +50,7 @@
 Claude'un kararları: 8. Mum ve mantar çizilmedi (B Işıklar ve A Bitkiler kategorilerinde). 9. Rün taşları koyu duvarda okunsun diye gümüş, rünler mor. 10. Renk çeşidi ayrı süs sayılır (ayrı id, ayrı fiyat).
 
 ## Sonraki adımlar
-- Sueda ikinci sırayı görünce beğenmediğini ❌ işaretle. Kalan fikirler: hayvan yüzlü özgün asa (30), şişede küçük yaratık (56), büyük boy süsler (dükkân büyüyünce: kitap rafı, simya masası).
+- Sueda ikinci sırayı görünce beğenmediğini ❌ işaretle. Kalan fikirler: hayvan yüzlü özgün asa (30), (şişede küçük yaratık G kategorisinde çizildi, PR 19; burada çizilmez), büyük boy süsler (dükkân büyüyünce: kitap rafı, simya masası).
 - Fiyat ve Katalog'a ekleme: birleşim aşamasında (PR 15'e dokunulmaz).
 
 ## Oyun sözleşmesine dışa aktarım (2026-12-07)
