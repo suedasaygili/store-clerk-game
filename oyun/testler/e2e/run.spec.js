@@ -218,6 +218,6 @@ test('tam tur: küre teslim → tılsım pencerede → rafa → tepsiye → rün
   await sahneyeGec(page, 'Tezgah');
   const d = await durum(page);
   expect(d.esya).toBe(null);
-  expect(d.dukkan).toMatchObject({ pencere: ['iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan'], raf: [] }); // sırada iksir şişesi, yüzük ve pelerin bekliyor
+  expect(d.dukkan).toMatchObject({ pencere: ['iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula'], raf: [] }); // sırada iksir şişesi, yüzük ve pelerin bekliyor
   expect(hatalar).toEqual([]);
 });
