@@ -98,7 +98,6 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 Uçan süpürge (Morla Teyze): Dikiş ekranında çalı demetinin yarığı zikzak bağlanır; kısayol `?ekran=supurge`; görüntüler `kontroller/supurge-*.png`.
 - 🧪 **TEST EDİLMEDİ** Büyülü hançer + Bile: taşta basılı sürt, yükseklik = açı, dik = çentik. `?ekran=bile`, `kontroller/hancer-*.png`.
 - ✅ Büyülü pusula + Halka hizala (Sueda: "güzel olmuş"): halkaları çevir, çentikte ±6° bırak; önce dış; 540°/s üstü kasa çiziği. `?ekran=halka`.
-- ✅ Dekorasyon F · Büyücü masası: ilk 15 süs + 7 gece kararı onaylandı (Sueda "harika"); 🧪 2. sıra 9 süs (toplam 24) (iksir, kitap, küre, kuzgun, asa, anahtar…) `docs/dekorasyon/F-buyucu-masasi/` (`f_cizim.py` + test; oyun biçimi `f-susler.js`); Claude'un 7 gece kararı `tasarim.md`'de.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
 - 🧪 Katalog: 3 süs (20/40/60), yetmezse "N sikke daha lazım"; çizimler **yer tutucu**, gerçek süsler dekorasyon konusundan gelecek. Ayrıntı arşivde.
@@ -187,6 +186,3 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ### 2026-12-08 — Oturum 19: Dekorasyon yapısı (dal `claude/project-thread-w8xcnf`, gece modu, PR 24)
 - 97 ilham görseli 7 kategoriye ayrıldı (`dekorasyon/kategoriler.md`), ortak kurallar onaylandı; yerleştirme kuralları + Dükkânı düzenle ekranı + `dukkan.yerlesim` (önce testler); Sueda onayladı ("çok tatlı olmuş").
 - Sıradaki adım: PR 24 birleşir; şeride "Düzenle" düğmesi; kategori süsleri `SUSLER`/`SUS_YERLERI`'ne birleştirilir.
-
-### 2026-12-07/08 — Dekorasyon F: Büyücü masası (dal `claude/project-thread-itb4jk`, PR 20)
-- `f_cizim.py` + `test_f_cizim.py` + `f-susler.js` (oyun süs biçimi); 15 süs gece, Sueda onayladı; 2. sıra 9 süs (toplam 24), testler 24/24. Sıradaki: Sueda 2. sıraya bakar.
