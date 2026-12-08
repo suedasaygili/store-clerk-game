@@ -8,12 +8,16 @@ const R = {
   kece: '#2e5238', keceKoyu: '#294a32', kontur: '#1b1020',
   ors: '#4a4460', orsAcik: '#6e6684', orsKoyu: '#2e2a40',
   gumusAcik: '#e6ecf4', gumus: '#b8c2d0', gumusKoyu: '#7a8498', kenar: '#e0a83a', kenarKoyu: '#9a6a1c',
-  gocuk: '#4a5268', gocukKoyu: '#2e3446', nokta: '#ffe066', duzeldi: '#7fe8a0', iz: '#3a3a4a',
+  gocuk: '#4a5268', gocukKoyu: '#2e3446', deri: '#7a4a28', deriAcik: '#a06a3a', nokta: '#ffe066', duzeldi: '#7fe8a0', iz: '#3a3a4a',
   sap: '#7a4e2c', sapAcik: '#a0683a', demir: '#5a6078', demirAcik: '#9aa4b8',
 };
 const nokta = (c, renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(x, y, w, h); };
 
 export const KALKAN = { cx: 100, cy: 62, r: 44, gocuk: 15 };
+// Miğfer (Bay Tak): kubbe göçüğü saracak kadar büyük, altında deri siperlik ve iki yanak koruması. Göçük ve noktalar aynı yerde.
+export const MIGFER = { cx: 100, alt: 80, r: 46, siperlik: { x: 56, y: 80, w: 89, h: 7 } };
+/** Testin bakacağı siperlik pikseli (sanat pikseli): ana deri rengi. */
+export const SIPERLIK_NOKTASI = { x: 100, y: 84 };
 /** i. vuruş noktası (sanat pikseli): göçüğün kenarında, saat 12'den saat yönünde. */
 export function noktaYeri(i) {
   const a = -Math.PI / 2 + (i / NOKTA_SAYISI) * Math.PI * 2;
@@ -34,10 +38,38 @@ function zeminiBoya(c, w, h) {
   nokta(c, R.kontur, 70, 128, 60, 6); nokta(c, R.ors, 71, 129, 58, 4);
 }
 
-/** Kalkan; duzelenler: düzelen noktalar (göçük o yönde küçülür); izler: çekiç izi sayısı. */
-function kalkaniBoya(c, duzelenler, izler) {
+/** Miğferin kubbesi (gümüş, altında altın bant), deri siperlik ve yanak korumaları. */
+function migferGovdesi(c) {
+  const { cx, alt, r, siperlik: s } = MIGFER;
+  for (let y = alt - r - 1; y < alt; y++) {
+    for (let x = cx - r - 1; x <= cx + r + 1; x++) {
+      const dx = x + 0.5 - cx;
+      const dy = y + 0.5 - alt;
+      const u = Math.hypot(dx, dy);
+      if (u > r + 1) continue;
+      let renk;
+      if (u > r) renk = R.kontur;
+      else if (y >= alt - 4) renk = dx < 0 ? R.kenar : R.kenarKoyu; // altın bant
+      else if (y === alt - 5) renk = R.kontur;
+      else {
+        const isik = (-dx - dy * 0.6) / (r * 1.2);
+        renk = isik > 0.35 ? R.gumusAcik : isik < -0.3 ? R.gumusKoyu : R.gumus;
+      }
+      nokta(c, renk, x, y);
+    }
+  }
+  for (const yx of [s.x + 2, s.x + s.w - 16]) { // yanak korumaları
+    nokta(c, R.kontur, yx - 1, s.y + s.h - 1, 16, 16); nokta(c, R.gumus, yx, s.y + s.h, 14, 14); nokta(c, R.gumusAcik, yx, s.y + s.h, 14, 1);
+  }
+  nokta(c, R.kontur, s.x - 1, s.y, s.w + 2, s.h + 1); // siperlik
+  nokta(c, R.deri, s.x, s.y + 1, s.w, s.h - 1); nokta(c, R.deriAcik, s.x, s.y + 1, s.w, 1);
+}
+
+/** Kalkan (ya da miğfer); duzelenler: düzelen noktalar (göçük o yönde küçülür); izler: çekiç izi sayısı. */
+function kalkaniBoya(c, duzelenler, izler, sekil = 'kalkan') {
   const { cx, cy, r, gocuk } = KALKAN;
-  for (let y = cy - r - 1; y <= cy + r + 1; y++) {
+  if (sekil === 'migfer') migferGovdesi(c);
+  else for (let y = cy - r - 1; y <= cy + r + 1; y++) {
     for (let x = cx - r - 1; x <= cx + r + 1; x++) {
       const dx = x + 0.5 - cx;
       const dy = y + 0.5 - cy;
@@ -83,7 +115,7 @@ function cekiciBoya(c) {
 }
 
 /** Çalışma alanını kurar. Dönüş: { cekic (görüntü ya da null), ciz({ duzelenler, izler, secili }) }. */
-export function cekicCiz(sahne, alan, { alet = true, anahtar = 'cekic' } = {}) {
+export function cekicCiz(sahne, alan, { alet = true, anahtar = 'cekic', sekil = 'kalkan' } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const zemin = tuval(sahne, `${anahtar}-zemin`, w, h);
@@ -107,7 +139,7 @@ export function cekicCiz(sahne, alan, { alet = true, anahtar = 'cekic' } = {}) {
     ciz({ duzelenler, izler = 0, secili = null }) {
       const c = ust.context;
       c.clearRect(0, 0, w, h);
-      kalkaniBoya(c, duzelenler, izler);
+      kalkaniBoya(c, duzelenler, izler, sekil);
       if (alet) {
         for (let i = 0; i < NOKTA_SAYISI; i++) {
           const { x, y } = noktaYeri(i);

@@ -7,7 +7,7 @@ import { dikisGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { PIKSEL } from '../incele/kureCiz.js';
 import { DELIKLER, dik, dikisBittiMi, dikisSayisi } from './dikisKurallari.js';
-import { dikisCiz, delikYeri, IGNE, MAKARA } from './dikisCiz.js';
+import { dikisCiz, delikYeri, IGNE, MAKARA, SAP_NOKTASI } from './dikisCiz.js';
 
 const kutuIcinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 const ortaKutu = (o, w, h) => ({ x: o.x - w / 2, y: o.y - h / 2, w, h });
@@ -21,11 +21,18 @@ export class DikisSahnesi extends AletEkrani {
   get igneKutusu() { return ortaKutu(this.cizim.igne, IGNE.w * PIKSEL, IGNE.h * PIKSEL + 16); }
   get makaraKutusu() { return ortaKutu(this.cizim.makara, MAKARA.w * PIKSEL, MAKARA.h * PIKSEL); }
 
+  /** Süpürgede sapın ekrandaki bir pikseli (test için); pelerinde null. */
+  get sapNoktasi() {
+    if (this.durum.esya.cizim !== 'supurge') return null;
+    return { x: this.alan.x + (SAP_NOKTASI.x + 0.5) * PIKSEL, y: this.alan.y + (SAP_NOKTASI.y + 0.5) * PIKSEL };
+  }
+
   calismaAlaniniKur(alan) {
     // Panel bu yöntemden sonra kurulur: önceki girişten kalan (yok edilmiş) yazılara dokunulmasın
     this.iletiYazisi = null;
     this.durumYazisi = null;
-    this.cizim = dikisCiz(this, alan);
+    this.alan = alan;
+    this.cizim = dikisCiz(this, alan, { sekil: this.durum.esya.cizim === 'supurge' ? 'supurge' : 'pelerin' });
     this.delikKutulari = DELIKLER.map((_, i) => {
       const { x, y } = delikYeri(i);
       return ortaKutu({ x: alan.x + (x + 0.5) * PIKSEL, y: alan.y + (y + 0.5) * PIKSEL }, 40, 44);
@@ -97,7 +104,7 @@ export class DikisSahnesi extends AletEkrani {
   paneliGuncelle() {
     if (!this.iletiYazisi) return;
     this.durumYazisi.setText(`İplik: ${this.dikis.iplik ? 'geçti' : 'yok'}\nDikiş: ${dikisSayisi(this.dikis)}/${DELIKLER.length - 1}`);
-    const varsayilan = this.bittiMi() ? 'Yırtık dikildi: hazır tepsisine koy'
+    const varsayilan = this.bittiMi() ? (this.durum.esya.bittiSozu ?? 'Yırtık dikildi: hazır tepsisine koy')
       : this.eldeki !== 'igne' ? 'İğneye tıkla (al)'
       : !this.dikis.iplik ? 'İğneyi makaraya tıkla: iplik geçsin'
       : 'Deliklere sırayla tıkla: sol, sağ, sol…';
