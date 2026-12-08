@@ -40,6 +40,21 @@ const OZEL_PARCA = {
     kutu(t, '#9098a0', 26, 31, 3, 3); kutu(t, '#9098a0', 27, 30); kutu(t, '#9098a0', 27, 34); kutu(t, '#9098a0', 25, 32); kutu(t, '#9098a0', 29, 32);
     kutu(t, '#3a3a44', 27, 32);
   },
+  'morla-teyze': (t) => { // sol omzunda kara kedi Mırmır (sağ omuz sabırsız balonunun altında kalıyordu)
+    kutu(t, '#24242c', 7, 25, 4, 3); kutu(t, '#24242c', 7, 24); kutu(t, '#24242c', 10, 24); // baş, kulaklar
+    kutu(t, '#24242c', 6, 28, 6, 3); kutu(t, '#24242c', 5, 26, 1, 3); // gövde, kuyruk
+    kutu(t, '#8fe060', 7, 26); kutu(t, '#8fe060', 9, 26); // yeşil gözler
+  },
+  'ser-tuylu': (t) => { // miğferinde kocaman beyaz tüy
+    kutu(t, '#f4f4f4', 19, 2, 6, 3); kutu(t, '#f4f4f4', 21, 0, 6, 2); kutu(t, '#f4f4f4', 26, 1, 2, 2); kutu(t, '#c8c8d0', 19, 4, 4, 1);
+  },
+  'soluk-hanim': (t) => { for (let x = 14; x <= 25; x += 2) kutu(t, '#f4f0e8', x, Math.abs(x - 19.5) < 4 ? 33 : 32); }, // inci kolye
+  mirnav: (t) => { kutu(t, '#f4f0e0', 7, 34, 6, 4); kutu(t, '#c8c0a8', 7, 34, 6, 1); kutu(t, '#c03030', 9, 35, 2, 1); }, // çantasından mektup
+  'bay-tak': (t) => { // göğsünde kale arması
+    kutu(t, '#a83030', 16, 33, 6, 5); kutu(t, '#a83030', 17, 38, 4, 1); kutu(t, '#a83030', 18, 39, 2, 1);
+    kutu(t, '#f0c040', 18, 34, 2, 4); kutu(t, '#f0c040', 17, 35, 4, 1);
+  },
+  yabanci: (t) => { kutu(t, '#20202a', 24, 34, 4, 7); kutu(t, '#7ad8f0', 25, 35, 2, 4); }, // elinde parlayan telefon
 };
 
 /** musteri: { tip, varyant } → 46 satır × 40 sütun; hücre '#rrggbb' ya da null (saydam). */

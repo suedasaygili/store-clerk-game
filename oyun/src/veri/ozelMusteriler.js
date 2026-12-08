@@ -1,8 +1,8 @@
 // Özel müşteriler (müşteri tipleri 7. adım): adı ve hikâyesi olan, 3 kez gelen müşteriler.
 // Hepsi Claude'un önerisi (Sueda gece yokken projeyi Claude'a bıraktı); sabah Sueda bakar.
 // Her biri belli dalgalarda belli eşyayı getirir (dalga = pencere ve raf boşalınca gelen yeni müşteriler).
-// Kendi eşyası gereken diğer 6 özel müşteri (Morla Teyze, Ser Tüylü, Soluk Hanım, Mırnav, Bay Tak, Yabancı)
-// eşyaları yapılınca eklenir.
+// Kalan 6'sı (Morla Teyze, Ser Tüylü, Soluk Hanım, Mırnav, Bay Tak, Yabancı) 2026-12-07'de eklendi: planlanan kendi
+// eşyaları (süpürge, kolye, fener, miğfer, telefon) henüz olmadığı için hikâyesine en yakın var olan eşyayı getirirler.
 
 /** Yaşlı Orin: oyundaki ilk kristal kürenin sahibi; kürede gelecek müşteriyi görür (kehanet). */
 export const YASLI_ORIN = {
@@ -74,7 +74,106 @@ export const PIP = {
   hatira: 'bakir-para',
 };
 
-export const OZEL_MUSTERILER = [YASLI_ORIN, GRIMSA, PIP, LIRAEL];
+/** Morla Teyze: süpürgeden düşüp duran cadı; kedisi Mırmır omzunda. Kendi uçan süpürgesini getirir. */
+export const MORLA_TEYZE = {
+  id: 'morla-teyze',
+  ad: 'Morla Teyze',
+  musteri: { tip: 'insan-cadi', varyant: 0 }, // omzunda kara kedi Mırmır
+  esya: 'ucan-supurge', // kendi eşyası (Oturum 17)
+  dalgalar: [2, 5, 8],
+  fisSozleri: [
+    '"Morla Teyze derler bana. Süpürgem yere çakıldı, çalıları döküldü… Mırmır, in pencereden!"',
+    '"Yine düştüm, evlat. Bu sefer baca yüzünden. Süpürgem yan yan uçuyor."',
+    '"Yeni süpürge aldım! Bu eskisini son bir kez bağla, vedalaşalım."',
+  ],
+  teslimSozleri: ['Mırmır da beğendi, bak kuyruğunu sallıyor.', 'Bacaya bir daha çarpmam artık!', null],
+  hatiraSozu: 'Bu eski süpürge artık sende kalsın. Duvarına as, uğur getirir.',
+  hatira: 'supurge',
+};
+
+/** Ser Tüylü: hep aynı ejderhadan kaçarken kalkanını göçerten şövalye; son ziyarette ejderhayı yenmiştir. */
+export const SER_TUYLU = {
+  id: 'ser-tuylu',
+  ad: 'Ser Tüylü',
+  musteri: { tip: 'insan-sovalye', varyant: 0 }, // miğferinde kocaman beyaz tüy
+  esya: 'buyulu-kalkan',
+  dalgalar: [3, 6, 9],
+  fisSozleri: [
+    '"Ser Tüylü, hizmetinizde! Ejderhadan… şey, stratejik geri çekilirken kalkanım göçtü."',
+    '"Yine ben. Aynı ejderha, aynı kalkan, aynı göçük. Bu sefer kaçmadım, hızlı yürüdüm."',
+    '"Ejderhayı yendim! Kalkan bu kez kaçarken değil, savaşırken göçtü. Son bir kez onar."',
+  ],
+  teslimSozleri: ['Bu kalkanla yarın yine… stratejik geri çekilirim.', 'Ejderha bu kalkanı görünce bir düşünür artık!', null],
+  hatiraSozu: 'Bu ejderha pulu senin. Kalkanın olmasa yenemezdim.',
+  hatira: 'ejderha-pulu',
+};
+
+/** Soluk Hanım: yüz yıl önce bıraktığı yüzüğü onartıp huzur bulan hayalet soylu. Nadir: bir kez gelir. */
+export const SOLUK_HANIM = {
+  id: 'soluk-hanim',
+  ad: 'Soluk Hanım',
+  musteri: { tip: 'hayalet-soylu', varyant: 0 }, // boynunda inci kolye
+  esya: 'lanetli-kolye', // kendi eşyası (Oturum 17)
+  dalgalar: [6],
+  fisSozleri: ['"Yüz yıl önce bu kolyeyi takardım… Biri üstüne ters bir rün kazıdı. Lanetini silersen huzur bulurum."'],
+  teslimSozleri: [null],
+  hatiraSozu: 'Teşekkürler… Artık gidebilirim. Bu gül senin olsun.',
+  hatira: 'solgun-gul',
+};
+
+/** Mırnav: aceleci kedi postacı; pelerini hep bir yere takılıp yırtılır. */
+export const MIRNAV = {
+  id: 'mirnav',
+  ad: 'Mırnav',
+  musteri: { tip: 'kedi-postaci', varyant: 0 }, // çantasından mektup taşıyor
+  esya: 'buyulu-fener',
+  dalgalar: [4, 7, 10],
+  fisSozleri: [
+    '"Miyav, posta! Gece turunda fenerim söndü. Çabuk olur mu, mektuplar bekler!"',
+    '"Yine Mırnav! Fener yine karardı, ateşböcekleri kaçmış. Sana da bir mektup var: \'Dükkânın çok güzel.\' İmza yok."',
+    '"Son turum bu, emekli oluyorum! Fenerimi bir kez daha yakar mısın?"',
+  ],
+  teslimSozleri: ['Miyav! Tam zamanında, mektuplar beklemez.', 'Sağ ol! Senin mektuplarını hep önce getiririm.', null],
+  hatiraSozu: 'Bu pul dükkânına gelen ilk mektuptan. Senin olsun.',
+  hatira: 'posta-pulu',
+};
+
+/** Kemikçi Bay Tak: unutulmuş bir kalenin son muhafızı; sonsuz sabırlı (hiç sabırsızlanmaz). */
+export const BAY_TAK = {
+  id: 'bay-tak',
+  ad: 'Kemikçi Bay Tak',
+  musteri: { tip: 'iskelet-muhafiz', varyant: 0 }, // göğsünde kale arması
+  esya: 'buyulu-migfer', // kendi eşyası (Oturum 17)
+  dalgalar: [4, 8, 12],
+  sonsuzSabir: true,
+  fisSozleri: [
+    '"Kemikçi Bay Tak. Unutulmuş kalenin son muhafızı. Miğferimin tepesi göçmüş. Acele etme, ben beklerim."',
+    '"Yine geldim. Kaleye kimse saldırmadı… ama miğfer kafamdan düştü. Kemiklerim gibi."',
+    '"Kale müze olacakmış. Miğferim son kez düzelsin, sonra vitrine konacak."',
+  ],
+  teslimSozleri: ['Tıpkı yeni gibi. Kale gururlandı.', 'Kemik kemiğe, miğfer başa. Teşekkürler.', null],
+  hatiraSozu: 'Kalenin armasını sana bırakıyorum. Artık burayı da ben korurum.',
+  hatira: 'arma',
+};
+
+/** Yabancı: başka bir dünyadan düşmüş genç; telefonu burada çalışmaz, bulduğu tılsım onu eve götürür. */
+export const YABANCI = {
+  id: 'yabanci',
+  ad: 'Yabancı',
+  musteri: { tip: 'insan-yabanci', varyant: 0 }, // elinde parlayan telefon
+  esya: 'tuhaf-telefon',
+  dalgalar: [7, 9, 11],
+  fisSozleri: [
+    '"Şey… merhaba. Bir anda buraya düştüm. Telefonumun ekranına tuhaf bir leke bulaştı, silebilir misin?"',
+    '"Yine ben. Telefonu kimse tamir edemiyor ama ekranında bazen evimin ışıkları yanıyor…"',
+    '"Sanırım eve dönüyorum! Telefonumun ekranını son kez siler misin?"',
+  ],
+  teslimSozleri: ['Tertemiz… ama burada hiç çekmiyor. Yine de sağ ol.', 'Ekranda bir an evim göründü… eve bir yol var!', null],
+  hatiraSozu: 'Telefonum burada işe yaramıyor, sende kalsın. Hoşça kal!',
+  hatira: 'telefon',
+};
+
+export const OZEL_MUSTERILER = [YASLI_ORIN, GRIMSA, PIP, LIRAEL, MORLA_TEYZE, SER_TUYLU, SOLUK_HANIM, MIRNAV, BAY_TAK, YABANCI];
 
 export const ozelBul = (id) => OZEL_MUSTERILER.find((o) => o.id === id) ?? null;
 

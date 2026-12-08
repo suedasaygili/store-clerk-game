@@ -34,3 +34,10 @@ export const SUS_YERLERI = {
     }
   } },
 };
+
+/** Katalog küçük resmi ve Düzenle ekranı: süsü kendi kutusunda (0,0'dan) boyar. -> { w, h } */
+export function susOnizle(id, px) {
+  const y = SUS_YERLERI[id];
+  y.ciz(px);
+  return { w: y.w, h: y.h };
+}
