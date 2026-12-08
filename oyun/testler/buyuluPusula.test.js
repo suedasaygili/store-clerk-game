@@ -15,11 +15,9 @@ it('pusula verisi: metal köşesi, Gelen › Halka › Hazır, kusursuz', () => 
   expect(BUYULU_PUSULA.teslimSatirlari).toEqual(['✓ Dış halka hizalandı', '✓ İç halka hizalandı', '✓ İğne kuzeyi gösteriyor']);
 });
 
-it('yedinci müşteri: kalkandan sonra pusula, pusuladan sonra baştan', () => {
-  expect(MUSTERILER).toHaveLength(7);
+it('yedinci müşteri: kalkandan sonra pusula (sonra hançer)', () => {
   expect(MUSTERILER[6]).toBe(BUYULU_PUSULA);
   expect(siradakiEsya(BUYULU_KALKAN)).toBe(BUYULU_PUSULA);
-  expect(siradakiEsya(BUYULU_PUSULA)).toBe(KRISTAL_KURE);
   expect(esyaBul('buyulu-pusula')).toBe(BUYULU_PUSULA);
 });
 
