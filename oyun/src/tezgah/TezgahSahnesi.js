@@ -5,7 +5,7 @@
 // Kutular içeride dünya koordinatında tutulur; dışarıya (testlere) o anki ekrandaki yerleriyle verilir.
 import Phaser from 'phaser';
 import { AletEkrani } from '../kalip/AletEkrani.js';
-import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI } from '../ayarlar.js';
+import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI, playtestMi } from '../ayarlar.js';
 import { sikkeKoy, SIKKE } from './sikkeCiz.js';
 import { SUS_YERLERI } from './susCiz.js';
 import { SUSLER, KATEGORILER, katalogSayfasi } from '../veri/susler.js';
@@ -317,8 +317,13 @@ export class TezgahSahnesi extends AletEkrani {
     this.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true })
       .on('pointerup', () => this.bak(this.bakis === 'pencere' ? 'tezgah' : 'pencere'));
 
-    this.kisayolDugmesi = { x: kutu.x - 186, y: kutu.y, w: 176, h: kutu.h };
-    this.kisayollar = kisayollariKur(this, { x: GENISLIK - 620, alt: SERIT.y - 24, w: 590 }, this.kisayolDugmesi, 4, { zemin: true });
+    if (playtestMi()) { // playtest: deneme kısayolları yok; Katalog bakış düğmesinin hemen solunda
+      this.kisayolDugmesi = { x: kutu.x, y: kutu.y, w: 0, h: kutu.h };
+      this.kisayollar = [];
+    } else {
+      this.kisayolDugmesi = { x: kutu.x - 186, y: kutu.y, w: 176, h: kutu.h };
+      this.kisayollar = kisayollariKur(this, { x: GENISLIK - 620, alt: SERIT.y - 24, w: 590 }, this.kisayolDugmesi, 4, { zemin: true });
+    }
     this.paneliGuncelle();
   }
 

@@ -25,3 +25,7 @@ export const RENK = {
 // Yazılar Pixelify Sans; rakamlar her zaman Press Start 2P (Pixelify'da 5→S, 2→Z gibi okunuyor).
 export const YAZI = '"Pixelify Sans"';
 export const SAYI = '"Press Start 2P"';
+
+// Playtest sürümü (Sueda 2026-12-08: "başkasına da atayım"): sayfa `window.OYUN_PLAYTEST = true` derse oyun hep baştan
+// başlar, ?ekran / ?dalga kısayolları ve "Deneme kısayolları" düğmesi kapanır.
+export const playtestMi = () => globalThis.OYUN_PLAYTEST === true;

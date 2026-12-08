@@ -25,6 +25,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Görünüm: **A · tezgâh arkasından**, **piksel sanat**. Motor: **Phaser 4 + düz JS + Vite**, kurallar saf JS (Vitest), ekran testi Playwright.
 - Tezgâh 4 tamir köşesi, sırayla açılır: cam/kristal ✅ yapıldı, büyü/rün ✅ yapıldı, kâğıt/kumaş, metal/mekanik.
 - Eşyalar: kristal küre (cam: İncele › Sabitle › Onar › Parlat › Ayak › Hazır), koruyucu tılsım (rün: Gelen › Rün › Hazır), iksir şişesi (cam: İncele › Sabitle › Onar › Doldur › Hazır). 50 eşyalık liste `docs/esya-listesi.md`.
+- **Playtest bağlantısı** (başkalarına; `window.OYUN_PLAYTEST`, kısayolsuz, giriş kartı `docs/yayin/playtest-index.html`): https://claude.ai/artifact/AkWDy6icNiBjtLCyHsXpZu
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (kodu değiştirince yeniden yayınla; Vite'sız `index.html` + `src/`, Phaser jsDelivr'den). Özel eşyalar dalı (PR 12) kendi bağlantısında: https://claude.ai/artifact/QWUqEwkcj3VvvxsguRaGmV
 
 ## ❌ Bir daha önerme (tam liste)
@@ -92,7 +93,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ✅ **Süs fiyatı** (Sueda 2026-12-08): boya göre 16/32/64/128, ışıklar dahil (ikinin kuvveti, piksel teması). ❌ 20/45/90/160 "bi tık çok".
 - ✅ **Raf ve Kutu** (Sueda 2026-12-08 istedi; ayrıntı Claude'un): raf üstünde 16 px yüzey açar, raf taşınınca üstündekiler gelir, en üste konmaz; şeritte Kutu'ya sürükle = kaldır, tıkla = ilk boş yere çıkar; yer yoksa alınan süs kutuya girer.
 - 🌙 **Süsleri bağlama** (Oturum 20, Claude'un kararları): 3 yer tutucu süs kalktı; yalnız zemine konan 7 süs "Yakında"; yer yoksa kutuya girer.
-- **Dekorasyon kategorileri** (PR 16-22, 2026-12-08): ✅ A bitki 8, B ışık 7, C duvar 13, D mobilya 7, E kafe 14, F büyücü 15, G sevimli 16 (Sueda onayladı); 🧪 ek: F 9, G 5, B 3 fikir. Ayrıntı ve gece kararları her kategorinin `docs/dekorasyon/<kat>/tasarim.md`'sinde. Sıradaki: hepsini `SUSLER`/`SUS_YERLERI`'ne birleştir.
+- **Dekorasyon kategorileri** (PR 16-22, 2026-12-08): ✅ A bitki 8, B ışık 7, C duvar 13, D mobilya 7, E kafe 14, F büyücü 15, G sevimli 16 (Sueda onayladı); 🧪 ek: F 9, G 5, B 3 fikir. Ayrıntı ve gece kararları her kategorinin `docs/dekorasyon/<kat>/tasarim.md`'sinde. Oturum 20'de `SUSLER`'e birleşti.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
 - ✅ 2026-12-07'ye kadarki her şey Sueda'nın denemesinden geçti (liste `arsiv-6-sabah-kararlari.md` sonunda).
@@ -109,7 +110,6 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
 ## 🌙 Sabah bakılacak
-- **Dekorasyon yapısı (gece, Claude'un kararları):** sayfa ‹ 1/2 ›, 4 `yer` alanı, çizimsiz süs "?", dosya sahipliği, fiyat aralıkları: arşivde ve `docs/rehber-yeni-sus.md`.
 Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13) ve dalga uzunluğu notu: `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
 - 🌙 Hançer sayıları Claude'un (açı = yükseklik/4, bant 15–30°, 200 px = 1 bölüm): `specs/2026-12-07-buyulu-hancer-design.md`.
 - Kalan 6 özel müşteri kararları (Oturum 16: eşya yalnız sahibiyle, gerçek rünler, fener, telefon, kolye sayıları): `arsiv-8-oturum-18.md`.
@@ -169,19 +169,15 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Halka hizala: `src/aletler/halka/` (`halkaKurallari` HALKA, `dondur`, `birak`; `halkaCiz` ImageData ile her açıda yeniden boyar, `PUSULA`, `asagi`); `durum.halka {acilar, kilitli}`; hasar `{tur:'kasa-cizik', halka}`.
 - Dekor: `src/dekor/` → `alanlar.js` (`ALANLAR`, `IZGARA`, `BOYLAR`, `PENCERE_ICI`), `yerlesimKurallari.js` (`konumOner`, `yerlesebilirMi`, `yerlestir`, `susKonumu`), `DuzenleSahnesi.js`; `susOnizle` (susCiz.js); testler `yerlesim.test.js`, `e2e/duzenle.spec.js`, `e2e/yerlesim.spec.js`.
 - Süs taslakları: `docs/dekorasyon/<kategori>/` (her birinde `…_cizim.py` → süs sözleşmesi biçiminde JS); oyunda veri: D `src/veri/dekorasyon/mobilya.js`, B `src/veri/susler/isiklar.js` (testleri `mobilyaSusleri.test.js`, `isiklar.test.js`).
-- Son test sayıları (Oturum 20, süsleri bağlama): Vitest 506/506, Playwright 325/325.
+- Son test sayıları (Oturum 20, süsleri bağlama): Vitest 506/506, Playwright 326/326.
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- **Oturum 1-18 (2026-12-05/08)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer. Özetler: `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`.
-
-### 2026-12-08 — Oturum 19: Dekorasyon yapısı (dal `claude/project-thread-w8xcnf`, gece modu, PR 24)
-- 97 ilham görseli 7 kategoriye ayrıldı (`dekorasyon/kategoriler.md`), ortak kurallar onaylandı; yerleştirme kuralları + Dükkânı düzenle ekranı + `dukkan.yerlesim` (önce testler); Sueda onayladı ("çok tatlı olmuş").
-- Sıradaki adım: PR 24 birleşir; şeride "Düzenle" düğmesi; kategori süsleri `SUSLER`/`SUS_YERLERI`'ne birleştirilir.
+- **Oturum 1-19 (2026-12-05/08)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon yapısı (PR 24). Özetler: `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`.
 
 ### 2026-12-08 — Oturum 20: Süsleri Katalog ve Düzenle'ye bağlama (dal `claude/project-thread-e95y6z`)
 - 7 kategorinin 98 süsü tek listede, fiyatlı; Katalog'da kategori sekmeleri (sayfada 4); satın alınan süs ilk boş yere konur; şeritte "Düzenle" düğmesi (önce testler).
-- Raf yüzeyi + Kutu eklendi (`rafYuzeyleri`, `raftakiler`, `kutuyaKaldir`, `kutudanCikar`); playtest bağlantısı ayrı yayında.
+- Raf yüzeyi + Kutu eklendi (`rafYuzeyleri`, `raftakiler`, `kutuyaKaldir`, `kutudanCikar`); playtest sürümü (`playtestMi`) ayrı bağlantıda.
 - Sıradaki adım: Sueda ve playtest'çiler dener; sonra zemin alanı / dükkân genişletme (pet de o zaman).

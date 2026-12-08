@@ -17,3 +17,12 @@
 - ✅ Kolye: **Sil, sonra çiz** (Sueda kartta seçti). Sil sayıları Claude'un: sünger 30 px, parça 16 px, parça başına 150 px ovma; uzun hızlı çizgi yalnız süngerin içinden geçtiği kadar sayılır.
 - Pusulayla bir dalga = 7 eşya, hançerle 8 (özel hikâye uzar; kısaltma işi bunu hesaba katsın).
 
+
+## Oturum 19 ve eski sabah notu (MEMORY.md'den taşındı, Oturum 20)
+
+- **Dekorasyon yapısı (gece, Claude'un kararları):** sayfa ‹ 1/2 ›, 4 `yer` alanı, çizimsiz süs "?", dosya sahipliği, fiyat aralıkları: arşivde ve `docs/rehber-yeni-sus.md`.
+### 2026-12-08 — Oturum 19: Dekorasyon yapısı (dal `claude/project-thread-w8xcnf`, gece modu, PR 24)
+- 97 ilham görseli 7 kategoriye ayrıldı (`dekorasyon/kategoriler.md`), ortak kurallar onaylandı; yerleştirme kuralları + Dükkânı düzenle ekranı + `dukkan.yerlesim` (önce testler); Sueda onayladı ("çok tatlı olmuş").
+- Sıradaki adım: PR 24 birleşir; şeride "Düzenle" düğmesi; kategori süsleri `SUSLER`/`SUS_YERLERI`'ne birleştirilir.
+
+
