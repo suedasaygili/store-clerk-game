@@ -196,8 +196,8 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   const susKutulari = {};
   for (const id of susler) {
     if (!SUS_YERLERI[id]) continue;
-    const y = { ...SUS_YERLERI[id], ...susKonumu({ yerlesim }, id, SUS_YERLERI[id]) }; // oyuncu koyduysa oradan
-    if (y.x == null || y.y == null) continue; // yeri yok (satın alınca hep konur; eski durumlar için)
+    if (!yerlesim?.[id]) continue; // kutudaki süs (Sueda 2026-12-08) dükkânda görünmez
+    const y = { ...SUS_YERLERI[id], ...susKonumu({ yerlesim }, id, SUS_YERLERI[id]) }; // oyuncunun koyduğu yer
     const g = sahne.add.graphics();
     y.ciz((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
     dunya.add(g);

@@ -36,6 +36,7 @@ test('açılır: kısayolun süsleri ve alanlar görünür, konsol temiz', async
   expect(alanlar.duvar).toHaveLength(2);
   expect(alanlar.yuzey).toHaveLength(1);
   expect(await s(page, 'iletiYazisi')).toContain('Süsü sürükle');
+  expect(await s(page, 'kutudakiler')).toEqual([]);
   expect(hatalar).toEqual([]);
 });
 
@@ -120,4 +121,67 @@ test('Katalog\'dan alınan süs Düzenle\'de görünür ve taşınabilir', async
   await surukle(page, k, SANAT(250, 112));
   expect(await s(page, 'iletiYazisi')).toBe('Konuldu');
   expect((await durum(page)).dukkan.yerlesim.kaktus.x).toBeGreaterThanOrEqual(236);
+});
+
+// Duvar rafı ve kutu (Sueda 2026-12-08: "rafın üstüne hiçbir şey konmuyor", "kaldırıp kutuya koyabilmek")
+const sahneyiBekle = (page) => page.waitForFunction(() => window.__oyun.scene.getScene('Duzenle')?.sys.isActive() && window.__oyun.scene.getScene('Duzenle').susKutulari);
+
+test('fincan rafın üstüne konur; raf taşınınca fincan da birlikte taşınır', async ({ page }) => {
+  const hatalar = await ac(page);
+  const raf = (await durum(page)).dukkan.yerlesim['duvar-rafi'];
+  expect(raf).toEqual({ x: 86, y: 26 });
+  await surukle(page, (await s(page, 'susKutulari')).kafe_fincan, SANAT(raf.x + 13, raf.y - 6), async () => {
+    expect(await s(page, 'golge')).toMatchObject({ id: 'kafe_fincan', tamam: true });
+  });
+  expect(await s(page, 'iletiYazisi')).toBe('Konuldu');
+  const f = (await durum(page)).dukkan.yerlesim.kafe_fincan;
+  expect(f.y + 12).toBe(raf.y); // altı tahtada
+  expect(f.x).toBeGreaterThanOrEqual(raf.x + 1);
+  expect(f.x + 12).toBeLessThanOrEqual(raf.x + 27);
+  // rafı aşağı taşı: tutma noktası (14, 5) → sol üst (86, 90)
+  await surukle(page, (await s(page, 'susKutulari'))['duvar-rafi'], SANAT(100, 95));
+  const y = (await durum(page)).dukkan.yerlesim;
+  expect(y['duvar-rafi']).toEqual({ x: 86, y: 90 });
+  expect(y.kafe_fincan).toEqual({ x: f.x, y: 90 - 12 });
+  const fk = (await s(page, 'susKutulari')).kafe_fincan;
+  expect(renkler('kafe_fincan')).toContain(String(await gorunenRenk(page, fk.test)));
+  expect(hatalar).toEqual([]);
+});
+
+test('uzun süs rafa konmaz', async ({ page }) => {
+  await ac(page);
+  const raf = (await durum(page)).dukkan.yerlesim['duvar-rafi'];
+  const once = (await durum(page)).dukkan.yerlesim.saksi_cicek;
+  await surukle(page, (await s(page, 'susKutulari')).saksi_cicek, SANAT(raf.x + 13, raf.y - 10));
+  expect((await durum(page)).dukkan.yerlesim.saksi_cicek).toEqual(once);
+});
+
+test('süs Kutu\'ya sürüklenince dükkândan kalkar; Kutu\'ya tıklayınca geri çıkar; kutudaki süs Tezgâh\'ta çizilmez', async ({ page }) => {
+  const hatalar = await ac(page);
+  const kutu = await s(page, 'kutuDugmesi');
+  await surukle(page, (await s(page, 'susKutulari'))['lastik-ordek'], { x: kutu.x + kutu.w / 2, y: kutu.y + kutu.h / 2 });
+  await sahneyiBekle(page);
+  expect(await s(page, 'kutudakiler')).toEqual(['lastik-ordek']);
+  expect((await s(page, 'susKutulari'))['lastik-ordek']).toBeUndefined();
+  expect(await s(page, 'iletiYazisi')).toBe('Lastik ördek kutuya kondu');
+  // Tezgâh'ta görünmez
+  const b = await s(page, 'bittiDugmesi');
+  let p = await oyunNoktasi(page, { x: b.x + b.w / 2, y: b.y + b.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await sahneyeGec(page, 'Tezgah');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.susKutulari?.kafe_fincan);
+  expect((await s(page, 'susKutulari', 'Tezgah'))['lastik-ordek']).toBeUndefined();
+  // Düzenle'ye dön, kutudan çıkar
+  const d = await s(page, 'duzenleDugmesi', 'Tezgah');
+  p = await oyunNoktasi(page, { x: d.x + d.w / 2, y: d.y + d.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await sahneyeGec(page, 'Duzenle');
+  await sahneyiBekle(page);
+  const k2 = await s(page, 'kutuDugmesi');
+  p = await oyunNoktasi(page, { x: k2.x + k2.w / 2, y: k2.y + k2.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Duzenle')?.susKutulari?.['lastik-ordek']);
+  expect(await s(page, 'kutudakiler')).toEqual([]);
+  expect(await s(page, 'iletiYazisi')).toBe('Lastik ördek kutudan çıktı');
+  expect(hatalar).toEqual([]);
 });

@@ -37,7 +37,7 @@ export const SUS_CIZIMLERI = Object.fromEntries(KAYNAKLAR.flatMap(([, liste, ciz
 
 export const SUSLER = KAYNAKLAR.flatMap(([kategori, liste]) => liste.map((s) => ({
   id: s.id, ad: s.ad, fiyat: BOY_FIYATI[s.boy], yer: s.yer, boy: s.boy, kategori,
-  w: SUS_CIZIMLERI[s.id].w, h: SUS_CIZIMLERI[s.id].h, ...(s.tema ? { tema: s.tema } : {}),
+  w: SUS_CIZIMLERI[s.id].w, h: SUS_CIZIMLERI[s.id].h, ...(s.tema ? { tema: s.tema } : {}), ...(s.yuzeyAcar ? { yuzeyAcar: s.yuzeyAcar } : {}),
 })));
 
 export const susBul = (id) => SUSLER.find((s) => s.id === id);

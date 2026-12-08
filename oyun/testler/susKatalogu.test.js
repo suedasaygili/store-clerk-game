@@ -79,17 +79,18 @@ test('engeller (hatıra, rozet) boş yer ararken atlanır', () => {
   expect(yerlesebilirMi(kaktus, ikinci, { engeller: [engel] }).tamam).toBe(true);
 });
 
-test('yer kalmayınca süs alınmaz: sikke ve süsler aynı kalır, ileti Düzenle\'ye yönlendirir', () => {
+test('yer kalmayınca süs alınır ama kutuya girer (2026-12-08 kutu); ileti Düzenle\'ye yönlendirir', () => {
   let d = zengin();
   let red = null;
   for (const s of SUSLER.filter((x) => satilirMi(x) && x.yer.length === 1 && x.yer[0] === 'yuzey')) {
     const r = satinAl(d, s.id);
-    if (r.ileti) { red = { id: s.id, once: d, ...r }; break; }
     d = r.durum;
+    if (r.ileti) { red = { id: s.id, ...r }; break; }
   }
   expect(red).not.toBe(null);
-  expect(red.durum).toBe(red.once);
-  expect(red.ileti).toBe(`${susBul(red.id).ad} için yer kalmadı: Düzenle'de sıkıştır`);
+  expect(red.durum.dukkan.susler).toContain(red.id);
+  expect(red.durum.dukkan.yerlesim[red.id]).toBeUndefined();
+  expect(red.ileti).toBe(`${susBul(red.id).ad} kutuya kondu: dükkânda yer yok, Düzenle'de yer aç`);
 });
 
 test('Dükkânı düzenle kısayolu: birkaç süs alınmış, hepsi geçerli yerde ve üst üste binmeden', () => {

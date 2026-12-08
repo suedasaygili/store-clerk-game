@@ -287,8 +287,8 @@ export class TezgahSahnesi extends AletEkrani {
   susAl(id) {
     if (!this.katalogAcik) return;
     const { durum, ileti } = satinAl(this.durum, id, { engeller: this.susEngelleri() });
-    if (ileti) { this.ileti = ileti; this.paneliGuncelle(); return; }
-    this.yenidenCiz(durum, `${SUSLER.find((s) => s.id === id).ad} dükkâna kondu`, { katalogAcik: true, katalogSayfa: this.katalogSayfa, katalogKategori: this.katalogKategori });
+    if (durum === this.durum) { this.ileti = ileti; this.paneliGuncelle(); return; }
+    this.yenidenCiz(durum, ileti ?? `${SUSLER.find((s) => s.id === id).ad} dükkâna kondu`, { katalogAcik: true, katalogSayfa: this.katalogSayfa, katalogKategori: this.katalogKategori });
   }
 
   /** Şeritte "Düzenle" (2026-12-08): Dükkânı düzenle ekranını açar (Katalog'un solunda). */

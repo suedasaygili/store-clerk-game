@@ -12,7 +12,7 @@ import { OZEL_MUSTERILER, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMu
 import { musteriSec } from '../veri/musteriTipleri.js';
 
 /** Dükkânı düzenle kısayolunda alınmış süsler: her kategoriden ve her alandan biri (tavan, duvar, tezgâh üstü). */
-export const DUZENLE_SUSLERI = ['saksi_cicek', 'tek-mum', 'asma-fener', 'vitray-ay', 'kuzgun', 'kafe_fincan', 'lastik-ordek', 'duvar-rafi'];
+export const DUZENLE_SUSLERI = ['saksi_cicek', 'tek-mum', 'asma-fener', 'duvar-rafi', 'vitray-ay', 'kuzgun', 'kafe_fincan', 'lastik-ordek'];
 
 export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',

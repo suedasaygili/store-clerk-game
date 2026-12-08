@@ -13,11 +13,27 @@ function oturt(v, bas, uzunluk, boy) {
   return o > son ? o - IZGARA : o;
 }
 
+/** Raf yüzeyinin boyu (Sueda 2026-12-08: rafa küçük süs konsun): 16 pikselden uzun süs rafa sığmaz. */
+export const RAF_YUKSEKLIK = 16;
+
+/** Dükkândaki rafların açtığı yüzeyler: tahtanın hemen üstünde. kutular: { id, x, y, yuzeyAcar? }. */
+export const rafYuzeyleri = (kutular) => kutular.filter((k) => k.yuzeyAcar)
+  .map((k) => ({ x: k.x + k.yuzeyAcar.x, y: k.y - RAF_YUKSEKLIK, w: k.yuzeyAcar.w, h: RAF_YUKSEKLIK, raf: k.id }));
+
+/** Rafın üstündeki süslerin kimlikleri: altı tahtaya değen ve tahtanın içinde kalanlar. */
+export const raftakiler = (kutular, raf) => {
+  const [y] = rafYuzeyleri([raf]);
+  return kutular.filter((k) => k.id !== raf.id && k.y + k.h === raf.y && k.x >= y.x && k.x + k.w <= y.x + y.w).map((k) => k.id);
+};
+
+/** Alanın dikdörtgenleri: sabit alanlar + ek alanlar (ör. raf yüzeyleri). */
+const alanKutulari = (alan, ekAlanlar = {}) => [...(ALANLAR[alan] ?? []), ...(ekAlanlar[alan] ?? [])];
+
 /** İstenen yere (x, y) en yakın geçerli alan konumu; süsün hiçbir alanı yoksa null. Çakışmaya bakmaz. */
-export function konumOner(sus, x, y) {
+export function konumOner(sus, x, y, ekAlanlar = {}) {
   let en = null;
   for (const alan of sus.yer ?? []) {
-    for (const r of ALANLAR[alan] ?? []) {
+    for (const r of alanKutulari(alan, ekAlanlar)) {
       if (sus.w > r.w || sus.h > r.h) continue;
       const kx = oturt(x, r.x, r.w, sus.w);
       const ky = alan === 'tavan' ? r.y : alan === 'yuzey' ? r.y + r.h - sus.h : oturt(y, r.y, r.h, sus.h);
@@ -34,11 +50,16 @@ const ENGEL_SOZU = { pencere: 'Pencerenin önünü kapatır', hatıra: 'Hatıran
  * Süs bu konuma konabilir mi? digerleri: öteki süslerin kutuları; engeller: { x, y, w, h, ad } (hatıra, rozet).
  * -> { tamam, neden } (neden oyuncuya ileti).
  */
-export function yerlesebilirMi(sus, konum, { digerleri = [], engeller = [] } = {}) {
+export function yerlesebilirMi(sus, konum, { digerleri = [], engeller = [], ekAlanlar = {} } = {}) {
   const k = { x: konum.x, y: konum.y, w: sus.w, h: sus.h };
   const yerler = sus.yer ?? [];
-  if (!yerler.some((a) => (ALANLAR[a] ?? []).some((r) => icinde(k, r)))) {
+  if (!yerler.some((a) => alanKutulari(a, ekAlanlar).some((r) => icinde(k, r)))) {
     return { tamam: false, neden: `Buraya konmaz: ${yerler.map((a) => ALAN_SOZU[a]).join(' ya da ')}` };
+  }
+  // Raf: üstündeki yüzey de duvarın içinde kalmalı (en üste konan rafın üstüne hiçbir şey sığmaz)
+  if (sus.yuzeyAcar) {
+    const [y] = rafYuzeyleri([{ ...sus, ...konum }]);
+    if (!ALANLAR.duvar.some((r) => icinde(y, r))) return { tamam: false, neden: 'Rafın üstünde yer kalmaz' };
   }
   for (const e of [PENCERE_ICI, ...engeller]) {
     if (kesisir(k, e)) return { tamam: false, neden: ENGEL_SOZU[e.ad] ?? 'Buraya konmaz' };
@@ -63,9 +84,9 @@ export const susKonumu = (dukkan, id, varsayilan) => {
  * Satın alınan süse ilk boş uygun yer (2026-12-08): süsün alanlarını sırayla, ızgarada soldan sağa / yukarıdan aşağı tarar.
  * digerleri: dükkândaki süslerin kutuları; engeller: hatıra, rozet. Yer yoksa null.
  */
-export function bosYerBul(sus, { digerleri = [], engeller = [] } = {}) {
+export function bosYerBul(sus, { digerleri = [], engeller = [], ekAlanlar = {} } = {}) {
   for (const alan of sus.yer ?? []) {
-    for (const r of ALANLAR[alan] ?? []) {
+    for (const r of alanKutulari(alan, ekAlanlar)) {
       if (sus.w > r.w || sus.h > r.h) continue;
       const ys = [];
       if (alan === 'tavan') ys.push(r.y);
@@ -73,7 +94,7 @@ export function bosYerBul(sus, { digerleri = [], engeller = [] } = {}) {
       else for (let y = r.y; y + sus.h <= r.y + r.h; y += IZGARA) ys.push(y);
       for (const y of ys) {
         for (let x = r.x; x + sus.w <= r.x + r.w; x += IZGARA) {
-          if (yerlesebilirMi(sus, { x, y }, { digerleri, engeller }).tamam) return { x, y };
+          if (yerlesebilirMi(sus, { x, y }, { digerleri, engeller, ekAlanlar }).tamam) return { x, y };
         }
       }
     }
