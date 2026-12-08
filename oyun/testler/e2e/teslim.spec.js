@@ -66,7 +66,7 @@ test('Tezgâha dön: eşya teslim edilir, tepsi boşalır, sıradaki müşteri (
   expect(d.adim).toBe(1);
   expect(d.gelen.alindi).toBe(false);
   expect(d.esya).toBe(null);
-  expect(d.dukkan.pencere).toEqual(['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan']);
+  expect(d.dukkan.pencere).toEqual(['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula']);
 });
 
 test('Teslim’de Geri yok: eşya müşteriye verildi', async ({ page }) => {
