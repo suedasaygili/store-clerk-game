@@ -203,6 +203,32 @@ function peceBuyuk(b) {
   }
 }
 
+// ---------------------------------------------------------------- 13 Yay
+// Tasarım (esya-13): ahşap yay kolları, ortada deri kabza, krem kiriş. Kiriş kopmuş: üst ucu yukarıdan sarkıyor,
+// alt ucu aşağıdan çıkıyor; iki uç ortada yan yana.
+function yayKucuk(b) {
+  const kol = b.cizgi(2, 0, 7, 2, 'ahsap', 2);
+  b.cizgi(7, 2, 9, 6, 'ahsap', 2, kol);
+  b.cizgi(9, 6, 7, 11, 'ahsap', 2, kol);
+  b.cizgi(7, 11, 2, 13, 'ahsap', 2, kol);
+  b.rect(9, 5, 10, 8, 'deri');
+  b.cizgi(2, 1, 2, 5, 'krem'); b.cizgi(3, 9, 3, 12, 'krem'); // kopuk kiriş
+}
+
+function yayBuyuk(b) {
+  const kol = b.cizgi(68, 8, 108, 26, 'ahsap', 7);
+  b.cizgi(108, 26, 130, 66, 'ahsap', 7, kol);
+  b.cizgi(130, 66, 108, 108, 'ahsap', 7, kol);
+  b.cizgi(108, 108, 68, 126, 'ahsap', 7, kol);
+  b.rect(124, 56, 140, 82, 'deri'); // kabza
+  for (let y = 60; y < 80; y += 4) b.cizgi(125, y, 139, y + 2, 'kahve'); // kabza sargısı
+  b.rect(64, 6, 72, 12, 'kahve'); b.rect(64, 124, 72, 130, 'kahve'); // kiriş çentikleri
+  b.cizgi(68, 12, 63, 88, 'krem', 3); // kirişin üstten sarkan ucu
+  b.cizgi(70, 124, 81, 42, 'krem', 3); // alttan gelen ucu
+  b.px(62, 89, '#ecdcbe'); b.px(60, 90, '#ecdcbe'); b.px(64, 90, '#bea482'); // püskül gibi açılmış uçlar
+  b.px(82, 40, '#ecdcbe'); b.px(84, 39, '#ecdcbe'); b.px(81, 38, '#bea482');
+}
+
 export const CIZIMLER = {
   'buyu-kitabi': {
     kucuk: (c) => kucukBoya(c, kitapKucuk),
@@ -233,6 +259,12 @@ export const CIZIMLER = {
     dikisZemini: (c) => buyukBoya(c, peceBuyuk),
     dikisRenk: { delikKenar: '#8096b4', iplik: '#f0f8ff' }, // görünmez iplik: soluk, neredeyse beyaz
     teslim: teslimCiz('gorunmezlik-pecesi', 12),
+  },
+  yay: {
+    kucuk: (c) => kucukBoya(c, yayKucuk),
+    dikisZemini: (c) => buyukBoya(c, yayBuyuk),
+    dikisRenk: { delikKenar: KONTUR, iplik: '#e8a830' }, // bal mumlu sarı bağ ipi
+    teslim: teslimCiz('yay', 6),
   },
 };
 

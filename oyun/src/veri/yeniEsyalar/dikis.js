@@ -129,4 +129,28 @@ export const GORUNMEZLIK_PECESI = {
   },
 };
 
-export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI, BUYULU_CIZME, GORUNMEZLIK_PECESI];
+/** 13 Yay: kiriş ortadan kopmuş; iki ucu üst üste getirilip uçlar boyunca bağlanır (Ger istasyonu yok: Dikiş). */
+export const YAY = {
+  id: 'yay',
+  ad: 'Yay',
+  adDe: 'Yayda',
+  kose: 'kagit',
+  cizim: 'yay',
+  musteriSozu: '"Kirişi koptu."',
+  mutluSoz: 'Kiriş gergin! Okum yine hedefi bulur.',
+  teslimSatirlari: ['✓ Kirişin uçları bağlandı', '✓ Yay yine geriliyor'],
+  gozlemler: { gevsek: 'Kirişte bir bağ gevşek, tıngırdıyor.' },
+  bittiSozu: 'Kiriş bağlandı: hazır tepsisine koy',
+  akis: [GELEN, DIKIS, HAZIR],
+  kusurlar: [],
+  kisayollar: { yay: 'Dikis' },
+  dikis: {
+    sira: 'üst uç, alt uç, üst uç…',
+    delikler: zikzak(
+      [[67, 48], [66, 59], [65, 70], [64, 81]].map(([x, y]) => ({ x, y })), // üstten sarkan uç
+      [[81, 48], [80, 59], [78, 70], [77, 81]].map(([x, y]) => ({ x, y })), // alttan gelen uç
+    ),
+  },
+};
+
+export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI, BUYULU_CIZME, GORUNMEZLIK_PECESI, YAY];

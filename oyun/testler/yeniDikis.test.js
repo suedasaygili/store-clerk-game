@@ -111,6 +111,17 @@ it('görünmezlik peçesi: deliğin üstü ve altı sırayla (yatay 4’er delik
   expect(CIZIMLER['gorunmezlik-pecesi'].dikisRenk.iplik).toBe('#f0f8ff'); // görünmez iplik: neredeyse beyaz, soluk
 });
 
+it('yay: kopan kirişin iki ucu üst üste; delikler iki uç boyunca (üst uç solda, alt uç sağda), 4’er', () => {
+  const { delikler, sira } = esyaDikisi(bul('yay'));
+  expect(delikler).toHaveLength(8);
+  const ust = delikler.filter((_, i) => i % 2 === 0);
+  const alt = delikler.filter((_, i) => i % 2 === 1);
+  ust.forEach((d, i) => expect(alt[i].x).toBeGreaterThan(d.x));
+  expect(ust.at(-1).x).toBeLessThan(ust[0].x); // uçlar kiriş boyunca hafif eğik
+  expect(alt.at(-1).x).toBeLessThan(alt[0].x);
+  expect(sira).toBe('üst uç, alt uç, üst uç…');
+});
+
 describe('eşyaya göre dikiş kuralı', () => {
   it('delik sayısı eşyadan: son deliğe varınca biter (pelerinin 10’u değil)', () => {
     const kese = esyaDikisi(bul('buyu-kitabi'));
