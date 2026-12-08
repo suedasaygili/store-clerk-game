@@ -18,6 +18,9 @@ const nokta = (c, renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(
 export const YIRTIK = { x: 100, ust: 38, alt: 104 };
 export const delikYeri = (i) => ({ x: DELIKLER[i].yan === 'sol' ? 93 : 107, y: 44 + DELIKLER[i].sira * 13 });
 export const YAKA = { x: 76, y: 10, w: 48, h: 7 }; // astar konturla birlikte
+// Uçan süpürge (Morla Teyze): sap üstte, kırmızı bağ, ortadan yarılmış çalı demeti; delikler demetin iki yanında
+export const SAP_NOKTASI = { x: 100, y: 20 }; // testin bakacağı sap pikseli (#7a4a2a)
+const SUPURGE = { sap: '#7a4a2a', sapAcik: '#9a6a3a', bag: '#a83030', bagAcik: '#d04848', cali: '#d8b060', caliAcik: '#ecd088', caliKoyu: '#a88040', yarik: '#5a3a18' };
 export const IGNE = { w: 18, h: 5 };
 export const MAKARA = { w: 12, h: 14 };
 
@@ -26,11 +29,40 @@ function tuval(sahne, anahtar, w, h) {
   return sahne.textures.createCanvas(anahtar, w, h);
 }
 
-/** Keçe, pelerin (yaka, toka, kıvrımlar), yırtık ve delikler. */
-function zeminiBoya(c, w, h, asagi = 0) {
+/** Uçan süpürge: sap, bağ, yarık çalı demeti (yarık pelerindeki yırtığın yerinde). */
+function supurgeyiBoya(c) {
+  const S = SUPURGE;
+  nokta(c, R.kontur, 97, 0, 6, 37); nokta(c, S.sap, 98, 0, 4, 36); nokta(c, S.sapAcik, 98, 0, 1, 36);
+  for (let y = 40; y < 126; y++) { // demet: aşağı genişler, alt uçlar düzensiz
+    const yari = Math.round(12 + (y - 40) * 0.26);
+    if (y > 112 && ((y * 7) % 5) < (y - 112) / 3) continue;
+    nokta(c, R.kontur, 100 - yari - 1, y, yari * 2 + 2, 1);
+    for (let x = 100 - yari; x < 100 + yari; x++) nokta(c, (x * 3 + (y >> 2)) % 5 === 0 ? S.caliKoyu : x < 100 - yari + 3 ? S.caliAcik : S.cali, x, y);
+  }
+  for (let x = 86; x < 126; x += 6) nokta(c, S.cali, x - 14 + ((x * 5) % 7), 126, 1, 2); // dökülen çalılar
+  nokta(c, R.kontur, 86, 35, 28, 7); nokta(c, S.bag, 87, 36, 26, 5); nokta(c, S.bagAcik, 87, 36, 26, 1); // bağ
+  for (let y = YIRTIK.ust; y < YIRTIK.alt; y++) { // demetin ortasındaki yarık
+    const kay = [0, 1, 1, 0, -1, -1][y % 6];
+    nokta(c, R.kontur, YIRTIK.x - 2 + kay, y, 4, 1);
+    nokta(c, S.yarik, YIRTIK.x - 1 + kay, y, 2, 1);
+  }
+}
+
+/** Keçe, pelerin (yaka, toka, kıvrımlar), yırtık ve delikler. sekil 'supurge': pelerin yerine uçan süpürge. */
+function zeminiBoya(c, w, h, asagi = 0, sekil = 'pelerin') {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) nokta(c, bayer(x, y) < 0.18 ? R.keceKoyu : R.kece, x, y);
   c.save();
   c.translate(0, asagi); // keçe yerinde, pelerin aşağı kayar (Teslim'de yaka balonun altında kalmasın)
+  if (sekil === 'supurge') {
+    supurgeyiBoya(c);
+    for (let i = 0; i < DELIKLER.length; i++) {
+      const { x, y } = delikYeri(i);
+      nokta(c, R.kontur, x - 1, y - 1, 3, 3);
+      nokta(c, R.delik, x, y, 1, 1);
+    }
+    c.restore();
+    return;
+  }
   // Pelerin: yukarıda dar (omuz), aşağı genişleyen yamuk
   for (let y = 14; y < 130; y++) {
     const yari = Math.round(24 + (y - 14) * 0.42);
@@ -84,11 +116,11 @@ function makarayiBoya(c) {
  * Çalışma alanını kurar. asagi: pelerin kaç sanat pikseli aşağıda çizilsin (Teslim'de balonun altından çıksın diye). Dönüş: { igne, makara, ciz({ dikilenler, iplik, gevsekler }) }.
  * igne/makara: ölçek 4 Phaser görüntüleri; ciz: dikişleri ve ilk deliğin ipucunu yeniden çizer.
  */
-export function dikisCiz(sahne, alan, { aletler = true, anahtar = 'dikis', asagi = 0 } = {}) {
+export function dikisCiz(sahne, alan, { aletler = true, anahtar = 'dikis', asagi = 0, sekil = 'pelerin' } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const zemin = tuval(sahne, `${anahtar}-zemin`, w, h);
-  zeminiBoya(zemin.context, w, h, asagi);
+  zeminiBoya(zemin.context, w, h, asagi, sekil);
   zemin.refresh();
   sahne.add.image(alan.x, alan.y, `${anahtar}-zemin`).setOrigin(0).setScale(PIKSEL);
   const ust = tuval(sahne, `${anahtar}-ust`, w, h);

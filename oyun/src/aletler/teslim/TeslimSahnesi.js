@@ -1,5 +1,9 @@
 // Teslim ekranı: onarılmış küre ayağında; müşteri kalıcı izlere bakıp sözlü tepki verir (para/yıldız yok).
 // "Yeni müşteri ›" oyunu baştan başlatır. Eli boşken küre sürüklenerek çevrilebilir (beğenmek için).
+import { silCiz } from '../sil/silCiz.js';
+import { lanetHucreleri } from '../sil/silKurallari.js';
+import { isikCiz } from '../isik/isikCiz.js';
+import { FENER } from '../isik/isikKurallari.js';
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
@@ -19,8 +23,10 @@ import { runCiz } from '../run/runCiz.js';
 import { tasCiz } from '../tas/tasCiz.js';
 import { dikisCiz, YAKA } from '../dikis/dikisCiz.js';
 import { cekicCiz } from '../cekic/cekicCiz.js';
+import { halkaCiz, PUSULA } from '../halka/halkaCiz.js';
+import { bileCiz } from '../bile/bileCiz.js';
 import { lekeCiz } from '../doldur/doldurCiz.js';
-import { RUNLER, runParcalari } from '../run/runKurallari.js';
+import { RUNLER, esyaRunleri, runParcalari } from '../run/runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const IZ_YARICAP = 14;
@@ -41,20 +47,51 @@ export class TeslimSahnesi extends AletEkrani {
   get aci() { return this.durum.parlat.aci ?? this.durum.sabitle.aci; }
 
   calismaAlaniniKur(alan) {
-    if (this.durum.esya.cizim === 'kalkan') { // kalkan: göçük düzelmiş; sert vuruşlar çekiç izi olarak görünür
-      const izler = this.durum.hasarlar.filter((h) => h.tur === 'cekic-izi').length;
-      cekicCiz(this, alan, { alet: false, anahtar: 'teslim-cekic' }).ciz({ duzelenler: [0, 1, 2, 3, 4, 5], izler });
+    if (this.durum.esya.cizim === 'pusula') { // pusula: iki halka yerinde, iğne kuzeyde; hızlı çevirme çizikleri kasada
+      const cizikler = this.durum.hasarlar.filter((h) => h.tur === 'kasa-cizik').map((h) => h.halka);
+      // Kuzey çentiği balon kuyruğunun altında kalsın (pelerin dersi): yer balonun gerçek kutusundan, en çok alanın dibine kadar
+      this.balonuKur(alan);
+      const bk = this.balonKutusu;
+      const ust = Math.ceil((bk.y + bk.h + BALON_KUYRUK + 4 - alan.y) / PIKSEL);
+      const asagi = Math.min(alan.h / PIKSEL - 2 - (PUSULA.cy + PUSULA.kasa), Math.max(0, ust - (PUSULA.cy - PUSULA.kasa)));
+      this.pusula = halkaCiz(this, alan, 'teslim-halka', asagi);
+      this.pusula.ciz({ acilar: [0, 0], kilitli: [0, 1], cizikler, bitti: true });
+      return;
+    }
+    if (this.durum.esya.cizim === 'hancer') { // hançer: bilenmiş, taşın üstünde yatıyor; dik açı çentikleri ağızda
+      const centik = this.durum.hasarlar.filter((h) => h.tur === 'centik').length;
+      this.bileCizimi = bileCiz(this, alan, 'teslim-bile');
+      this.bileCizimi.ciz({ bilenen: 6, centik });
+      const [x0, x1] = this.bileCizimi.tasX;
+      this.bileCizimi.hancer.setPosition((x0 + x1) / 2 + 128, this.bileCizimi.tasUst);
       this.balonuKur(alan);
       return;
     }
-    if (this.durum.esya.cizim === 'pelerin') { // pelerin: yırtık zikzak dikilmiş; gevşek iz varsa bir dikiş sarkık
+    if (['kalkan', 'migfer'].includes(this.durum.esya.cizim)) { // kalkan/miğfer: göçük düzelmiş; sert vuruşlar çekiç izi
+      const izler = this.durum.hasarlar.filter((h) => h.tur === 'cekic-izi').length;
+      cekicCiz(this, alan, { alet: false, anahtar: 'teslim-cekic', sekil: this.durum.esya.cizim }).ciz({ duzelenler: [0, 1, 2, 3, 4, 5], izler });
+      this.balonuKur(alan);
+      return;
+    }
+    if (['pelerin', 'supurge'].includes(this.durum.esya.cizim)) { // pelerin/süpürge: yırtık zikzak dikilmiş; gevşek iz varsa bir dikiş sarkık
       const gevsek = this.durum.hasarlar.some((h) => h.tur === 'gevsek');
       // Sueda: yaka balonun altında kalıyordu → önce balon, pelerin balon kuyruğunun 8 px altından başlar
       this.balonuKur(alan);
       const b = this.balonKutusu;
       this.pelerinAsagi = Math.max(0, Math.ceil((b.y + b.h + BALON_KUYRUK + 8 - alan.y) / PIKSEL) - YAKA.y);
-      dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis', asagi: this.pelerinAsagi })
+      dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis', asagi: this.pelerinAsagi, sekil: this.durum.esya.cizim })
         .ciz({ dikilenler: this.durum.dikis.dikilenler, iplik: true, gevsekler: gevsek ? [4] : [] });
+      return;
+    }
+    if (this.durum.esya.cizim === 'telefon') { // telefon: ekran tertemiz ama karanlık (açılmıyor)
+      const hucreler = lanetHucreleri(this.durum.esya);
+      silCiz(this, alan, this.durum.esya, hucreler, { anahtar: 'teslim-sil', alet: false }).lanetiCiz(hucreler.map(() => 1));
+      this.balonuKur(alan);
+      return;
+    }
+    if (this.durum.esya.cizim === 'fener') { // fener: 5 ateşböceği içinde, cam pırıl pırıl
+      isikCiz(this, alan, { alet: false, anahtar: 'teslim-isik' }).feneriCiz(FENER.bocekSayisi);
+      this.balonuKur(alan);
       return;
     }
     if (this.durum.esya.cizim === 'yuzuk') { // yüzük: taş yuvada, tırnaklar kapalı; eğri iz varsa eğri
@@ -63,9 +100,9 @@ export class TeslimSahnesi extends AletEkrani {
       this.balonuKur(alan);
       return;
     }
-    if (!this.durum.esya.kure) { // tılsım: bütün rünler yanmış
-      const parcalar = runParcalari(RUNLER);
-      runCiz(this, alan, { kalem: false, anahtar: 'teslim-run' }).runleriCiz(parcalar, parcalar.map((_, i) => i));
+    if (!this.durum.esya.kure) { // tılsım (ya da kolye): bütün rünler yanmış
+      const parcalar = runParcalari(esyaRunleri(this.durum.esya));
+      runCiz(this, alan, { kalem: false, anahtar: 'teslim-run', esya: this.durum.esya }).runleriCiz(parcalar, parcalar.map((_, i) => i));
       this.balonuKur(alan);
       return;
     }

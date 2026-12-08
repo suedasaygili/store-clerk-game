@@ -19,7 +19,7 @@ async function durumuKur(page, kur) {
   await page.waitForTimeout(100);
 }
 
-test('açılışta pencerede kürenin müşterisi, sırada 5 kişi daha (+5), konsol temiz', async ({ page }) => {
+test('açılışta pencerede kürenin müşterisi, sırada 7 kişi daha (+7), konsol temiz', async ({ page }) => {
   const hatalar = [];
   page.on('pageerror', (e) => hatalar.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') hatalar.push(m.text()); });
@@ -27,23 +27,23 @@ test('açılışta pencerede kürenin müşterisi, sırada 5 kişi daha (+5), ko
   await bakisaGec(page, 'pencere');
   const d = await durum(page);
   expect(await sahne(page, 'musteriTipi')).toEqual(d.dukkan.musteriler['kristal-kure']);
-  expect(await sahne(page, 'siraYazisi')).toBe('+5');
+  expect(await sahne(page, 'siraYazisi')).toBe('+7');
   expect(hatalar).toEqual([]);
 });
 
-test('kürenin eşyası alınınca pencereye tılsımın müşterisi gelir, sırada 4 kişi', async ({ page }) => {
+test('kürenin eşyası alınınca pencereye tılsımın müşterisi gelir, sırada 6 kişi', async ({ page }) => {
   await oyunuAc(page);
   await penceredenAl(page);
   const d = await durum(page);
   expect(await sahne(page, 'musteriTipi')).toEqual(d.dukkan.musteriler['koruyucu-tilsim']);
-  expect(await sahne(page, 'siraYazisi')).toBe('+4');
-  for (let k = 0; k < 4; k++) await penceredenAl(page);
+  expect(await sahne(page, 'siraYazisi')).toBe('+6');
+  for (let k = 0; k < 6; k++) await penceredenAl(page);
   expect(await sahne(page, 'siraYazisi')).toBe(null); // son müşteri: sıra kalmaz
 });
 
 test('bütün eşyalar alınınca pencere boş: müşteri yok, eski siyah siluet de yok', async ({ page }) => {
   await oyunuAc(page);
-  for (let k = 0; k < 6; k++) await penceredenAl(page);
+  for (let k = 0; k < 8; k++) await penceredenAl(page);
   expect(await sahne(page, 'musteriTipi')).toBe(null);
   expect(await sahne(page, 'siraYazisi')).toBe(null);
   const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pencereKutusu);
@@ -51,7 +51,7 @@ test('bütün eşyalar alınınca pencere boş: müşteri yok, eski siyah siluet
   expect(b).toBeGreaterThan(r + 30); // gece göğü, siluet (#120f1c) değil
 });
 
-test('küre hazırken pencerede kürenin sahibi bekler, sıradakiler bekler (+5)', async ({ page }) => {
+test('küre hazırken pencerede kürenin sahibi bekler, sıradakiler bekler (+7)', async ({ page }) => {
   await oyunuAc(page);
   await durumuKur(page, `
     let x = d.penceredenAl(durum);
@@ -61,7 +61,7 @@ test('küre hazırken pencerede kürenin sahibi bekler, sıradakiler bekler (+5)
   const st = await durum(page);
   expect(st.gelen.hazir).toBe(true);
   expect(await sahne(page, 'musteriTipi')).toEqual(st.dukkan.musteriler['kristal-kure']);
-  expect(await sahne(page, 'siraYazisi')).toBe('+5');
+  expect(await sahne(page, 'siraYazisi')).toBe('+7');
 });
 
 test('müşteri kaydı olmayan eski durumda varsayılan müşteri (İnsan · Gezgin) görünür', async ({ page }) => {
@@ -176,15 +176,19 @@ test('Yaşlı Orin: oyun başında kürenin müşterisi o; fişte kendi sözü, 
   expect(fis[1].startsWith('"Ben Orin.')).toBe(true);
 });
 
-test('hatıralar: dört hatıra duvarda, pencerenin iki yanında, üst üste binmez; hikâye yoksa yok', async ({ page }) => {
+const TUM_HATIRALAR = ['yildiz-haritasi', 'nal', 'gumus-tuy', 'bakir-para', 'supurge', 'ejderha-pulu', 'solgun-gul', 'posta-pulu', 'arma', 'telefon'];
+
+test('hatıralar: on hatıra duvarda, pencerenin iki yanında, üst üste binmez; hikâye yoksa yok', async ({ page }) => {
   await oyunuAc(page);
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutulari)).toEqual({});
-  await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, hikaye: { ...durum.dukkan.hikaye, hatiralar: ['yildiz-haritasi', 'nal', 'gumus-tuy', 'bakir-para'] } } };`);
+  await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, hikaye: { ...durum.dukkan.hikaye, hatiralar: ${JSON.stringify(TUM_HATIRALAR)} } } };`);
   const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hatiraKutulari);
   const p = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pencereKutusu);
-  expect(Object.keys(k).sort()).toEqual(['bakir-para', 'gumus-tuy', 'nal', 'yildiz-haritasi']);
-  for (const id of ['yildiz-haritasi', 'gumus-tuy']) expect(k[id].x + k[id].w).toBeLessThan(p.x);
-  for (const id of ['nal', 'bakir-para']) expect(k[id].x).toBeGreaterThan(p.x + p.w);
+  expect(Object.keys(k).sort()).toEqual([...TUM_HATIRALAR].sort());
+  for (const id of ['yildiz-haritasi', 'gumus-tuy', 'ejderha-pulu', 'arma', 'solgun-gul']) expect(k[id].x + k[id].w).toBeLessThan(p.x);
+  for (const id of ['nal', 'bakir-para', 'posta-pulu', 'telefon', 'supurge']) expect(k[id].x).toBeGreaterThan(p.x + p.w);
+  // raflara taşmaz: duvarın iki yanında en çok 51 sanat pikseli (204 px) yer var
+  for (const h of Object.values(k)) { expect(h.x).toBeGreaterThan(p.x - 204); expect(h.x + h.w).toBeLessThan(p.x + p.w + 204); expect(h.y + h.h).toBeLessThan(p.y + p.h); }
   const ust = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   const liste = Object.values(k);
   for (let i = 0; i < liste.length; i++) for (let j = i + 1; j < liste.length; j++) expect(ust(liste[i], liste[j])).toBe(false);

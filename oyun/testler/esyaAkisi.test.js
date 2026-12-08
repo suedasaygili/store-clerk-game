@@ -28,11 +28,11 @@ test('adım durumları adet alır (varsayılan 7)', () => {
 });
 
 test('müşteri sırası: küre, tılsım, iksir şişesi, yüzük, pelerin, kalkan, sonra başa döner', () => {
-  expect(MUSTERILER).toEqual([KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN]);
+  expect(MUSTERILER.slice(0, 6)).toEqual([KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN]); // sonra pusula (buyuluPusula.test.js)
   expect(siradakiEsya(KRISTAL_KURE)).toBe(KORUYUCU_TILSIM);
   expect(siradakiEsya(KORUYUCU_TILSIM)).toBe(IKSIR_SISESI);
   expect(siradakiEsya(IKSIR_SISESI)).toBe(BUYULU_YUZUK);
   expect(siradakiEsya(BUYULU_YUZUK)).toBe(BUYULU_PELERIN);
   expect(siradakiEsya(BUYULU_PELERIN)).toBe(BUYULU_KALKAN);
-  expect(siradakiEsya(BUYULU_KALKAN)).toBe(KRISTAL_KURE);
+  expect(siradakiEsya(MUSTERILER.at(-1))).toBe(KRISTAL_KURE);
 });
