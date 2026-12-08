@@ -16,6 +16,7 @@ import { SilSahnesi } from './aletler/sil/SilSahnesi.js';
 import { IsikSahnesi } from './aletler/isik/IsikSahnesi.js';
 import { HalkaSahnesi } from './aletler/halka/HalkaSahnesi.js';
 import { GaleriSahnesi } from './musteri/GaleriSahnesi.js';
+import { DuzenleSahnesi } from './dekor/DuzenleSahnesi.js';
 import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
 import { baslangicDurumu } from './tezgah/dukkan.js';
 
@@ -44,6 +45,7 @@ const sahneler = [
   new IsikSahnesi(),
   new HalkaSahnesi(),
   new GaleriSahnesi(),
+  new DuzenleSahnesi(),
 ];
 
 await yaziTipleriniBekle();

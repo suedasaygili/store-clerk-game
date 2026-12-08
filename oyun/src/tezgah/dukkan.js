@@ -107,7 +107,7 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   }
   const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum);
   if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke });
-  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [] });
+  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yerlesim: durum.dukkan.yerlesim ?? {} });
 }
 
 /** Süs kataloğunda bir süsün hâli: 'alindi' | 'alinabilir' | 'pahali'. */
