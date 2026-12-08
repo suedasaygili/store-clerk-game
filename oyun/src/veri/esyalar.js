@@ -124,9 +124,92 @@ export const BUYULU_PUSULA = {
 
 export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_PUSULA];
 
+// Özel müşterilerin kendi eşyaları (Sueda: "yalnız sahibiyle gelsin"): sıradan dalgada yok, sahibi gelince dalgaya eklenir.
+/** Kemikçi Bay Tak'ın armalı miğferi: tepesi göçük; kalkanla aynı Çekiç adımı, çizimi miğfer. */
+export const BUYULU_MIGFER = {
+  id: 'buyulu-migfer',
+  ad: 'Büyülü miğfer',
+  adDe: 'Büyülü miğferde',
+  kose: 'mekanik',
+  cizim: 'migfer',
+  musteriSozu: '"Tepesi göçtü."',
+  mutluSoz: 'Tepesi yine yuvarlak. Kafatasım rahatladı.',
+  teslimSatirlari: ['✓ Göçük düzeldi', '✓ Miğfer yine yuvarlak'],
+  gozlemler: { 'cekic-izi': 'Miğferde çekiç izleri var.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Cekic', ad: 'Çekiç' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+/** Soluk Hanım'ın lanetli kolyesi: gümüş madalyon; ters (lanet) rün silinir, yerine Huzur rünü çizilir. */
+export const LANETLI_KOLYE = {
+  id: 'lanetli-kolye',
+  ad: 'Lanetli kolye',
+  adDe: 'Lanetli kolyede',
+  kose: 'run',
+  cizim: 'kolye',
+  musteriSozu: '"Üstüne lanet düştü."',
+  mutluSoz: 'Lanet gitti… içim ilk kez hafifledi.',
+  teslimSatirlari: ['✓ Lanet rünü silindi', '✓ Huzur rünü parlıyor'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Sil', ad: 'Sil' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  // Huzur: Wunjo rünü (neşe, uyum; Sueda'nın rün tablosundan — A harfi gibi olan ilk sürüm beğenilmedi).
+  // Lanet: aynı rünün 180° ters çevrilmişi (ters Wunjo), silinecek.
+  runler: [{ ad: 'Huzur', orta: { x: 368, y: 300 }, olcek: 110, cizgiler: [[[0, 1], [0, -1]], [[0, -1], [0.6, -0.45], [0, 0.1]]] }],
+  lanet: { orta: { x: 432, y: 300 }, olcek: 110, cizgiler: [[[0, -1], [0, 1]], [[0, 1], [-0.6, 0.45], [0, -0.1]]] },
+};
+/** Morla Teyze'nin uçan süpürgesi: çalı demeti ortadan yarılmış; Dikiş'le zikzak bağlanır (katalog 18). */
+export const UCAN_SUPURGE = {
+  id: 'ucan-supurge',
+  ad: 'Uçan süpürge',
+  adDe: 'Uçan süpürgede',
+  kose: 'kagit',
+  cizim: 'supurge',
+  musteriSozu: '"Çalıları döküldü, yan yan uçuyor."',
+  mutluSoz: 'Çalılar sımsıkı! Artık dümdüz uçarım.',
+  teslimSatirlari: ['✓ Çalılar bağlandı', '✓ Süpürge yine dümdüz'],
+  gozlemler: { gevsek: 'Bağlardan biri gevşek, bir çalı sallanıyor.' },
+  bittiSozu: 'Çalılar bağlandı: hazır tepsisine koy',
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Dikis', ad: 'Dikiş' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+/** Mırnav'ın büyülü feneri: ışığı sönmüş; uçuşan ateşböcekleri ağla yakalanıp fenere konur (katalog 30). */
+export const BUYULU_FENER = {
+  id: 'buyulu-fener',
+  ad: 'Büyülü fener',
+  adDe: 'Büyülü fenerde',
+  kose: 'cam',
+  cizim: 'fener',
+  musteriSozu: '"Işığı titriyor, sonra söndü."',
+  mutluSoz: 'Fenerim pırıl pırıl! Gece postası artık karanlıkta kalmaz.',
+  teslimSatirlari: ['✓ 5 ateşböceği fenerde', '✓ Fener yine yanıyor'],
+  bittiSozu: 'Fener doldu: hazır tepsisine koy',
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Isik', ad: 'Işık' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+/** Yabancı'nın tuhaf telefonu: başka bir dünyadan; ekranındaki leke süngerle silinir ama telefon burada açılmaz
+ *  (hikâye: kimse tamir edemez, son ziyarette hatıra olur). Gece modu: Claude'un önerisi (Sil mekaniği yeniden). */
+export const TUHAF_TELEFON = {
+  id: 'tuhaf-telefon',
+  ad: 'Tuhaf telefon',
+  adDe: 'Tuhaf telefonda',
+  kose: 'run',
+  cizim: 'telefon',
+  musteriSozu: '"Ekranı lekeli, hiç çekmiyor."',
+  mutluSoz: 'Ekran tertemiz… ama yine çekmiyor. Olsun, sağ ol.',
+  teslimSatirlari: ['✓ Ekran tertemiz', '… Telefon yine açılmıyor'],
+  bittiSozu: 'Ekran tertemiz: hazır tepsisine koy',
+  silBaslik: 'EKRAN LEKESİ',
+  silIpucu: 'Süngeri al · Lekenin üstünde basılı tutup ov',
+  lekeRenk: { lanet: '#6a5a48', lanetGolge: '#3a3028', soluk: '#7a6c5c', izi: '#5a5a66' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Sil', ad: 'Sil' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  // Ekrandaki leke: yukarıdan aşağı zikzak (lanet alanını kullanır; Sil kuralları aynı)
+  lanet: { orta: { x: 400, y: 296 }, olcek: 50, cizgiler: [[[-0.9, -1.8], [0.9, -1.2], [-0.9, -0.4], [0.9, 0.4], [-0.9, 1.2], [0.9, 1.8]]] },
+};
+export const OZEL_ESYALAR = [BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE, BUYULU_FENER, TUHAF_TELEFON];
+
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);
   return MUSTERILER[(i + 1) % MUSTERILER.length];
 }
 
-export const esyaBul = (id) => MUSTERILER.find((e) => e.id === id) ?? null;
+export const esyaBul = (id) => [...MUSTERILER, ...OZEL_ESYALAR].find((e) => e.id === id) ?? null;

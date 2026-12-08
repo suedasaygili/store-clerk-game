@@ -9,7 +9,7 @@ import { hazirla } from '../../tezgah/dukkan.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { runCiz, RUN_RENK } from './runCiz.js';
 import {
-  RUNLER, TILSIM_MERKEZ, TILSIM_YARICAP, runParcalari, runSur, siradakiUclar, yeniCizgiMi, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
+  esyaRunleri, TILSIM_MERKEZ, TILSIM_YARICAP, runParcalari, runSur, siradakiUclar, yeniCizgiMi, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
 } from './runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -32,12 +32,13 @@ export class RunSahnesi extends AletEkrani {
   get dolanlar() { return this.durum.run.dolanlar; }
 
   calismaAlaniniKur(alan) {
-    this.parcalar = runParcalari(RUNLER);
+    this.runler = esyaRunleri(this.durum.esya); // kolyede tek rün (Huzur)
+    this.parcalar = runParcalari(this.runler);
     this.ileti = null;
     this.eldeki = 'bos';
     this.suruyor = false;
     this.onceki = null;
-    this.cizim = runCiz(this, alan);
+    this.cizim = runCiz(this, alan, { esya: this.durum.esya });
     this.runleriCiz();
 
     this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Rün kalemi: basılı tut, parlayan noktadan başla', {
@@ -126,8 +127,8 @@ export class RunSahnesi extends AletEkrani {
     this.yuzdeYazisi = this.add.text(bolge.x + bolge.w, y + 1, '', { fontFamily: SAYI, fontSize: '14px', color: RUN_RENK.isik })
       .setLetterSpacing(1).setOrigin(1, 0);
     y += 28;
-    this.satirYazilari = RUNLER.map((_, i) => this.add.text(bolge.x, y + i * 28, '', { fontFamily: YAZI, fontSize: '18px', color: '#cfc6dc' }));
-    y += RUNLER.length * 28 + 8;
+    this.satirYazilari = this.runler.map((_, i) => this.add.text(bolge.x, y + i * 28, '', { fontFamily: YAZI, fontSize: '18px', color: '#cfc6dc' }));
+    y += this.runler.length * 28 + 8;
     const cubuk = { x: bolge.x, y, w: bolge.w, h: CUBUK.h };
     const g = this.add.graphics();
     g.fillStyle(sayiRenk(RENK.cizgi)).fillRoundedRect(cubuk.x - 3, cubuk.y - 3, cubuk.w + 6, cubuk.h + 6, 4);
@@ -150,7 +151,7 @@ export class RunSahnesi extends AletEkrani {
     const oran = runIlerleme(this.dolanlar, this.parcalar);
     this.yuzdeYazisi.setText(yuzde(oran));
     this.dolgu.width = this.cubuk.w * oran;
-    runSatirlari(this.dolanlar, this.parcalar).forEach((s, i) => {
+    runSatirlari(this.dolanlar, this.parcalar, this.runler).forEach((s, i) => {
       this.satirYazilari[i].setText(`${s.bitti ? '✓' : '…'} ${s.ad} rünü`).setColor(s.bitti ? '#cfe8d8' : '#cfc6dc');
     });
     const varsayilan = this.bittiMi() ? 'Rünler yeniden parlıyor: hazır tepsisine koy'

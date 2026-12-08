@@ -31,7 +31,7 @@ function tepki(hasarlar, esya, titizlik, ton) {
   const s = ton ? tonSozleri(ton) : null;
   if (hasarlar.length <= e.mutlu) return { ruh: 'mutlu', sozler: [s ? `${s.mutluBasi} ${esya.mutluSoz}` : esya.mutluSoz] };
   const turler = new Set(hasarlar.map(turu));
-  const gozlemler = GOZLEMLER.filter(([t]) => turler.has(t)).map(([, s]) => s);
+  const gozlemler = GOZLEMLER.filter(([t]) => turler.has(t)).map(([t, soz]) => esya?.gozlemler?.[t] ?? soz); // eşya kendi adıyla söyleyebilir
   if (hasarlar.length <= e.memnun) return { ruh: 'memnun', sozler: [s?.memnun ?? 'Güzel olmuş, teşekkürler. Ama…', ...gozlemler] };
   return { ruh: 'uzgun', sozler: [s?.uzgun ?? 'Hmm… Berrak ama pek iç açıcı değil.', ...gozlemler] };
 }
