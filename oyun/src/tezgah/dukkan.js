@@ -6,7 +6,8 @@ import { KOSELER } from './tezgahKurallari.js';
 import { musteriSec, tipBul, TURLER, meslekBul, VARSAYILAN_MUSTERI, titizlik, titizlikSozu, ton, tonSozleri, sabir, SABIR_SURESI } from '../veri/musteriTipleri.js';
 
 import { musteriTepkisi, odeme } from '../aletler/teslim/teslimKurallari.js';
-import { susBul } from '../veri/susler.js';
+import { susBul, satilirMi } from '../veri/susler.js';
+import { bosYerBul, yerlesikKutular } from '../dekor/yerlesimKurallari.js';
 import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
@@ -110,22 +111,33 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yerlesim: durum.dukkan.yerlesim ?? {} });
 }
 
-/** Süs kataloğunda bir süsün hâli: 'alindi' | 'alinabilir' | 'pahali'. */
+/** Süs kataloğunda bir süsün hâli: 'alindi' | 'yakinda' (konacağı alan henüz yok) | 'alinabilir' | 'pahali'. */
 export function susDurumu(durum, id) {
   const { sikke = 0, susler = [] } = durum.dukkan;
   if (susler.includes(id)) return 'alindi';
-  return sikke >= susBul(id).fiyat ? 'alinabilir' : 'pahali';
+  const sus = susBul(id);
+  if (!satilirMi(sus)) return 'yakinda';
+  return sikke >= sus.fiyat ? 'alinabilir' : 'pahali';
 }
 
-/** Süsü sikkeyle al (ceza yok: yetmezse ya da zaten varsa durum aynı kalır, ileti yönlendirir). -> { durum, ileti } */
-export function satinAl(durum, id) {
+/**
+ * Süsü sikkeyle al (ceza yok: yetmezse, zaten varsa ya da yer yoksa durum aynı kalır, ileti yönlendirir). -> { durum, ileti }
+ * Alınan süs dükkânda ilk boş uygun yere konur (dukkan.yerlesim). engeller: ekrandaki hatıra ve rozet kutuları (sanat pikseli).
+ */
+export function satinAl(durum, id, { engeller = [] } = {}) {
   const sus = susBul(id);
   const hal = susDurumu(durum, id);
   if (hal === 'alindi') return { durum, ileti: `${sus.ad} zaten dükkânda` };
+  if (hal === 'yakinda') return { durum, ileti: `${sus.ad} yere konur; dükkânda zemin henüz yok` };
   if (hal === 'pahali') return { durum, ileti: `${sus.ad} için ${sus.fiyat - (durum.dukkan.sikke ?? 0)} sikke daha lazım` };
-  const dukkan = { ...durum.dukkan, sikke: durum.dukkan.sikke - sus.fiyat, susler: [...(durum.dukkan.susler ?? []), id] };
+  const konum = bosYerBul(sus, { digerleri: yerlesikKutular(durum.dukkan, susOlcusu), engeller });
+  if (!konum) return { durum, ileti: `${sus.ad} için dükkânda yer kalmadı: Düzenle'de süsleri sıkıştır` };
+  const dukkan = { ...durum.dukkan, sikke: durum.dukkan.sikke - sus.fiyat, susler: [...(durum.dukkan.susler ?? []), id], yerlesim: { ...(durum.dukkan.yerlesim ?? {}), [id]: konum } };
   return { durum: { ...durum, dukkan }, ileti: null };
 }
+
+/** Süsün ölçüsü (sanat pikseli). */
+export const susOlcusu = (id) => { const s = susBul(id); return { w: s.w, h: s.h }; };
 
 /** Teslimde müşterinin ödediği altın sikke: kalıcı izlere ve titizliğe göre ruh hâli → ODEME. Eşya yoksa 0. */
 export function teslimOdemesi(durum) {

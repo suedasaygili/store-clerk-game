@@ -58,3 +58,30 @@ export const susKonumu = (dukkan, id, varsayilan) => {
   const k = dukkan.yerlesim?.[id];
   return k ? { x: k.x, y: k.y } : { x: varsayilan.x, y: varsayilan.y };
 };
+
+/**
+ * Satın alınan süse ilk boş uygun yer (2026-12-08): süsün alanlarını sırayla, ızgarada soldan sağa / yukarıdan aşağı tarar.
+ * digerleri: dükkândaki süslerin kutuları; engeller: hatıra, rozet. Yer yoksa null.
+ */
+export function bosYerBul(sus, { digerleri = [], engeller = [] } = {}) {
+  for (const alan of sus.yer ?? []) {
+    for (const r of ALANLAR[alan] ?? []) {
+      if (sus.w > r.w || sus.h > r.h) continue;
+      const ys = [];
+      if (alan === 'tavan') ys.push(r.y);
+      else if (alan === 'yuzey') ys.push(r.y + r.h - sus.h);
+      else for (let y = r.y; y + sus.h <= r.y + r.h; y += IZGARA) ys.push(y);
+      for (const y of ys) {
+        for (let x = r.x; x + sus.w <= r.x + r.w; x += IZGARA) {
+          if (yerlesebilirMi(sus, { x, y }, { digerleri, engeller }).tamam) return { x, y };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/** Dükkânda yeri belli süslerin kutuları ({ id, x, y, w, h }); olcu(id) → { w, h }. haric: sürüklenen süs. */
+export const yerlesikKutular = (dukkan, olcu, haric = null) => (dukkan.susler ?? [])
+  .filter((id) => id !== haric && dukkan.yerlesim?.[id])
+  .map((id) => ({ id, ...dukkan.yerlesim[id], ...olcu(id) }));
