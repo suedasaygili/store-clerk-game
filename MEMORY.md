@@ -102,6 +102,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
 ## 🌙 Sabah bakılacak
+- **Dekorasyon yapısı (2026-12-07 gece, Claude'un kararları):** (1) Katalog sayfada 3 süs, ‹ 1/2 › okları; tek sayfada gizli. (2) `yer` dizi, 4 alan (`duvar/tavan/yuzey/zemin`, ortak-kurallar.md). (3) Çizimi olmayan süs Katalog'da "?" ile görünür, alınabilir. (4) Dosya sahipliği: dekorasyon konusu yerleştirme + çizim (`susCiz.js`, `src/dekor/`, `dukkan.yerlesim`); ekonomi konusu `susler.js`, `satinAl`, Katalog. (5) Fiyat önerisi küçük 15-30, orta 40-60, büyük 80-120, mobilya 150+ (`docs/rehber-yeni-sus.md`). Denemek için: `kontroller/katalog-sayfa.png`.
 Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13) ve dalga uzunluğu notu: `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
 **Kalan 6 özel müşteri (Oturum 16)**
 - ✅ Özel müşterinin kendi eşyası **yalnız sahibiyle gelir** (Sueda kartta seçti): `OZEL_ESYALAR`, dalgada 6 eşyanın sonuna eklenir; sıra miğfer → kolye → süpürge → fener → telefon.
@@ -112,18 +113,13 @@ Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13)
 - Pusulayla bir dalga = 7 eşya, hançerle 8 (özel hikâye uzar; kısaltma işi bunu hesaba katsın).
 
 ## Test dersleri (aynı hatayı tekrarlama)
-**Yöntem**
+**Yöntem** (konum, zaman, kilit, görünürlük, sahne geçişi dersleri: `arsiv-6-sabah-kararlari.md` sonunda)
 - Önce test, kırmızısını gör, sonra kod. Hata bildirimini önce **kırmızı yanan** testle yeniden üret; yeşil başlayan test hatayı kanıtlamaz.
 - Sürekli bir değerde "bitti" bandı varsa bandın iki yanındaki her aralığın bir çıkışı olmalı; sınır değerlerini (ör. %91) tek tek test et.
 - Her yeni kuralda "bilerek boz" denemesi yap; bozmadan sonra kodu geri al ve **tüm testleri yeniden çalıştır** (eski ekran görüntüsüyle yanlış alarm yaşandı). Kırılmayan bozma her zaman eksik test demek değil: davranış gerçekten değişti mi bak.
-- Konumları testte elle yazma; oyunun kendi fonksiyonundan hesapla (`kusurKonumu`, sahnedeki gerçek açı). Bulunanları sıra değil küme olarak karşılaştır (fare yolu sırayı değiştirir).
-- Zamana bağlı mekanikte gerçek süre (`game.loop.rawDelta`, en çok 100 ms); testte "şu kadar bekle" değil `expect.poll`. Birikimi (ısı, sürtünme) tarayıcı testinde dondur, hızı birim testte sına.
 - Kısa görsel olayı tek tetikleyici hareketle test et. Hareketli kamerada "tıklama boşa gitmeli"yi aynı karede tetikle.
 - Sürükleme mekaniğinde baştan sor: "fare alandan çıkınca ne olur?", "iki hücre arasındaki boşluğa denk gelirse?", "yol başlangıca değerse?".
-- Kilit testinde kilidi gerçekten tetikleyen durumu kur. Bir cezanın/sonucun gerçekten oluşabildiğini sayıyla kontrol et. Planlarken sayıları elle hesaplama, testin söylediğine bak.
 - Başlangıç durumu değişince testleri hazır durumla aç (`oyunuAc(page, '/?ekran=…')`); ekrana kilit eklerken ondan geçen tüm test kurulumlarını ara.
-- Sahne değiştiren düğmenin testinde varılan sahneyle yetinme; **görünümü** de (ör. `bakis`, `scrollY`) sına: ⌂ Tezgâh ilk sürümde pencerede açılıyordu.
-- Görünen her şeye etkileşim de çalışmalı: kuralı "bölge merkezi"ne değil oyuncunun gördüğü noktaya bağla. Çizgiler değiyorsa "yoldan geçti" ile "oradan başladı"yı ayır.
 
 **Phaser / tarayıcı**: dersler (maske, `scene.start` verisi, tekerlek, `snapshotPixel`, favicon, Vitest'te Phaser yok…) `docs/hafiza/arsiv-6-sabah-kararlari.md` sonunda.
 
@@ -164,19 +160,21 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - `src/aletler/isik/` → Işık (fener): `isikKurallari.js` (`bocekKonumu(i,t)` Lissajous yolu, `yakalanacakBocek`), `isikCiz.js`, `IsikSahnesi.js` (`update` ile zaman).
 - Dalga kısayolu: `hazirDurumlar.js` → `SON_DALGA`, `dalgaHikayesi`, `dalgaDurumu`, `adrestenDalga`; düğmeler `kisayollar.js` son satırı. Pelerin kaydırma `dikisCiz(…, { asagi })`, `YAKA`; süpürge `dikisCiz(…, { sekil:'supurge' })`, `SAP_NOKTASI`.
 - Sikke: `teslimKurallari.ODEME`/`odeme(ruh)`, `dukkan.sikke` + `teslimOdemesi(durum)` (teslimEt ekler, yeni dalgaya taşır), çizim `tezgah/sikkeCiz.js` (`sikkeKoy`), sayaç `TezgahSahnesi.sikkeSayaciniKur`; testler `testler/e2e/sikke.spec.js`.
-- Süsler: `veri/susler.js` (`SUSLER`), `dukkan.susler` + `satinAl`/`susDurumu`, yer ve çizim `tezgah/susCiz.js` (`SUS_YERLERI`, `SUS_RENKLERI`), Katalog `TezgahSahnesi.katalogKur` (`katalog`, `susKutulari`); testler `susler.test.js`, `e2e/katalog.spec.js`.
+- Süsler: `veri/susler.js` (`SUSLER` {id, ad, fiyat, yer[]}, `YERLER`, `katalogSayfasi`), rehber `docs/rehber-yeni-sus.md`, `dukkan.susler` + `satinAl`/`susDurumu`, yer ve çizim `tezgah/susCiz.js` (`SUS_YERLERI`, `SUS_RENKLERI`), Katalog `TezgahSahnesi.katalogKur` (`katalog`, `susKutulari`); testler `susler.test.js`, `e2e/katalog.spec.js`.
 - Halka hizala: `src/aletler/halka/` (`halkaKurallari` HALKA, `dondur`, `birak`; `halkaCiz` ImageData ile her açıda yeniden boyar, `PUSULA`, `asagi`); `durum.halka {acilar, kilitli}`; hasar `{tur:'kasa-cizik', halka}`.
-- Son test sayıları (PR 12 + pusula birleşimi): Vitest 437/437, Playwright 306/306.
+- Son test sayıları (PR 12 + pusula + katalog sayfaları): sonra güncellenecek.
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- Oturum 1-16 ve 17 (sikke): arşivde (`docs/hafiza/arsiv-5`, `arsiv-7`).
+- **Oturum 1-16 (2026-12-05/07)**: altyapı, cam/rün/kumaş/metal köşeleri, müşteriler, ⌂ Tezgâh, Dalga seç. Özetler: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ### 2026-12-07/08 — Oturum 17: Özel müşterilerin kendi eşyaları (aynı dal, PR 12)
 - Miğfer (Çekiç), kolye (yeni Sil + Wunjo), süpürge (Dikiş), fener (yeni Işık), telefon (Sil) eklendi, her biri önce kırmızı test; main (Dalga seç, sikke, katalog) birleştirildi. Ayrıntı arşivde.
 - Sıradaki adım: Sueda süpürge, fener, telefonu dener; sonra fenerde camı onarma ya da PR 12 birleştirme.
+
+- **Oturum 17 sikke (wuftog)**: altın sikke 10/6/3, Katalog + sayfalar + `yer` alanı + süs rehberi (PR 15, 23). Sıradaki: gerçek süsler dekorasyon konusundan gelince `SUSLER`'e. Ayrıntı arşiv 6 sonu.
 
 ### 2026-12-07 — Oturum 18: Büyülü pusula + Halka hizala (dal `claude/project-thread-3jpfqe`)
 - Pusula + Halka hizala (Sueda kartta seçti, denedi: "güzel olmuş"); PR 15 (sikke) sonrası main birleştirildi (Teslim'e Ödeme satırı). Vitest 406/406, Playwright 285/285.
