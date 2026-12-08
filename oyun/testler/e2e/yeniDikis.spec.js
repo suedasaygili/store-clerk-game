@@ -22,6 +22,7 @@ const ORNEK = {
   'gorunmezlik-pecesi': { x: 100, y: 18, malzeme: 'gumus' }, // üst şerit
   yay: { x: 88, y: 19, malzeme: 'ahsap' }, // üst yay kolu
   'kara-kitap': { x: 100, y: 15, malzeme: 'demir' }, // üst demir şerit
+  'konusan-bebek': { x: 100, y: 112, malzeme: 'mavi' }, // elbise
 };
 
 const orta = (k) => ({ x: k.x + k.w / 2, y: k.y + k.h / 2 });

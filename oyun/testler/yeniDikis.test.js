@@ -138,6 +138,28 @@ it('kara kitap: kapak köşeden çapraz yırtık (iki yan çapraz sırada, 5’e
   for (const p of runParcalari(esyaRunleri(e))) expect(Math.hypot(p.x - TILSIM_MERKEZ.x, p.y - TILSIM_MERKEZ.y)).toBeLessThan(TILSIM_YARICAP);
 });
 
+it('konuşan bebek: sökük kol sağ omuzda, kavisli 4’er delik; ses rünü Ansuz', () => {
+  const e = bul('konusan-bebek');
+  const { delikler, sira } = esyaDikisi(e);
+  expect(delikler).toHaveLength(8);
+  const govde = delikler.filter((_, i) => i % 2 === 0);
+  const kol = delikler.filter((_, i) => i % 2 === 1);
+  expect(govde[1].x).toBeGreaterThan(govde[0].x); // omuz kavisi dışa doğru
+  expect(govde[3].x).toBe(govde[0].x);
+  kol.forEach((d, i) => expect(d.x).toBeGreaterThan(govde[i].x));
+  expect(sira).toBe('gövde, kol, gövde…');
+  // Ansuz (Elder Futhark 4: ağız, söz, ilahi mesaj): dik çizgi + tepeden ve ortadan sağa aşağı iki paralel kol
+  expect(e.runler).toHaveLength(1);
+  const [run] = e.runler;
+  expect(run.ad).toBe('Ses');
+  const [govdeC, kol1, kol2] = run.cizgiler;
+  expect(govdeC[0][0]).toBe(govdeC[1][0]); // dik
+  const egim = (c) => (c[1][1] - c[0][1]) / (c[1][0] - c[0][0]);
+  expect(egim(kol1)).toBeCloseTo(egim(kol2)); // paralel
+  expect(egim(kol1)).toBeGreaterThan(0); // sağa aşağı
+  for (const p of runParcalari(esyaRunleri(e))) expect(Math.hypot(p.x - TILSIM_MERKEZ.x, p.y - TILSIM_MERKEZ.y)).toBeLessThan(TILSIM_YARICAP);
+});
+
 describe('eşyaya göre dikiş kuralı', () => {
   it('delik sayısı eşyadan: son deliğe varınca biter (pelerinin 10’u değil)', () => {
     const kese = esyaDikisi(bul('buyu-kitabi'));

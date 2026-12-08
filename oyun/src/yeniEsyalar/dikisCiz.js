@@ -257,6 +257,41 @@ function karaKitapBuyuk(b) {
   for (let i = 0; i <= 52; i++) b.sil(60 + i, 24 + i, 61 + i, 25 + i);
 }
 
+// ---------------------------------------------------------------- 48 Konuşan bebek
+// Tasarım (esya-48): ten rengi yüz, turuncu saç, mavi elbise, iki yanda kollar, siyah göz, kırmızı ağız. Sağ kolu omuzdan
+// sökük, yanında duruyor; göğsünde bronz ses madalyonu (rün onun üstüne).
+function bebekKucuk(b) {
+  b.poly([[2, 0], [10, 0], [10, 5], [2, 5]], 'turuncu');
+  b.elips(6, 4, 3, 3, 'ten');
+  b.poly([[3, 7], [9, 7], [10, 13], [2, 13]], 'mavi');
+  b.rect(0, 8, 1, 10, 'ten');
+  b.rect(11, 9, 11, 12, 'ten'); // sökük kol
+  b.px(5, 4, '#1e141e'); b.px(7, 4, '#1e141e'); b.px(6, 6, '#c83c46');
+}
+
+function bebekBuyuk(b) {
+  const sac = b.elips(100, 30, 34, 24, 'turuncu'); // saç (yuvarlak), iki yanda omza iner
+  b.poly([[66, 30], [84, 30], [82, 58], [64, 56]], 'turuncu', sac);
+  b.poly([[116, 30], [134, 30], [136, 56], [118, 58]], 'turuncu', sac);
+  b.elips(100, 36, 21, 19, 'ten'); // yüz
+  b.poly([[80, 18], [120, 18], [116, 26], [100, 22], [84, 26]], 'turuncu', sac); // perçem
+  b.rect(90, 52, 110, 60, 'ten'); // boyun
+  b.poly([[72, 60], [128, 60], [138, 124], [62, 124]], 'mavi'); // elbise
+  b.rect(72, 60, 128, 66, 'krem'); // yaka
+  for (let x = 66; x < 136; x += 8) b.px(x, 118, '#fff8e6'); // etek dantel
+  b.poly([[56, 64], [72, 64], [70, 104], [54, 104]], 'mavi'); // sol kol (yerinde)
+  b.elips(62, 108, 7, 6, 'ten');
+  b.poly([[138, 60], [154, 60], [156, 100], [140, 100]], 'mavi'); // sağ kol (sökük)
+  b.elips(148, 104, 7, 6, 'ten');
+  b.elips(100, 91, 14, 14, 'bronz'); // ses madalyonu
+  b.halka(100, 91, 11, 1, 'bronz');
+  // yüz: gözler, yanaklar, ağız (sessiz)
+  b.rect(90, 32, 93, 36, 'siyah'); b.rect(107, 32, 110, 36, 'siyah');
+  b.px(91, 33, '#ffffff'); b.px(108, 33, '#ffffff');
+  b.elips(85, 42, 3, 2, 'pembe'); b.elips(115, 42, 3, 2, 'pembe');
+  b.rect(96, 45, 104, 46, 'kirmizi');
+}
+
 export const CIZIMLER = {
   'buyu-kitabi': {
     kucuk: (c) => kucukBoya(c, kitapKucuk),
@@ -299,6 +334,12 @@ export const CIZIMLER = {
     dikisZemini: (c) => buyukBoya(c, karaKitapBuyuk),
     dikisRenk: { delikKenar: '#8c94a6', iplik: '#de3c46' }, // kırmızı iplik (siyah kapakta okunur)
     teslim: teslimCiz('kara-kitap', 10),
+  },
+  'konusan-bebek': {
+    kucuk: (c) => kucukBoya(c, bebekKucuk),
+    dikisZemini: (c) => buyukBoya(c, bebekBuyuk),
+    dikisRenk: { delikKenar: KONTUR, iplik: '#fff8e6' }, // krem iplik
+    teslim: teslimCiz('konusan-bebek', 8),
   },
 };
 

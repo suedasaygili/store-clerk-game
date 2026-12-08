@@ -182,4 +182,34 @@ export const KARA_KITAP = {
   runler: [{ ad: 'Mühür', orta: { x: 472, y: 376 }, olcek: 52, cizgiler: [[[0, -1], [0, 1]], [[0, -0.5], [0.55, 0], [0, 0.5]]] }],
 };
 
-export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI, BUYULU_CIZME, GORUNMEZLIK_PECESI, YAY, KARA_KITAP];
+/** 48 Konuşan bebek: sağ kolu omuzdan sökülmüş; önce kol omuz kavisi boyunca dikilir, sonra göğsündeki ses
+ *  madalyonuna Ansuz rünü (Elder Futhark 4: ağız, söz) yeniden çizilir, bebek yine konuşur. */
+export const KONUSAN_BEBEK = {
+  id: 'konusan-bebek',
+  ad: 'Konuşan bebek',
+  adDe: 'Konuşan bebekte',
+  kose: 'kagit',
+  cizim: 'konusan-bebek',
+  musteriSozu: '"Artık konuşmuyor, kolu da sökük."',
+  mutluSoz: '"Merhaba!" dedi! Kolu da yerinde, sarılabiliyor.',
+  teslimSatirlari: ['✓ Kol omza dikildi', '✓ Ses rünü parlıyor, bebek konuşuyor'],
+  gozlemler: { gevsek: 'Kolu biraz sarkık, bir dikiş gevşek.' },
+  bittiSozu: 'Kol dikildi: sıra ses rününde',
+  akis: [GELEN, DIKIS, RUN, HAZIR],
+  kusurlar: [],
+  kisayollar: { bebek: 'Dikis', 'bebek-run': 'Run' },
+  dikis: {
+    sira: 'gövde, kol, gövde…',
+    delikler: zikzak(
+      [[125, 62], [128, 73], [128, 84], [125, 95]].map(([x, y]) => ({ x, y })), // omuz (kavisli)
+      [[141, 62], [144, 73], [144, 84], [141, 95]].map(([x, y]) => ({ x, y })), // kolun ucu
+    ),
+  },
+  // Ansuz: önce dik çizgi, sonra tepeden ve ortadan sağa aşağı iki paralel kol (rün tablosundaki sıra)
+  runler: [{
+    ad: 'Ses', orta: { x: 400, y: 364 }, olcek: 44,
+    cizgiler: [[[-0.3, -1], [-0.3, 1]], [[-0.3, -1], [0.4, -0.45]], [[-0.3, -0.35], [0.4, 0.2]]],
+  }],
+};
+
+export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI, BUYULU_CIZME, GORUNMEZLIK_PECESI, YAY, KARA_KITAP, KONUSAN_BEBEK];
