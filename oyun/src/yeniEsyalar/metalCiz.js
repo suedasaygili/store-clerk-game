@@ -2,6 +2,8 @@
 // Her eşya: kucuk(ctx) Tezgâh küçük resmi (12 × 14), teslim(sahne, alan) Teslim çizimi; istasyon kancaları
 // (bile, cekic, halka, run, sil) istasyonun kendi çizicisine eşyanın şeklini verir.
 import { PIKSEL } from '../aletler/incele/kureCiz.js';
+import { bayer } from '../aletler/incele/pikselSanat.js';
+import { halkaCiz } from '../aletler/halka/halkaCiz.js';
 import { bileCiz } from '../aletler/bile/bileCiz.js';
 import { BILE } from '../aletler/bile/bileKurallari.js';
 import { cekicCiz } from '../aletler/cekic/cekicCiz.js';
@@ -170,7 +172,74 @@ function kazanKucuk(c) {
   nokta(c, K, 2, 12, 2, 2); nokta(c, K, 9, 12, 2, 1);
 }
 
+// ---------------------------------------------------------------- Halka eşyalarının ortak parçaları
+const KECE = { orta: '#2e5238', koyu: '#294a32', golge: '#1f3826' };
+function keceBoya(c, w, h) {
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) nokta(c, bayer(x, y) < 0.18 ? KECE.koyu : KECE.orta, x, y);
+}
+/** Kontürlü, sol üstten ışık alan dikdörtgen plaka (3 ton). */
+function plaka(c, x, y, w, h, t) {
+  nokta(c, K, x - 1, y - 1, w + 2, h + 2);
+  nokta(c, t.orta, x, y, w, h); nokta(c, t.acik, x, y, w, 1); nokta(c, t.acik, x, y, 1, h);
+  nokta(c, t.koyu, x, y + h - 1, w, 1); nokta(c, t.koyu, x + w - 1, y, 1, h);
+}
+/** Halka eşyalarının Teslim'i: bütün halkalar oturmuş; gövde balon kuyruğunun altına kayar (pusula dersi). */
+function halkaTeslim(sahne, alan, cizim, ozel, ustSinir) {
+  const esya = sahne.durum.esya;
+  const bk = sahne.balonKutusu;
+  const ust = Math.ceil((bk.y + bk.h + 16 + 4 - alan.y) / PIKSEL);
+  const altSinir = Math.max(...esya.halka.halkalar.map((h) => h.cy + h.dis + 6));
+  const asagi = Math.min(alan.h / PIKSEL - 2 - altSinir, Math.max(0, ust - ustSinir));
+  const n = esya.halka.halkalar.length;
+  sahne.teslimCizimi = halkaCiz(sahne, alan, `teslim-${cizim}`, asagi, { ...ozel, halkalar: esya.halka.halkalar });
+  sahne.teslimCizimi.ciz({
+    acilar: Array(n).fill(0), kilitli: [...Array(n).keys()], bitti: true,
+    cizikler: sahne.durum.hasarlar.filter((h) => h.tur === 'kasa-cizik').map((h) => h.halka),
+  });
+}
+
+// ---------------------------------------------------------------- Büyü eldiveni (Halka)
+const GUMUS = { acik: '#e6ecf4', orta: '#acb6c8', koyu: '#687088' };
+const DEMIR2 = { acik: '#8c94a6', orta: '#5c6276', koyu: '#3a3c4e' };
+/** Eldiven (üstten): bilekte demir manşet, gümüş el sırtı, üç parmak (eklem halkaları parmak dibinde), başparmak, kırmızı taş. */
+function eldivenZemin(c, w, h, { bitti }) {
+  keceBoya(c, w, h);
+  nokta(c, KECE.golge, 52, 20, 106, 120); // gölge
+  plaka(c, 64, 104, 72, 34, DEMIR2); // manşet
+  for (let x = 68; x < 132; x += 8) nokta(c, DEMIR2.koyu, x, 106, 1, 30);
+  plaka(c, 48, 66, 104, 40, GUMUS); // el sırtı
+  for (const [x, uzun] of [[52, 46], [90, 52], [128, 46]]) { // parmaklar: dipten uca 3 boğum
+    const ust = 66 - uzun;
+    plaka(c, x, ust, 20, uzun, GUMUS);
+    for (let k = 1; k < 3; k++) nokta(c, GUMUS.koyu, x + 1, ust + Math.round((uzun * k) / 3) - 12, 18, 1);
+    nokta(c, K, x + 4, ust, 12, 1); nokta(c, GUMUS.acik, x + 5, ust + 1, 10, 1); // tırnak ucu
+  }
+  for (let k = 0; k <= 22; k++) { // başparmak: sağa yatık
+    const x0 = 151 + Math.floor(k / 3);
+    nokta(c, K, x0 - 1, 68 + k, 14, 1);
+    if (k > 0 && k < 22) { nokta(c, GUMUS.orta, x0, 68 + k, 12, 1); nokta(c, GUMUS.acik, x0, 68 + k, 1, 1); nokta(c, GUMUS.koyu, x0 + 11, 68 + k, 1, 1); }
+  }
+  const tas = bitti ? { acik: '#ffc8c0', orta: '#ff5a5a', koyu: '#b02a3a' } : { acik: '#c87a80', orta: '#8a2a3a', koyu: '#4a1424' };
+  for (let y = 80; y <= 92; y++) for (let x = 94; x <= 106; x++) { // taş
+    const u = Math.hypot(x + 0.5 - 100, y + 0.5 - 86);
+    if (u <= 6) nokta(c, u > 5.2 ? K : x + y < 182 ? tas.acik : u < 3 ? tas.orta : tas.koyu, x, y);
+  }
+  if (bitti) for (const [x, y] of [[100, 76], [110, 86], [90, 86], [100, 96]]) nokta(c, '#ffe0a0', x, y);
+}
+function eldivenKucuk(c) {
+  for (const [x, y] of [[1, 1], [4, 0], [7, 1]]) { nokta(c, K, x, y, 4, 6); nokta(c, GUMUS.orta, x + 1, y + 1, 2, 5); }
+  nokta(c, K, 0, 5, 12, 6); nokta(c, GUMUS.orta, 1, 6, 9, 4); nokta(c, GUMUS.acik, 1, 6, 9, 1);
+  nokta(c, DEMIR2.orta, 2, 4, 2, 1); nokta(c, DEMIR2.orta, 5, 3, 2, 1); nokta(c, DEMIR2.orta, 8, 4, 2, 1); // eklem halkaları
+  nokta(c, '#ce2c3a', 5, 7, 2, 2);
+  nokta(c, K, 10, 6, 2, 3); nokta(c, K, 2, 10, 8, 4); nokta(c, DEMIR2.orta, 3, 11, 6, 2);
+}
+
 export const CIZIMLER = {
+  eldiven: {
+    kucuk: eldivenKucuk,
+    halka: { zemin: eldivenZemin },
+    teslim(sahne, alan) { halkaTeslim(sahne, alan, 'eldiven', CIZIMLER.eldiven.halka, 20); },
+  },
   kazan: {
     kucuk: kazanKucuk,
     cekic: { govde: kazanGovde, renk: { gocuk: '#1c1824', gocukKoyu: '#0e0c14', gocukIsik: '#6a6478' } },

@@ -112,3 +112,53 @@ test('İksir kazanı: ?ekran=kazan Çekiç açar, 5 göçük + 3 delik noktası,
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Dipteki göçük düzeldi', '✓ Delik yamandı', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(hatalar).toEqual([]);
 });
+
+// ---------------------------------------------------------------- Halka
+/** i. halkanın kendi merkezinde, yukarıdan saat yönünde `aci` derecedeki nokta (sayfa px). */
+async function halkaNoktasi(page, i, aci) {
+  const { m, yc } = await page.evaluate((k) => {
+    const s = window.__oyun.scene.getScene('Halka');
+    return { m: s.cizim.merkezi(k), yc: s.cizim.yaricap(k) };
+  }, i);
+  const r = (yc[0] + yc[1]) / 2;
+  const a = (aci * Math.PI) / 180;
+  return oyunNoktasi(page, { x: m.x + Math.sin(a) * r, y: m.y - Math.cos(a) * r });
+}
+/** i. halkayı tutup `fark` derece çevir (4°/30 ms: hız sınırının altında) ve bırak. */
+async function halkaCevir(page, i, fark) {
+  const n = Math.max(1, Math.round(Math.abs(fark) / 4));
+  const yol = [];
+  for (let k = 0; k <= n; k++) yol.push(await halkaNoktasi(page, i, 20 + (fark * k) / n));
+  await page.mouse.move(yol[0].x, yol[0].y);
+  await page.mouse.down();
+  for (const p of yol.slice(1)) { await page.mouse.move(p.x, p.y); await page.waitForTimeout(30); }
+  await page.mouse.up();
+  await page.waitForTimeout(40);
+}
+/** Bütün halkaları sırayla çentiğe çevirir (başlangıç açılarını durumdan okur). */
+async function halkalariHizala(page) {
+  const { acilar } = (await durum(page)).halka;
+  for (let i = 0; i < acilar.length; i++) {
+    await halkaCevir(page, i, -acilar[i]);
+    expect((await durum(page)).halka.kilitli).toContain(i);
+  }
+  return acilar.length;
+}
+
+test('Büyü eldiveni: ?ekran=eldiven Halka açar, 3 eklem sırayla, sıra iletisi eşyanın dilinde, Teslim eldiveni çizer', async ({ page }) => {
+  const hatalar = await ac(page, 'eldiven', 'Halka');
+  const d = await durum(page);
+  expect(d.esya.id).toBe('buyu-eldiveni');
+  expect(d.halka).toEqual({ acilar: [75, -140, 110], kilitli: [] });
+  expect(await sahneden(page, 'Halka', 'panelSatirlari')).toEqual(['İşaret eklemi 75°', 'Orta eklem 140°', 'Yüzük eklemi 110°']);
+  const p = await halkaNoktasi(page, 2, 0); // sırası gelmemiş halka
+  await page.mouse.click(p.x, p.y);
+  expect(await sahneden(page, 'Halka', 'ileti')).toBe('Eklemler sırayla: önce soldakini hizala');
+  expect(await halkalariHizala(page)).toBe(3);
+  expect((await durum(page)).hasarlar).toEqual([]);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Eklemler tıkır tıkır: hazır tepsisine koy');
+  const t = await hazirVeTeslim(page, 'Halka', 'teslim-eldiven-zemin');
+  expect(await t('balonYazisi')).toContain('Parmaklarım tıkır tıkır!');
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Üç eklem halkası hizalandı', '✓ Parmaklar rahat oynuyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
+  expect(hatalar).toEqual([]);
+});

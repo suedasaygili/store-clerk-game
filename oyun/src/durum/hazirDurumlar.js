@@ -3,6 +3,7 @@
 import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle, doldurGuncelle, tasGuncelle, dikisGuncelle, cekicGuncelle, silGuncelle, isikGuncelle, runGuncelle, halkaGuncelle, bileGuncelle } from './oyunDurumu.js';
 import { lanetHucreleri } from '../aletler/sil/silKurallari.js';
 import { cekicNoktaSayisi } from '../aletler/cekic/cekicKurallari.js';
+import { halkaSayisi } from '../aletler/halka/halkaKurallari.js';
 import { esyaRunleri, runParcalari } from '../aletler/run/runKurallari.js';
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
@@ -50,7 +51,10 @@ const BITMIS = {
   Isik: (d) => isikGuncelle(d, { fenerde: [0, 1, 2, 3, 4], agda: null }),
   Sil: (d, esya) => silGuncelle(d, { asinma: lanetHucreleri(esya).map(() => 1) }),
   Run: (d, esya) => runGuncelle(d, { dolanlar: runParcalari(esyaRunleri(esya)).map((_, i) => i) }),
-  Halka: (d) => halkaGuncelle(d, { acilar: [0, 0], kilitli: [0, 1] }),
+  Halka: (d, esya) => { // yeni eşyalarda halka sayısı veriden (pusula 2)
+    const n = halkaSayisi(esya);
+    return halkaGuncelle(d, { acilar: Array(n).fill(0), kilitli: [...Array(n).keys()] });
+  },
   Bile: (d) => bileGuncelle(d, { yol: 0, bilenen: 6, cizildi: false }),
   Dikis: (d) => dikisGuncelle(d, { iplik: true, dikilenler: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
 };

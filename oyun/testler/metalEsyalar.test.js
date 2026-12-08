@@ -6,7 +6,9 @@ import { hazirDurum } from '../src/durum/hazirDurumlar.js';
 import { HANCER } from '../src/aletler/bile/bileCiz.js';
 import { cekicNoktalari, noktaYeri, cekicBoya } from '../src/aletler/cekic/cekicCiz.js';
 import { cekicNoktaSayisi, cekicBittiMi } from '../src/aletler/cekic/cekicKurallari.js';
-import { BUYULU_KALKAN } from '../src/veri/esyalar.js';
+import { BUYULU_KALKAN, BUYULU_PUSULA } from '../src/veri/esyalar.js';
+import { halkaSayisi, halkaBittiMi } from '../src/aletler/halka/halkaKurallari.js';
+import { yeniOyunDurumu } from '../src/durum/oyunDurumu.js';
 
 const esya = (id) => ESYALAR.find((e) => e.id === id);
 const akis = (e) => e.akis.map((a) => a.sahne);
@@ -109,6 +111,30 @@ describe('İksir kazanı (Çekiç)', () => {
   it('küçük resim çizer', () => {
     const c = sahteTuval();
     CIZIMLER.kazan.kucuk(c);
+    expect(c.renkler().size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('Büyü eldiveni (Halka)', () => {
+  const e = esya('buyu-eldiveni');
+  it('veri: Gelen › Halka › Hazır, katalog sözü, kısayol; 3 eklem halkası yan yana, açıları veriden', () => {
+    expect(e).toMatchObject({ ad: 'Büyü eldiveni', kose: 'mekanik', cizim: 'eldiven', musteriSozu: '"Parmak eklemi tutukluk yapıyor."' });
+    expect(akis(e)).toEqual(['Tezgah', 'Halka', 'Teslim']);
+    expect(e.kisayollar).toEqual({ eldiven: 'Halka' });
+    expect(halkaSayisi(e)).toBe(3);
+    expect(new Set(e.halka.halkalar.map((h) => h.cx)).size).toBe(3);
+  });
+  it('durum: başlangıç açıları eşyadan; pusula yine 130 / -100; Teslim kısayolunda üçü de oturmuş', () => {
+    expect(yeniOyunDurumu(e).halka).toEqual({ acilar: e.halka.halkalar.map((h) => h.baslangic), kilitli: [] });
+    expect(yeniOyunDurumu(BUYULU_PUSULA).halka.acilar).toEqual([130, -100]);
+    expect(halkaSayisi(BUYULU_PUSULA)).toBe(2);
+    expect(hazirDurum('teslim', e).halka).toEqual({ acilar: [0, 0, 0], kilitli: [0, 1, 2] });
+    expect(halkaBittiMi({ kilitli: [0, 1] }, 3)).toBe(false);
+    expect(halkaBittiMi({ kilitli: [0, 1, 2] }, 3)).toBe(true);
+  });
+  it('küçük resim çizer', () => {
+    const c = sahteTuval();
+    CIZIMLER.eldiven.kucuk(c);
     expect(c.renkler().size).toBeGreaterThanOrEqual(3);
   });
 });

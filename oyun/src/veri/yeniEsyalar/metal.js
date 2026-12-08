@@ -69,4 +69,35 @@ export const IKSIR_KAZANI = {
   },
 };
 
-export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI];
+// Halka hizala eşyaları: halkalar sanat pikseli (çalışma alanı 200 × 140); açı = halkanın kendi çentiğine (hedef) göre,
+// hedef: çentiğin yönü (0 = yukarı, saat yönünde derece). Halkalar sırayla hizalanır (önce 0.).
+const CELIK = { acik: '#9aa4b8', orta: '#6e6684', koyu: '#4a4460' };
+
+/** Büyü eldiveni (katalog 16): üç parmağın eklem halkası kaymış; soldan sağa, parmak yönündeki çentiğe çevrilir. */
+export const BUYU_ELDIVENI = {
+  id: 'buyu-eldiveni',
+  ad: 'Büyü eldiveni',
+  adDe: 'Büyü eldiveninde',
+  kose: 'mekanik',
+  cizim: 'eldiven',
+  musteriSozu: '"Parmak eklemi tutukluk yapıyor."',
+  mutluSoz: 'Parmaklarım tıkır tıkır! Şimdi bir büyü yapsam ateş mi çıkar, kelebek mi?',
+  teslimSatirlari: ['✓ Üç eklem halkası hizalandı', '✓ Parmaklar rahat oynuyor'],
+  gozlemler: { 'kasa-cizik': 'Eklemlerin yanı çizilmiş.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Halka', ad: 'Halka' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { eldiven: 'Halka' },
+  halka: {
+    halkalar: [
+      { ad: 'İşaret eklemi', cx: 62, cy: 62, ic: 7, dis: 13, baslangic: 75, hedef: 0, renk: CELIK },
+      { ad: 'Orta eklem', cx: 100, cy: 58, ic: 7, dis: 13, baslangic: -140, hedef: 0, renk: CELIK },
+      { ad: 'Yüzük eklemi', cx: 138, cy: 62, ic: 7, dis: 13, baslangic: 110, hedef: 0, renk: CELIK },
+    ],
+    metin: {
+      ipucu: 'Eklem halkasını sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'Eklemler tıkır tıkır: hazır tepsisine koy',
+      ilk: 'Soldaki eklem halkasını tut, işaretini parmak yönündeki çentiğe çevir', sonra: 'Sıradaki eklemi çevir', sira: 'Eklemler sırayla: önce soldakini hizala',
+    },
+  },
+};
+
+export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI];
