@@ -27,7 +27,7 @@ it('kısayol ?ekran=tas yüzükle, taş yuvada değil açılır', () => {
   expect(ekranEsyasi('tas')).toBe(BUYULU_YUZUK);
   const d = hazirDurum('tas', BUYULU_YUZUK);
   expect(d.tas).toEqual({ yuvada: false, kapali: [] });
-  expect(d.dukkan.pencere).toEqual(['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-pelerin', 'buyulu-kalkan']);
+  expect(d.dukkan.pencere).toEqual(MUSTERILER.map((e) => e.id).filter((id) => id !== 'buyulu-yuzuk'));
 });
 
 it('Teslim kısayolu yüzükte taşı oturmuş, tırnakları karşılıklı kapalı getirir', () => {

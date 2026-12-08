@@ -1,6 +1,7 @@
 // Ekranlar arasında taşınan tek durum nesnesi. Hiçbir fonksiyon eski durumu değiştirmez.
 import { BASLANGIC_ACISI } from '../aletler/sabitle/sabitleKurallari.js';
 import { yeniParlat } from '../aletler/parlat/parlatKurallari.js';
+import { HALKA } from '../aletler/halka/halkaKurallari.js';
 
 // dukkan: pencerede bekleyen müşterilerin ve raftaki eşyaların kimlikleri (Sueda: eşyalar raftan seçilsin).
 export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
@@ -22,6 +23,7 @@ export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
     tas: { yuvada: false, kapali: [] }, // Taş yuvası: taş yuvada mı, kapanan tırnaklar (sırasıyla)
     dikis: { iplik: false, dikilenler: [] }, // Dikiş: iğnede iplik var mı, dikilen delikler (sırasıyla)
     cekic: { duzelenler: [] }, // Çekiç: göçüğün kenarında düzelen noktalar
+    halka: { acilar: [...HALKA.baslangic], kilitli: [] }, // Halka hizala: halkaların açısı (0 = kuzey), yerine oturanlar
     hasarlar: [],
   };
 }
@@ -66,6 +68,10 @@ export function cekicGuncelle(durum, degisiklik) {
   return { ...durum, cekic: { ...durum.cekic, ...degisiklik } };
 }
 
+export function halkaGuncelle(durum, degisiklik) {
+  return { ...durum, halka: { ...durum.halka, ...degisiklik } };
+}
+
 export function runGuncelle(durum, degisiklik) {
   return { ...durum, run: { ...durum.run, ...degisiklik } };
 }
@@ -73,7 +79,7 @@ export function runGuncelle(durum, degisiklik) {
 // hasar: 'catlak-buyudu' (fazla sıkma) ya da { tur: 'asiri-isi', boylam, enlem } (Onar'da aşırı ısı)
 // ya da { tur: 'cizik', boylam, enlem } (Parlat'ta fazla ovma) ya da { tur: 'tasma' } (Doldur'da taşırma)
 // ya da { tur: 'egri' } (Taş yuvasında tırnakları yan yana kapatma) ya da { tur: 'gevsek' } (Dikişte delik atlama)
-// ya da { tur: 'cekic-izi' } (Çekiçte sert vuruş)
+// ya da { tur: 'cekic-izi' } (Çekiçte sert vuruş) ya da { tur: 'kasa-cizik', halka } (Halkayı çok hızlı çevirme)
 export function hasarEkle(durum, hasar) {
   return { ...durum, hasarlar: [...durum.hasarlar, hasar] };
 }
