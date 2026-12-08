@@ -90,7 +90,6 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Dekorasyon** (Oturum 19): ortak kurallar ✅ (`dekorasyon/ortak-kurallar.md`: 3 ton, 4 boy, 4 alan, yan raflar kapalı); süs = `SUSLER` + `SUS_YERLERI`; oyuncu dizer → `dukkan.yerlesim`.
 - ✅ Dükkânı düzenle + gece kararları (Sueda 2026-12-08: "çok tatlı olmuş, kararlar gayet iyi"): ayrı ekran, 4 px ızgara, tavan asılır / yüzey tezgâhta / duvar serbest, pencere-rozet-hatıra örtülmez, yeşil/kırmızı gölge (`dekorasyon/sabah-yapi-kararlari.md`).
 
-- ✅ Dekorasyon A · Bitkiler ve mantarlar taslak 1 (Sueda 2026-12-08: "gayet güzel"): 8 süs + gece verilen 5 karar onaylı; `docs/dekorasyon/A-bitkiler.md`, PR 18.
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
 - ✅ 2026-12-07'ye kadarki her şey Sueda'nın denemesinden geçti (liste `arsiv-6-sabah-kararlari.md` sonunda).
 - ✅ Lanetli kolye (Sil › Huzur/Wunjo): Sueda "kolye güzel olmuş".
