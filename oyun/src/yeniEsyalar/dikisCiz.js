@@ -126,6 +126,34 @@ function keseBuyuk(b) {
   b.elips(96, 124, 3, 2, 'yesil'); b.elips(108, 128, 2, 2, 'mor'); b.elips(86, 130, 2, 1, 'altin'); b.rect(114, 122, 116, 124, 'kemik');
 }
 
+// ---------------------------------------------------------------- 40 Büyülü el çantası
+// Tasarım (esya-40): mor çanta, lacivert kapak, altın kilit, kahverengi halka sap. Sapın sağ ucu kulağından kopmuş,
+// yana sarkıyor; ucu kulağın üstünde durur.
+function cantaKucuk(b) {
+  b.halka(6, 5, 4, 1, 'kahve', undefined, { ust: true });
+  b.sil(9, 3, 11, 5); // sağda kopuk
+  b.poly([[1, 6], [10, 6], [11, 13], [0, 13]], 'mor');
+  b.rect(1, 6, 10, 8, 'lacivert');
+  b.rect(5, 8, 6, 9, 'altin');
+}
+
+function cantaBuyuk(b) {
+  // sap: soldaki kulaktan yukarı kavis; sağ yanı kopmuş, ucu yana sarkıp kulağın üstünde duruyor (önce sap, sonra gövde)
+  const sap = b.halka(100, 60, 42, 6, 'kahve', undefined, { ust: true });
+  b.sil(122, 10, 150, 57); // kavisin sağ yanı yok
+  b.cizgi(116, 20, 112, 33, 'kahve', 6, sap); // sarkan sap
+  b.rect(108, 33, 150, 42, 'kahve', sap); // sap ucu
+  b.poly([[42, 58], [158, 58], [168, 124], [32, 124]], 'mor'); // gövde
+  const kapak = b.rect(42, 58, 158, 82, 'lacivert'); // kapak
+  b.poly([[42, 82], [158, 82], [100, 94]], 'lacivert', kapak); // kapağın sivri ucu
+  b.rect(92, 82, 108, 96, 'altin'); // kilit
+  b.px(95, 85, '#fff8e6'); b.px(96, 85, '#fff8e6');
+  for (let x = 48; x < 154; x += 7) b.px(x, 106 + ((x >> 1) % 3) * 4, '#b06ed2'); // gövdede yıldız tozu
+  b.rect(52, 46, 66, 58, 'kahve'); // sol kulak (sağlam)
+  b.px(56, 51, '#ffe278'); b.px(62, 51, '#ffe278');
+  b.rect(114, 46, 152, 56, 'kahve'); // sağ kulak (sap kopmuş)
+}
+
 export const CIZIMLER = {
   'buyu-kitabi': {
     kucuk: (c) => kucukBoya(c, kitapKucuk),
@@ -138,6 +166,12 @@ export const CIZIMLER = {
     dikisZemini: (c) => buyukBoya(c, keseBuyuk),
     dikisRenk: { delikKenar: KONTUR, iplik: '#ecdcbe' }, // krem bağ ipi
     teslim: teslimCiz('malzeme-kesesi', 5),
+  },
+  'el-cantasi': {
+    kucuk: (c) => kucukBoya(c, cantaKucuk),
+    dikisZemini: (c) => buyukBoya(c, cantaBuyuk),
+    dikisRenk: { delikKenar: KONTUR, iplik: '#ffe278' }, // altın iplik
+    teslim: teslimCiz('el-cantasi', 16),
   },
 };
 

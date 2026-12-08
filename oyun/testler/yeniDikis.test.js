@@ -79,6 +79,17 @@ describe('eşyaların kendi yırtığı', () => {
   });
 });
 
+it('el çantası: kopan sap sağda; sap ucu (üst sıra) ile çanta kulağı (alt sıra) kaydırmalı, yatay 3’er delik', () => {
+  const { delikler, sira } = esyaDikisi(bul('el-cantasi'));
+  expect(delikler).toHaveLength(6);
+  const ust = delikler.filter((_, i) => i % 2 === 0);
+  const alt = delikler.filter((_, i) => i % 2 === 1);
+  expect(new Set(ust.map((d) => d.y)).size).toBe(1); // yatay sıra
+  expect(alt[0].y).toBeGreaterThan(ust[0].y);
+  expect(ust.every((d) => d.x > 100)).toBe(true); // sağ bağlantı
+  expect(sira).toBe('sap, kulak, sap…');
+});
+
 describe('eşyaya göre dikiş kuralı', () => {
   it('delik sayısı eşyadan: son deliğe varınca biter (pelerinin 10’u değil)', () => {
     const kese = esyaDikisi(bul('buyu-kitabi'));

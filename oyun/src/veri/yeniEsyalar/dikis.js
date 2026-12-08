@@ -57,4 +57,28 @@ export const MALZEME_KESESI = {
   },
 };
 
-export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI];
+/** 40 Büyülü el çantası: sapın sağ ucu kulağından kopmuş; sap ucuyla çanta kulağı üst üste kaydırmalı dikilir. */
+export const EL_CANTASI = {
+  id: 'el-cantasi',
+  ad: 'Büyülü el çantası',
+  adDe: 'El çantasında',
+  kose: 'kagit',
+  cizim: 'el-cantasi',
+  musteriSozu: '"Sapı koptu."',
+  mutluSoz: 'Sapı yerinde! Yine kolumda sallanır.',
+  teslimSatirlari: ['✓ Sap kulağına dikildi', '✓ Çanta yine taşınıyor'],
+  gozlemler: { gevsek: 'Sap biraz oynuyor, bir dikiş gevşek.' },
+  bittiSozu: 'Sap dikildi: hazır tepsisine koy',
+  akis: [GELEN, DIKIS, HAZIR],
+  kusurlar: [],
+  kisayollar: { canta: 'Dikis' },
+  dikis: {
+    sira: 'sap, kulak, sap…',
+    delikler: zikzak(
+      [116, 128, 140].map((x) => ({ x, y: 38 })), // kopan sapın ucu
+      [122, 134, 146].map((x) => ({ x, y: 50 })), // çantanın sağ kulağı
+    ),
+  },
+};
+
+export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI];
