@@ -16,7 +16,7 @@
 
 Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi bekleniyor · ⏸️ İLERİDE / şimdilik seçilmedi · ❌ KÖTÜ / YANLIŞ / KULLANILMAYACAK (bir daha önerme).
 
-**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`. Gerekince `grep` ile ara, baştan okuma.
+**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`. Gerekince `grep` ile ara, baştan okuma.
 
 ---
 
@@ -25,7 +25,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Görünüm: **A · tezgâh arkasından**, **piksel sanat**. Motor: **Phaser 4 + düz JS + Vite**, kurallar saf JS (Vitest), ekran testi Playwright.
 - Tezgâh 4 tamir köşesi, sırayla açılır: cam/kristal ✅ yapıldı, büyü/rün ✅ yapıldı, kâğıt/kumaş, metal/mekanik.
 - Eşyalar: kristal küre (cam: İncele › Sabitle › Onar › Parlat › Ayak › Hazır), koruyucu tılsım (rün: Gelen › Rün › Hazır), iksir şişesi (cam: İncele › Sabitle › Onar › Doldur › Hazır). 50 eşyalık liste `docs/esya-listesi.md`.
-- **Playtest bağlantısı** (başkalarına; `window.OYUN_PLAYTEST`, kısayolsuz, giriş kartı `docs/yayin/playtest-index.html`): https://claude.ai/artifact/AkWDy6icNiBjtLCyHsXpZu
+- **Oyunun web adresi** (Chrome'da herkes açar; GitHub Pages, main'e her birleştirmede `.github/workflows/yayinla.yml` testleri geçirip `docs/yayin/playtest-index.html` + `oyun/src` yayınlar): https://suedasaygili.github.io/store-clerk-game/ (eski artifact: https://claude.ai/artifact/AkWDy6icNiBjtLCyHsXpZu)
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (kodu değiştirince yeniden yayınla; Vite'sız `index.html` + `src/`, Phaser jsDelivr'den). Özel eşyalar dalı (PR 12) kendi bağlantısında: https://claude.ai/artifact/QWUqEwkcj3VvvxsguRaGmV
 
 ## ❌ Bir daha önerme (tam liste)
@@ -110,9 +110,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
 ## 🌙 Sabah bakılacak
-Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13) ve dalga uzunluğu notu: `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
-- 🌙 Hançer sayıları Claude'un (açı = yükseklik/4, bant 15–30°, 200 px = 1 bölüm): `specs/2026-12-07-buyulu-hancer-design.md`.
-- Kalan 6 özel müşteri kararları (Oturum 16: eşya yalnız sahibiyle, gerçek rünler, fener, telefon, kolye sayıları): `arsiv-8-oturum-18.md`.
+- Sueda yokken verilen kararlar ve hançer/özel müşteri sayıları: `docs/hafiza/arsiv-9-oturum-20.md`.
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem** (konum, zaman, kilit, görünürlük, sahne geçişi dersleri: `arsiv-6-sabah-kararlari.md` sonunda)
@@ -175,9 +173,8 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- **Oturum 1-19 (2026-12-05/08)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon yapısı (PR 24). Özetler: `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`.
+- **Oturum 1-20 (2026-12-05/08)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon yapısı (PR 24), süsler oyunda + playtest sürümü (PR 27). Özetler: `arsiv-7…`, `arsiv-8…`, `arsiv-9-oturum-20.md`.
 
-### 2026-12-08 — Oturum 20: Süsleri Katalog ve Düzenle'ye bağlama (dal `claude/project-thread-e95y6z`)
-- 7 kategorinin 98 süsü tek listede, fiyatlı; Katalog'da kategori sekmeleri (sayfada 4); satın alınan süs ilk boş yere konur; şeritte "Düzenle" düğmesi (önce testler).
-- Raf yüzeyi + Kutu eklendi (`rafYuzeyleri`, `raftakiler`, `kutuyaKaldir`, `kutudanCikar`); playtest sürümü (`playtestMi`) ayrı bağlantıda.
-- Sıradaki adım: Sueda ve playtest'çiler dener; sonra zemin alanı / dükkân genişletme (pet de o zaman).
+### 2026-12-08 — Oturum 21: GitHub Pages yayını (dal `claude/project-thread-bhoft2`)
+- `yayinla.yml`: main'e birleşince Vitest → playtest sayfası Pages'e; yerelde alt yol (`/store-clerk-game/`) Playwright ile denendi (jsDelivr kapalı olduğundan `page.route` ile yerel Phaser).
+- Sıradaki adım: Sueda Settings › Pages › Source = GitHub Actions seçer; sonra zemin alanı / dükkân genişletme.
