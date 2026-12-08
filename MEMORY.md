@@ -89,6 +89,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Konuşma tonu** (3. mekanik): 6 ton meslekten (hayalet hep gizemli, ork hep huysuz); fiş başına ve Teslim cümlelerine kısa ton sözü eklenir, eşya cümlesi aynı kalır ✅. Sözler `docs/superpowers/specs/2026-12-06-musteri-ton-design.md`.
 - **Dekorasyon** (Oturum 19): ortak kurallar ✅ (`dekorasyon/ortak-kurallar.md`: 3 ton, 4 boy, 4 alan, yan raflar kapalı); süs = `SUSLER` + `SUS_YERLERI`; oyuncu dizer → `dukkan.yerlesim`.
 - ✅ Dükkânı düzenle + gece kararları (Sueda 2026-12-08: "çok tatlı olmuş, kararlar gayet iyi"): ayrı ekran, 4 px ızgara, tavan asılır / yüzey tezgâhta / duvar serbest, pencere-rozet-hatıra örtülmez, yeşil/kırmızı gölge (`dekorasyon/sabah-yapi-kararlari.md`).
+- **Dekorasyon kategorileri** (PR 16-22, 2026-12-08): ✅ A bitki 8, B ışık 7, C duvar 13, D mobilya 7, E kafe 14, F büyücü 15, G sevimli 16 (Sueda onayladı); 🧪 ek: F 9, G 5, B 3 fikir. Ayrıntı ve gece kararları her kategorinin `docs/dekorasyon/<kat>/tasarim.md`'sinde. Sıradaki: hepsini `SUSLER`/`SUS_YERLERI`'ne birleştir.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
 - ✅ 2026-12-07'ye kadarki her şey Sueda'nın denemesinden geçti (liste `arsiv-6-sabah-kararlari.md` sonunda).
@@ -169,6 +170,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Süsler: `veri/susler.js` (`SUSLER` {id, ad, fiyat, yer[]}, `YERLER`, `katalogSayfasi`), rehber `docs/rehber-yeni-sus.md`, `dukkan.susler` + `satinAl`/`susDurumu`, yer ve çizim `tezgah/susCiz.js` (`SUS_YERLERI`, `SUS_RENKLERI`), Katalog `TezgahSahnesi.katalogKur` (`katalog`, `susKutulari`); testler `susler.test.js`, `e2e/katalog.spec.js`.
 - Halka hizala: `src/aletler/halka/` (`halkaKurallari` HALKA, `dondur`, `birak`; `halkaCiz` ImageData ile her açıda yeniden boyar, `PUSULA`, `asagi`); `durum.halka {acilar, kilitli}`; hasar `{tur:'kasa-cizik', halka}`.
 - Dekor: `src/dekor/` → `alanlar.js` (`ALANLAR`, `IZGARA`, `BOYLAR`, `PENCERE_ICI`), `yerlesimKurallari.js` (`konumOner`, `yerlesebilirMi`, `yerlestir`, `susKonumu`), `DuzenleSahnesi.js`; `susOnizle` (susCiz.js); testler `yerlesim.test.js`, `e2e/duzenle.spec.js`, `e2e/yerlesim.spec.js`.
+- Süs taslakları: `docs/dekorasyon/<kategori>/` (her birinde `…_cizim.py` → süs sözleşmesi biçiminde JS); oyunda veri: D `src/veri/dekorasyon/mobilya.js`, B `src/veri/susler/isiklar.js` (testleri `mobilyaSusleri.test.js`, `isiklar.test.js`).
 - Son test sayıları (Oturum 18, main + dekor + hançer): Vitest 469/469, Playwright 320/320.
 
 ## Verimlilik önerileri (Sueda için)
