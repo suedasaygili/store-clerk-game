@@ -68,3 +68,35 @@ test('Büyülü oklar: ?ekran=oklar Bile açar, okları al, 6 bölüm bile, Haz�
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Üç uç bilendi', '✓ Uçlar yine sivri', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(hatalar).toEqual([]);
 });
+
+// ---------------------------------------------------------------- Çekiç
+/** Çekici al, her noktaya basılı tut, güç yeşil banda girince bırak. */
+async function hepsineVur(page) {
+  await tikla(page, orta(await sahneden(page, 'Cekic', 'cekicKutusu')));
+  expect(await sahneden(page, 'Cekic', 'eldeki')).toBe('cekic');
+  const kutular = await sahneden(page, 'Cekic', 'noktaKutulari');
+  for (const k of kutular) {
+    const p = await oyunNoktasi(page, orta(k));
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.waitForFunction(() => window.__oyun.scene.getScene('Cekic').guc >= 0.52, null, { polling: 'raf' });
+    await page.mouse.up();
+    await page.waitForTimeout(40);
+  }
+  return kutular.length;
+}
+
+test('Çağırma çanı: ?ekran=can Çekiç açar, 4 göçük + 3 çatlak noktası, hepsi düzelir, Teslim çanı çizer', async ({ page }) => {
+  const hatalar = await ac(page, 'can', 'Cekic');
+  expect((await durum(page)).esya.id).toBe('cagirma-cani');
+  expect(await sahneden(page, 'Cekic', 'noktaKutulari')).toHaveLength(7);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').durumYazisi.text)).toBe('Düzelen nokta: 0/7');
+  expect(await hepsineVur(page)).toBe(7);
+  expect((await durum(page)).cekic.duzelenler).toHaveLength(7);
+  expect((await durum(page)).hasarlar).toEqual([]);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').iletiYazisi.text)).toBe('Çan düzeldi: hazır tepsisine koy');
+  const t = await hazirVeTeslim(page, 'Cekic', 'teslim-can-ust');
+  expect(await t('balonYazisi')).toContain('Dınnn!');
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Göçük düzeldi', '✓ Çatlak kapandı', '✓ Çan yine berrak çalıyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
+  expect(hatalar).toEqual([]);
+});

@@ -4,6 +4,8 @@
 import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { bileCiz } from '../aletler/bile/bileCiz.js';
 import { BILE } from '../aletler/bile/bileKurallari.js';
+import { cekicCiz } from '../aletler/cekic/cekicCiz.js';
+import { cekicNoktaSayisi } from '../aletler/cekic/cekicKurallari.js';
 import { BUYULU_OKLAR } from '../veri/yeniEsyalar/metal.js';
 
 const nokta = (c, renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(x, y, w, h); };
@@ -67,7 +69,67 @@ function oklarKucuk(c) {
   nokta(c, OK_RENK.tuyKoyu, 1, 13, 2, 1); nokta(c, OK_RENK.tuy, 5, 13, 2, 1);
 }
 
+/** Çekiç eşyalarının Teslim'i: bütün noktalar düzelmiş, sert vuruşların izleri kalır. */
+function cekicTeslim(sahne, alan, cizim, cekic) {
+  const esya = sahne.durum.esya;
+  sahne.teslimCizimi = cekicCiz(sahne, alan, { alet: false, anahtar: `teslim-${cizim}`, ozel: { ...cekic, gocukler: esya.cekic.gocukler } });
+  sahne.teslimCizimi.ciz({ duzelenler: [...Array(cekicNoktaSayisi(esya)).keys()], izler: hasarSayisi(sahne, 'cekic-izi') });
+}
+
+// ---------------------------------------------------------------- Çağırma çanı (Çekiç)
+const ALTIN = { acik: '#ffe278', orta: '#e8a830', koyu: '#a4621e', cizgi: '#c8862a' };
+const AHSAP = { acik: '#b0743e', orta: '#85522d', koyu: '#58341e' };
+/** Çanın yarı genişliği (sanat pikseli) satıra göre: kubbe, gövde, genişleyen ağız. */
+function canYariGenislik(y) {
+  if (y < 15) return 0;
+  if (y < 22) { const t = (22 - y) / 7.5; return 24 * Math.sqrt(Math.max(0, 1 - t * t)); }
+  if (y < 84) { const t = (y - 22) / 62; return 24 + 6 * t + 16 * t ** 3; }
+  return y <= 90 ? 48 : 0;
+}
+function canGovde(c) {
+  const cx = 100;
+  nokta(c, K, 93, 1, 14, 16); nokta(c, AHSAP.orta, 94, 2, 12, 14); nokta(c, AHSAP.acik, 94, 2, 2, 14); nokta(c, AHSAP.koyu, 104, 2, 2, 14); // sap
+  nokta(c, K, 99, 94, 3, 1); // tokmak teli
+  for (let y = 14; y <= 91; y++) {
+    const hw = canYariGenislik(y);
+    const hwUst = canYariGenislik(y - 1);
+    for (let x = Math.floor(cx - hw - 1); x <= Math.ceil(cx + hw); x++) {
+      const dx = x + 0.5 - cx;
+      if (Math.abs(dx) > hw + 1) continue;
+      let renk;
+      if (Math.abs(dx) > hw || y === 91 || Math.abs(dx) > hwUst + 1 || y === 84) renk = K;
+      else if (y > 84) renk = y === 85 ? ALTIN.acik : y === 90 ? ALTIN.koyu : dx < -hw * 0.5 ? ALTIN.acik : dx > hw * 0.4 ? ALTIN.koyu : ALTIN.orta;
+      else if (y === 30 || y === 31 || y === 76) renk = ALTIN.cizgi; // süs çizgileri
+      else renk = dx < -hw * 0.55 ? ALTIN.acik : dx > hw * 0.45 ? ALTIN.koyu : ALTIN.orta;
+      nokta(c, renk, x, y);
+    }
+  }
+  for (let y = 92; y <= 100; y++) for (let x = 95; x <= 105; x++) { // bronz tokmak
+    const u = Math.hypot(x + 0.5 - 100.5, y + 0.5 - 96.5);
+    if (u <= 4.6) nokta(c, u > 3.8 ? K : x + y < 194 ? '#e4a062' : '#b8703c', x, y);
+  }
+  nokta(c, '#fffff0', 82, 36, 2, 2); nokta(c, '#fffff0', 80, 40, 1, 3); // parıltı
+}
+function canKucuk(c) {
+  nokta(c, K, 4, 0, 4, 3); nokta(c, AHSAP.orta, 5, 0, 2, 2);
+  const hw = [2, 3, 3, 3, 3, 4, 4, 4, 5, 6];
+  hw.forEach((w, i) => {
+    const y = 2 + i;
+    for (let x = 6 - w; x < 6 + w; x++) nokta(c, x === 6 - w || x === 5 + w ? K : x < 5 ? ALTIN.acik : x > 7 ? ALTIN.koyu : ALTIN.orta, x, y);
+  });
+  nokta(c, K, 0, 11, 12, 1); nokta(c, '#3a2410', 8, 7, 1, 2); nokta(c, '#3a2410', 9, 9, 1, 1); // ağız, çatlak
+  nokta(c, K, 4, 12, 4, 2); nokta(c, '#e4a062', 5, 12, 2, 1);
+}
+
 export const CIZIMLER = {
+  can: {
+    kucuk: canKucuk,
+    cekic: {
+      govde: canGovde,
+      renk: { gocuk: '#9a6a1c', gocukKoyu: '#5a3812', gocukIsik: '#c8862a', catlak: '#3a2410', catlakKenar: '#ffe278' },
+    },
+    teslim(sahne, alan) { cekicTeslim(sahne, alan, 'can', CIZIMLER.can.cekic); },
+  },
   oklar: {
     kucuk: oklarKucuk,
     bile: { ...OKLAR, boya: oklariBoya },

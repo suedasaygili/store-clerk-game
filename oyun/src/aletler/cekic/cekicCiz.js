@@ -25,6 +25,66 @@ export function noktaYeri(i) {
 }
 export const CEKIC_BOY = { w: 22, h: 10 };
 
+/** Kalkanın tek göçüğü (yeni eşyalar kendi göçüklerini `esya.cekic.gocukler`'de verir). */
+const KALKAN_GOCUKLERI = [{ tur: 'gocuk', cx: KALKAN.cx, cy: KALKAN.cy, r: KALKAN.gocuk, nokta: NOKTA_SAYISI }];
+/** Bütün vuruş noktaları (sanat pikseli), sırayla: { x, y, g (göçük sırası), j (göçükteki sırası) }.
+ *  Göçük/delik: kenarında saat 12'den (+aci0 derece) saat yönünde `nokta` tane; çatlak: her parçanın ortası. */
+export function cekicNoktalari(gocukler = KALKAN_GOCUKLERI) {
+  return gocukler.flatMap((g, gi) => {
+    if (g.tur === 'catlak') {
+      return g.yol.slice(1).map(([x, y], j) => ({ x: Math.round((x + g.yol[j][0]) / 2), y: Math.round((y + g.yol[j][1]) / 2), g: gi, j }));
+    }
+    return Array.from({ length: g.nokta }, (_, j) => {
+      const a = -Math.PI / 2 + ((g.aci0 ?? 0) * Math.PI) / 180 + (j / g.nokta) * Math.PI * 2;
+      return { x: Math.round(g.cx + Math.cos(a) * (g.r + 3)), y: Math.round(g.cy + Math.sin(a) * (g.r + 3)), g: gi, j };
+    });
+  });
+}
+
+/** Bir göçüğü (ya da deliği) boyar: düzelen dilimler gövdenin rengine döner; delik bütün dilimleri düzelince yamalanır. */
+function gocukBoya(c, g, duzelen, renk, ozel) {
+  const { cx, cy, r, nokta: n } = g;
+  const tamam = duzelen.length === n;
+  if (tamam && ozel) {
+    if (g.tur === 'delik') { // yama: perçinli bakır levha
+      nokta(c, R.kontur, cx - r + 1, cy - r + 1, 2 * r - 1, 2 * r - 1);
+      nokta(c, renk.yama ?? '#c08040', cx - r + 2, cy - r + 2, 2 * r - 3, 2 * r - 3);
+      nokta(c, renk.yamaAcik ?? '#e0a060', cx - r + 2, cy - r + 2, 2 * r - 3, 1);
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) nokta(c, R.kontur, cx + dx * (r - 3), cy + dy * (r - 3));
+    }
+    return;
+  }
+  for (let y = cy - r; y <= cy + r; y++) {
+    for (let x = cx - r; x <= cx + r; x++) {
+      const dx = x + 0.5 - cx;
+      const dy = y + 0.5 - cy;
+      const u = Math.hypot(dx, dy);
+      if (u > r) continue;
+      const aci = (Math.atan2(dy, dx) + Math.PI / 2 - ((g.aci0 ?? 0) * Math.PI) / 180 + Math.PI * 4 + Math.PI / n) % (Math.PI * 2);
+      const dilim = Math.floor((aci / (Math.PI * 2)) * n);
+      if (duzelen.includes(dilim) && u > 4) continue;
+      if (g.tur === 'delik' && u < 3) { nokta(c, renk.delik ?? '#0c0a12', x, y); continue; }
+      // İçbükey: sol üst iç duvar gölgede, sağ alt iç duvar ışık alır; dip en koyu
+      nokta(c, u < 5 ? renk.gocukKoyu : dx + dy > r * 0.7 ? renk.gocukIsik : dx + dy < -r * 0.5 ? renk.gocukKoyu : renk.gocuk, x, y);
+    }
+  }
+}
+
+/** Çatlak: düzelmemiş parçalar koyu kırık çizgi (sağında açık kenar). */
+function catlakBoya(c, g, duzelen, renk) {
+  g.yol.slice(1).forEach(([x1, y1], j) => {
+    if (duzelen.includes(j)) return;
+    const [x0, y0] = g.yol[j];
+    const adim = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let i = 0; i <= adim; i++) {
+      const x = Math.round(x0 + ((x1 - x0) * i) / adim);
+      const y = Math.round(y0 + ((y1 - y0) * i) / adim);
+      nokta(c, renk.catlak ?? R.kontur, x, y, 1, 1);
+      nokta(c, renk.catlakKenar ?? R.gumusAcik, x + 1, y, 1, 1);
+    }
+  });
+}
+
 function tuval(sahne, anahtar, w, h) {
   if (sahne.textures.exists(anahtar)) sahne.textures.remove(anahtar);
   return sahne.textures.createCanvas(anahtar, w, h);
@@ -65,10 +125,14 @@ function migferGovdesi(c) {
   nokta(c, R.deri, s.x, s.y + 1, s.w, s.h - 1); nokta(c, R.deriAcik, s.x, s.y + 1, s.w, 1);
 }
 
-/** Kalkan (ya da miğfer); duzelenler: düzelen noktalar (göçük o yönde küçülür); izler: çekiç izi sayısı. */
-function kalkaniBoya(c, duzelenler, izler, sekil = 'kalkan') {
-  const { cx, cy, r, gocuk } = KALKAN;
-  if (sekil === 'migfer') migferGovdesi(c);
+/** Kalkan (ya da miğfer ya da eşyanın kendi gövdesi); duzelenler: düzelen noktalar (göçük o yönde küçülür); izler: çekiç izi sayısı.
+ *  ozel: { govde(c), gocukler, renk } yeni eşyanın şekli (src/yeniEsyalar/). */
+function kalkaniBoya(c, duzelenler, izler, sekil = 'kalkan', ozel = null) {
+  const { cx, cy, r } = KALKAN;
+  const gocukler = ozel?.gocukler ?? KALKAN_GOCUKLERI;
+  const noktalar = cekicNoktalari(gocukler);
+  if (ozel) ozel.govde(c);
+  else if (sekil === 'migfer') migferGovdesi(c);
   else for (let y = cy - r - 1; y <= cy + r + 1; y++) {
     for (let x = cx - r - 1; x <= cx + r + 1; x++) {
       const dx = x + 0.5 - cx;
@@ -86,25 +150,18 @@ function kalkaniBoya(c, duzelenler, izler, sekil = 'kalkan') {
       nokta(c, renk, x, y);
     }
   }
-  // Göçük: her nokta yönünde bir dilim; düzelen dilim kalkanın rengine döner
-  for (let y = cy - gocuk; y <= cy + gocuk; y++) {
-    for (let x = cx - gocuk; x <= cx + gocuk; x++) {
-      const dx = x + 0.5 - cx;
-      const dy = y + 0.5 - cy;
-      const u = Math.hypot(dx, dy);
-      if (u > gocuk) continue;
-      const aci = (Math.atan2(dy, dx) + Math.PI / 2 + Math.PI * 4 + Math.PI / NOKTA_SAYISI) % (Math.PI * 2);
-      const dilim = Math.floor((aci / (Math.PI * 2)) * NOKTA_SAYISI);
-      if (duzelenler.includes(dilim) && u > 4) continue;
-      // İçbükey: sol üst iç duvar gölgede, sağ alt iç duvar ışık alır; dip en koyu
-      nokta(c, u < 5 ? R.gocukKoyu : dx + dy > gocuk * 0.7 ? R.gumusKoyu : dx + dy < -gocuk * 0.5 ? R.gocukKoyu : R.gocuk, x, y);
-    }
-  }
-  if (duzelenler.length === NOKTA_SAYISI) { // tamamen düzeldi: ortada küçük rün
+  // Göçükler: her nokta yönünde bir dilim (çatlakta her nokta bir parça)
+  const renk = { gocuk: R.gocuk, gocukKoyu: R.gocukKoyu, gocukIsik: R.gumusKoyu, ...ozel?.renk };
+  gocukler.forEach((g, gi) => {
+    const duzelen = noktalar.map((p, i) => (p.g === gi && duzelenler.includes(i) ? p.j : -1)).filter((j) => j >= 0);
+    if (g.tur === 'catlak') catlakBoya(c, g, duzelen, renk);
+    else gocukBoya(c, g, duzelen, renk, Boolean(ozel));
+  });
+  if (!ozel && duzelenler.length === NOKTA_SAYISI) { // tamamen düzeldi: ortada küçük rün
     nokta(c, R.kenar, cx - 1, cy - 4, 2, 8); nokta(c, R.kenar, cx - 4, cy - 1, 8, 2);
   }
   for (let k = 0; k < izler; k++) { // çekiç izleri: küçük koyu yuvarlak çukurlar
-    const { x, y } = noktaYeri((k * 2 + 1) % NOKTA_SAYISI);
+    const { x, y } = noktalar[(k * 2 + 1) % noktalar.length];
     nokta(c, R.iz, x + 4, y - 3, 3, 2); nokta(c, R.kontur, x + 4, y - 1, 3, 1);
   }
 }
@@ -114,8 +171,10 @@ function cekiciBoya(c) {
   nokta(c, R.kontur, 8, 3, 14, 4); nokta(c, R.sap, 9, 4, 12, 2); nokta(c, R.sapAcik, 9, 4, 12, 1); // sap
 }
 
-/** Çalışma alanını kurar. Dönüş: { cekic (görüntü ya da null), ciz({ duzelenler, izler, secili }) }. */
-export function cekicCiz(sahne, alan, { alet = true, anahtar = 'cekic', sekil = 'kalkan' } = {}) {
+/** Çalışma alanını kurar. ozel: yeni eşyanın { govde(c), gocukler, renk } şekli (yoksa kalkan/miğfer).
+ *  Dönüş: { cekic (görüntü ya da null), noktalar (sanat pikseli), ciz({ duzelenler, izler, secili }) }. */
+export function cekicCiz(sahne, alan, { alet = true, anahtar = 'cekic', sekil = 'kalkan', ozel = null } = {}) {
+  const noktalar = cekicNoktalari(ozel?.gocukler);
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const zemin = tuval(sahne, `${anahtar}-zemin`, w, h);
@@ -135,14 +194,15 @@ export function cekicCiz(sahne, alan, { alet = true, anahtar = 'cekic', sekil = 
   }
   return {
     cekic,
+    noktalar,
     /** secili: basılı tutulan nokta (sarı halka büyür). */
     ciz({ duzelenler, izler = 0, secili = null }) {
       const c = ust.context;
       c.clearRect(0, 0, w, h);
-      kalkaniBoya(c, duzelenler, izler, sekil);
+      kalkaniBoya(c, duzelenler, izler, sekil, ozel);
       if (alet) {
-        for (let i = 0; i < NOKTA_SAYISI; i++) {
-          const { x, y } = noktaYeri(i);
+        for (let i = 0; i < noktalar.length; i++) {
+          const { x, y } = noktalar[i];
           const renk = duzelenler.includes(i) ? R.duzeldi : R.nokta;
           nokta(c, R.kontur, x - 1, y - 1, 3, 3);
           nokta(c, renk, x, y, 1, 1);

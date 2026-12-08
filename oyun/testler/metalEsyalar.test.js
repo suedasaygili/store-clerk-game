@@ -4,6 +4,9 @@ import { ESYALAR } from '../src/veri/yeniEsyalar/metal.js';
 import { CIZIMLER } from '../src/yeniEsyalar/metalCiz.js';
 import { hazirDurum } from '../src/durum/hazirDurumlar.js';
 import { HANCER } from '../src/aletler/bile/bileCiz.js';
+import { cekicNoktalari, noktaYeri } from '../src/aletler/cekic/cekicCiz.js';
+import { cekicNoktaSayisi, cekicBittiMi } from '../src/aletler/cekic/cekicKurallari.js';
+import { BUYULU_KALKAN } from '../src/veri/esyalar.js';
 
 const esya = (id) => ESYALAR.find((e) => e.id === id);
 const akis = (e) => e.akis.map((a) => a.sahne);
@@ -51,5 +54,34 @@ describe('Büyülü oklar (Bile)', () => {
     CIZIMLER.oklar.kucuk(c);
     expect(c.renkler().size).toBeGreaterThanOrEqual(3);
     for (const k of [...Array(20).keys()]) expect(c.piksel(12 + (k % 2), k)).toBeUndefined();
+  });
+});
+
+describe('Çağırma çanı (Çekiç)', () => {
+  const e = esya('cagirma-cani');
+  it('veri: Gelen › Çekiç › Hazır, katalog sözü, kısayol; göçük ve çatlak noktaları veriden', () => {
+    expect(e).toMatchObject({ ad: 'Çağırma çanı', kose: 'mekanik', cizim: 'can', musteriSozu: '"Sesi çatlak, kimse gelmiyor."' });
+    expect(akis(e)).toEqual(['Tezgah', 'Cekic', 'Teslim']);
+    expect(e.kisayollar).toEqual({ can: 'Cekic' });
+    expect(e.cekic.gocukler.map((g) => g.tur)).toEqual(['gocuk', 'catlak']);
+  });
+  it('noktalar: göçüğün çevresinde + çatlak parçalarının ortasında; kalkanınkilerden farklı', () => {
+    const n = cekicNoktalari(e.cekic.gocukler);
+    const g = e.cekic.gocukler[0];
+    expect(n).toHaveLength(g.nokta + e.cekic.gocukler[1].yol.length - 1);
+    expect(n).not.toEqual(cekicNoktalari());
+    for (const p of n.slice(0, g.nokta)) expect(Math.abs(Math.hypot(p.x - g.cx, p.y - g.cy) - (g.r + 3))).toBeLessThan(1);
+    expect(cekicNoktaSayisi(e)).toBe(n.length);
+  });
+  it('kalkanın noktaları değişmedi; Teslim kısayolunda bütün noktalar düzelmiş', () => {
+    expect(cekicNoktalari().map(({ x, y }) => ({ x, y }))).toEqual([0, 1, 2, 3, 4, 5].map(noktaYeri));
+    expect(cekicNoktaSayisi(BUYULU_KALKAN)).toBe(6);
+    expect(hazirDurum('teslim', e).cekic.duzelenler).toEqual([...Array(cekicNoktaSayisi(e)).keys()]);
+    expect(cekicBittiMi({ duzelenler: [0, 1, 2, 3, 4, 5] }, cekicNoktaSayisi(e))).toBe(false);
+  });
+  it('küçük resim çizer', () => {
+    const c = sahteTuval();
+    CIZIMLER.can.kucuk(c);
+    expect(c.renkler().size).toBeGreaterThanOrEqual(3);
   });
 });

@@ -22,4 +22,28 @@ export const BUYULU_OKLAR = {
   },
 };
 
-export const ESYALAR = [BUYULU_OKLAR];
+/** Çağırma çanı (katalog 20): altın çanın yanında göçük, ağzından yukarı çatlak; Çekiç'le düzelir.
+ *  Göçük noktaları ve çatlak yolu sanat pikseli (Çekiç çalışma alanı 200 × 140). */
+export const CAGIRMA_CANI = {
+  id: 'cagirma-cani',
+  ad: 'Çağırma çanı',
+  adDe: 'Çağırma çanında',
+  kose: 'mekanik',
+  cizim: 'can',
+  musteriSozu: '"Sesi çatlak, kimse gelmiyor."',
+  mutluSoz: 'Dınnn! Sesi vadinin öbür ucuna kadar gider.',
+  teslimSatirlari: ['✓ Göçük düzeldi', '✓ Çatlak kapandı', '✓ Çan yine berrak çalıyor'],
+  gozlemler: { 'cekic-izi': 'Çanda çekiç izleri var.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Cekic', ad: 'Çekiç' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { can: 'Cekic' },
+  cekic: {
+    gocukler: [
+      { tur: 'gocuk', cx: 84, cy: 58, r: 9, nokta: 4, aci0: 45 }, // sol yanda göçük
+      { tur: 'catlak', yol: [[116, 90], [120, 78], [114, 66], [120, 54]] }, // ağızdan yukarı çatlak: 3 parça
+    ],
+    metin: { ipucu: 'Çekici al · Göçüğün kenarına ve çatlağa basılı tut, yeşil bantta bırak', bitti: 'Çan düzeldi: hazır tepsisine koy' },
+  },
+};
+
+export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI];
