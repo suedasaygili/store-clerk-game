@@ -95,7 +95,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **TEST EDİLMEDİ** yüzük (Taş yuvası `?ekran=tas`), pelerin (Dikiş `?ekran=dikis`), kalkan (Çekiç `?ekran=cekic`); Sueda göz attı, sıkıntı görmedi. Kurallar: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 - 🧪 Dalga seç (Oturum 16): kısayollarda alt satır ‹ Dalga N › (ortası o dalgayı açar) ya da `?dalga=N`; önceki dalgalar iyi geçmiş sayılır (hatıralar duvarda, Orin'in kehaneti). Görüntü `kontroller/dalga-sec.png`.
 - 🧪 Teslim'de pelerin balon kuyruğunun altından başlar, yaka ve toka görünür (etek alttan kesilir). Görüntü `kontroller/teslim-pelerin-yaka.png`.
-- 🧪 G · Sevimli koleksiyon süsleri (2026-12-07, ilk taslak, 16 süs): `docs/dekorasyon/G-sevimli-koleksiyon/` (`g_cizim.py`, `G-katalog.png`, `G-dukkanda.png`); Sueda'nın sabah bakacağı 8 karar `tasarim.md`'de.
+- 🧪 G · Sevimli koleksiyon: ilk 16 süs ✅ (Sueda 2026-12-08); ek 5 süs (kedi kulaklı cep yaratığı ×2, şişede yaratık, peri biblosu, ejderha yumurtası küresi) bakılacak, kararlar 9-12 `docs/dekorasyon/G-sevimli-koleksiyon/tasarim.md`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
 - 🧪 Katalog (para 2. adım, Sueda kartta dekorasyonu seçti): alt şeritte Katalog, 3 süs (saksı 20, şamdan 40, yıldız bayrakları 60), yetmezse "N sikke daha lazım"; süs pencere görünümünde. Çizimler **yer tutucu**: gerçek süsleri Sueda ayrı konuda tasarlatıyor (`decoration_design` klasörü), sonra `SUSLER` + `SUS_YERLERI`'ne birleştirilecek. Görüntü `kontroller/katalog.png`, `susler-dukkanda.png`.
@@ -189,4 +189,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-07 — G · Sevimli koleksiyon taslağı (dal `claude/project-thread-20661z`)
 - 16 süs kodla çizildi (ördek, hediye, cep yaratığı, kedi, UFO, 3 kar küresi, ejderha, 3 çanta, 2 gömlek); boy/taşma `assert` ile denetlendi, gerçek ölçekte duvarda okunurluk görüntüsü alındı.
-- Sıradaki adım: Sueda `G-katalog.png`'ye bakar, 8 karara yorum verir; ek fikirler (şişede yaratık, peri) çizilir.
+- 2026-12-08: Sueda ilk 16'yı onayladı; 5 ek süs çizildi (21 süs, g_kontrol 0 hata). Ders: 12 px ekranda kedi yüzü okunmuyor, şekli gövdeye (kulak) ver.
+- Sıradaki adım: Sueda ek 5 süse ve 9-12 kararlarına bakar; fiyat/Katalog birleşimi ana konuda.

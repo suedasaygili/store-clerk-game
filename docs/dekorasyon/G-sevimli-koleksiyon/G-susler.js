@@ -8,11 +8,16 @@ export const G_SUSLER = [
   { id: 'hediye-pembe', ad: 'Hediye kutusu (pembe)', fiyat: null, yer: ['yuzey'], boy: 'kucuk', kategori: 'G', tema: 'kis' },
   { id: 'hediye-ekose', ad: 'Hediye kutusu (ekose)', fiyat: null, yer: ['yuzey'], boy: 'kucuk', kategori: 'G', tema: 'kis' },
   { id: 'cep-yaratigi', ad: 'Cep yaratığı yumurtası', fiyat: null, yer: ['yuzey', 'duvar'], boy: 'kucuk', kategori: 'G' },
+  { id: 'cep-kedi-pembe', ad: 'Cep yaratığı (kedi yavrusu, pembe)', fiyat: null, yer: ['yuzey', 'duvar'], boy: 'kucuk', kategori: 'G' },
+  { id: 'cep-kedi-sari', ad: 'Cep yaratığı (kedi yavrusu, sarı)', fiyat: null, yer: ['yuzey', 'duvar'], boy: 'kucuk', kategori: 'G' },
+  { id: 'sisede-yaratik', ad: 'Şişede minik yaratık', fiyat: null, yer: ['yuzey'], boy: 'kucuk', kategori: 'G' },
   { id: 'kara-kedi', ad: 'Kara kedi', fiyat: null, yer: ['yuzey'], boy: 'kucuk', kategori: 'G', tema: 'cadilar' },
   { id: 'minik-ufo', ad: 'Minik uçan tabak', fiyat: null, yer: ['tavan'], boy: 'kucuk', kategori: 'G' },
   { id: 'kar-kuresi-kule', ad: 'Kar küresi (büyücü kulesi)', fiyat: null, yer: ['yuzey'], boy: 'orta', kategori: 'G' },
   { id: 'kar-kuresi-kardan', ad: 'Kar küresi (kardan adam)', fiyat: null, yer: ['yuzey'], boy: 'orta', kategori: 'G', tema: 'kis' },
   { id: 'kar-kuresi-cam', ad: 'Kar küresi (çam)', fiyat: null, yer: ['yuzey'], boy: 'orta', kategori: 'G', tema: 'kis' },
+  { id: 'kar-kuresi-yumurta', ad: 'Kar küresi (ejderha yumurtası)', fiyat: null, yer: ['yuzey'], boy: 'orta', kategori: 'G' },
+  { id: 'peri-biblosu', ad: 'Kanatlı peri biblosu', fiyat: null, yer: ['yuzey'], boy: 'orta', kategori: 'G' },
   { id: 'uyuyan-ejderha', ad: 'Kitaplarda uyuyan yavru ejderha', fiyat: null, yer: ['yuzey'], boy: 'orta', kategori: 'G' },
   { id: 'gezgin-cantasi', ad: 'Gezgin sırt çantası (iksirli)', fiyat: null, yer: ['duvar', 'zemin'], boy: 'orta', kategori: 'G' },
   { id: 'evrak-cantasi', ad: 'Çıkartmalı deri çanta', fiyat: null, yer: ['yuzey', 'zemin'], boy: 'orta', kategori: 'G' },
@@ -89,7 +94,51 @@ export const G_SUS_CIZIMLERI = {
     px(0xc4a0f0, 7, 9, 1, 1); px(0xffd23c, 8, 9, 1, 1); px(0x8260ba, 9, 9, 1, 1); px(0x1b1020, 10, 9, 1, 1); px(0x1b1020, 3, 10, 1, 1); px(0x8260ba, 4, 10, 5, 1);
     px(0x1b1020, 9, 10, 1, 1); px(0x1b1020, 4, 11, 5, 1);
   } },
-  'kara-kedi': { x: 236, y: 106, w: 12, h: 12, test: [6, 6], ciz(px) {
+  'cep-kedi-pembe': { x: 236, y: 106, w: 12, h: 12, test: [6, 6], ciz(px) {
+    px(0x1b1020, 3, 0, 1, 1); px(0x1b1020, 9, 0, 1, 1); px(0x1b1020, 2, 1, 1, 1); px(0xb4547e, 3, 1, 1, 1); px(0x1b1020, 4, 1, 5, 1); px(0xb4547e, 9, 1, 1, 1);
+    px(0x1b1020, 10, 1, 1, 1); px(0x1b1020, 2, 2, 1, 1); px(0xffc4d6, 3, 2, 6, 1); px(0xb4547e, 9, 2, 1, 1); px(0x1b1020, 10, 2, 1, 1); px(0x1b1020, 2, 3, 1, 1);
+    px(0xffc4d6, 3, 3, 1, 1); px(0xb4547e, 4, 3, 4, 1); px(0xec8cac, 8, 3, 1, 1); px(0xb4547e, 9, 3, 1, 1); px(0x1b1020, 10, 3, 1, 1); px(0x1b1020, 1, 4, 1, 1);
+    px(0xffc4d6, 2, 4, 1, 1); px(0xb4547e, 3, 4, 1, 1); px(0xfafaff, 4, 4, 1, 1); px(0x78e6d6, 5, 4, 2, 1); px(0xfafaff, 7, 4, 1, 1); px(0xffc4d6, 8, 4, 1, 1);
+    px(0xec8cac, 9, 4, 1, 1); px(0xb4547e, 10, 4, 1, 1); px(0x1b1020, 11, 4, 1, 1); px(0x1b1020, 1, 5, 1, 1); px(0xffc4d6, 2, 5, 1, 1); px(0xb4547e, 3, 5, 1, 1);
+    px(0xfafaff, 4, 5, 1, 1); px(0x1e1422, 5, 5, 2, 1); px(0xfafaff, 7, 5, 1, 1); px(0xffc4d6, 8, 5, 1, 1); px(0xec8cac, 9, 5, 1, 1); px(0xb4547e, 10, 5, 1, 1);
+    px(0x1b1020, 11, 5, 1, 1); px(0x1b1020, 1, 6, 1, 1); px(0xffc4d6, 2, 6, 1, 1); px(0xb4547e, 3, 6, 1, 1); px(0xfafaff, 4, 6, 4, 1); px(0xffc4d6, 8, 6, 1, 1);
+    px(0xec8cac, 9, 6, 1, 1); px(0xb4547e, 10, 6, 1, 1); px(0x1b1020, 11, 6, 1, 1); px(0x1b1020, 1, 7, 1, 1); px(0xffc4d6, 2, 7, 1, 1); px(0xb4547e, 3, 7, 1, 1);
+    px(0x186e78, 4, 7, 4, 1); px(0xffc4d6, 8, 7, 1, 1); px(0xec8cac, 9, 7, 1, 1); px(0xb4547e, 10, 7, 1, 1); px(0x1b1020, 11, 7, 1, 1); px(0x1b1020, 1, 8, 1, 1);
+    px(0xb4547e, 2, 8, 1, 1); px(0xec8cac, 3, 8, 1, 1); px(0xffc4d6, 4, 8, 4, 1); px(0xec8cac, 8, 8, 2, 1); px(0xb4547e, 10, 8, 1, 1); px(0x1b1020, 11, 8, 1, 1);
+    px(0x1b1020, 2, 9, 1, 1); px(0xb4547e, 3, 9, 1, 1); px(0xfffff0, 4, 9, 1, 1); px(0xec8cac, 5, 9, 1, 1); px(0xfffff0, 6, 9, 1, 1); px(0xec8cac, 7, 9, 1, 1);
+    px(0xfffff0, 8, 9, 1, 1); px(0xb4547e, 9, 9, 1, 1); px(0x1b1020, 10, 9, 1, 1); px(0x1b1020, 3, 10, 1, 1); px(0xb4547e, 4, 10, 5, 1); px(0x1b1020, 9, 10, 1, 1);
+    px(0x1b1020, 4, 11, 5, 1);
+  } },
+  'cep-kedi-sari': { x: 248, y: 106, w: 12, h: 12, test: [6, 6], ciz(px) {
+    px(0x1b1020, 3, 0, 1, 1); px(0x1b1020, 9, 0, 1, 1); px(0x1b1020, 2, 1, 1, 1); px(0xd28c1e, 3, 1, 1, 1); px(0x1b1020, 4, 1, 5, 1); px(0xd28c1e, 9, 1, 1, 1);
+    px(0x1b1020, 10, 1, 1, 1); px(0x1b1020, 2, 2, 1, 1); px(0xfff696, 3, 2, 6, 1); px(0xd28c1e, 9, 2, 1, 1); px(0x1b1020, 10, 2, 1, 1); px(0x1b1020, 2, 3, 1, 1);
+    px(0xfff696, 3, 3, 1, 1); px(0xd28c1e, 4, 3, 4, 1); px(0xffd23c, 8, 3, 1, 1); px(0xd28c1e, 9, 3, 1, 1); px(0x1b1020, 10, 3, 1, 1); px(0x1b1020, 1, 4, 1, 1);
+    px(0xfff696, 2, 4, 1, 1); px(0xd28c1e, 3, 4, 1, 1); px(0xfafaff, 4, 4, 1, 1); px(0x78e6d6, 5, 4, 2, 1); px(0xfafaff, 7, 4, 1, 1); px(0xfff696, 8, 4, 1, 1);
+    px(0xffd23c, 9, 4, 1, 1); px(0xd28c1e, 10, 4, 1, 1); px(0x1b1020, 11, 4, 1, 1); px(0x1b1020, 1, 5, 1, 1); px(0xfff696, 2, 5, 1, 1); px(0xd28c1e, 3, 5, 1, 1);
+    px(0xfafaff, 4, 5, 1, 1); px(0x1e1422, 5, 5, 2, 1); px(0xfafaff, 7, 5, 1, 1); px(0xfff696, 8, 5, 1, 1); px(0xffd23c, 9, 5, 1, 1); px(0xd28c1e, 10, 5, 1, 1);
+    px(0x1b1020, 11, 5, 1, 1); px(0x1b1020, 1, 6, 1, 1); px(0xfff696, 2, 6, 1, 1); px(0xd28c1e, 3, 6, 1, 1); px(0xfafaff, 4, 6, 4, 1); px(0xfff696, 8, 6, 1, 1);
+    px(0xffd23c, 9, 6, 1, 1); px(0xd28c1e, 10, 6, 1, 1); px(0x1b1020, 11, 6, 1, 1); px(0x1b1020, 1, 7, 1, 1); px(0xfff696, 2, 7, 1, 1); px(0xd28c1e, 3, 7, 1, 1);
+    px(0x186e78, 4, 7, 4, 1); px(0xfff696, 8, 7, 1, 1); px(0xffd23c, 9, 7, 1, 1); px(0xd28c1e, 10, 7, 1, 1); px(0x1b1020, 11, 7, 1, 1); px(0x1b1020, 1, 8, 1, 1);
+    px(0xd28c1e, 2, 8, 1, 1); px(0xffd23c, 3, 8, 1, 1); px(0xfff696, 4, 8, 4, 1); px(0xffd23c, 8, 8, 2, 1); px(0xd28c1e, 10, 8, 1, 1); px(0x1b1020, 11, 8, 1, 1);
+    px(0x1b1020, 2, 9, 1, 1); px(0xd28c1e, 3, 9, 1, 1); px(0xfffff0, 4, 9, 1, 1); px(0xffd23c, 5, 9, 1, 1); px(0xfffff0, 6, 9, 1, 1); px(0xffd23c, 7, 9, 1, 1);
+    px(0xfffff0, 8, 9, 1, 1); px(0xd28c1e, 9, 9, 1, 1); px(0x1b1020, 10, 9, 1, 1); px(0x1b1020, 3, 10, 1, 1); px(0xd28c1e, 4, 10, 5, 1); px(0x1b1020, 9, 10, 1, 1);
+    px(0x1b1020, 4, 11, 5, 1);
+  } },
+  'sisede-yaratik': { x: 80, y: 106, w: 12, h: 12, test: [6, 6], ciz(px) {
+    px(0x1b1020, 4, 0, 4, 1); px(0x1b1020, 3, 1, 1, 1); px(0xb07442, 4, 1, 3, 1); px(0x58341e, 7, 1, 1, 1); px(0x1b1020, 8, 1, 1, 1); px(0x1b1020, 2, 2, 2, 1);
+    px(0x58341e, 4, 2, 4, 1); px(0x1b1020, 8, 2, 2, 1); px(0x1b1020, 1, 3, 1, 1); px(0xd6f4ff, 2, 3, 7, 1); px(0x3c7cb4, 9, 3, 1, 1); px(0x1b1020, 10, 3, 1, 1);
+    px(0x1b1020, 1, 4, 1, 1); px(0xd6f4ff, 2, 4, 1, 1); px(0xffffff, 3, 4, 1, 1); px(0x7ec8ec, 4, 4, 1, 1); px(0x3c7cb4, 5, 4, 3, 1); px(0x7ec8ec, 8, 4, 1, 1);
+    px(0x3c7cb4, 9, 4, 1, 1); px(0x1b1020, 10, 4, 1, 1); px(0x1b1020, 1, 5, 1, 1); px(0xd6f4ff, 2, 5, 1, 1); px(0xffffff, 3, 5, 1, 1); px(0x3c7cb4, 4, 5, 1, 1);
+    px(0xffc4d6, 5, 5, 2, 1); px(0xb4547e, 7, 5, 1, 1); px(0x3c7cb4, 8, 5, 2, 1); px(0x1b1020, 10, 5, 1, 1); px(0x1b1020, 1, 6, 1, 1); px(0xd6f4ff, 2, 6, 1, 1);
+    px(0x3c7cb4, 3, 6, 1, 1); px(0xffc4d6, 4, 6, 1, 1); px(0xec8cac, 5, 6, 3, 1); px(0xb4547e, 8, 6, 1, 1); px(0x3c7cb4, 9, 6, 1, 1); px(0x1b1020, 10, 6, 1, 1);
+    px(0x1b1020, 1, 7, 1, 1); px(0xd6f4ff, 2, 7, 1, 1); px(0x3c7cb4, 3, 7, 1, 1); px(0xffc4d6, 4, 7, 1, 1); px(0x1e1422, 5, 7, 1, 1); px(0xec8cac, 6, 7, 1, 1);
+    px(0x1e1422, 7, 7, 1, 1); px(0xb4547e, 8, 7, 1, 1); px(0x3c7cb4, 9, 7, 1, 1); px(0x1b1020, 10, 7, 1, 1); px(0x1b1020, 1, 8, 1, 1); px(0xd6f4ff, 2, 8, 1, 1);
+    px(0x3c7cb4, 3, 8, 1, 1); px(0xb4547e, 4, 8, 1, 1); px(0xec8cac, 5, 8, 1, 1); px(0xb4547e, 6, 8, 1, 1); px(0xec8cac, 7, 8, 1, 1); px(0xb4547e, 8, 8, 1, 1);
+    px(0x3c7cb4, 9, 8, 1, 1); px(0x1b1020, 10, 8, 1, 1); px(0x1b1020, 1, 9, 1, 1); px(0xd6f4ff, 2, 9, 1, 1); px(0x7ec8ec, 3, 9, 1, 1); px(0x3c7cb4, 4, 9, 1, 1);
+    px(0xb4547e, 5, 9, 3, 1); px(0xd6f4ff, 8, 9, 1, 1); px(0x3c7cb4, 9, 9, 1, 1); px(0x1b1020, 10, 9, 1, 1); px(0x1b1020, 1, 10, 1, 1); px(0x3c7cb4, 2, 10, 8, 1);
+    px(0x1b1020, 10, 10, 1, 1); px(0x1b1020, 2, 11, 8, 1);
+  } },
+  'kara-kedi': { x: 92, y: 106, w: 12, h: 12, test: [6, 6], ciz(px) {
     px(0x1b1020, 3, 0, 1, 1); px(0x1b1020, 7, 0, 1, 1); px(0x1b1020, 2, 1, 1, 1); px(0x5c6078, 3, 1, 1, 1); px(0x1b1020, 4, 1, 3, 1); px(0x5c6078, 7, 1, 1, 1);
     px(0x1b1020, 8, 1, 1, 1); px(0x1b1020, 3, 2, 1, 1); px(0x5c6078, 4, 2, 2, 1); px(0x28263a, 6, 2, 1, 1); px(0x1b1020, 7, 2, 1, 1); px(0x1b1020, 2, 3, 1, 1);
     px(0x5c6078, 3, 3, 1, 1); px(0x3c3c54, 4, 3, 3, 1); px(0x28263a, 7, 3, 1, 1); px(0x1b1020, 8, 3, 1, 1); px(0x1b1020, 2, 4, 1, 1); px(0x5c6078, 3, 4, 1, 1);
@@ -111,7 +160,7 @@ export const G_SUS_CIZIMLERI = {
     px(0xffec78, 6, 8, 1, 1); px(0x7c40a8, 7, 8, 2, 1); px(0xffec78, 9, 8, 1, 1); px(0x4e2470, 10, 8, 1, 1); px(0x1b1020, 11, 8, 1, 1); px(0x1b1020, 2, 9, 1, 1);
     px(0x4e2470, 3, 9, 7, 1); px(0x1b1020, 10, 9, 1, 1); px(0x1b1020, 3, 10, 7, 1);
   } },
-  'kar-kuresi-kule': { x: 76, y: 99, w: 16, h: 19, test: [8, 9], ciz(px) {
+  'kar-kuresi-kule': { x: 220, y: 99, w: 16, h: 19, test: [8, 9], ciz(px) {
     px(0x1b1020, 6, 1, 5, 1); px(0x1b1020, 4, 2, 2, 1); px(0xd6f4ff, 6, 2, 2, 1); px(0x3c7cb4, 8, 2, 1, 1); px(0xd6f4ff, 9, 2, 1, 1); px(0x3c7cb4, 10, 2, 1, 1);
     px(0x1b1020, 11, 2, 2, 1); px(0x1b1020, 3, 3, 1, 1); px(0xd6f4ff, 4, 3, 2, 1); px(0x7ec8ec, 6, 3, 1, 1); px(0x3c7cb4, 7, 3, 1, 1); px(0x4e2470, 8, 3, 1, 1);
     px(0xd6f4ff, 9, 3, 1, 1); px(0xfafcff, 10, 3, 1, 1); px(0xd6f4ff, 11, 3, 1, 1); px(0x3c7cb4, 12, 3, 1, 1); px(0x1b1020, 13, 3, 1, 1); px(0x1b1020, 2, 4, 1, 1);
@@ -135,7 +184,7 @@ export const G_SUS_CIZIMLERI = {
     px(0xb07442, 3, 16, 1, 1); px(0x85522d, 4, 16, 8, 1); px(0x58341e, 12, 16, 1, 1); px(0x1b1020, 13, 16, 1, 1); px(0x1b1020, 2, 17, 1, 1); px(0x58341e, 3, 17, 10, 1);
     px(0x1b1020, 13, 17, 1, 1); px(0x1b1020, 3, 18, 10, 1);
   } },
-  'kar-kuresi-kardan': { x: 92, y: 99, w: 16, h: 19, test: [8, 9], ciz(px) {
+  'kar-kuresi-kardan': { x: 236, y: 99, w: 16, h: 19, test: [8, 9], ciz(px) {
     px(0x1b1020, 6, 1, 5, 1); px(0x1b1020, 4, 2, 2, 1); px(0xd6f4ff, 6, 2, 1, 1); px(0x3c7cb4, 7, 2, 4, 1); px(0x1b1020, 11, 2, 2, 1); px(0x1b1020, 3, 3, 1, 1);
     px(0xd6f4ff, 4, 3, 2, 1); px(0x3c7cb4, 6, 3, 1, 1); px(0x565064, 7, 3, 2, 1); px(0x221c2c, 9, 3, 1, 1); px(0xd6f4ff, 10, 3, 2, 1); px(0x3c7cb4, 12, 3, 1, 1);
     px(0x1b1020, 13, 3, 1, 1); px(0x1b1020, 2, 4, 1, 1); px(0xd6f4ff, 3, 4, 1, 1); px(0x7ec8ec, 4, 4, 2, 1); px(0x3c7cb4, 6, 4, 1, 1); px(0x221c2c, 7, 4, 3, 1);
@@ -158,7 +207,7 @@ export const G_SUS_CIZIMLERI = {
     px(0x85522d, 4, 16, 8, 1); px(0x58341e, 12, 16, 1, 1); px(0x1b1020, 13, 16, 1, 1); px(0x1b1020, 2, 17, 1, 1); px(0x58341e, 3, 17, 10, 1); px(0x1b1020, 13, 17, 1, 1);
     px(0x1b1020, 3, 18, 10, 1);
   } },
-  'kar-kuresi-cam': { x: 216, y: 99, w: 16, h: 19, test: [8, 9], ciz(px) {
+  'kar-kuresi-cam': { x: 76, y: 99, w: 16, h: 19, test: [8, 9], ciz(px) {
     px(0x1b1020, 6, 1, 5, 1); px(0x1b1020, 4, 2, 2, 1); px(0xd6f4ff, 6, 2, 2, 1); px(0x3c7cb4, 8, 2, 1, 1); px(0xd6f4ff, 9, 2, 1, 1); px(0x3c7cb4, 10, 2, 1, 1);
     px(0x1b1020, 11, 2, 2, 1); px(0x1b1020, 3, 3, 1, 1); px(0xd6f4ff, 4, 3, 2, 1); px(0x7ec8ec, 6, 3, 1, 1); px(0x3c7cb4, 7, 3, 1, 1); px(0xffe65a, 8, 3, 1, 1);
     px(0xd6f4ff, 9, 3, 1, 1); px(0x7ec8ec, 10, 3, 1, 1); px(0xd6f4ff, 11, 3, 1, 1); px(0x3c7cb4, 12, 3, 1, 1); px(0x1b1020, 13, 3, 1, 1); px(0x1b1020, 2, 4, 1, 1);
@@ -181,6 +230,50 @@ export const G_SUS_CIZIMLERI = {
     px(0x1b1020, 2, 14, 1, 1); px(0x58341e, 3, 14, 1, 1); px(0xa4621e, 4, 14, 8, 1); px(0x58341e, 12, 14, 1, 1); px(0x1b1020, 13, 14, 1, 1); px(0x1b1020, 2, 15, 1, 1);
     px(0xb07442, 3, 15, 9, 1); px(0x58341e, 12, 15, 1, 1); px(0x1b1020, 13, 15, 1, 1); px(0x1b1020, 2, 16, 1, 1); px(0xb07442, 3, 16, 1, 1); px(0x85522d, 4, 16, 8, 1);
     px(0x58341e, 12, 16, 1, 1); px(0x1b1020, 13, 16, 1, 1); px(0x1b1020, 2, 17, 1, 1); px(0x58341e, 3, 17, 10, 1); px(0x1b1020, 13, 17, 1, 1); px(0x1b1020, 3, 18, 10, 1);
+  } },
+  'kar-kuresi-yumurta': { x: 92, y: 99, w: 16, h: 19, test: [8, 9], ciz(px) {
+    px(0x1b1020, 6, 1, 5, 1); px(0x1b1020, 4, 2, 2, 1); px(0xd6f4ff, 6, 2, 4, 1); px(0x3c7cb4, 10, 2, 1, 1); px(0x1b1020, 11, 2, 2, 1); px(0x1b1020, 3, 3, 1, 1);
+    px(0xd6f4ff, 4, 3, 2, 1); px(0x7ec8ec, 6, 3, 5, 1); px(0xd6f4ff, 11, 3, 1, 1); px(0x3c7cb4, 12, 3, 1, 1); px(0x1b1020, 13, 3, 1, 1); px(0x1b1020, 2, 4, 1, 1);
+    px(0xd6f4ff, 3, 4, 1, 1); px(0x7ec8ec, 4, 4, 3, 1); px(0x3c7cb4, 7, 4, 3, 1); px(0x7ec8ec, 10, 4, 3, 1); px(0x3c7cb4, 13, 4, 1, 1); px(0x1b1020, 14, 4, 1, 1);
+    px(0x1b1020, 2, 5, 1, 1); px(0xd6f4ff, 3, 5, 1, 1); px(0x7ec8ec, 4, 5, 1, 1); px(0xfafcff, 5, 5, 1, 1); px(0x3c7cb4, 6, 5, 1, 1); px(0x96dc8c, 7, 5, 2, 1);
+    px(0x286c54, 9, 5, 1, 1); px(0x3c7cb4, 10, 5, 1, 1); px(0xfafcff, 11, 5, 1, 1); px(0x7ec8ec, 12, 5, 1, 1); px(0x3c7cb4, 13, 5, 1, 1); px(0x1b1020, 14, 5, 1, 1);
+    px(0x1b1020, 1, 6, 1, 1); px(0xd6f4ff, 2, 6, 1, 1); px(0x7ec8ec, 3, 6, 2, 1); px(0x3c7cb4, 5, 6, 1, 1); px(0x96dc8c, 6, 6, 1, 1); px(0x56aa6e, 7, 6, 1, 1);
+    px(0xffe278, 8, 6, 1, 1); px(0x56aa6e, 9, 6, 1, 1); px(0x286c54, 10, 6, 1, 1); px(0xd6f4ff, 11, 6, 1, 1); px(0x7ec8ec, 12, 6, 2, 1); px(0x3c7cb4, 14, 6, 1, 1);
+    px(0x1b1020, 15, 6, 1, 1); px(0x1b1020, 1, 7, 1, 1); px(0xd6f4ff, 2, 7, 1, 1); px(0x7ec8ec, 3, 7, 2, 1); px(0x3c7cb4, 5, 7, 1, 1); px(0x96dc8c, 6, 7, 1, 1);
+    px(0xffe278, 7, 7, 1, 1); px(0x56aa6e, 8, 7, 2, 1); px(0x286c54, 10, 7, 1, 1); px(0xd6f4ff, 11, 7, 1, 1); px(0x7ec8ec, 12, 7, 2, 1); px(0x3c7cb4, 14, 7, 1, 1);
+    px(0x1b1020, 15, 7, 1, 1); px(0x1b1020, 1, 8, 1, 1); px(0xd6f4ff, 2, 8, 1, 1); px(0x7ec8ec, 3, 8, 2, 1); px(0x3c7cb4, 5, 8, 1, 1); px(0x96dc8c, 6, 8, 1, 1);
+    px(0x56aa6e, 7, 8, 3, 1); px(0x286c54, 10, 8, 1, 1); px(0xd6f4ff, 11, 8, 1, 1); px(0x7ec8ec, 12, 8, 2, 1); px(0x3c7cb4, 14, 8, 1, 1); px(0x1b1020, 15, 8, 1, 1);
+    px(0x1b1020, 1, 9, 1, 1); px(0xd6f4ff, 2, 9, 1, 1); px(0x7ec8ec, 3, 9, 1, 1); px(0xfafcff, 4, 9, 1, 1); px(0x3c7cb4, 5, 9, 1, 1); px(0x96dc8c, 6, 9, 1, 1);
+    px(0x56aa6e, 7, 9, 2, 1); px(0xffe278, 9, 9, 1, 1); px(0x286c54, 10, 9, 1, 1); px(0xd6f4ff, 11, 9, 1, 1); px(0xfafcff, 12, 9, 1, 1); px(0x7ec8ec, 13, 9, 1, 1);
+    px(0x3c7cb4, 14, 9, 1, 1); px(0x1b1020, 15, 9, 1, 1); px(0x1b1020, 1, 10, 1, 1); px(0x3c7cb4, 2, 10, 1, 1); px(0x7ec8ec, 3, 10, 2, 1); px(0x3c7cb4, 5, 10, 1, 1);
+    px(0x286c54, 6, 10, 1, 1); px(0x56aa6e, 7, 10, 3, 1); px(0x286c54, 10, 10, 1, 1); px(0x3c7cb4, 11, 10, 1, 1); px(0x7ec8ec, 12, 10, 2, 1); px(0x3c7cb4, 14, 10, 1, 1);
+    px(0x1b1020, 15, 10, 1, 1); px(0x1b1020, 2, 11, 1, 1); px(0xd6f4ff, 3, 11, 1, 1); px(0x3c7cb4, 4, 11, 1, 1); px(0x58341e, 5, 11, 2, 1); px(0x286c54, 7, 11, 3, 1);
+    px(0x58341e, 10, 11, 2, 1); px(0x3c7cb4, 12, 11, 2, 1); px(0x1b1020, 14, 11, 1, 1); px(0x1b1020, 2, 12, 1, 1); px(0x3c7cb4, 3, 12, 1, 1); px(0xffffff, 4, 12, 8, 1);
+    px(0xaabad6, 12, 12, 1, 1); px(0x3c7cb4, 13, 12, 1, 1); px(0x1b1020, 14, 12, 1, 1); px(0x1b1020, 3, 13, 1, 1); px(0xaabad6, 4, 13, 9, 1); px(0x1b1020, 13, 13, 1, 1);
+    px(0x1b1020, 2, 14, 1, 1); px(0x58341e, 3, 14, 1, 1); px(0xa4621e, 4, 14, 8, 1); px(0x58341e, 12, 14, 1, 1); px(0x1b1020, 13, 14, 1, 1); px(0x1b1020, 2, 15, 1, 1);
+    px(0xb07442, 3, 15, 9, 1); px(0x58341e, 12, 15, 1, 1); px(0x1b1020, 13, 15, 1, 1); px(0x1b1020, 2, 16, 1, 1); px(0xb07442, 3, 16, 1, 1); px(0x85522d, 4, 16, 8, 1);
+    px(0x58341e, 12, 16, 1, 1); px(0x1b1020, 13, 16, 1, 1); px(0x1b1020, 2, 17, 1, 1); px(0x58341e, 3, 17, 10, 1); px(0x1b1020, 13, 17, 1, 1); px(0x1b1020, 3, 18, 10, 1);
+  } },
+  'peri-biblosu': { x: 100, y: 100, w: 14, h: 18, test: [7, 9], ciz(px) {
+    px(0x1b1020, 10, 1, 1, 1); px(0x1b1020, 5, 2, 3, 1); px(0x1b1020, 9, 2, 1, 1); px(0xfff6a0, 10, 2, 1, 1); px(0x1b1020, 11, 2, 1, 1); px(0x1b1020, 1, 3, 1, 1);
+    px(0x1b1020, 4, 3, 1, 1); px(0xd28c1e, 5, 3, 3, 1); px(0x1b1020, 8, 3, 1, 1); px(0x1b1020, 10, 3, 1, 1); px(0x1b1020, 12, 3, 1, 1); px(0x1b1020, 0, 4, 1, 1);
+    px(0x1e8ca0, 1, 4, 1, 1); px(0x1b1020, 2, 4, 1, 1); px(0x1b1020, 4, 4, 1, 1); px(0xffd6b0, 5, 4, 2, 1); px(0xb4765a, 7, 4, 1, 1); px(0x1b1020, 8, 4, 1, 1);
+    px(0x1b1020, 11, 4, 1, 1); px(0x1e8ca0, 12, 4, 1, 1); px(0x1b1020, 13, 4, 1, 1); px(0x1b1020, 0, 5, 1, 1); px(0xb4fff8, 1, 5, 1, 1); px(0x1e8ca0, 2, 5, 1, 1);
+    px(0x1b1020, 3, 5, 2, 1); px(0xffd6b0, 5, 5, 1, 1); px(0xeaac82, 6, 5, 1, 1); px(0xb4765a, 7, 5, 1, 1); px(0x1b1020, 8, 5, 3, 1); px(0xb4fff8, 11, 5, 1, 1);
+    px(0x1e8ca0, 12, 5, 1, 1); px(0x1b1020, 13, 5, 1, 1); px(0x1b1020, 0, 6, 1, 1); px(0x1e8ca0, 1, 6, 1, 1); px(0x50dcdc, 2, 6, 1, 1); px(0xb4fff8, 3, 6, 1, 1);
+    px(0x1e8ca0, 4, 6, 1, 1); px(0xb4765a, 5, 6, 3, 1); px(0x1b1020, 8, 6, 1, 1); px(0xb4fff8, 9, 6, 2, 1); px(0x50dcdc, 11, 6, 1, 1); px(0x1e8ca0, 12, 6, 1, 1);
+    px(0x1b1020, 13, 6, 1, 1); px(0x1b1020, 1, 7, 1, 1); px(0xb4fff8, 2, 7, 1, 1); px(0x50dcdc, 3, 7, 2, 1); px(0x1e8ca0, 5, 7, 1, 1); px(0x1b1020, 6, 7, 2, 1);
+    px(0x1e8ca0, 8, 7, 1, 1); px(0x50dcdc, 9, 7, 2, 1); px(0x1e8ca0, 11, 7, 1, 1); px(0x1b1020, 12, 7, 1, 1); px(0x1b1020, 1, 8, 1, 1); px(0xb4fff8, 2, 8, 1, 1);
+    px(0x50dcdc, 3, 8, 1, 1); px(0x1e8ca0, 4, 8, 1, 1); px(0x1b1020, 5, 8, 1, 1); px(0xffc4d6, 6, 8, 1, 1); px(0xb4547e, 7, 8, 1, 1); px(0x1b1020, 8, 8, 1, 1);
+    px(0x1e8ca0, 9, 8, 1, 1); px(0x50dcdc, 10, 8, 1, 1); px(0x1e8ca0, 11, 8, 1, 1); px(0x1b1020, 12, 8, 1, 1); px(0x1b1020, 1, 9, 1, 1); px(0xb4fff8, 2, 9, 1, 1);
+    px(0x1e8ca0, 3, 9, 1, 1); px(0x1b1020, 4, 9, 2, 1); px(0xffc4d6, 6, 9, 1, 1); px(0xb4547e, 7, 9, 1, 1); px(0x1b1020, 8, 9, 2, 1); px(0x1e8ca0, 10, 9, 2, 1);
+    px(0x1b1020, 12, 9, 1, 1); px(0x1b1020, 1, 10, 1, 1); px(0x1e8ca0, 2, 10, 1, 1); px(0x1b1020, 3, 10, 2, 1); px(0xffc4d6, 5, 10, 1, 1); px(0xec8cac, 6, 10, 2, 1);
+    px(0xb4547e, 8, 10, 1, 1); px(0x1b1020, 9, 10, 2, 1); px(0x1e8ca0, 11, 10, 1, 1); px(0x1b1020, 12, 10, 1, 1); px(0x1b1020, 2, 11, 1, 1); px(0x1b1020, 4, 11, 1, 1);
+    px(0xffc4d6, 5, 11, 1, 1); px(0xec8cac, 6, 11, 2, 1); px(0xb4547e, 8, 11, 1, 1); px(0x1b1020, 9, 11, 1, 1); px(0x1b1020, 11, 11, 1, 1); px(0x1b1020, 1, 12, 1, 1);
+    px(0xfff6a0, 2, 12, 1, 1); px(0x1b1020, 3, 12, 1, 1); px(0xffc4d6, 4, 12, 1, 1); px(0xec8cac, 5, 12, 4, 1); px(0xb4547e, 9, 12, 1, 1); px(0x1b1020, 10, 12, 1, 1);
+    px(0x1b1020, 2, 13, 2, 1); px(0xb4547e, 4, 13, 6, 1); px(0x1b1020, 10, 13, 1, 1); px(0x1b1020, 2, 14, 1, 1); px(0xb07442, 3, 14, 7, 1); px(0x58341e, 10, 14, 1, 1);
+    px(0x1b1020, 11, 14, 1, 1); px(0x1b1020, 2, 15, 1, 1); px(0xb07442, 3, 15, 1, 1); px(0x85522d, 4, 15, 6, 1); px(0x58341e, 10, 15, 1, 1); px(0x1b1020, 11, 15, 1, 1);
+    px(0x1b1020, 2, 16, 1, 1); px(0x58341e, 3, 16, 8, 1); px(0x1b1020, 11, 16, 1, 1); px(0x1b1020, 3, 17, 8, 1);
   } },
   'uyuyan-ejderha': { x: 232, y: 102, w: 16, h: 16, test: [8, 8], ciz(px) {
     px(0x1b1020, 13, 0, 1, 1); px(0x1b1020, 3, 1, 1, 1); px(0x1b1020, 12, 1, 1, 1); px(0x4e2470, 13, 1, 1, 1); px(0x1b1020, 14, 1, 1, 1); px(0x1b1020, 2, 2, 1, 1);

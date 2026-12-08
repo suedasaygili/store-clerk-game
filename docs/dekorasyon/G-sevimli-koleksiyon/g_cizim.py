@@ -87,6 +87,41 @@ def cep_yaratigi(c):
         c.px(x, 9, (255, 210, 60))
 
 
+def cep_kedi(c, govde):
+    b = c.elips(6, 6, 4, 4, govde)
+    c.poly([(3, 3), (3, 1), (5, 2)], govde, bolge=b)   # kedi kulaklı yumurta
+    c.poly([(9, 3), (9, 1), (7, 2)], govde, bolge=b)
+    c.rect(4, 4, 7, 7, 'turkuaz')
+    for x, y in [(4, 4), (7, 4), (4, 5), (5, 5), (6, 5), (7, 5), (4, 6), (5, 6), (6, 6), (7, 6)]:
+        c.px(x, y, (250, 250, 255))     # ekranda beyaz kedi yavrusu başı (iki kulak + yüz)
+    c.px(5, 5, SIYAH)                   # gözler
+    c.px(6, 5, SIYAH)
+    for x in (4, 6, 8):
+        c.px(x, 9, (255, 255, 240))
+
+
+@sus('cep-kedi-pembe', 'Cep yaratığı (kedi yavrusu, pembe)', 'kucuk', (12, 12), ['yuzey', 'duvar'])
+def cep_kedi_pembe(c):
+    cep_kedi(c, 'pembe')
+
+
+@sus('cep-kedi-sari', 'Cep yaratığı (kedi yavrusu, sarı)', 'kucuk', (12, 12), ['yuzey', 'duvar'])
+def cep_kedi_sari(c):
+    cep_kedi(c, 'sari')
+
+
+@sus('sisede-yaratik', 'Şişede minik yaratık', 'kucuk', (12, 12), ['yuzey'])
+def sisede_yaratik(c):
+    c.rect(4, 1, 7, 2, 'ahsap')                 # mantar tıpa
+    c.rect(2, 3, 9, 10, 'camMavi')
+    c.elips(6, 7, 2, 2, 'pembe')                # yuvarlak yaratık
+    c.px(5, 7, SIYAH)
+    c.px(7, 7, SIYAH)
+    c.px(6, 8, (180, 84, 126))
+    c.px(3, 4, BEYAZ)                           # cam parıltısı
+    c.px(3, 5, BEYAZ)
+
+
 @sus('kara-kedi', 'Kara kedi', 'kucuk', (12, 12), ['yuzey'], 'cadilar')
 def kara_kedi(c):
     c.elips(5, 8, 3, 2, 'gece')                 # oturan gövde
@@ -150,6 +185,30 @@ def kure_cam(c):
     c.px(9, 10, (120, 180, 255))
     c.rect(4, 12, 12, 13, 'kar')
     kar_taneleri(c, [(4, 6), (12, 6), (11, 9)])
+
+
+@sus('kar-kuresi-yumurta', 'Kar küresi (ejderha yumurtası)', 'orta', (16, 19), ['yuzey'])
+def kure_yumurta(c):
+    kar_kuresi_tabani(c)
+    c.rect(5, 11, 11, 12, 'ahsap')              # yuva
+    c.elips(8, 8, 2, 3, 'ejderha')
+    c.px(7, 7, (255, 226, 120))                 # benekler
+    c.px(9, 9, (255, 226, 120))
+    c.px(8, 6, (255, 226, 120))
+    c.rect(4, 12, 12, 13, 'kar')
+    kar_taneleri(c, [(5, 5), (11, 5), (4, 9), (12, 9)])
+
+
+@sus('peri-biblosu', 'Kanatlı peri biblosu', 'orta', (14, 18), ['yuzey'])
+def peri(c):
+    c.rect(3, 14, 10, 16, 'ahsap')              # kaide
+    c.poly([(1, 4), (5, 7), (2, 10)], 'camgobegi')      # kanatlar
+    c.poly([(12, 4), (8, 7), (11, 10)], 'camgobegi')
+    c.poly([(6, 8), (7, 8), (9, 13), (4, 13)], 'pembe')  # elbise
+    c.elips(6, 5, 1, 1, 'ten')                  # baş
+    c.rect(5, 3, 7, 3, 'sari')                  # saç
+    c.px(10, 2, (255, 246, 160))                # pırıltı
+    c.px(2, 12, (255, 246, 160))
 
 
 @sus('uyuyan-ejderha', 'Kitaplarda uyuyan yavru ejderha', 'orta', (16, 16), ['yuzey'])
@@ -291,10 +350,11 @@ def dukkanda(cikti, olcek=4):
     koy('gomlek-turkuaz', 26, 34)
     koy('gezgin-cantasi', 46, 32)
     koy('cep-yaratigi', 66, 22)
+    koy('cep-kedi-pembe', 82, 22)
     # yüzey (tezgâh üst kenarı y=51)
     x = 4
-    for k in ['lastik-ordek', 'buyucu-ordek', 'hediye-pembe', 'kar-kuresi-kule', 'uyuyan-ejderha',
-              'kara-kedi', 'hediye-ekose', 'kar-kuresi-cam', 'evrak-cantasi']:
+    for k in ['lastik-ordek', 'sisede-yaratik', 'hediye-pembe', 'kar-kuresi-kule', 'peri-biblosu', 'uyuyan-ejderha',
+              'kara-kedi', 'kar-kuresi-yumurta', 'cep-kedi-sari', 'evrak-cantasi']:
         koy(k, x, 51)
         x += ciz[k][1][0] + 1
     img.resize((w * olcek, h * olcek), Image.NEAREST).save(cikti)

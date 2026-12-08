@@ -1,10 +1,10 @@
-# G · Sevimli koleksiyon süsleri — tasarım (TASLAK, 2026-12-07)
+# G · Sevimli koleksiyon süsleri — tasarım (2026-12-07/08)
 
 > Ortak kurallar: `/mnt/project-files/store-clerk-game/dekorasyon/ortak-kurallar.md` (onaylı). Katalog/satın alma kodu (PR 15) bu işte değişmez; birleşim sonra.
 > Çizim: `g_cizim.py` (`esya_cizim.py`'nin `Cizim` sınıfını kullanır) → `G-katalog.png` (6×), `G-dukkanda.png` (gerçek ölçek, gece taş duvar + tezgâh).
 > İlham: görseller 6, 11, 13, 20, 21, 23, 33, 34, 36, 37, 51, 55, 57, 59, 64, 75, 79, 80, 84, 87, 88, 92 (yalnız fikir; kopya yok, marka/karakter yok).
 
-## Süsler (ilk taslak: 16)
+## Süsler (21; ilk 16 ✅ Sueda 2026-12-08 "güzel olmuş")
 | kimlik | ad | boy | kutu | yer | tema | ilham |
 |---|---|---|---|---|---|---|
 | lastik-ordek | Lastik ördek | küçük | 12×12 | yüzey | — | 36 |
@@ -23,12 +23,18 @@
 | bavul | Gezgin bavulu | orta | 16×14 | zemin, yüzey | — | 64 |
 | gomlek-turkuaz | Askıda çiçekli gömlek (turkuaz) | orta | 16×20 | duvar | — | 55, 92 |
 | gomlek-kirmizi | Askıda çiçekli gömlek (kırmızı) | orta | 16×20 | duvar | — | 55, 92 |
+| cep-kedi-pembe | Cep yaratığı (kedi kulaklı, pembe) 🧪 | küçük | 12×12 | yüzey, duvar | — | 88 |
+| cep-kedi-sari | Cep yaratığı (kedi kulaklı, sarı) 🧪 | küçük | 12×12 | yüzey, duvar | — | 88 |
+| sisede-yaratik | Şişede minik yaratık 🧪 | küçük | 12×12 | yüzey | — | 40/72/97'nin özgün karşılığı |
+| kar-kuresi-yumurta | Kar küresi (ejderha yumurtası) 🧪 | orta | 16×19 | yüzey | — | 6, 11, 51 |
+| peri-biblosu | Kanatlı peri biblosu 🧪 | orta | 14×18 | yüzey | — | 40/72/97'nin özgün karşılığı |
 
-**Kod biçimi (süs sözleşmesi):** `G-susler.js` (üretilir) → `G_SUSLER` satırları `{ id, ad, fiyat:null, yer, boy, kategori, tema? }` + `G_SUS_CIZIMLERI[id] = { x, y, w, h, test, ciz(px) }` (x, y varsayılan yer: duvar şeritleri x 72–118 / 212–260, 4lük ızgara; oyuncu sonra kendisi dizer); `node g_kontrol.mjs` taşma / test pikseli / boy / yer dizisi / varsayılan yerin tamir rafına taşmaması denetler (16 süs, 0 hata). `src/` dosyalarına dokunulmadı; birleşimi ana konu yapar.
+**Kod biçimi (süs sözleşmesi):** `G-susler.js` (üretilir) → `G_SUSLER` satırları `{ id, ad, fiyat:null, yer, boy, kategori, tema? }` + `G_SUS_CIZIMLERI[id] = { x, y, w, h, test, ciz(px) }` (x, y varsayılan yer: duvar şeritleri x 72–118 / 212–260, 4lük ızgara; oyuncu sonra kendisi dizer); `node g_kontrol.mjs` taşma / test pikseli / boy / yer dizisi / varsayılan yerin tamir rafına taşmaması denetler (21 süs, 0 hata). `src/` dosyalarına dokunulmadı; birleşimi ana konu yapar.
 
 Veri biçimi ortak kurallardaki gibi: `{ id, ad, kategori:'G', boy, yer:[…], fiyat (sonra), tema? }`. Kutu ölçüsü dış çizgiyi içerir; `g_cizim.py` taşmayı ve boy sınıfını `assert` ile denetler.
 
-## Sabah bakılacak (Sueda yokken Claude'un kendi önerisiyle verdiği kararlar)
+## Kararlar
+✅ 1-8 Sueda onayladı (2026-12-08, "güzel olmuş").
 1. Cep evcil hayvanı oyuncağı markasız "cep yaratığı yumurtası" oldu: lila yumurta, ekranda minik yeşil balçık yaratık.
 2. Dükkân temasına uysun diye bir ördeğe mor büyücü şapkası verildi (düz ördek de duruyor).
 3. Kar kürelerinin camı açık mavi (beyaz kardan adam şeffaf camda görünmüyordu).
@@ -38,7 +44,12 @@ Veri biçimi ortak kurallardaki gibi: `{ id, ad, kategori:'G', boy, yer:[…], f
 7. Hediye kutuları ve iki kar küresi `tema: kış`; büyücü kulesi küresi temasız (yıl boyu).
 8. Büyük boy (24×32) G süsü yok: koleksiyon küçük/orta kalır, raf üstünü doldurur.
 
+🧪 Bakılacak (2026-12-08, ek süsler):
+9. Kedi yavrusu çeşitleri, ekranda kedi yerine yumurtanın kendisine kedi kulağı verildi (12 px ekranda kedi yüzü okunmuyordu).
+10. Şişedeki yaratık özgün: pembe yuvarlak, mantar tıpalı kavanoz; bilinen karakterlere benzemez.
+11. Peri biblosu ahşap kaideli küçük heykelcik (canlı peri değil); kanatlar camgöbeği.
+12. Ejderha yumurtası küresi temasız (yıl boyu); yumurta yeşil, sarı benekli, ahşap yuvada.
+
 ## Sonraki adımlar
 - Sueda'nın yorumuna göre düzelt (❌ olanları MEMORY'ye yaz).
-- Ek fikirler (henüz çizilmedi): şişede minik yaratık (40/72/97'nin özgün karşılığı), kanatlı peri biblosu, ejderha yumurtası kar küresi, kedi yavrusu cep yaratığı çeşitleri (88).
 - Fiyat ve Katalog birleşimi diğer kategorilerle birlikte.
