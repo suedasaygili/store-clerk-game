@@ -16,6 +16,7 @@ export const TEZGAH_RENK = {
   raf: '#5a3820', rafAcik: '#7a4e2c', kure: '#9fd0f0', kureKoyu: '#4a7aa8', kureAcik: '#ffffff', ayak: '#5a3820',
 };
 import { SUS_YERLERI } from './susCiz.js';
+import { susKonumu } from '../dekor/yerlesimKurallari.js';
 const R = TEZGAH_RENK;
 
 // Sanat pikseli cinsinden yerler. Dünya 330×260 (×4 = 1320×1040): üst yarı pencere görünümü, alt yarı tezgâh görünümü.
@@ -140,7 +141,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   if (metalAcik) cekicAletleriniCiz(c);
   if (metalAcik) halkaAnahtariniCiz(c);
   if (metalAcik) bilegiTasiniCiz(c);
-  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [] } = esyalar;
+  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [], yerlesim = {} } = esyalar;
   const fisEsyasi = tepsi ?? hazir;
   if (fisEsyasi) { // fiş kâğıdı (yazıları sahne ekler)
     nokta(c, R.golge, FIS.x + 1, FIS.y + 1, FIS.w, FIS.h);
@@ -167,6 +168,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   }
   // Sırada bekleyenler: pencerenin sağında duvarda "+N" rozeti (sayılar Press Start 2P)
   let siraYazisi = null;
+  let rozetKutusu = null;
   if (sira > 0) {
     const rx = (P.x + P.w + 5) * PIKSEL;
     const ry = (P.y + 58) * PIKSEL;
@@ -175,6 +177,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     g.fillStyle(0xefe0c0).fillRoundedRect(rx + 4, ry + 4, 68, 36, 6);
     siraYazisi = sahne.add.text(rx + 38, ry + 23, `+${sira}`, { fontFamily: SAYI, fontSize: '16px', color: '#5a3820' }).setOrigin(0.5);
     dunya.add([g, siraYazisi]);
+    rozetKutusu = { x: rx, y: ry, w: 76, h: 44 };
   }
 
   // Özel müşterilerin hatıraları duvarda, pencerenin iki yanında (son ziyarette bırakılır)
@@ -189,11 +192,11 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     hatiraKutulari[id] = oyun(H);
   }
 
-  // Sikkeyle alınan süsler (Sueda, 2026-12-07): pencere görünümünde sabit yerlerinde
+  // Sikkeyle alınan süsler (Sueda, 2026-12-07): oyuncunun koyduğu yerde (dukkan.yerlesim), yoksa varsayılan yerinde
   const susKutulari = {};
   for (const id of susler) {
-    const y = SUS_YERLERI[id];
-    if (!y) continue;
+    if (!SUS_YERLERI[id]) continue;
+    const y = { ...SUS_YERLERI[id], ...susKonumu({ yerlesim }, id, SUS_YERLERI[id]) }; // oyuncu koyduysa oradan
     const g = sahne.add.graphics();
     y.ciz((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
     dunya.add(g);
@@ -216,7 +219,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     if (ad) resimler[ad] = r;
     return oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
   };
-  const api = { musteriKutusu, musteriResmi, siraYazisi, hatiraKutulari, susKutulari, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
+  const api = { musteriKutusu, musteriResmi, siraYazisi, rozetKutusu, hatiraKutulari, susKutulari, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
   // Her alet kendi ekranını açar (Sueda: tıkladığım istasyona gireyim); sanat pikseli kutuları, 2 px pay
   const aletler = [
     ['cam', 'Incele', { x: 8, y: 178, w: 20, h: 20 }], ['cam', 'Sabitle', { x: 50, y: 180, w: 23, h: 19 }],
