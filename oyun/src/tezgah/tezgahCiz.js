@@ -15,6 +15,7 @@ export const TEZGAH_RENK = {
   kilit: '#8a8299', kilitKoyu: '#5a5466', tepsi: '#7a5a2a', tepsiKenar: '#b08a4a',
   raf: '#5a3820', rafAcik: '#7a4e2c', kure: '#9fd0f0', kureKoyu: '#4a7aa8', kureAcik: '#ffffff', ayak: '#5a3820',
 };
+import { SUS_YERLERI } from './susCiz.js';
 const R = TEZGAH_RENK;
 
 // Sanat pikseli cinsinden yerler. Dünya 330×260 (×4 = 1320×1040): üst yarı pencere görünümü, alt yarı tezgâh görünümü.
@@ -131,7 +132,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   if (kagitAcik) dikisAletleriniCiz(c);
   const metalAcik = koseler.find((k) => k.id === 'mekanik')?.acik;
   if (metalAcik) cekicAletleriniCiz(c);
-  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [] } = esyalar;
+  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [] } = esyalar;
   const fisEsyasi = tepsi ?? hazir;
   if (fisEsyasi) { // fiş kâğıdı (yazıları sahne ekler)
     nokta(c, R.golge, FIS.x + 1, FIS.y + 1, FIS.w, FIS.h);
@@ -180,6 +181,17 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     hatiraKutulari[id] = oyun(H);
   }
 
+  // Sikkeyle alınan süsler (Sueda, 2026-12-07): pencere görünümünde sabit yerlerinde
+  const susKutulari = {};
+  for (const id of susler) {
+    const y = SUS_YERLERI[id];
+    if (!y) continue;
+    const g = sahne.add.graphics();
+    y.ciz((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
+    dunya.add(g);
+    susKutulari[id] = { ...oyun(y), test: { x: (y.x + y.test[0] + 0.5) * PIKSEL, y: (y.y + y.test[1] + 0.5) * PIKSEL } };
+  }
+
   const dokuAnahtari = (e) => {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
@@ -196,7 +208,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     if (ad) resimler[ad] = r;
     return oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
   };
-  const api = { musteriKutusu, musteriResmi, siraYazisi, hatiraKutulari, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
+  const api = { musteriKutusu, musteriResmi, siraYazisi, hatiraKutulari, susKutulari, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
   // Her alet kendi ekranını açar (Sueda: tıkladığım istasyona gireyim); sanat pikseli kutuları, 2 px pay
   const aletler = [
     ['cam', 'Incele', { x: 8, y: 178, w: 20, h: 20 }], ['cam', 'Sabitle', { x: 50, y: 180, w: 23, h: 19 }],
