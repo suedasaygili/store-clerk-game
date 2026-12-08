@@ -131,7 +131,7 @@ export function satinAl(durum, id, { engeller = [] } = {}) {
   if (hal === 'yakinda') return { durum, ileti: `${sus.ad} yere konur; dükkânda zemin henüz yok` };
   if (hal === 'pahali') return { durum, ileti: `${sus.ad} için ${sus.fiyat - (durum.dukkan.sikke ?? 0)} sikke daha lazım` };
   const konum = bosYerBul(sus, { digerleri: yerlesikKutular(durum.dukkan, susOlcusu), engeller });
-  if (!konum) return { durum, ileti: `${sus.ad} için dükkânda yer kalmadı: Düzenle'de süsleri sıkıştır` };
+  if (!konum) return { durum, ileti: `${sus.ad} için yer kalmadı: Düzenle'de sıkıştır` };
   const dukkan = { ...durum.dukkan, sikke: durum.dukkan.sikke - sus.fiyat, susler: [...(durum.dukkan.susler ?? []), id], yerlesim: { ...(durum.dukkan.yerlesim ?? {}), [id]: konum } };
   return { durum: { ...durum, dukkan }, ileti: null };
 }

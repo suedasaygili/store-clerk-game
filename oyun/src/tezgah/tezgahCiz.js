@@ -197,6 +197,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   for (const id of susler) {
     if (!SUS_YERLERI[id]) continue;
     const y = { ...SUS_YERLERI[id], ...susKonumu({ yerlesim }, id, SUS_YERLERI[id]) }; // oyuncu koyduysa oradan
+    if (y.x == null || y.y == null) continue; // yeri yok (satın alınca hep konur; eski durumlar için)
     const g = sahne.add.graphics();
     y.ciz((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
     dunya.add(g);

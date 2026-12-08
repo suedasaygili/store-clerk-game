@@ -89,7 +89,7 @@ test('yer kalmayınca süs alınmaz: sikke ve süsler aynı kalır, ileti Düzen
   }
   expect(red).not.toBe(null);
   expect(red.durum).toBe(red.once);
-  expect(red.ileti).toBe(`${susBul(red.id).ad} için dükkânda yer kalmadı: Düzenle'de süsleri sıkıştır`);
+  expect(red.ileti).toBe(`${susBul(red.id).ad} için yer kalmadı: Düzenle'de sıkıştır`);
 });
 
 test('Dükkânı düzenle kısayolu: birkaç süs alınmış, hepsi geçerli yerde ve üst üste binmeden', () => {

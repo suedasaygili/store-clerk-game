@@ -16,6 +16,7 @@ const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const ALAN_RENGI = { duvar: 0xf0c040, tavan: 0x50c8ff, yuzey: 0x70e070 };
 const SERIT = { x: 16, y: GORUS.y + GORUS.h + 6, w: GENISLIK - 32, h: 40 };
 const ILK_ILETI = 'Süsü sürükle: sarı duvar, mavi tavan, yeşil tezgâh üstü';
+const BOS_ILETI = 'Henüz süs yok: Katalog\'dan sikkeyle al';
 const sanat = (k) => ({ x: k.x / PIKSEL, y: k.y / PIKSEL, w: k.w / PIKSEL, h: k.h / PIKSEL });
 
 export class DuzenleSahnesi extends Phaser.Scene {
@@ -43,7 +44,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     ];
     this.alanlariCiz();
     this.susler = {};
-    for (const id of dukkan.susler ?? []) if (SUS_YERLERI[id]) this.susuKur(id);
+    for (const id of dukkan.susler ?? []) if (SUS_YERLERI[id] && susKonumu(dukkan, id, SUS_YERLERI[id]).x != null) this.susuKur(id);
     this.golgeCizimi = this.add.graphics();
     this.dunya.add(this.golgeCizimi);
     this.surukle = null;
@@ -52,6 +53,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     ana.setViewport(GORUS.x, GORUS.y, GORUS.w, GORUS.h);
     ana.setScroll(0, 0);
     this.seridiKur();
+    if (!Object.keys(this.susler).length) this.iletiYaz(BOS_ILETI); // şeritteki Düzenle düğmesiyle süssüz gelinebilir
     this.ui = this.cameras.add(0, 0, GENISLIK, YUKSEKLIK);
     this.ui.ignore(this.dunya);
     ana.ignore(this.children.list.filter((o) => o !== this.dunya));
