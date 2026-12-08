@@ -87,6 +87,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Altın sikke** (para 1. adım, Sueda kartta seçti 2026-12-07): ödeme ruh hâlinden mutlu 10 / memnun 6 / üzgün 3 (kayıp yok); Teslim panelinde "Ödeme: +N", Tezgâh'ta sağ üstte sayaç. Tasarım `docs/superpowers/specs/2026-12-07-altin-sikke-design.md`.
 - **Konuşma tonu** (3. mekanik): 6 ton meslekten (hayalet hep gizemli, ork hep huysuz); fiş başına ve Teslim cümlelerine kısa ton sözü eklenir, eşya cümlesi aynı kalır ✅. Sözler `docs/superpowers/specs/2026-12-06-musteri-ton-design.md`.
 
+- ✅ Dekorasyon A · Bitkiler ve mantarlar taslak 1 (Sueda 2026-12-08: "gayet güzel"): 8 süs + gece verilen 5 karar onaylı; `docs/dekorasyon/A-bitkiler.md`, PR 18.
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
 - 🧪 Müşteri mekanikleri denemesi (tek müşteri + "+N", titizlik, Grimsa/Lirael/Pip, Orin, sabır, ton): ayrıntı `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
 - 🧪 Her alet kendi ekranını açar (sırası gelmemişse "Sırası gelmedi: önce …").
@@ -95,7 +96,6 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **TEST EDİLMEDİ** yüzük (Taş yuvası `?ekran=tas`), pelerin (Dikiş `?ekran=dikis`), kalkan (Çekiç `?ekran=cekic`); Sueda göz attı, sıkıntı görmedi. Kurallar: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 - 🧪 Dalga seç (Oturum 16): kısayollarda alt satır ‹ Dalga N › (ortası o dalgayı açar) ya da `?dalga=N`; önceki dalgalar iyi geçmiş sayılır (hatıralar duvarda, Orin'in kehaneti). Görüntü `kontroller/dalga-sec.png`.
 - 🧪 Teslim'de pelerin balon kuyruğunun altından başlar, yaka ve toka görünür (etek alttan kesilir). Görüntü `kontroller/teslim-pelerin-yaka.png`.
-- 🧪 Dekorasyon A · Bitkiler ve mantarlar taslak 1 (8 süs, kodla çizim, boy denetimli): `docs/dekorasyon/A-bitkiler.md`, görsel `dekorasyon/A-bitkiler/`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
 - 🧪 Katalog (para 2. adım, Sueda kartta dekorasyonu seçti): alt şeritte Katalog, 3 süs (saksı 20, şamdan 40, yıldız bayrakları 60), yetmezse "N sikke daha lazım"; süs pencere görünümünde. Çizimler **yer tutucu**: gerçek süsleri Sueda ayrı konuda tasarlatıyor (`decoration_design` klasörü), sonra `SUSLER` + `SUS_YERLERI`'ne birleştirilecek. Görüntü `kontroller/katalog.png`, `susler-dukkanda.png`.
@@ -104,7 +104,6 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 
 ## 🌙 Sabah bakılacak
 Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13) ve dalga uzunluğu notu: `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
-- **Dekorasyon A (bitkiler)**: 5 karar (renk, asma noktası, ışıma yok) `docs/dekorasyon/A-bitkiler.md` sonunda.
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**

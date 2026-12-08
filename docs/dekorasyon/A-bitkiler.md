@@ -1,4 +1,4 @@
-# A · Bitkiler ve mantarlar — tasarım (taslak 1, 2026-12-07)
+# A · Bitkiler ve mantarlar — tasarım (taslak 1, 2026-12-07; ✅ onaylandı 2026-12-08)
 
 > Ortak kurallara (`ortak-kurallar.md`) uyar: kodla piksel çizim, 3 ton + koyu kontur, ışık sol üstten, boy sınıfları, `yer` etiketi. Katalog/satın alma kodu (PR 15) bu konuda değişmez; birleşim sonra.
 > İlham: görseller 4 (asma saksılar), 5 (saksı çiçekleri, kaktüs), 9 (asma sarmaşık), 39 (mantarlar), 83 (havanda lavanta). Yalnız fikir; piksel kopyası yok. 39'daki kırmızı-beyaz benekli "güç mantarı" bilinen bir oyun karakterine çok benzediği için **çizilmez**.
@@ -30,7 +30,7 @@
 ## Oyuna aktarım
 `A-bitkiler-susler.js` betikten üretilir (ortak-kurallar.md 4. bölüm): `SUSLER_A` satırları `{ id, ad, fiyat: null, yer: [...], boy, kategori }` ve `SUS_CIZIM_A` kayıtları `{ x, y, w, h, test, ciz(px) }`. x, y varsayılan yer = örnek dizilim (4'lük ızgara, yan raflar dışında, çakışmasız; büyük saksı zemin süsü olduğu için bugün duvar önünde örnek). `src/` dosyalarına dokunulmadı; birleşimi ana dekorasyon konusu yapar. Denetim `node A-bitkiler-denetim.mjs`: yer dizi, çizim kutuda, test pikseli dolu, varsayılan yerler çakışmıyor (8/8 geçti).
 
-## Sueda yokken verilen kararlar (sabah bakılacak)
+## Sueda yokken verilen kararlar (✅ Sueda 2026-12-08: "gayet güzel")
 1. İlk taslakta her alt türden en az bir süs: saksı, kaktüs, asma (2), mantar (2), havan, büyük saksı. Toplam 8.
 2. Saksı rengi pişmiş toprak turuncusu; taş havan sıcak gri (duvarın mor-lacivertinden ayrışsın).
 3. "Büyülü" dokunuş renkte: ışıyan camgöbeği mantar, sarı yıldızlı mor mantar, parlayan ay meyveleri. Işık parıltısı (animasyon) şimdilik yok; Işıklar (B) kategorisiyle aynı yöntem kullanılsın diye bekliyor.
