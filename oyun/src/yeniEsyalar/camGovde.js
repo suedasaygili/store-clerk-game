@@ -1,0 +1,169 @@
+// Cam grubunun gövde çizimleri (Phaser yok; doğrudan test edilir). Gövdeler kristal küre gibi döner, aletler aynı;
+// fark çizimdedir: her eşyanın kendi paleti, iç çizimi (ic), dönmeyen parçaları (alan: boyun, kapak, ayak) ve lekesi.
+// Kancalar: kureCiz.esyaSecenegi → govdeSecenegi, alaniCiz → govde.alan, pikselSanat.kureyiBoya → govde.ic / govde.son,
+// kusurTuvali → LEKELER, Doldur → govde.sivi, Işık → ISIK_KAPLARI.
+import { PALET, RENK_NO, bayer, pikselCizgisi } from '../aletler/incele/pikselSanat.js';
+import { kusurKonumu } from '../mekanik/dondurme.js';
+
+const P = 4; // sanat pikseli (kureCiz.PIKSEL; döngüsel içe aktarma olmasın diye burada)
+const DERECE = 180 / Math.PI;
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+export const nokta = (ctx, renk, x, y, w = 1, h = 1) => { ctx.fillStyle = renk; ctx.fillRect(x, y, w, h); };
+export const KONTUR = '#1b1020';
+
+// esya_cizim.py malzemeleri: [açık, ana, koyu] (+ çok koyu gölge)
+export const M = {
+  ahsap: ['#b07442', '#85522d', '#58341e'],
+  kahve: ['#966040', '#6e442a', '#482a1c'],
+  gumus: ['#e6ecf5', '#acb6c8', '#687088'],
+  bronz: ['#e4a062', '#b8703c', '#784428'],
+  altin: ['#ffe278', '#e8a830', '#a4621e'],
+  camMor: ['#e8beff', '#aa6ee6', '#6438a0', '#3e2268'],
+  camgobegi: ['#b4fff8', '#50dcdc', '#1e8ca0', '#145868'],
+  camKirmizi: ['#ffa096', '#de3c46', '#8a1c34', '#560e22'],
+  kirmizi: ['#ec5a5a', '#ba2c3a', '#74182a'],
+  ejderha: ['#96dc8c', '#56aa6e', '#286c54', '#1a4838'],
+  koyuYesil: ['#508c5a', '#306440', '#1c402c'],
+  camSaydam: ['#f0f8ff', '#c4d6e8', '#8096b4', '#56688a'],
+  camYesil: ['#c8f6be', '#6ec86e', '#32804c', '#1e5434'],
+  sari: ['#fff696', '#ffd23c', '#d28c1e', '#9a6014'],
+  lacivert: ['#54529a', '#36326e', '#201c46', '#141030'],
+  siyah: ['#56506a', '#363042', '#221c2c'],
+  krem: ['#fff8e6', '#ecdcbe', '#bea482'],
+  kemik: ['#faf4e2', '#dcd2ba', '#a4967e'],
+  pembe: ['#ffc4d6', '#ec8cac', '#b4547e'],
+  mor: ['#b06ed2', '#7c40a8', '#4e2470'],
+};
+
+/**
+ * Eşyanın paleti: kürenin paleti (cam tonları değiştirilebilir) + eşyaya özgü renkler (sonuna eklenir).
+ * cam: 5 ton koyudan açığa; ekler: { ad: '#rrggbb' } → no[ad] palet sırası.
+ */
+export function paletKur({ cam, kontur, kenar, parlama, ekler = {} }) {
+  const palet = PALET.map((r) => [...r]);
+  if (cam) cam.forEach((h, i) => { palet[RENK_NO.cam0 + i] = hex(h); });
+  if (kontur) palet[RENK_NO.kontur] = hex(kontur);
+  if (kenar) palet[RENK_NO.kenarParlak] = hex(kenar);
+  if (parlama) palet[RENK_NO.parlama] = hex(parlama);
+  const no = {};
+  for (const [ad, h] of Object.entries(ekler)) { no[ad] = palet.length; palet.push(hex(h)); }
+  return { palet, no };
+}
+/** Malzemenin tonlarını palete eklenecek biçimde adlandırır: { mor0: koyu…, mor3: açık }. */
+const tonlar = (ad, renkler) => Object.fromEntries([...renkler].reverse().map((h, i) => [`${ad}${i}`, h]));
+
+/** Kürenin ışık tonu (0–4) → malzemenin tonu (0 koyu … n-1 açık). */
+const tonaIndir = (t, n, kayma = 0) => Math.max(0, Math.min(n - 1, Math.round((t / 4) * (n - 1)) + kayma));
+/** Basit, kararlı karışım sayısı (hücre çeşitliliği için). */
+const karis = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0) % 7;
+
+/**
+ * Yüzey yüzleri (faset): boylam/enlem ızgarası, her bant yarım hücre kayık. → { hucre, bant, kenar }
+ * kenar: hücre sınırına yakın (ışık çizgisi). Küreyle döner.
+ */
+const ISIK = (() => { const v = [-0.55, -0.6, 0.58]; const u = Math.hypot(...v); return v.map((a) => a / u); })();
+function faset(o, adimB, adimE) {
+  const B = o.boylam * DERECE + 720;
+  const E = o.enlem * DERECE + 90;
+  const bant = Math.floor(E / adimE);
+  const kayik = B + (bant % 2) * (adimB / 2);
+  const hucre = Math.floor(kayik / adimB);
+  const kenar = (kayik % adimB) < adimB * 0.08 || (E % adimE) < adimE * 0.1;
+  // Yüz düz boyanır: ışık yüzün ortasındaki normalden (kesme taş görünümü)
+  const bo = ((hucre + 0.5) * adimB - (bant % 2) * (adimB / 2) - 720) / DERECE + o.donme;
+  const en = ((bant + 0.5) * adimE - 90) / DERECE;
+  const n = [Math.cos(en) * Math.sin(bo), -Math.sin(en), Math.cos(en) * Math.cos(bo)];
+  const isik = Math.max(0, n[0] * ISIK[0] + n[1] * ISIK[1] + n[2] * ISIK[2]);
+  return { hucre, bant, kenar, isik };
+}
+/** Düz yüz tonu (0 koyu … n-1 açık), yüzün ışığından; kenar pikseli biraz kenar payı. */
+const yuzTonu = (f, n) => Math.max(0, Math.min(n - 1, Math.floor((0.02 + 0.9 * f.isik ** 1.3) * n)));
+
+/** Keçede yumuşak gölge (dönmez). */
+function golge(ctx, cx, y, yari) {
+  for (let yy = y; yy < y + 3; yy++) {
+    const w = yari - (yy - y) * 2;
+    for (let x = cx - w; x < cx + w; x++) if (bayer(x, yy) < 0.7) nokta(ctx, '#1f3a27', x, yy);
+  }
+}
+
+/** Kürenin ekran ölçüleri sanat pikselinde. */
+const olcu = (kure) => ({ cx: Math.round(kure.x / P), tepe: Math.round((kure.y - kure.r) / P), dip: Math.round((kure.y + kure.r) / P), R: kure.r / P });
+
+/** Gövdenin altına oturan küçük kadeh ayak (beşik + gövde + taban), malzeme 3 ton. */
+function kadehAyak(ctx, kure, mal, { genis = 20 } = {}) {
+  const { cx, dip } = olcu(kure);
+  golge(ctx, cx, 117, genis + 8);
+  const ust = dip - 3;
+  nokta(ctx, KONTUR, cx - genis - 1, ust - 1, 2 * genis + 2, 5);
+  nokta(ctx, mal[1], cx - genis, ust, 2 * genis, 3);
+  nokta(ctx, mal[0], cx - genis, ust, 2 * genis, 1);
+  nokta(ctx, mal[2], cx - genis, ust + 2, 2 * genis, 1);
+  for (let y = ust + 4; y < 114; y++) {
+    const yari = 6 + Math.round(Math.max(0, y - 108) * 1.5);
+    nokta(ctx, KONTUR, cx - yari - 1, y, 2 * yari + 2, 1);
+    nokta(ctx, mal[1], cx - yari, y, 2 * yari, 1);
+    nokta(ctx, mal[0], cx - yari, y, 2, 1);
+    nokta(ctx, mal[2], cx + yari - 2, y, 2, 1);
+  }
+  nokta(ctx, KONTUR, cx - genis - 5, 114, 2 * genis + 10, 4);
+  nokta(ctx, mal[1], cx - genis - 4, 115, 2 * genis + 8, 2);
+  nokta(ctx, mal[0], cx - genis - 4, 115, 2 * genis + 8, 1);
+}
+
+// ------------------------------------------------------------------ eşyalar
+
+// 26 Kristal parçaları: mor ve camgöbeği yüzlü kristal; bronz pençeli tutacak (İncele'de ayakta).
+const KRISTAL = paletKur({
+  cam: ['#2a1a48', '#3e2268', '#6438a0', '#aa6ee6', '#e8beff'], kontur: '#1b1020', kenar: '#f0dcff',
+  ekler: { ...tonlar('mor', M.camMor), ...tonlar('gok', M.camgobegi) },
+});
+
+export const GOVDELER = {
+  'kristal-parca': {
+    palet: KRISTAL.palet,
+    ic(o) {
+      const f = faset(o, 30, 22.5);
+      const ad = (f.hucre + 2 * f.bant) % 3 === 0 ? 'gok' : 'mor';
+      const ton = yuzTonu(f, 4);
+      if (f.kenar) return KRISTAL.no[`${ad}${Math.min(3, ton + 1)}`];
+      return KRISTAL.no[`${ad}${ton}`];
+    },
+    alan(ctx, kure, { ayak }) {
+      if (!ayak) return;
+      kadehAyak(ctx, kure, M.bronz, { genis: 18 });
+    },
+  },
+};
+
+/** esyaSecenegi'nin cam grubu dalı: { govde } (+ sıvılılarda sise.seviye: Doldur'dan, yoksa eşyanın kendi seviyesi). */
+export function govdeSecenegi(govde, durum) {
+  const { esya } = durum;
+  return {
+    govde,
+    ...(govde.sivi ? { sise: { seviye: durum.doldur?.seviye ?? esya.seviye } } : {}),
+    isik: durum.isik?.fenerde?.length ?? 0, // Işık'lılar: içerideki ışık (0–5)
+  };
+}
+
+// ------------------------------------------------------------------ lekeler (Parlat'ta silinen / İncele'de bulunan)
+
+/** Kusurun çevresinde küreye yapışık bir benek: (dx, dy) px kayık, yarıçap r sanat pikseli; renk(u) ya da null. */
+function benek(ctx, k, aci, kure, sp, { dx = 0, dy = 0, r }, renk) {
+  const derecePiksel = 180 / (Math.PI * kure.r);
+  const derinlik = Math.max(0.3, Math.cos(((k.boylam + aci) * Math.PI) / 180) * Math.cos((k.enlem * Math.PI) / 180));
+  const p = sp(kusurKonumu({ boylam: k.boylam + dx * derecePiksel, enlem: k.enlem - dy * derecePiksel }, aci, kure));
+  const rx = Math.max(0.5, r * derinlik);
+  for (let y = -Math.ceil(r); y <= Math.ceil(r); y++) {
+    for (let x = -Math.ceil(rx); x <= Math.ceil(rx); x++) {
+      const u = (x / (rx + 0.3)) ** 2 + (y / (r + 0.3)) ** 2;
+      if (u > 1) continue;
+      if (k.muhur && bayer(p.x + x, p.y + y) < k.muhur) continue; // Parlat: silindikçe seyrelir
+      const c = renk(u, p.x + x, p.y + y);
+      if (c) nokta(ctx, c, p.x + x, p.y + y);
+    }
+  }
+}
+
+export const LEKELER = {};
+export { benek, pikselCizgisi };

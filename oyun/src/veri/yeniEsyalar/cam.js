@@ -1,3 +1,34 @@
 // Listeden kalan eşyalar, cam grubu (saf veri, Phaser yok). Her eşya: esyalar.js'teki alanlar + kisayollar.
 // kisayollar: { 'adres-anahtari': 'Sahne' } → ?ekran=adres-anahtari o eşyayı, o sahnede, önceki adımlar bitmiş hâlde açar.
-export const ESYALAR = [];
+// Gövdeler kristal küre gibi döner (aynı aletler); çizim farkı `cizim` → src/yeniEsyalar/camGovde.js.
+// Onar kıskaç ister (pedsiz, sıkılmamış gövdede alev yanmaz): Onar'lı her akışta önünde Sabitle var.
+// İncele'siz akışta kusurlar baştan görünür (oyunDurumu.yeniOyunDurumu).
+// Kusur alanları esyalar.js'teki gibi: { boylam, enlem, r } + onarilir / eksikParca / sikincaBuyur;
+// leke: Parlat'ta silinen (renk 'sizinti' → mühür) ya da yalnız İncele'de bulunan iz; çizimi camGovde.LEKELER.
+
+const akis = (...adimlar) => [{ sahne: 'Tezgah', ad: 'Gelen' }, ...adimlar.map(([sahne, ad]) => ({ sahne, ad })), { sahne: 'Teslim', ad: 'Hazır' }];
+const INCELE = ['Incele', 'İncele'];
+const SABITLE = ['Sabitle', 'Sabitle'];
+const ONAR = ['Onar', 'Onar'];
+
+/** 26 Kristal parçaları: kırık kristal; kopan parça maşayla takılır, kırıklar alevle kaynar. */
+export const KRISTAL_PARCALARI = {
+  id: 'kristal-parcalari',
+  ad: 'Kristal parçaları',
+  adDe: 'Kristal parçalarında',
+  kose: 'cam',
+  cizim: 'kristal-parca',
+  musteriSozu: '"Kristalim kırıldı, parçaları burada."',
+  mutluSoz: 'Tek parça olmuş! Kırıldığına kimse inanmaz.',
+  teslimSatirlari: ['✓ Kırıklar bulundu', '✓ Kopan parça yerinde', '✓ Kırıklar kaynadı'],
+  akis: akis(INCELE, SABITLE, ONAR),
+  kisayollar: { 'kristal-incele': 'Incele', 'kristal-sabitle': 'Sabitle', 'kristal-onar': 'Onar' },
+  kure: { x: 420, y: 256, r: 152 },
+  kusurlar: [
+    { id: 'kopuk-parca', ad: 'Kopan parça (sağda)', kisaAd: 'Kopan parça', boylam: 40, enlem: 18, r: 38, onarilir: true, eksikParca: true },
+    { id: 'kirik-hat', ad: 'Kırık hat (arkada)', kisaAd: 'Kırık hat', boylam: -130, enlem: -22, r: 34, onarilir: true, sikincaBuyur: true },
+    { id: 'kilcal-kirik', ad: 'Kılcal kırık (tepede)', kisaAd: 'Kılcal kırık', boylam: -15, enlem: 50, r: 24, onarilir: true },
+  ],
+};
+
+export const ESYALAR = [KRISTAL_PARCALARI];

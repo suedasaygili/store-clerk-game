@@ -4,6 +4,7 @@ import { RENK } from '../../ayarlar.js';
 import { kusurKonumu } from '../../mekanik/dondurme.js';
 import { catlakCizgileri } from './catlakSekli.js';
 import { PALET, kureyiBoya, pikselCizgisi, bayer } from './pikselSanat.js';
+import { GOVDELER, govdeSecenegi, LEKELER } from '../../yeniEsyalar/camGovde.js';
 
 export const PIKSEL = 4;
 export const CATLAK_RENGI = '#e8f4ff';
@@ -27,6 +28,7 @@ const nokta = (ctx, renk, x, y, w = 1, h = 1) => { ctx.fillStyle = renk; ctx.fil
  */
 export function esyaSecenegi(durum) {
   const { esya } = durum;
+  if (GOVDELER[esya?.cizim]) return govdeSecenegi(GOVDELER[esya.cizim], durum); // cam grubu: kendi gövde çizimi
   if (esya?.cizim !== 'sise') return {};
   return { sise: { seviye: durum.doldur?.seviye ?? esya.seviye } };
 }
@@ -35,7 +37,7 @@ export function esyaSecenegi(durum) {
  * Keçe, masa kenarı, ayak ve gölge: dönmeyen her şey. Bir kez çizilir. Sabitle'de ayak yok (küre kıskaçta).
  * Şişede ayak yerine her ekranda boyun ve mantar tıpa (sise seçeneği).
  */
-export function alaniCiz(sahne, alan, kure, { ayak = true, sise = null } = {}) {
+export function alaniCiz(sahne, alan, kure, { ayak = true, sise = null, govde = null } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const t = tuval(sahne, 'incele-alan', w, h);
@@ -58,8 +60,9 @@ export function alaniCiz(sahne, alan, kure, { ayak = true, sise = null } = {}) {
   nokta(ctx, '#5f3b22', 0, 120, w, 1);
   for (let x = 0; x < w; x += 23) nokta(ctx, '#3b2416', x, 121, 1, h - 121);
 
-  if (sise) boynuCiz(ctx, kure, sise);
-  if (!ayak || sise) {
+  if (govde) govde.alan(ctx, kure, { ayak, sise }); // cam grubu: boyun, kapak, ayak eşyanın kendi dosyasında
+  else if (sise) boynuCiz(ctx, kure, sise);
+  if (!ayak || sise || govde) {
     t.refresh();
     return sahne.add.image(alan.x, alan.y, 'incele-alan').setOrigin(0).setScale(PIKSEL);
   }
@@ -150,7 +153,7 @@ export function kureSanati(sahne, alan, kure, secenek = {}) {
     ciz(aci) {
       const d = kureyiBoya(R, aci, secenek);
       for (let i = 0; i < d.length; i++) {
-        const [r, g, b] = PALET[d[i]];
+        const [r, g, b] = (secenek.govde?.palet ?? PALET)[d[i]];
         veri.data[i * 4] = r;
         veri.data[i * 4 + 1] = g;
         veri.data[i * 4 + 2] = b;
@@ -176,7 +179,8 @@ export function kusurTuvali(sahne, alan, anahtar) {
     ciz(kusurlar, aci, kure) {
       ctx.clearRect(0, 0, w, h);
       for (const k of kusurlar) {
-        if (k.renk === 'sizinti') sizintiCiz(ctx, k, aci, kure, sp);
+        if (k.leke && k.renk !== 'onarildi') LEKELER[k.leke](ctx, k, aci, kure, sp); // cam grubu: eşyaya özgü leke
+        else if (k.renk === 'sizinti') sizintiCiz(ctx, k, aci, kure, sp);
         else if (k.renk === 'cizik') cizikCiz(ctx, k, aci, kure, sp);
         else if (k.renk === 'onarildi') catlakCiz(ctx, k, aci, kure, sp, DIKIS_RENGI, DIKIS_GOLGE);
         else catlakCiz(ctx, k, aci, kure, sp);

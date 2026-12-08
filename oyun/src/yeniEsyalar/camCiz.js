@@ -1,3 +1,79 @@
 // cam grubundaki eşyaların Tezgâh küçük resmi ve Teslim çizimi. Anahtar: eşyanın `cizim` alanı.
 // { [cizim]: { kucuk(ctx) { /* ESYA boyutunda canvas'a çiz */ }, teslim(sahne, alan) { /* Teslim'de çiz; balonu sahne kurar */ } } }
-export const CIZIMLER = {};
+import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali } from '../aletler/incele/kureCiz.js';
+import { gorunenKusurlar } from '../mekanik/dondurme.js';
+import { buyumusKusurlar } from '../aletler/sabitle/sabitleKurallari.js';
+import { lekeCiz } from '../aletler/doldur/doldurCiz.js';
+import { M, KONTUR } from './camGovde.js';
+
+const IZ_YARICAP = 14; // Onar'daki aşırı ısı izi (TeslimSahnesi ile aynı)
+const ESYA = { w: 12, h: 14 };
+
+/**
+ * Küçük resim: renk(x, y) her piksel için renk ya da null döner; dolu piksellerin boş komşuları koyu kontur olur
+ * (esya_cizim.py'deki gibi kendiliğinden kontur).
+ */
+function kucukBoya(c, renk) {
+  const dolu = [];
+  for (let y = 0; y < ESYA.h; y++) for (let x = 0; x < ESYA.w; x++) dolu.push(renk(x, y));
+  const al = (x, y) => (x >= 0 && y >= 0 && x < ESYA.w && y < ESYA.h ? dolu[y * ESYA.w + x] : null);
+  for (let y = 0; y < ESYA.h; y++) {
+    for (let x = 0; x < ESYA.w; x++) {
+      const r = al(x, y);
+      c.fillStyle = r ?? KONTUR;
+      if (r || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => al(x + dx, y + dy))) c.fillRect(x, y, 1, 1);
+    }
+  }
+}
+/** Üç tonlu dolgu: sol üst kenar açık, sağ alt kenar koyu (içerde mi? fonksiyonuna göre). */
+const uctonlu = (ici, [acik, ana, koyu]) => (x, y) => {
+  if (!ici(x, y)) return null;
+  if (!ici(x + 1, y) || !ici(x, y + 1)) return koyu;
+  if (!ici(x - 1, y) || !ici(x, y - 1)) return acik;
+  return ana;
+};
+const birlestir = (...katmanlar) => (x, y) => { for (const k of katmanlar) { const r = k(x, y); if (r) return r; } return null; };
+const ucgenIcinde = (x, y, [a, b, c]) => {
+  const s = (p, q, r) => (p[0] - r[0]) * (q[1] - r[1]) - (q[0] - r[0]) * (p[1] - r[1]);
+  const n = [x + 0.5, y + 0.5];
+  const d1 = s(n, a, b); const d2 = s(n, b, c); const d3 = s(n, c, a);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+};
+const dortgenIcinde = (x, y, a, b, c, d) => ucgenIcinde(x, y, [a, b, c]) || ucgenIcinde(x, y, [a, c, d]);
+
+/**
+ * Teslim: gövde masada (ya da ayağında), kırıklar amber dikişle kapalı, lekeler gitmiş; kalıcı izler (aşırı ısı, çizik,
+ * taşma) görünür. sahne.teslimGovdesi testler için.
+ */
+export function govdeTeslim(sahne, alan) {
+  const { durum } = sahne;
+  const kure = durum.esya.kure;
+  const secenek = esyaSecenegi(durum);
+  alaniCiz(sahne, alan, kure, secenek);
+  const resim = kureSanati(sahne, alan, kure, secenek);
+  const aci = sahne.aci ?? 0;
+  resim.ciz(aci);
+  const kusurlar = buyumusKusurlar(durum.esya.kusurlar, durum.hasarlar)
+    .filter((k) => k.onarilir)
+    .map((k) => ({ ...k, renk: 'onarildi' }));
+  const izler = durum.hasarlar
+    .filter((h) => typeof h === 'object' && h.boylam !== undefined)
+    .map((h, i) => ({ id: `iz-${i}`, boylam: h.boylam, enlem: h.enlem, r: IZ_YARICAP, ...(h.tur === 'cizik' ? { renk: 'cizik' } : {}) }));
+  kusurTuvali(sahne, alan, 'teslim-kusurlar').ciz(gorunenKusurlar([...kusurlar, ...izler], aci, kure), aci, kure);
+  if (durum.hasarlar.some((h) => h.tur === 'tasma')) lekeCiz(sahne, { x: alan.x + kure.x, y: alan.y + kure.y }, kure.r, secenek.govde?.sivi);
+  sahne.teslimGovdesi = { kure, aci };
+}
+
+export const CIZIMLER = {
+  'kristal-parca': {
+    kucuk(c) { // üç kristal kıymığı: mor, camgöbeği, mor
+      kucukBoya(c, birlestir(
+        (x, y) => (x === 5 && y === 3 ? '#fffff0' : null),
+        uctonlu((x, y) => dortgenIcinde(x, y, [4, 13], [5, 2], [7, 1], [8, 13]), M.camgobegi),
+        uctonlu((x, y) => dortgenIcinde(x, y, [1, 13], [2, 6], [4, 4], [4, 13]), M.camMor),
+        uctonlu((x, y) => dortgenIcinde(x, y, [8, 13], [9, 7], [11, 8], [11, 13]), M.camMor),
+      ));
+    },
+    teslim: govdeTeslim,
+  },
+};

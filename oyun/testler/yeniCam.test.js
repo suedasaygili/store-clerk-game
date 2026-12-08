@@ -1,0 +1,100 @@
+// Cam grubu (listeden kalan 10 cam eşya): veri, gövde çizimi ve istasyon kancaları.
+// Gövdeler küre gibi döner (aynı aletler); fark çizim (cizim → GOVDELER) ve kusurlardadır.
+import { describe, test, expect } from 'vitest';
+import { ESYALAR } from '../src/veri/yeniEsyalar/cam.js';
+import { GOVDELER } from '../src/yeniEsyalar/camGovde.js';
+import { CIZIMLER } from '../src/yeniEsyalar/camCiz.js';
+import { kureyiBoya, PALET } from '../src/aletler/incele/pikselSanat.js';
+import { esyaSecenegi } from '../src/aletler/incele/kureCiz.js';
+import { akisAdlari } from '../src/kalip/adimCubugu.js';
+import { onarilacaklar, onarBittiMi } from '../src/aletler/onar/onarKurallari.js';
+import { sonKontrolSatirlari, yeniParlat } from '../src/aletler/parlat/parlatKurallari.js';
+import { hazirDurum } from '../src/durum/hazirDurumlar.js';
+import { yeniOyunDurumu } from '../src/durum/oyunDurumu.js';
+import { KRISTAL_KURE, IKSIR_SISESI } from '../src/veri/esyalar.js';
+
+const bul = (id) => ESYALAR.find((e) => e.id === id);
+const boya = (esya, aci = 0, durum = {}) => {
+  const secenek = esyaSecenegi({ esya, ...durum });
+  return { d: kureyiBoya(esya.kure.r / 4, aci, secenek), secenek };
+};
+/** Boyalı gövdede eşyaya özgü (eklenen) palet renklerinin sayısı. */
+const ozelRenkSayisi = (d) => [...d].filter((v) => v >= PALET.length).length;
+
+describe('cam grubu: her eşyanın ortak sözleşmesi', () => {
+  test.each(ESYALAR.map((e) => [e.id, e]))('%s: cam köşesinde, gövdesi küre gibi, çizimi kayıtlı', (_, e) => {
+    expect(e.kose).toBe('cam');
+    for (const v of Object.values(e.kure)) expect(v % 4).toBe(0); // sanat pikseline hizalı
+    expect(GOVDELER[e.cizim]).toBeTruthy();
+    expect(typeof CIZIMLER[e.cizim]?.kucuk).toBe('function');
+    expect(typeof CIZIMLER[e.cizim]?.teslim).toBe('function');
+    // İş istasyonu başına bir kısayol
+    const isler = e.akis.slice(1, -1).map((a) => a.sahne);
+    expect(Object.values(e.kisayollar).sort()).toEqual([...isler].sort());
+  });
+  test.each(ESYALAR.map((e) => [e.id, e]))('%s: gövde eşyaya özgü renklerle boyanır', (_, e) => {
+    const { d, secenek } = boya(e);
+    expect(secenek.govde).toBe(GOVDELER[e.cizim]);
+    expect(ozelRenkSayisi(d)).toBeGreaterThan(100);
+  });
+  test.each(ESYALAR.map((e) => [e.id, e]))('%s: Onar varsa önünde Sabitle var (kıskaçsız alev yanmaz)', (_, e) => {
+    const s = e.akis.map((a) => a.sahne);
+    if (s.includes('Onar')) expect(s[s.indexOf('Onar') - 1]).toBe('Sabitle');
+  });
+  test('kusur yerleri eşyalar arasında birbirinin kopyası değil', () => {
+    const imzalar = ESYALAR.map((e) => JSON.stringify(e.kusurlar.map((k) => [k.boylam, k.enlem, k.r])));
+    expect(new Set(imzalar).size).toBe(imzalar.length);
+  });
+  test('kristal küre ve iksir şişesi eski çizimini korur (govde yok)', () => {
+    expect(esyaSecenegi({ esya: KRISTAL_KURE }).govde).toBeUndefined();
+    expect(esyaSecenegi({ esya: IKSIR_SISESI, doldur: { seviye: 0.5 } })).toEqual({ sise: { seviye: 0.5 } });
+  });
+});
+
+describe('İncele’siz akış: kusurlar baştan görünür', () => {
+  test('İncele olan eşyada bulunanlar boş başlar', () => {
+    expect(yeniOyunDurumu(KRISTAL_KURE).bulunanlar).toEqual([]);
+  });
+  test('İncele’siz akışta bütün kusurlar bulunmuş başlar', () => {
+    const esya = { ...KRISTAL_KURE, akis: KRISTAL_KURE.akis.filter((a) => a.sahne !== 'Incele') };
+    expect(yeniOyunDurumu(esya).bulunanlar).toEqual(KRISTAL_KURE.kusurlar.map((k) => k.id));
+  });
+});
+
+describe('Parlat son kontrol satırları eşyaya göre', () => {
+  test('varsayılan satırlar aynı kalır', () => {
+    expect(sonKontrolSatirlari(yeniParlat())).toEqual([
+      '✓ Çatlaklar kapandı (Onar)', '… Büyü sızıntısı mühürleniyor', '○ Berraklık %90 olunca biter', '✓ Kürede toz yok',
+    ]);
+  });
+  test('eşyanın metni verilince onu yazar; önceki satır yoksa atlanır', () => {
+    const metin = { onceki: null, muhurlu: '✓ Leke silindi', muhurleniyor: '… Leke siliniyor' };
+    expect(sonKontrolSatirlari({ ...yeniParlat(), muhur: 1 }, metin)).toEqual(['✓ Leke silindi', '○ Berraklık %90 olunca biter', '✓ Kürede toz yok']);
+  });
+});
+
+describe('Kristal parçaları', () => {
+  const e = bul('kristal-parcalari');
+  test('veri: söz, akış, kısayollar', () => {
+    expect(e).toMatchObject({ ad: 'Kristal parçaları', cizim: 'kristal-parca', musteriSozu: '"Kristalim kırıldı, parçaları burada."' });
+    expect(akisAdlari(e)).toEqual(['Gelen', 'İncele', 'Sabitle', 'Onar', 'Hazır']);
+    expect(e.kisayollar).toEqual({ 'kristal-incele': 'Incele', 'kristal-sabitle': 'Sabitle', 'kristal-onar': 'Onar' });
+  });
+  test('kusurlar: üç onarılır kırık; biri eksik parçalı (maşayla), biri arkada', () => {
+    expect(onarilacaklar(e.kusurlar)).toHaveLength(3);
+    expect(e.kusurlar.filter((k) => k.eksikParca)).toHaveLength(1);
+    expect(e.kusurlar.some((k) => Math.abs(k.boylam) > 100)).toBe(true);
+    for (const k of e.kusurlar) expect(k.kisaAd).toBeTruthy();
+  });
+  test('Onar kısayolu: kusurlar bulunmuş, kıskaç sıkılı, iş bitmemiş', () => {
+    const d = hazirDurum('kristal-onar', e);
+    expect(d.bulunanlar).toEqual(e.kusurlar.map((k) => k.id));
+    expect(d.sabitle.sikildi).toBe(true);
+    expect(onarBittiMi({ kusurlar: e.kusurlar, eriyenler: d.onar.eriyenler, kure: e.kure })).toBe(false);
+  });
+  test('gövde yüzlü (faset): dönünce desen de döner', () => {
+    const a = boya(e, 0).d;
+    const b = boya(e, 40).d;
+    expect([...a].some((v, i) => v !== b[i])).toBe(true);
+  });
+});
