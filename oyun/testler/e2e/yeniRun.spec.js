@@ -109,3 +109,7 @@ test('Büyülü küpe: parlak küpenin rünü baştan ışıkta; sönük küpe �
   await page.goto('about:blank');
   await runIsi(page, 'buyulu-kupe', 'kupe');
 });
+
+test('Büyülü saç tokası: Sowilo yeniden çizilir, Teslim’de parlıyor', async ({ page }) => {
+  await runIsi(page, 'buyulu-sac-tokasi', 'toka');
+});

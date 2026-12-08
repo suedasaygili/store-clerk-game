@@ -94,4 +94,18 @@ export const RUN_ZEMINLERI = {
       isikliRun(c, esya.runler[0]);
     },
   },
+  // Büyülü saç tokası: altın iğneli toka, pembe mineli oval levha, solda mor taş, sağda iki küçük pembe çiçek.
+  toka: {
+    boya(c, esya, { golge }) {
+      ciz(c, golge, (b) => {
+        b.rect(24, 90, 166, 94, 'altin'); // iğne (levhanın altından geçer)
+        b.elips(166, 88, 4, 6, 'altin'); // kopça
+        b.elips(104, 64, 58, 34, 'altin');
+        b.elips(104, 64, 52, 28, 'pembe');
+        b.elips(58, 64, 7, 7, 'camMor');
+        for (const [x, y] of [[150, 40], [158, 52]]) { b.elips(x, y, 6, 6, 'pembe'); b.ust(x - 1, y - 1, x, y, '#fff2a0'); }
+        b.ust(55, 61, 56, 62, '#ffffff');
+      });
+    },
+  },
 };

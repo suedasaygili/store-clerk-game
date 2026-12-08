@@ -35,13 +35,19 @@ const KUCUKLER = {
     c.rect(11, 12, 21, 27, 'krem');
     c.rect(15, 9, 16, 11, 'siyah');
   },
-  kupe: (c) => { // biri parlak yeşil, biri sönük
-    for (const dx of [0, 14]) {
-      c.halka(8 + dx, 6, 3, 1, 'altin');
-      c.cizgi(8 + dx, 10, 8 + dx, 14, 'altin');
-      c.poly([[8 + dx, 14], [12 + dx, 21], [8 + dx, 28], [4 + dx, 21]], dx ? 'camSonuk' : 'camYesil');
+  kupe: (c) => { // biri parlak yeşil, biri sönük (küçük resimde taşlar okunsun diye iri)
+    for (const dx of [0, 16]) {
+      c.halka(7 + dx, 3, 2, 1, 'altin');
+      c.cizgi(7 + dx, 5, 7 + dx, 8, 'altin');
+      c.poly([[7 + dx, 8], [14 + dx, 19], [7 + dx, 31], [0 + dx, 19]], dx ? 'camSonuk' : 'camYesil');
     }
-    c.ust(7, 19, 7, 19, '#ffffff');
+    c.ust(5, 15, 5, 15, '#ffffff');
+  },
+  toka: (c) => {
+    c.cizgi(5, 28, 22, 11, 'altin', 2);
+    c.elips(23, 8, 6, 5, 'pembe');
+    c.elips(23, 8, 2, 2, 'camMor');
+    c.elips(17, 5, 2, 2, 'pembe');
   },
 };
 

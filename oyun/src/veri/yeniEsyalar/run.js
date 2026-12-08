@@ -66,4 +66,22 @@ export const BUYULU_KUPE = {
   runler: [{ ad: 'Servet', orta: { x: 544, y: 328 }, olcek: 56, cizgiler: FEHU }], // Fehu
 };
 
-export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE];
+/** 36: Büyülü saç tokası. Mineli levhadaki Sowilo (güneş, parlaklık) rünü sönmüş; yeniden çizilir. */
+export const BUYULU_SAC_TOKASI = {
+  id: 'buyulu-sac-tokasi',
+  ad: 'Büyülü saç tokası',
+  adDe: 'Büyülü saç tokasında',
+  kose: 'run',
+  cizim: 'toka',
+  musteriSozu: '"Tokanın büyüsü saçımı düzleştirmiyor."',
+  mutluSoz: 'Saçlarım ipek gibi! Tek tel bile kabarmıyor.',
+  teslimSatirlari: ['✓ Güneş rünü yandı', '✓ Toka yine büyülü'],
+  akis: AKIS_RUN,
+  kusurlar: [],
+  kisayollar: { toka: 'Run' },
+  alanlar: [{ x: 96, y: 104, w: 592, h: 336 }],
+  runRenk: { oyuk: '#9a4a72', oyukGolge: '#f0a8c4' },
+  runler: [{ ad: 'Güneş', orta: { x: 432, y: 256 }, olcek: 48, cizgiler: [[[0.35, -1], [-0.35, -0.25], [0.35, 0.25], [-0.35, 1]]] }], // Sowilo
+};
+
+export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI];

@@ -100,3 +100,13 @@ describe('Büyülü küpe', () => {
     expect(typeof RUN_ZEMINLERI.kupe.bitince).toBe('function');
   });
 });
+
+describe('Büyülü saç tokası', () => {
+  const e = esya('buyulu-sac-tokasi');
+  it('veri: katalog sözü, Rün akışı, kısayol, tek rün (Sowilo)', () => {
+    expect(e.musteriSozu).toBe('"Tokanın büyüsü saçımı düzleştirmiyor."');
+    expect(sahneler(e)).toEqual(['Tezgah', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ toka: 'Run' });
+    expect(e.runler.map((r) => r.ad)).toEqual(['Güneş']);
+  });
+});
