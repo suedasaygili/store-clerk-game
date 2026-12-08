@@ -79,7 +79,7 @@ test('tılsım teslimde: mutlu söz ve satırlar tılsımdan; dükkân boşalın
   expect(await sahne(page, 'Teslim', 'adimDurumlari')).toEqual(['bitti', 'bitti', 'etkin']);
   expect(await dugmeYazilari(page, 'Teslim')).toEqual([null, 'Pencereye dön ›']); // teslim edildi: geri yok
   expect(await sahne(page, 'Teslim', 'balonYazisi')).toBe('Kehanet doğru çıktı… Rünler yine parlıyor! Kendimi şimdiden güvende hissediyorum.'); // kısayol müşterisi İnsan · Cadı (gizemli)
-  expect(await sahne(page, 'Teslim', 'panelYazilari')).toEqual(['TESLİM', '✓ Koruma rünü yandı', '✓ Işık rünü yandı', '✓ Bağ rünü yandı', 'Kalıcı iz:', '0']);
+  expect(await sahne(page, 'Teslim', 'panelYazilari')).toEqual(['TESLİM', '✓ Koruma rünü yandı', '✓ Işık rünü yandı', '✓ Bağ rünü yandı', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Tezgah');
   // Kısayolda kristal küre, iksir şişesi, yüzük ve pelerin pencerede bekliyordu: tılsım teslim edilince onlar kalır

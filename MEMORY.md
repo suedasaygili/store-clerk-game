@@ -16,7 +16,7 @@
 
 Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi bekleniyor · ⏸️ İLERİDE / şimdilik seçilmedi · ❌ KÖTÜ / YANLIŞ / KULLANILMAYACAK (bir daha önerme).
 
-**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-oturum-15-16.md` (15-16). Gerekince `grep` ile ara, baştan okuma.
+**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-7-oturum-15-16.md`. Gerekince `grep` ile ara, baştan okuma.
 
 ---
 
@@ -72,7 +72,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Sabitle**: çeneler kusura basmasın, ped tak, kolu yeşil alanda bırak; gevşek → kayar, fazla → çatlak kalıcı büyür.
 - **Onar**: basılı tutunca ısıt, ısıyı turuncuda tut; dal çatlağa maşayla parça; arkadaki çatlak için gevşet-çevir-yeniden sık; kapanan çatlak kısa parlar + amber dikiş.
 - **Parlat**: bütün küre; bez eldeyken sürükle = ov, bez masadayken = çevir; alet tıklanan yere bırakılır; kalan toz silinmeden Teslim yok (C kararı).
-- **Ayak**: ayrı ekran, tutkal kalemi, iz yok, zorlamasın. **Teslim**: para/yıldız yok, müşteri kalıcı izlere göre sözlü tepki (0 mutlu, 1-2 memnun, 3+ üzgün).
+- **Ayak**: ayrı ekran, tutkal kalemi, iz yok, zorlamasın. **Teslim**: yıldız yok, müşteri kalıcı izlere göre sözlü tepki (0 mutlu, 1-2 memnun, 3+ üzgün) ve altın sikke öder.
 - **Kristal küre çizimi**: kodla piksel piksel boyanır (sprite sheet değil); diğer eşyalar da aynı yöntemle.
 - **Raf**: müşteri eşyayı uzatır → rafa → raftan seçilip gelen tepsisine. Hazır eşya elle alınıp müşteriye verilir.
 - **Ana ekran iki bakış**: üstte pencere, altta tezgâh; tek sahne, kamera 400 ms kayar (↑↓/W S, düğme, fare tekerleği).
@@ -84,28 +84,27 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Kusur bayrakları**: `onarilir`, `eksikParca`, `sikincaBuyur`, `kisaAd`, `onarNotu` (kimliğe bağlı kod yok); İleri/Geri düğmeleri akıştan (`'akis'`), son iş adımı "Hazır tepsisine ›".
 - **Müşteri tipleri** (w2teby dalı, PR 8): parçalardan kodla çizim (tür × meslek × aksesuar, 40×46 büst) ✅; her tipe özellik seti (bekleme, sabır, titizlik, eşya ailesi, konuşma tonu, nadirlik) + 10 hikâyeli özel müşteri ✅. Bırakan müşteri 2-3 müşteri sonra döner; pencerede tek müşteri, sıra varsa "+3". Tasarım `docs/superpowers/specs/2026-12-06-musteri-tipleri-design.md`.
 - **Titizlik** (2. mekanik): oyuncu sözden anlar (titiz "İz istemem, lütfen dikkatli ol!", rahat "Ufak bir iz dert değil."); Teslim eşikleri rahat 2/4, normal 0/2, titiz 0/1 ✅.
+- **Altın sikke** (para 1. adım, Sueda kartta seçti 2026-12-07): ödeme ruh hâlinden mutlu 10 / memnun 6 / üzgün 3 (kayıp yok); Teslim panelinde "Ödeme: +N", Tezgâh'ta sağ üstte sayaç. Tasarım `docs/superpowers/specs/2026-12-07-altin-sikke-design.md`.
 - **Konuşma tonu** (3. mekanik): 6 ton meslekten (hayalet hep gizemli, ork hep huysuz); fiş başına ve Teslim cümlelerine kısa ton sözü eklenir, eşya cümlesi aynı kalır ✅. Sözler `docs/superpowers/specs/2026-12-06-musteri-ton-design.md`.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
-- 🧪 Müşteriler: pencerede tek müşteri (2× büyük) + "+N" rozeti, Teslim'de müşterinin başı, galeri `?ekran=musteriler` (sayfa, ifade, renk).
-- 🧪 Titizlik: fişte titiz/rahat sözü, Teslim'de titiz müşteri 1 izde üzülür, rahat 2 izde hâlâ mutlu.
-- 🧪 Grimsa / Lirael / Pip: sırayla 2.-12. dalgalarda gelir; görünüş `kontroller/ozel-musteriler.png`, duvar `kontroller/hatiralar.png`.
-- 🧪 Yaşlı Orin: oyun başında pencerede, fiş "Ben Orin…", Teslim'de kehanet, sonraki dalgada o müşteri gelir; 3. ziyarette duvarda harita (`kontroller/orin-hatira.png`).
-- 🧪 Sabır: uzun bekleyen pencerede "…" yüzü, Teslim'de "Nihayet…" (görüntü `kontroller/pencere-sabirsiz.png`).
-- 🧪 Ton: fişte "Hıh." / "Şey…" gibi başlar, Teslim'de tona göre mutlu/memnun/üzgün cümle.
+- 🧪 Müşteri mekanikleri denemesi (tek müşteri + "+N", titizlik, Grimsa/Lirael/Pip, Orin, sabır, ton): ayrıntı `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
 - 🧪 Her alet kendi ekranını açar (sırası gelmemişse "Sırası gelmedi: önce …").
 - 🧪 Fareyle etrafa bakma A (kenara yaklaşınca en çok 64 px yana kayma) **yalnız pencere görünümünde** + tekerlekle bakış ✅ (Sueda: "iyi olmuş"). Ayar `BAKMA` (`bakis.js`).
 - 🧪 Raf, rün çizgisinin iki ucu, büyük/dağınık aletler, hazır tepsisinden elle teslim.
-- 🧪 **TEST EDİLMEDİ** yüzük (`?ekran=tas`), pelerin (`?ekran=dikis`), kalkan (`?ekran=cekic`): Sueda göz attı, sıkıntı görmedi; deneyince ✅. Kurallar arsiv-6 sonunda.
+- 🧪 **TEST EDİLMEDİ** yüzük (Taş yuvası `?ekran=tas`), pelerin (Dikiş `?ekran=dikis`), kalkan (Çekiç `?ekran=cekic`); Sueda göz attı, sıkıntı görmedi. Kurallar: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 - 🧪 Dalga seç (Oturum 16): kısayollarda alt satır ‹ Dalga N › (ortası o dalgayı açar) ya da `?dalga=N`; önceki dalgalar iyi geçmiş sayılır (hatıralar duvarda, Orin'in kehaneti). Görüntü `kontroller/dalga-sec.png`.
-- ✅ Büyülü pusula + Halka hizala (Oturum 18; Sueda denedi: "güzel olmuş"): iki halkayı sürükleyip çevir, işaret altın çentiğe ±6° yakınken bırak → tık; önce dış halka; 540°/s'den hızlı çevirmek kasayı çizer (kalıcı, halka başına bir). Kısayol `?ekran=halka`; tezgâhta metal köşesinin sol altında halka anahtarı. Görüntüler `kontroller/pusula-*.png`.
+- ✅ Büyülü pusula + Halka hizala (Sueda: "güzel olmuş"): halkaları çevir, çentikte ±6° bırak; önce dış; 540°/s üstü kasa çiziği. `?ekran=halka`.
 - 🧪 Teslim'de pelerin balon kuyruğunun altından başlar, yaka ve toka görünür (etek alttan kesilir). Görüntü `kontroller/teslim-pelerin-yaka.png`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
-- ⏸️ Depo / sandık, anahtar, para ("bi noktada hoş olabilir"; Sueda 2026-12-06: para sistemi ileride hedef olabilir).
+- 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
+- 🧪 Katalog (para 2. adım, Sueda kartta dekorasyonu seçti): alt şeritte Katalog, 3 süs (saksı 20, şamdan 40, yıldız bayrakları 60), yetmezse "N sikke daha lazım"; süs pencere görünümünde. Çizimler **yer tutucu**: gerçek süsleri Sueda ayrı konuda tasarlatıyor (`decoration_design` klasörü), sonra `SUSLER` + `SUS_YERLERI`'ne birleştirilecek. Görüntü `kontroller/katalog.png`, `susler-dukkanda.png`.
+- ⏸️ Sonra: alet yükseltmesi, yeni alet. Çok ileride: pet/companion sistemi, sikkeyle alınır (Sueda 2026-12-07).
+- ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
-## 🌙 Sabah bakılacak (Sueda yokken Claude'un kendi önerisiyle verdiği kararlar)
-- Müşteri dalı (Oturum 10) 9 karar → `arsiv-5-oturum-13-14.md`; eşya dalı (Oturum 13) 10 karar → `arsiv-3-oturum-9c-12.md` sonu (Sueda göz attı, sıkıntı yok).
-- Pusulayla bir dalga = 7 eşya (özel hikâye 84 teslim; kısaltma işi bunu hesaba katsın).
+## 🌙 Sabah bakılacak
+Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13) ve dalga uzunluğu notu: `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
+- Pusulayla bir dalga = 7 eşya, hançerle 8 (özel hikâye uzar; kısaltma işi bunu hesaba katsın).
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
@@ -153,7 +152,9 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
 - Balonla çakışan çizimin yerini sabit sayıyla değil balonun gerçek kutusundan hesapla (söz uzunluğu değişir); görünürlüğü `snapshotPixel` ile sına.
 - Hız ölçen sürükleme testinde fare noktalarını önceden hesapla: hareketler arasındaki `evaluate` yük altında süreyi uzatır (hızlı çevirme testi tam pakette kırıldı).
-- Yeni eşya, pencere listesini/sırayı (+N) sabit yazan ~15 testi kırar (pusulada yine 20 test): listeyi `MUSTERILER`'den kur, `dukkan`'ı `toMatchObject` ile karşılaştır; müşteri tonu yüzünden Teslim/fiş sözünü `toContain` ile sına.
+- Pixelify Sans "fl"yi bitişik (ligatür) çiziyor: "flaması" "Aaması" okundu; adlarda "fl" kullanma ya da ekran görüntüsüyle bak.
+- Teslim paneline satır eklemek her eşyanın Teslim testini kırar (`panelYazilari` `toEqual`, 6 dosya): eklerken hepsini birlikte güncelle.
+- Yeni eşya, pencere listesini/sırayı (+N) sabit yazan ~15 testi kırar: listeyi `MUSTERILER`'den kur, `dukkan`'ı `toMatchObject` ile karşılaştır; müşteri tonu yüzünden Teslim/fiş sözünü `toContain` ile sına.
 
 ## Kod haritası (mekanikler nerede)
 Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `npm run e2e` (Playwright). Oyun `window.__oyun` olarak testlere açık. Ekran 1320×640, sanat pikseli 4×.
@@ -170,20 +171,18 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - `src/veri/ozelMusteriler.js` (OZEL_MUSTERILER: dalgalar, esya, fisSozleri, teslimSozleri, hatira) · hikâye `dukkan.hikaye {dalga, kehanet, hatiralar}`, `yeniHikaye()`, `yeniDukkan(r, simdi, hikaye)`, `teslimEt` hatıra ekler, `ozelSoz(durum)` Teslim'e; aksesuar `musteriCiz.OZEL_PARCA`; hatıra çizimi `tezgahCiz.HATIRALAR` → `hatiraKutulari`.
 - Dalga kısayolu: `hazirDurumlar.js` → `SON_DALGA`, `dalgaHikayesi`, `dalgaDurumu`, `adrestenDalga`; düğmeler `kisayollar.js` son satırı. Pelerin kaydırma `dikisCiz(…, { asagi })`, `YAKA`.
 - Halka hizala: `src/aletler/halka/` (`halkaKurallari` HALKA, `dondur`, `birak`; `halkaCiz` ImageData ile her açıda yeniden boyar, `PUSULA`, `asagi`); `durum.halka {acilar, kilitli}`; hasar `{tur:'kasa-cizik', halka}`.
-- Son test sayıları (Oturum 18): Vitest 394/394, Playwright 276/276.
+- Sikke: `teslimKurallari.ODEME`/`odeme(ruh)`, `dukkan.sikke` + `teslimOdemesi(durum)` (teslimEt ekler, yeni dalgaya taşır), çizim `tezgah/sikkeCiz.js` (`sikkeKoy`), sayaç `TezgahSahnesi.sikkeSayaciniKur`; testler `testler/e2e/sikke.spec.js`.
+- Süsler: `veri/susler.js` (`SUSLER`), `dukkan.susler` + `satinAl`/`susDurumu`, yer ve çizim `tezgah/susCiz.js` (`SUS_YERLERI`, `SUS_RENKLERI`), Katalog `TezgahSahnesi.katalogKur` (`katalog`, `susKutulari`); testler `susler.test.js`, `e2e/katalog.spec.js`.
+- Son test sayıları (Oturum 18, main + pusula): Vitest 406/406, Playwright 285/285.
 
 ## Verimlilik önerileri (Sueda için)
-- Ekranı denerken baştan oynama: "Deneme kısayolları ▸" ya da `?ekran=…`; belli müşteri/dalga için `?dalga=7` ya da ‹ Dalga N ›.
-- Her istekte tek mekanik iste; beğenmediğini nedeniyle söyle (❌ olarak yazılır).
-- Görsel işlerde ekran görüntüsü ya da kısa yorum bırak.
-- Gece "sormadan ilerle" dersen sabah Claude'un kararlar listesine bak, beğenmediğini numarasıyla söyle.
-- Yeni işe yeni konuda başla; konu başında okunan bu dosya kısa olduğu için token az harcanır. Ayrıntı lazımsa "arşivde X'e bak" demen yeterli.
+- Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- **Oturum 1-14 (2026-12-05/07)**: kurulum, cam köşesi 6 ekran, Tezgâh, rün köşesi, raf ve teslim, iki bakış, müşteriler, yüzük/pelerin/kalkan (PR 6). Ayrıntı: arşiv 1-5.
-- **Oturum 15 (2026-12-07)**: ⌂ Tezgâh düğmesi (PR 11). Ayrıntı: `docs/hafiza/arsiv-6-oturum-15-16.md`.
-- **Oturum 16 (2026-12-07)**: Dalga seç (‹ Dalga N ›, `?dalga=N`) + Teslim'de pelerin yakası (PR 13). Ayrıntı: arsiv-6.
+- **Oturum 13-16 (2026-12-06/07)**: yüzük/pelerin/kalkan (PR 6), ⌂ Tezgâh (PR 11), Dalga seç + pelerin yakası (PR 13). Ayrıntı: arsiv-5, arsiv-7.
+
+- **Oturum 17 (2026-12-07)**: Altın sikke (10/6/3, Teslim'de ödeme, sayaç) + Katalog ve süsler (yer tutucu) (PR 15). Ayrıntı: arsiv-7 sonu.
 
 ### 2026-12-07 — Oturum 18: Büyülü pusula + Halka hizala (dal `claude/project-thread-3jpfqe`)
-- Katalogdan sıradaki eşya (Sueda kartta seçti): pusula, yeni mekanik Halka hizala; önce kurallar testi, sonra ekran, tezgâh aleti, Teslim (pusula balonun gerçek kutusunun altında). Vitest 394/394, Playwright 276/276. PR 12 (kolye/miğfer) ile `esyalar.js`, `tezgahCiz.js`, `main.js`, `hazirDurumlar.js` satırları çakışabilir: ikisini de tut.
-- Sıradaki adım: Sueda `?ekran=halka` ile dener; sonra para/dükkân ilerlemesi tartışması (plan madde 3).
+- Pusula + Halka hizala (Sueda kartta seçti, denedi: "güzel olmuş"); PR 15 (sikke) sonrası main birleştirildi (Teslim'e Ödeme satırı). Vitest 406/406, Playwright 285/285.
+- Sıradaki adım: PR 14 birleşince Büyülü hançer + Bile (Sueda kartta seçti; yerelde hazır) yeni PR olarak açılır.

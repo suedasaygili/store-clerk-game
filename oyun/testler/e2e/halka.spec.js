@@ -118,7 +118,7 @@ test('Teslim: hizalı pusula, mutlu söz; çizik varsa müşteri fark eder', asy
   await page.waitForTimeout(100);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
   expect(await t('balonYazisi')).toContain('Kuzey yine kuzeyde! Artık kaybolmam.');
-  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Dış halka hizalandı', '✓ İç halka hizalandı', '✓ İğne kuzeyi gösteriyor', 'Kalıcı iz:', '0']);
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Dış halka hizalandı', '✓ İç halka hizalandı', '✓ İğne kuzeyi gösteriyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(await page.evaluate(() => window.__oyun.textures.exists('teslim-halka'))).toBe(true);
   // Kuzey çentiği balon kuyruğunun (16 px) altında görünür
   const { ust, balonAlti } = await page.evaluate(() => {
