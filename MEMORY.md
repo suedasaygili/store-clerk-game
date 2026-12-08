@@ -65,6 +65,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)
+- ✅ **D · Mobilya taslakları** (Sueda 2026-12-08: "güzel olmuş"): 3 temalı koltuk, duvar rafı, iksir dolabı, hazine sandığı, taşınma kutusu ve 5 gece kararı; tasarım `docs/superpowers/specs/2026-12-07-mobilya-susleri-design.md`.
 - **⌂ Tezgâh düğmesi** (Oturum 15): her istasyonda adım çubuğunun sağında; tek tıkla tezgâha döner, iş kaldığı yerde kalır; Teslim'de yok. Ortak kalıpta olduğu için yeni istasyonlar da kendiliğinden alır.
 - **Ortak kalıp `AletEkrani`**: üstte adım çubuğu, solda çalışma alanı, sağda fiş + bilgi + Geri/İleri. Yeni alet yalnız `calismaAlaniniKur`, `bilgiPaneliniKur`, `bittiMi` yazar.
 - **Yakın plan ekranları**: alete tıklayınca kendi ekranı açılır; tezgâh = genel bakış.
@@ -103,7 +104,6 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 
 ## 🌙 Sabah bakılacak
 Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13) ve dalga uzunluğu notu: `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
-- **D · Mobilya (2026-12-07 gece)**: 7 taslak (3 temalı koltuk, duvar rafı, iksir dolabı, hazine sandığı, taşınma kutusu); 5 karar `docs/superpowers/specs/2026-12-07-mobilya-susleri-design.md` sonunda; görseller proje `dekorasyon/D-mobilya/`.
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
