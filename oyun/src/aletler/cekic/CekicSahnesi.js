@@ -8,7 +8,7 @@ import { cekicGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { PIKSEL } from '../incele/kureCiz.js';
 import { CEKIC, NOKTA_SAYISI, gucHesapla, vur, cekicBittiMi } from './cekicKurallari.js';
-import { cekicCiz, noktaYeri, CEKIC_BOY } from './cekicCiz.js';
+import { cekicCiz, noktaYeri, CEKIC_BOY, SIPERLIK_NOKTASI } from './cekicCiz.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { zemin: '#2a2440', bant: '#3f8a5a', dolgu: '#e0a83a', h: 28 };
@@ -25,9 +25,16 @@ export class CekicSahnesi extends AletEkrani {
   get izler() { return this.durum.hasarlar.filter((h) => h.tur === 'cekic-izi').length; }
   get cekicKutusu() { return ortaKutu(this.cizim.cekic, CEKIC_BOY.w * PIKSEL, CEKIC_BOY.h * PIKSEL + 16); }
 
+  /** Miğferde siperliğin ekrandaki bir pikseli (test için); kalkanda null. */
+  get siperlikNoktasi() {
+    if (this.durum.esya.cizim !== 'migfer') return null;
+    return { x: this.alan.x + (SIPERLIK_NOKTASI.x + 0.5) * PIKSEL, y: this.alan.y + (SIPERLIK_NOKTASI.y + 0.5) * PIKSEL };
+  }
+
   calismaAlaniniKur(alan) {
     this.iletiYazisi = null; // panel sonra kurulur (yeniden girişte eski yazılara dokunma)
-    this.cizim = cekicCiz(this, alan);
+    this.alan = alan;
+    this.cizim = cekicCiz(this, alan, { sekil: this.durum.esya.cizim === 'migfer' ? 'migfer' : 'kalkan' });
     this.noktaKutulari = Array.from({ length: NOKTA_SAYISI }, (_, i) => {
       const { x, y } = noktaYeri(i);
       return ortaKutu({ x: alan.x + (x + 0.5) * PIKSEL, y: alan.y + (y + 0.5) * PIKSEL }, 44, 44);

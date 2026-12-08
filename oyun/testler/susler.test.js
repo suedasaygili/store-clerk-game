@@ -42,8 +42,28 @@ test('süs durumu: alindi / alinabilir / pahali', () => {
 
 test('süsler teslimde ve yeni dalgada korunur', () => {
   let d = sikkeli(100, ['flama']);
-  for (let i = 0; i < d.dukkan.pencere.length + 1; i++) d = penceredenAl(d);
+  while (d.dukkan.pencere.length) d = penceredenAl(d); // döngü sınırı her turda küçülüyordu: hepsi alınmıyordu
   for (const id of [...d.dukkan.raf]) d = teslimEt(raftanSec(d, id).durum);
-  expect(d.dukkan.pencere.length).toBeGreaterThan(0); // yeni dalga geldi
+  expect(d.dukkan.pencere.length).toBeGreaterThan(0); // pencere boşalmıştı: yeni dalga geldi
   expect(d.dukkan.susler).toEqual(['flama']);
+});
+
+// Dekorasyon yapısı (gece, 2026-12-07): yer alanı ve Katalog sayfaları
+test('her süsün yeri dört alandan biri', async () => {
+  const { YERLER } = await import('../src/veri/susler.js');
+  expect(YERLER).toEqual(['duvar', 'tavan', 'yuzey', 'zemin']);
+  for (const s of SUSLER) {
+    expect(s.yer.length).toBeGreaterThan(0);
+    for (const y of s.yer) expect(YERLER).toContain(y);
+  }
+});
+
+test('katalog sayfaları: 3 süs bir sayfa, sınırda kırpılır', async () => {
+  const { katalogSayfasi } = await import('../src/veri/susler.js');
+  const liste = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+  expect(katalogSayfasi(liste, 0)).toEqual({ ogeler: ['a', 'b', 'c'], sayfa: 0, sayfaSayisi: 3 });
+  expect(katalogSayfasi(liste, 2)).toEqual({ ogeler: ['g'], sayfa: 2, sayfaSayisi: 3 });
+  expect(katalogSayfasi(liste, 9).sayfa).toBe(2);
+  expect(katalogSayfasi(liste, -1).sayfa).toBe(0);
+  expect(katalogSayfasi([], 0)).toEqual({ ogeler: [], sayfa: 0, sayfaSayisi: 1 });
 });

@@ -37,3 +37,17 @@ Hikâye artık `{ dalga, kehanet, hatiralar }`; her özel müşteri veride kendi
 | Pip | Goblin · Tüccar | tılsım | 8, 10, 12 | omzunda dişli | bakır para (sağ alt) |
 
 Kalan 6 özel müşteri (Morla Teyze, Ser Tüylü, Soluk Hanım, Mırnav, Bay Tak, Yabancı) kendi eşyalarını (süpürge, kalkan, kolye, fener, miğfer, telefon) getirir; eşya tasarımı dalı bu eşyaları ekleyince yapılır.
+
+## Ek 2 (2026-12-07): kalan 6 özel müşteri, var olan eşyalarla
+Sueda "Başla" dedi. Planlanan eşyalar (süpürge, kolye, fener, miğfer, telefon) yok; her biri için 5 yeni eşya + mekanik yazmak kuralı (tek mekanik) çiğnerdi. **Claude'un kararı:** her müşteri hikâyesine en yakın var olan eşyayı getirir; asıl eşyası hikâyede kalır (Morla süpürgeden düşünce iksiri çatlar, Yabancı'nın telefonu tamir edilemez ve hatıra olur). Eşyalar yapılınca değiştirilebilir.
+
+| Ad | Tip | Eşya | Dalgalar | Aksesuar | Hatıra (duvarda) |
+|---|---|---|---|---|---|
+| Morla Teyze | İnsan · Cadı | iksir şişesi | 2, 5, 8 | omzunda kara kedi Mırmır | eski süpürge (sağ sütun) |
+| Ser Tüylü | İnsan · Şövalye | kalkan | 3, 6, 9 | miğferde kocaman beyaz tüy | ejderha pulu (sol üst) |
+| Soluk Hanım | Hayalet · Soylu | yüzük | 6 (tek ziyaret, nadir) | inci kolye | solgun gül (sol alt) |
+| Mırnav | Kedi · Postacı | pelerin | 4, 7, 10 | çantasından mektup | posta pulu (sağ üst) |
+| Kemikçi Bay Tak | İskelet · Muhafız | kalkan | 4, 8, 12 | göğsünde arma | kale arması (sol en üst); **sonsuz sabır** (hiç "…" olmaz) |
+| Yabancı | İnsan · Yabancı | tılsım | 7, 9, 11 | elinde parlayan telefon | telefon (sağ sütun üstü) |
+
+Aynı dalgada aynı eşyayı iki özel müşteri getirmez (test). Bir dalgada en çok 3 özel müşteri; 12 dalga yine 72 teslim.
