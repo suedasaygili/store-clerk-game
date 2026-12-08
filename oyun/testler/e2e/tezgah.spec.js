@@ -15,7 +15,7 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
   await oyunuAc(page);
   const d = await durum(page);
   expect(d.esya).toBe(null);
-  expect(d.dukkan).toMatchObject({ pencere: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula'], raf: [] });
+  expect(d.dukkan).toMatchObject({ pencere: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula', 'buyulu-hancer'], raf: [] });
   expect(await ileti(page)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
   expect(await sahne(page, 'fisYazilari')).toBe(null); // tepsi boş: fiş kâğıdı yok
   const e = await sahne(page, 'pencereEsyaKutusu');
@@ -29,9 +29,9 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
 test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; hepsi alınınca pencere boş', async ({ page }) => {
   await oyunuAc(page);
   await penceredenAl(page);
-  expect((await durum(page)).dukkan).toMatchObject({ pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula'], raf: ['kristal-kure'] });
-  for (let k = 0; k < 6; k++) await penceredenAl(page);
-  const hepsi = ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula'];
+  expect((await durum(page)).dukkan).toMatchObject({ pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula', 'buyulu-hancer'], raf: ['kristal-kure'] });
+  for (let k = 0; k < 7; k++) await penceredenAl(page);
+  const hepsi = ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula', 'buyulu-hancer'];
   expect((await durum(page)).dukkan).toMatchObject({ pencere: [], raf: hepsi });
   expect(await sahne(page, 'pencereEsyaKutusu')).toBe(null);
   expect((await sahne(page, 'rafKutulari')).map((r) => r.id)).toEqual(hepsi);
@@ -443,4 +443,20 @@ test('cam köşesinde ateşböceği ağı: fenerde Işık’ı açar, kürede ku
   await sahneyeGec(page, 'Tezgah');
   await aleteTikla(page, 'Isik');
   await sahneyeGec(page, 'Isik');
+});
+
+test('metal köşesinde bileği taşı: hançerde Bile’yi açar; hançerde halka anahtarı yönlendirir', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=bile');
+  await sahneyeGec(page, 'Bile');
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Bile');
+    s.registry.set('durum', { ...s.registry.get('durum'), bakis: 'tezgah' });
+    s.scene.start('Tezgah');
+  });
+  await sahneyeGec(page, 'Tezgah');
+  expect(await page.evaluate(() => window.__oyun.textures.exists('tezgah-esya-buyulu-hancer'))).toBe(true);
+  await aleteTikla(page, 'Halka');
+  expect(await ileti(page)).toBe('Büyülü hançerde halka anahtarı kullanılmaz');
+  await aleteTikla(page, 'Bile');
+  await sahneyeGec(page, 'Bile');
 });
