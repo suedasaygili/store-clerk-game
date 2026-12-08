@@ -66,7 +66,6 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)
-- ✅ Işık süsleri ilk 7 (mum, mum üçlüsü, üç kollu şamdan, aplik, asma/çiçekli fener, avize; alev 2 kare titrer): Sueda "gayet iyi" (2026-12-08).
 - **⌂ Tezgâh düğmesi** (Oturum 15): her istasyonda adım çubuğunun sağında; tek tıkla tezgâha döner, iş kaldığı yerde kalır; Teslim'de yok. Ortak kalıpta olduğu için yeni istasyonlar da kendiliğinden alır.
 - **Ortak kalıp `AletEkrani`**: üstte adım çubuğu, solda çalışma alanı, sağda fiş + bilgi + Geri/İleri. Yeni alet yalnız `calismaAlaniniKur`, `bilgiPaneliniKur`, `bittiMi` yazar.
 - **Yakın plan ekranları**: alete tıklayınca kendi ekranı açılır; tezgâh = genel bakış.
@@ -116,8 +115,6 @@ Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13)
 - 🌙 Telefon (gece, Claude'un önerisi): `tuhaf-telefon`, Sil ekranında ekran lekesi silinir, telefon yine açılmaz (hikâye: tamir edilemez, son ziyarette hatıra); yeni mekanik yok. Sueda beğenmezse değiştir.
 - ✅ Kolye: **Sil, sonra çiz** (Sueda kartta seçti). Sil sayıları Claude'un: sünger 30 px, parça 16 px, parça başına 150 px ovma; uzun hızlı çizgi yalnız süngerin içinden geçtiği kadar sayılır.
 - Pusulayla bir dalga = 7 eşya, hançerle 8 (özel hikâye uzar; kısaltma işi bunu hesaba katsın).
-
-- 🧪 Işık süsleri ek fikirler (2026-12-08): mavi/yeşil camlı asma fener (ayrı satır), kabak fener (`cadilar-bayrami`), karlı mum (`kis`); `isiklar-taslak-2.png`.
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem** (konum, zaman, kilit, görünürlük, sahne geçişi dersleri: `arsiv-6-sabah-kararlari.md` sonunda)
@@ -173,8 +170,6 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Halka hizala: `src/aletler/halka/` (`halkaKurallari` HALKA, `dondur`, `birak`; `halkaCiz` ImageData ile her açıda yeniden boyar, `PUSULA`, `asagi`); `durum.halka {acilar, kilitli}`; hasar `{tur:'kasa-cizik', halka}`.
 - Dekor: `src/dekor/` → `alanlar.js` (`ALANLAR`, `IZGARA`, `BOYLAR`, `PENCERE_ICI`), `yerlesimKurallari.js` (`konumOner`, `yerlesebilirMi`, `yerlestir`, `susKonumu`), `DuzenleSahnesi.js`; `susOnizle` (susCiz.js); testler `yerlesim.test.js`, `e2e/duzenle.spec.js`, `e2e/yerlesim.spec.js`.
 - Son test sayıları (Oturum 18, main + dekor + hançer): Vitest 469/469, Playwright 320/320.
-
-- Işık süsleri: `docs/dekorasyon/isiklar/isik_cizim.py` → `oyun/src/veri/susler/isiklar.js` (ISIK_SUSLERI + ISIK_CIZIMLERI, üretilir, elle değiştirme) · test `isiklar.test.js` (Vitest 8 test).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
