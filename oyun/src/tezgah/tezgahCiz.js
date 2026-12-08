@@ -17,6 +17,7 @@ export const TEZGAH_RENK = {
 };
 import { SUS_YERLERI } from './susCiz.js';
 import { susKonumu } from '../dekor/yerlesimKurallari.js';
+import { YENI_CIZIMLER } from '../yeniEsyalar/cizimler.js';
 const R = TEZGAH_RENK;
 
 // Sanat pikseli cinsinden yerler. Dünya 330×260 (×4 = 1320×1040): üst yarı pencere görünümü, alt yarı tezgâh görünümü.
@@ -208,7 +209,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'pusula') pusulayiCiz(et.context); else if (e.cizim === 'hancer') hanceriCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.cizim === 'supurge') supurgeyiCiz(et.context); else if (e.cizim === 'fener') feneriCiz(et.context); else if (e.cizim === 'telefon') telefonuCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      if (YENI_CIZIMLER[e.cizim]) YENI_CIZIMLER[e.cizim].kucuk(et.context); else if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'pusula') pusulayiCiz(et.context); else if (e.cizim === 'hancer') hanceriCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.cizim === 'supurge') supurgeyiCiz(et.context); else if (e.cizim === 'fener') feneriCiz(et.context); else if (e.cizim === 'telefon') telefonuCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
       et.refresh();
     }
     return anahtar;

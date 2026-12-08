@@ -18,7 +18,7 @@ import { HalkaSahnesi } from './aletler/halka/HalkaSahnesi.js';
 import { BileSahnesi } from './aletler/bile/BileSahnesi.js';
 import { GaleriSahnesi } from './musteri/GaleriSahnesi.js';
 import { DuzenleSahnesi } from './dekor/DuzenleSahnesi.js';
-import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
+import { ekranSahnesi, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
 import { baslangicDurumu } from './tezgah/dukkan.js';
 
 // Yazı tipleri yüklenmeden çizersek Phaser yedek yazı tipini kullanır; önce bekle.
@@ -72,7 +72,7 @@ const oyun = new Phaser.Game({
 if (ekran) {
   oyun.events.once(Phaser.Core.Events.READY, () => {
     oyun.scene.stop('Tezgah');
-    oyun.scene.start(EKRANLAR[ekran]);
+    oyun.scene.start(ekranSahnesi(ekran));
   });
 }
 

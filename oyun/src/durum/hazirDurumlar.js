@@ -9,6 +9,7 @@ import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js
 import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE, BUYULU_FENER, TUHAF_TELEFON, BUYULU_PUSULA, BUYULU_HANCER, MUSTERILER } from '../veri/esyalar.js';
 import { yeniDukkan, baslangicDurumu, satinAl } from '../tezgah/dukkan.js';
 import { OZEL_MUSTERILER, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
+import { YENI_KISAYOLLAR } from '../veri/yeniEsyalar.js';
 import { musteriSec } from '../veri/musteriTipleri.js';
 
 /** Dükkânı düzenle kısayolunda alınmış süsler: her kategoriden ve her alandan biri (tavan, duvar, tezgâh üstü). */
@@ -21,7 +22,9 @@ export const EKRANLAR = {
 
 /** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, Halka → pusula, Bile → hançer, diğerleri → kristal küre. */
 const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK, dikis: BUYULU_PELERIN, cekic: BUYULU_KALKAN, migfer: BUYULU_MIGFER, kolye: LANETLI_KOLYE, supurge: UCAN_SUPURGE, fener: BUYULU_FENER, telefon: TUHAF_TELEFON, halka: BUYULU_PUSULA, bile: BUYULU_HANCER };
-export const ekranEsyasi = (ekran) => KISAYOL_ESYASI[ekran] ?? KRISTAL_KURE;
+export const ekranEsyasi = (ekran) => KISAYOL_ESYASI[ekran] ?? YENI_KISAYOLLAR[ekran]?.esya ?? KRISTAL_KURE;
+/** Kısayolun açtığı sahne: EKRANLAR'da ya da yeni eşyanın kendi kısayollarında. */
+export const ekranSahnesi = (ekran) => EKRANLAR[ekran] ?? YENI_KISAYOLLAR[ekran]?.sahne;
 const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
 
 // Her iş adımının "doğru yapılmış" hâli. Kısayol, eşyanın akışında açılan ekrandan önceki adımları sırayla uygular.
@@ -63,7 +66,7 @@ export function hazirDurum(ekran, esya) {
   const dukkan = { pencere: MUSTERILER.filter((e) => e.id !== esya.id).map((e) => e.id), raf: [], musteriler: yeniDukkan(() => 0).musteriler };
   let d = gelenGuncelle(yeniOyunDurumu(esya, dukkan), { alindi: true });
   const sahneler = esya.akis.map((a) => a.sahne);
-  const kacinci = sahneler.indexOf(EKRANLAR[ekran]);
+  const kacinci = sahneler.indexOf(ekranSahnesi(ekran));
   if (kacinci < 0) return d; // akışta olmayan ekran (ör. Müşteriler galerisi): hiçbir adım bitmiş sayılmaz
   for (const s of sahneler.slice(1, kacinci)) if (BITMIS[s]) d = BITMIS[s](d, esya);
   return d;
@@ -73,7 +76,7 @@ export function hazirDurum(ekran, esya) {
 export function adrestenEkran(arama, diyez) {
   for (const parca of [arama, diyez]) {
     const ad = new URLSearchParams((parca ?? '').replace(/^[?#]/, '')).get('ekran');
-    if (ad && EKRANLAR[ad.toLowerCase()]) return ad.toLowerCase();
+    if (ad && ekranSahnesi(ad.toLowerCase())) return ad.toLowerCase();
   }
   return null;
 }

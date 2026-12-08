@@ -20,6 +20,7 @@ import { titizlik, ton } from '../../veri/musteriTipleri.js';
 // Balonda müşterinin yalnız başı: 40 × 46 müşteriden x 7–32, ilk 32 satır (2× = 52 × 64 px, yazıya değmez)
 const BAS_KIRP = { x: 7, w: 26, h: 32 };
 import { runCiz } from '../run/runCiz.js';
+import { YENI_CIZIMLER } from '../../yeniEsyalar/cizimler.js';
 import { tasCiz } from '../tas/tasCiz.js';
 import { dikisCiz, YAKA } from '../dikis/dikisCiz.js';
 import { cekicCiz } from '../cekic/cekicCiz.js';
@@ -47,6 +48,12 @@ export class TeslimSahnesi extends AletEkrani {
   get aci() { return this.durum.parlat.aci ?? this.durum.sabitle.aci; }
 
   calismaAlaniniKur(alan) {
+    const yeni = YENI_CIZIMLER[this.durum.esya.cizim];
+    if (yeni) { // listeden kalan eşyalar: çizimi kendi grubunun dosyasında (src/yeniEsyalar/)
+      this.balonuKur(alan);
+      yeni.teslim(this, alan);
+      return;
+    }
     if (this.durum.esya.cizim === 'pusula') { // pusula: iki halka yerinde, iğne kuzeyde; hızlı çevirme çizikleri kasada
       const cizikler = this.durum.hasarlar.filter((h) => h.tur === 'kasa-cizik').map((h) => h.halka);
       // Kuzey çentiği balon kuyruğunun altında kalsın (pelerin dersi): yer balonun gerçek kutusundan, en çok alanın dibine kadar

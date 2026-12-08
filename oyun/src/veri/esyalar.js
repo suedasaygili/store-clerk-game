@@ -4,6 +4,8 @@
 // Bayraklar: onarilir (Onar'da alevle kapanır), eksikParca (önce maşayla parça takılır), sikincaBuyur (fazla sıkınca büyür).
 // kisaAd: Onar panelindeki satır adı; onarNotu: Onar panelinde gösterilen, başka adımda yapılacak işin satırı.
 
+import { YENI_ESYALAR } from './yeniEsyalar.js';
+
 export const KRISTAL_KURE = {
   id: 'kristal-kure',
   ad: 'Kristal küre',
@@ -227,4 +229,4 @@ export function siradakiEsya(esya) {
   return MUSTERILER[(i + 1) % MUSTERILER.length];
 }
 
-export const esyaBul = (id) => [...MUSTERILER, ...OZEL_ESYALAR].find((e) => e.id === id) ?? null;
+export const esyaBul = (id) => [...MUSTERILER, ...OZEL_ESYALAR, ...YENI_ESYALAR].find((e) => e.id === id) ?? null;
