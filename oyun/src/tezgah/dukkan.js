@@ -107,7 +107,7 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   }
   const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum);
   if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke });
-  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [] });
+  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yerlesim: durum.dukkan.yerlesim ?? {} });
 }
 
 /** Süs kataloğunda bir süsün hâli: 'alindi' | 'alinabilir' | 'pahali'. */
@@ -171,7 +171,7 @@ export function koseHedefi(durum, koseId) {
  * alet, işin en ileri gelinen adımına kadar açılır, sonrası yönlendirir (ceza yok). -> { sahne } | { ileti }
  */
 // Tezgâhtaki aletlerin adları (yönlendirme iletisi için)
-const ALET_ADI = { Incele: 'büyüteç', Sabitle: 'kıskaç', Onar: 'alev lambası', Parlat: 'parlatma tablası', Doldur: 'huni', Run: 'rün kalemi', Tas: 'kuyumcu pensesi', Dikis: 'iğne', Cekic: 'çekiç', Sil: 'sünger', Isik: 'ateşböceği ağı', Halka: 'halka anahtarı' };
+const ALET_ADI = { Incele: 'büyüteç', Sabitle: 'kıskaç', Onar: 'alev lambası', Parlat: 'parlatma tablası', Doldur: 'huni', Run: 'rün kalemi', Tas: 'kuyumcu pensesi', Dikis: 'iğne', Cekic: 'çekiç', Sil: 'sünger', Isik: 'ateşböceği ağı', Halka: 'halka anahtarı', Bile: 'bileği taşı' };
 
 export function aletHedefi(durum, koseId, sahne) {
   const kose = koseHedefi(durum, koseId);
