@@ -13,6 +13,7 @@ import { TasSahnesi } from './aletler/tas/TasSahnesi.js';
 import { DikisSahnesi } from './aletler/dikis/DikisSahnesi.js';
 import { CekicSahnesi } from './aletler/cekic/CekicSahnesi.js';
 import { HalkaSahnesi } from './aletler/halka/HalkaSahnesi.js';
+import { BileSahnesi } from './aletler/bile/BileSahnesi.js';
 import { GaleriSahnesi } from './musteri/GaleriSahnesi.js';
 import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
 import { baslangicDurumu } from './tezgah/dukkan.js';
@@ -39,6 +40,7 @@ const sahneler = [
   new DikisSahnesi(),
   new CekicSahnesi(),
   new HalkaSahnesi(),
+  new BileSahnesi(),
   new GaleriSahnesi(),
 ];
 

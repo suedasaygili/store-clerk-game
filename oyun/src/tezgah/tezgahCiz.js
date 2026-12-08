@@ -36,7 +36,8 @@ const RAF_YUVALARI = [16, 42, 276, 302]; // ilk ikisi sol raf, son ikisi sağ ra
 // Aletlerin eski (tek ekran) çiziminden yeni köşelere kayması, alet alet (köşeye dağınık ve dolu dursun)
 const CAM_KAYMA = { buyutec: [3, 110], kiskac: [14, 110], lamba: [5, 133], tabla: [20, 119] };
 const ORS = { x: 272, y: 204 }; // metal ve mekanik köşesi: örs ve üstünde çekiç (Çekiç)
-const HALKA_ANAHTARI = { x: 256, y: 232 }; // metal köşesinin sol altı: pirinç halka anahtarı (Halka hizala, pusula)
+const HALKA_ANAHTARI = { x: 256, y: 232 };
+const BILEGI_TASI = { x: 290, y: 234 }; // metal köşesinin sağ altı: kaidede bileği taşı (Bile, hançer) // metal köşesinin sol altı: pirinç halka anahtarı (Halka hizala, pusula)
 const IGNE_YASTIGI = { x: 192, y: 196 }; // kâğıt ve kumaş köşesi: iğne yastığı + iplik makarası (Dikiş)
 const PENSE = { x: 132, y: 234 }; // kuyumcu pensesi: rün köşesinin sağ altı (Taş yuvası)
 const RUN_KAYMA = { kalem: [21, 114], sise: [41, 110], tabla: [28, 116] };
@@ -134,6 +135,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   const metalAcik = koseler.find((k) => k.id === 'mekanik')?.acik;
   if (metalAcik) cekicAletleriniCiz(c);
   if (metalAcik) halkaAnahtariniCiz(c);
+  if (metalAcik) bilegiTasiniCiz(c);
   const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [] } = esyalar;
   const fisEsyasi = tepsi ?? hazir;
   if (fisEsyasi) { // fiş kâğıdı (yazıları sahne ekler)
@@ -198,7 +200,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'pusula') pusulayiCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'pusula') pusulayiCiz(et.context); else if (e.cizim === 'hancer') hanceriCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
       et.refresh();
     }
     return anahtar;
@@ -220,6 +222,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   if (runAcik) aletler.push(['run', 'Tas', { x: PENSE.x, y: PENSE.y, w: 22, h: 12 }]);
   if (kagitAcik) aletler.push(['kagit', 'Dikis', { x: IGNE_YASTIGI.x, y: IGNE_YASTIGI.y, w: 30, h: 16 }]);
   if (metalAcik) aletler.push(['mekanik', 'Cekic', { x: ORS.x, y: ORS.y - 6, w: 34, h: 24 }]);
+  if (metalAcik) aletler.push(['mekanik', 'Bile', { x: BILEGI_TASI.x, y: BILEGI_TASI.y, w: 30, h: 10 }]);
   if (metalAcik) aletler.push(['mekanik', 'Halka', { x: HALKA_ANAHTARI.x, y: HALKA_ANAHTARI.y, w: 24, h: 13 }]);
   if (runAcik) aletler.push(['run', 'Run', { x: 95, y: 182, w: 19, h: 9 }], ['run', 'Run', { x: 140, y: 190, w: 12, h: 21 }], ['run', 'Run', { x: 100, y: 222, w: 24, h: 18 }]);
   api.aletKutulari = aletler.map(([kose, hedef, k]) => ({ kose, sahne: hedef, kutu: oyun(k, 2) }));
@@ -374,6 +377,22 @@ function halkaAnahtariniCiz(c) {
   }
   nokta(c, '#7fe8ff', x + 5, y + 1, 2, 1); // işaret
   nokta(c, R.siluet, x + 11, y + 4, 13, 4); nokta(c, '#9a6a1c', x + 12, y + 5, 11, 2); nokta(c, '#e0a83a', x + 12, y + 5, 11, 1); // kol
+}
+
+/** Bileği taşı (Bile): ahşap kaide üstünde gri, uzun taş. */
+function bilegiTasiniCiz(c) {
+  const { x, y } = BILEGI_TASI;
+  nokta(c, R.golge, x + 1, y + 9, 30, 2);
+  nokta(c, R.siluet, x, y + 5, 30, 4); nokta(c, '#7a4e2c', x + 1, y + 6, 28, 2); // kaide
+  nokta(c, R.siluet, x + 2, y, 26, 6); nokta(c, '#6a7488', x + 3, y + 1, 24, 4); nokta(c, '#8a94a8', x + 3, y + 1, 24, 1); // taş
+}
+
+/** Küçük büyülü hançer (ESYA boyutunda): mor saplı, altın balçaklı, kırık uçlu çapraz hançer. */
+function hanceriCiz(c) {
+  for (let k = 0; k < 7; k++) nokta(c, R.siluet, 4 + k, 6 - k, 4, 4); // ağız (çapraz) konturu
+  for (let k = 0; k < 7; k++) { nokta(c, '#e6ecf4', 5 + k, 7 - k, 1, 1); nokta(c, '#b8c2d0', 6 + k, 7 - k, 1, 1); nokta(c, '#7a8498', 6 + k, 8 - k, 1, 1); }
+  nokta(c, R.siluet, 1, 8, 6, 3); nokta(c, '#e0a83a', 2, 9, 4, 1); // balçak
+  nokta(c, R.siluet, 0, 10, 4, 4); nokta(c, '#5a2a5a', 1, 11, 2, 2); // sap
 }
 
 /** Küçük büyülü pusula (ESYA boyutunda): pirinç kasa, tepede halka tutamak, kâğıt kadranda kırmızı iğne. */
