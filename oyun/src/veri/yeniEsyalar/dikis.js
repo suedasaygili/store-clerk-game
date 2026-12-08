@@ -105,4 +105,28 @@ export const BUYULU_CIZME = {
   },
 };
 
-export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI, BUYULU_CIZME];
+/** 39 Görünmezlik peçesi: tülde yatay bir delik; görünmez (soluk) iplikle üstü ve altı sırayla dikilir. */
+export const GORUNMEZLIK_PECESI = {
+  id: 'gorunmezlik-pecesi',
+  ad: 'Görünmezlik peçesi',
+  adDe: 'Görünmezlik peçesinde',
+  kose: 'kagit',
+  cizim: 'gorunmezlik-pecesi',
+  musteriSozu: '"Delik var, delikten görünüyorum."',
+  mutluSoz: 'Hiç görünmüyorum, değil mi? …Değil mi?',
+  teslimSatirlari: ['✓ Delik görünmez iplikle dikildi', '✓ Peçe yine gizliyor'],
+  gozlemler: { gevsek: 'Bir dikiş gevşek, bir parmağım görünüyor.' },
+  bittiSozu: 'Delik dikildi, hiç belli olmuyor: hazır tepsisine koy',
+  akis: [GELEN, DIKIS, HAZIR],
+  kusurlar: [],
+  kisayollar: { pece: 'Dikis' },
+  dikis: {
+    sira: 'üst, alt, üst…',
+    delikler: zikzak(
+      [70, 80, 90, 100].map((x) => ({ x, y: 52 })), // deliğin üstü
+      [70, 80, 90, 100].map((x) => ({ x, y: 68 })), // deliğin altı
+    ),
+  },
+};
+
+export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI, BUYULU_CIZME, GORUNMEZLIK_PECESI];

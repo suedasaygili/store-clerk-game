@@ -17,6 +17,7 @@ const ORNEK = {
   'malzeme-kesesi': { x: 100, y: 66, malzeme: 'deri' }, // gövde
   'el-cantasi': { x: 70, y: 112, malzeme: 'mor' }, // gövde
   'buyulu-cizme': { x: 96, y: 60, malzeme: 'deri' }, // konç
+  'gorunmezlik-pecesi': { x: 100, y: 18, malzeme: 'gumus' }, // üst şerit
 };
 
 const orta = (k) => ({ x: k.x + k.w / 2, y: k.y + k.h / 2 });

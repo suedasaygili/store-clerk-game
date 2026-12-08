@@ -101,6 +101,16 @@ it('büyülü çizme: kopan kanat topuğun solunda; kanat yanı çapraz açılı
   expect(sira).toBe('kanat, topuk, kanat…');
 });
 
+it('görünmezlik peçesi: deliğin üstü ve altı sırayla (yatay 4’er delik), soluk iplik', () => {
+  const { delikler, sira } = esyaDikisi(bul('gorunmezlik-pecesi'));
+  expect(delikler).toHaveLength(8);
+  const ust = delikler.filter((_, i) => i % 2 === 0);
+  const alt = delikler.filter((_, i) => i % 2 === 1);
+  ust.forEach((d, i) => { expect(alt[i].x).toBe(d.x); expect(alt[i].y - d.y).toBeGreaterThanOrEqual(11); });
+  expect(sira).toBe('üst, alt, üst…');
+  expect(CIZIMLER['gorunmezlik-pecesi'].dikisRenk.iplik).toBe('#f0f8ff'); // görünmez iplik: neredeyse beyaz, soluk
+});
+
 describe('eşyaya göre dikiş kuralı', () => {
   it('delik sayısı eşyadan: son deliğe varınca biter (pelerinin 10’u değil)', () => {
     const kese = esyaDikisi(bul('buyu-kitabi'));

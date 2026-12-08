@@ -180,6 +180,29 @@ function cizmeBuyuk(b) {
   b.koy(56, 43, 'kemik', kok);
 }
 
+// ---------------------------------------------------------------- 39 Görünmezlik peçesi
+// Tasarım (esya-39): soluk tül, gümüş üst şerit, iki krem kıvrım, alt kenarı dalgalı. Saydamlık yarı saydam renk yerine
+// seyrek "keçe görünen" piksellerle; solda yatay delik (altından keçe görünür).
+const TUL_ARASI = '#7c98a4'; // tül ile keçe arası (saydam görünsün)
+function peceKucuk(b) {
+  b.poly([[2, 1], [10, 1], [11, 12], [8, 11], [6, 13], [4, 11], [1, 12]], 'camSaydam');
+  b.rect(2, 1, 10, 2, 'gumus');
+  b.sil(4, 6, 6, 6); // delik
+}
+
+function peceBuyuk(b) {
+  const tul = b.poly([[52, 16], [148, 16], [162, 124], [134, 110], [100, 130], [66, 110], [38, 124]], 'camSaydam');
+  b.rect(50, 12, 150, 22, 'gumus'); // üst şerit
+  for (let x = 56; x < 148; x += 12) b.px(x, 17, '#e6ecf5');
+  b.cizgi(72, 28, 62, 110, 'krem', 2); // kıvrımlar
+  b.cizgi(128, 28, 138, 110, 'krem', 2);
+  b.silElips(85, 60, 16, 4); // delik
+  // saydamlık: tülün içinde seyrek "arkası görünen" pikseller
+  for (let y = 24; y < 126; y += 3) for (let x = 40 + (y % 6); x < 160; x += 6) {
+    if (b.mat[y * b.w + x] === 'camSaydam' && b.bol[y * b.w + x] === tul) b.px(x, y, TUL_ARASI);
+  }
+}
+
 export const CIZIMLER = {
   'buyu-kitabi': {
     kucuk: (c) => kucukBoya(c, kitapKucuk),
@@ -204,6 +227,12 @@ export const CIZIMLER = {
     dikisZemini: (c) => buyukBoya(c, cizmeBuyuk),
     dikisRenk: { delikKenar: KONTUR, iplik: '#e6ecf5' }, // gümüş iplik
     teslim: teslimCiz('buyulu-cizme', 10),
+  },
+  'gorunmezlik-pecesi': {
+    kucuk: (c) => kucukBoya(c, peceKucuk),
+    dikisZemini: (c) => buyukBoya(c, peceBuyuk),
+    dikisRenk: { delikKenar: '#8096b4', iplik: '#f0f8ff' }, // görünmez iplik: soluk, neredeyse beyaz
+    teslim: teslimCiz('gorunmezlik-pecesi', 12),
   },
 };
 
