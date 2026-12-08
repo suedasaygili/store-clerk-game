@@ -100,3 +100,15 @@ test('Çağırma çanı: ?ekran=can Çekiç açar, 4 göçük + 3 çatlak noktas
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Göçük düzeldi', '✓ Çatlak kapandı', '✓ Çan yine berrak çalıyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(hatalar).toEqual([]);
 });
+
+test('İksir kazanı: ?ekran=kazan Çekiç açar, 5 göçük + 3 delik noktası, yama, Teslim kazanı çizer', async ({ page }) => {
+  const hatalar = await ac(page, 'kazan', 'Cekic');
+  expect((await durum(page)).esya.id).toBe('iksir-kazani');
+  expect(await hepsineVur(page)).toBe(8);
+  expect((await durum(page)).cekic.duzelenler).toHaveLength(8);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').iletiYazisi.text)).toBe('Dip sağlam, delik yamandı: hazır tepsisine koy');
+  const t = await hazirVeTeslim(page, 'Cekic', 'teslim-kazan-ust');
+  expect(await t('balonYazisi')).toContain('Tek damla sızmıyor!');
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Dipteki göçük düzeldi', '✓ Delik yamandı', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
+  expect(hatalar).toEqual([]);
+});

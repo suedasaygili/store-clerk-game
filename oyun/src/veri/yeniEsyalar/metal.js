@@ -46,4 +46,27 @@ export const CAGIRMA_CANI = {
   },
 };
 
-export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI];
+/** İksir kazanı (katalog 29): kara demir kazanın dibinde göçük ve iksir sızan delik; delik çevresi düzelince yamalanır. */
+export const IKSIR_KAZANI = {
+  id: 'iksir-kazani',
+  ad: 'İksir kazanı',
+  adDe: 'İksir kazanında',
+  kose: 'mekanik',
+  cizim: 'kazan',
+  musteriSozu: '"Dibi delindi."',
+  mutluSoz: 'Tek damla sızmıyor! Bu akşam çorbam… pardon, iksirim hazır.',
+  teslimSatirlari: ['✓ Dipteki göçük düzeldi', '✓ Delik yamandı'],
+  gozlemler: { 'cekic-izi': 'Kazanın dibinde çekiç izleri var.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Cekic', ad: 'Çekiç' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { kazan: 'Cekic' },
+  cekic: {
+    gocukler: [
+      { tur: 'gocuk', cx: 80, cy: 82, r: 8, nokta: 5, aci0: 0 }, // dipte, solda göçük
+      { tur: 'delik', cx: 120, cy: 80, r: 6, nokta: 3, aci0: 60 }, // sağda delik: kenarı düzelince yama
+    ],
+    metin: { ipucu: 'Çekici al · Göçüğün ve deliğin kenarına basılı tut, yeşil bantta bırak', bitti: 'Dip sağlam, delik yamandı: hazır tepsisine koy' },
+  },
+};
+
+export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI];

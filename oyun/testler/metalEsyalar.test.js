@@ -4,7 +4,7 @@ import { ESYALAR } from '../src/veri/yeniEsyalar/metal.js';
 import { CIZIMLER } from '../src/yeniEsyalar/metalCiz.js';
 import { hazirDurum } from '../src/durum/hazirDurumlar.js';
 import { HANCER } from '../src/aletler/bile/bileCiz.js';
-import { cekicNoktalari, noktaYeri } from '../src/aletler/cekic/cekicCiz.js';
+import { cekicNoktalari, noktaYeri, cekicBoya } from '../src/aletler/cekic/cekicCiz.js';
 import { cekicNoktaSayisi, cekicBittiMi } from '../src/aletler/cekic/cekicKurallari.js';
 import { BUYULU_KALKAN } from '../src/veri/esyalar.js';
 
@@ -82,6 +82,33 @@ describe('Çağırma çanı (Çekiç)', () => {
   it('küçük resim çizer', () => {
     const c = sahteTuval();
     CIZIMLER.can.kucuk(c);
+    expect(c.renkler().size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('İksir kazanı (Çekiç)', () => {
+  const e = esya('iksir-kazani');
+  it('veri: Gelen › Çekiç › Hazır, katalog sözü, kısayol; dipte göçük ve delik', () => {
+    expect(e).toMatchObject({ ad: 'İksir kazanı', kose: 'mekanik', cizim: 'kazan', musteriSozu: '"Dibi delindi."' });
+    expect(akis(e)).toEqual(['Tezgah', 'Cekic', 'Teslim']);
+    expect(e.kisayollar).toEqual({ kazan: 'Cekic' });
+    expect(e.cekic.gocukler.map((g) => g.tur)).toEqual(['gocuk', 'delik']);
+    expect(cekicNoktaSayisi(e)).toBe(8);
+    expect(cekicNoktalari(e.cekic.gocukler)).not.toEqual(cekicNoktalari(esya('cagirma-cani').cekic.gocukler));
+  });
+  it('delik: bütün noktaları düzelene kadar ortası delik, sonra perçinli yama', () => {
+    const ozel = { ...CIZIMLER.kazan.cekic, gocukler: e.cekic.gocukler };
+    const d = e.cekic.gocukler[1];
+    const delikli = sahteTuval();
+    cekicBoya(delikli, [0, 1, 2, 3, 4, 5, 6], 0, 'kalkan', ozel);
+    expect(delikli.piksel(d.cx, d.cy)).toBe('#0c0a12');
+    const yamali = sahteTuval();
+    cekicBoya(yamali, [0, 1, 2, 3, 4, 5, 6, 7], 0, 'kalkan', ozel);
+    expect(yamali.piksel(d.cx, d.cy)).toBe('#c08040');
+  });
+  it('küçük resim çizer', () => {
+    const c = sahteTuval();
+    CIZIMLER.kazan.kucuk(c);
     expect(c.renkler().size).toBeGreaterThanOrEqual(3);
   });
 });

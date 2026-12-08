@@ -127,11 +127,11 @@ function migferGovdesi(c) {
 
 /** Kalkan (ya da miğfer ya da eşyanın kendi gövdesi); duzelenler: düzelen noktalar (göçük o yönde küçülür); izler: çekiç izi sayısı.
  *  ozel: { govde(c), gocukler, renk } yeni eşyanın şekli (src/yeniEsyalar/). */
-function kalkaniBoya(c, duzelenler, izler, sekil = 'kalkan', ozel = null) {
+export function cekicBoya(c, duzelenler, izler, sekil = 'kalkan', ozel = null) {
   const { cx, cy, r } = KALKAN;
   const gocukler = ozel?.gocukler ?? KALKAN_GOCUKLERI;
   const noktalar = cekicNoktalari(gocukler);
-  if (ozel) ozel.govde(c);
+  if (ozel) ozel.govde(c, duzelenler);
   else if (sekil === 'migfer') migferGovdesi(c);
   else for (let y = cy - r - 1; y <= cy + r + 1; y++) {
     for (let x = cx - r - 1; x <= cx + r + 1; x++) {
@@ -199,7 +199,7 @@ export function cekicCiz(sahne, alan, { alet = true, anahtar = 'cekic', sekil = 
     ciz({ duzelenler, izler = 0, secili = null }) {
       const c = ust.context;
       c.clearRect(0, 0, w, h);
-      kalkaniBoya(c, duzelenler, izler, sekil, ozel);
+      cekicBoya(c, duzelenler, izler, sekil, ozel);
       if (alet) {
         for (let i = 0; i < noktalar.length; i++) {
           const { x, y } = noktalar[i];

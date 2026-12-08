@@ -6,7 +6,8 @@ import { bileCiz } from '../aletler/bile/bileCiz.js';
 import { BILE } from '../aletler/bile/bileKurallari.js';
 import { cekicCiz } from '../aletler/cekic/cekicCiz.js';
 import { cekicNoktaSayisi } from '../aletler/cekic/cekicKurallari.js';
-import { BUYULU_OKLAR } from '../veri/yeniEsyalar/metal.js';
+import { cekicNoktalari } from '../aletler/cekic/cekicCiz.js';
+import { BUYULU_OKLAR, IKSIR_KAZANI } from '../veri/yeniEsyalar/metal.js';
 
 const nokta = (c, renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(x, y, w, h); };
 const K = '#1b1020'; // kontur
@@ -121,7 +122,60 @@ function canKucuk(c) {
   nokta(c, K, 4, 12, 4, 2); nokta(c, '#e4a062', 5, 12, 2, 1);
 }
 
+// ---------------------------------------------------------------- İksir kazanı (Çekiç)
+const DEMIR = { acik: '#565064', orta: '#363042', koyu: '#221c2c', parlak: '#8a8498', kulp: '#8c94a6', kulpKoyu: '#5c6276' };
+const IKSIR = { acik: '#c8f6be', orta: '#6ec86e', koyu: '#32804c' };
+const KAZAN = { cx: 100, cy: 62, rx: 54, ry: 34 };
+/** Kazan: kulp, ağız (yeşil iksir), kara gövde, ayaklar; delik yamanana kadar altından iksir damlar. */
+function kazanGovde(c, duzelenler = []) {
+  const { cx, cy, rx, ry } = KAZAN;
+  for (let y = 2; y < 28; y++) for (let x = cx - 40; x <= cx + 40; x++) { // kulp: yarım halka
+    const u = Math.hypot(x + 0.5 - cx, y + 0.5 - 36);
+    if (u <= 34 && u > 30) nokta(c, u > 33 || u <= 31 ? K : x < cx ? DEMIR.kulp : DEMIR.kulpKoyu, x, y);
+  }
+  for (const lx of [62, 132]) { nokta(c, K, lx, 90, 8, 11); nokta(c, DEMIR.orta, lx + 1, 91, 6, 9); nokta(c, DEMIR.acik, lx + 1, 91, 2, 9); } // ayaklar
+  for (let y = cy - ry; y <= cy + ry + 1; y++) {
+    for (let x = cx - rx - 1; x <= cx + rx + 1; x++) {
+      const dx = (x + 0.5 - cx) / rx;
+      const dy = (y + 0.5 - cy) / ry;
+      const u = Math.hypot(dx, dy);
+      if (u > 1.03) continue;
+      const isik = -dx * 0.8 - dy * 0.6;
+      nokta(c, u > 1 ? K : isik > 0.55 ? DEMIR.acik : isik < -0.35 ? DEMIR.koyu : DEMIR.orta, x, y);
+    }
+  }
+  nokta(c, DEMIR.parlak, 66, 46, 3, 1); nokta(c, DEMIR.parlak, 63, 49, 2, 3); // parıltı
+  nokta(c, K, cx - 59, 25, 119, 10); nokta(c, DEMIR.kulpKoyu, cx - 58, 26, 117, 8); nokta(c, DEMIR.kulp, cx - 58, 26, 117, 2); // ağız kenarı
+  for (let y = 22; y <= 30; y++) for (let x = cx - 50; x <= cx + 50; x++) { // iksir yüzeyi
+    const u = Math.hypot((x + 0.5 - cx) / 48, (y + 0.5 - 26) / 4);
+    if (u <= 1) nokta(c, u > 0.85 ? IKSIR.koyu : x < cx - 10 && y < 26 ? IKSIR.acik : IKSIR.orta, x, y);
+  }
+  nokta(c, IKSIR.acik, 112, 20, 3, 3); nokta(c, IKSIR.orta, 120, 17, 2, 2); // kabarcıklar
+  const delik = IKSIR_KAZANI.cekic.gocukler.findIndex((g) => g.tur === 'delik');
+  const yamali = cekicNoktalari(IKSIR_KAZANI.cekic.gocukler).every((p, i) => p.g !== delik || duzelenler.includes(i));
+  if (!yamali) { // delikten sızan iksir: kazanın altında damlalar ve gölcük
+    const d = IKSIR_KAZANI.cekic.gocukler[delik];
+    nokta(c, IKSIR.orta, d.cx, d.cy + 3, 1, 12); nokta(c, IKSIR.koyu, d.cx + 1, d.cy + 4, 1, 10);
+    nokta(c, IKSIR.orta, d.cx - 6, 99, 14, 2); nokta(c, IKSIR.acik, d.cx - 4, 99, 4, 1);
+  }
+}
+function kazanKucuk(c) {
+  for (let y = 0; y < 4; y++) for (let x = 1; x < 11; x++) { const u = Math.hypot(x + 0.5 - 6, y + 0.5 - 4); if (u <= 5 && u > 4) nokta(c, K, x, y); }
+  nokta(c, K, 0, 3, 12, 2); nokta(c, IKSIR.orta, 2, 3, 8, 1); nokta(c, DEMIR.kulp, 1, 4, 10, 1);
+  for (let y = 5; y < 12; y++) {
+    const w = [6, 6, 6, 6, 5, 5, 4][y - 5];
+    for (let x = 6 - w; x < 6 + w; x++) nokta(c, x === 6 - w || x === 5 + w || y === 11 ? K : x < 4 ? DEMIR.acik : x > 8 ? DEMIR.koyu : DEMIR.orta, x, y);
+  }
+  nokta(c, '#0c0a12', 8, 9, 1, 1); nokta(c, IKSIR.orta, 8, 12, 1, 2); // delik ve damla
+  nokta(c, K, 2, 12, 2, 2); nokta(c, K, 9, 12, 2, 1);
+}
+
 export const CIZIMLER = {
+  kazan: {
+    kucuk: kazanKucuk,
+    cekic: { govde: kazanGovde, renk: { gocuk: '#1c1824', gocukKoyu: '#0e0c14', gocukIsik: '#6a6478' } },
+    teslim(sahne, alan) { cekicTeslim(sahne, alan, 'kazan', CIZIMLER.kazan.cekic); },
+  },
   can: {
     kucuk: canKucuk,
     cekic: {
