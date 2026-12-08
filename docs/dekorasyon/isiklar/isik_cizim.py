@@ -95,6 +95,41 @@ def avize(c, k):          # büyük · tavan
     c.px(11, 21, (176, 110, 210)); c.px(11, 20, (232, 190, 255))  # sarkan küçük kristal
 
 
+def renkli_fener(cam):
+    """Asma fenerin cam rengi çeşidi (Sueda: ek fikirler, 2026-12-08)."""
+    def f(c, k):
+        asma_fener(c, k)
+        for y in range(12, 23):
+            for x in range(3, 14):
+                if c.mat[y][x] == 'camAmber':
+                    c.mat[y][x] = cam
+    return f
+
+
+def kabak_fener(c, k):    # orta · yüzey · tema: cadilar-bayrami (oyulmuş kabak, içinde mum)
+    c.cizgi(4, 3, 12, 3, 'demir'); c.cizgi(3, 4, 3, 7, 'demir'); c.cizgi(13, 4, 13, 7, 'demir')  # sap tutamağı
+    c.rect(7, 4, 9, 6, 'yesil')                               # sap
+    c.elips(5, 12, 3, 5, 'turuncu'); c.elips(11, 12, 3, 5, 'turuncu'); c.elips(8, 12, 4, 5, 'turuncu')
+    oyuk = (110, 40, 24)                                       # oyulmuş yerin koyu kenarı
+    isik = ALEV[1] if k == 0 else (255, 240, 150)              # içten gelen ışık titrer
+    for x, y in ((4, 9), (5, 9), (6, 9), (5, 8), (10, 9), (11, 9), (12, 9), (11, 8)):   # üçgen gözler
+        c.px(x, y, oyuk)
+    c.px(5, 9, isik); c.px(11, 9, isik)
+    for x in range(4, 13):                                     # dişli ağız
+        c.px(x, 13, oyuk); c.px(x, 14, isik if x not in (6, 10) else oyuk); c.px(x, 15, oyuk if x in (4, 12) else isik)
+    c.px(5, 13, isik); c.px(8, 13, isik); c.px(11, 13, isik)
+    c.px(8, 14, ALEV[0])                                       # içerideki mum
+
+
+def kar_mumu(c, k):       # küçük · yüzey · tema: kis (kırmızı mum, karlı tabak, çobanpüskülü)
+    c.rect(1, 10, 10, 10, 'kemik')                             # karlı tabak
+    c.rect(4, 5, 7, 9, 'kirmizi')
+    c.rect(4, 5, 7, 5, 'krem', bolge=950); c.px(4, 6, (255, 248, 230)); c.px(7, 7, (255, 248, 230))  # akan kar/mum
+    c.rect(1, 8, 2, 9, 'koyuYesil'); c.rect(9, 8, 10, 9, 'koyuYesil')
+    c.px(3, 9, (236, 90, 90)); c.px(8, 9, (236, 90, 90))      # kırmızı meyveler
+    c.px(5, 4, (60, 40, 40)); alev(c, 5, 3, k)
+
+
 SUSLER = [
     ('tek-mum', 'Tek mum', 'kucuk', ['yuzey'], 15, tek_mum),
     ('mum-uclusu', 'Mum üçlüsü', 'kucuk', ['yuzey'], 20, mum_uclu),
@@ -103,10 +138,18 @@ SUSLER = [
     ('asma-fener', 'Asma fener', 'buyuk', ['tavan'], 60, asma_fener),
     ('cicekli-fener', 'Çiçekli fener', 'buyuk', ['yuzey', 'tavan'], 65, cicekli_fener),
     ('avize', 'Mumlu avize', 'buyuk', ['tavan'], 80, avize),
+    # Ek fikirler (Sueda 2026-12-08: "ek fikirlerden devam"): renk çeşitleri ve tema süsleri
+    ('asma-fener-mavi', 'Mavi camlı asma fener', 'buyuk', ['tavan'], 60, renkli_fener('camMavi')),
+    ('asma-fener-yesil', 'Yeşil camlı asma fener', 'buyuk', ['tavan'], 60, renkli_fener('camYesil')),
+    ('kabak-fener', 'Kabak fener', 'orta', ['yuzey'], 35, kabak_fener),
+    ('kar-mumu', 'Karlı mum', 'kucuk', ['yuzey'], 15, kar_mumu),
 ]
+TEMA = {'kabak-fener': 'cadilar-bayrami', 'kar-mumu': 'kis'}
 # Varsayılan yer (sanat pikseli, sol üst; oyuncu sonra taşır). Yüzey süsleri tezgâh üstüne (y + h = 118) oturur.
 VARSAYILAN = {'asma-fener': (76, 0), 'avize': (216, 0), 'aplik': (100, 40), 'cicekli-fener': (244, None),
-              'uc-kollu-samdan': (72, None), 'tek-mum': (92, None), 'mum-uclusu': (104, None)}
+              'uc-kollu-samdan': (72, None), 'tek-mum': (92, None), 'mum-uclusu': (104, None),
+              'asma-fener-mavi': (96, 0), 'asma-fener-yesil': (244, 0), 'kabak-fener': (212, None),
+              'kar-mumu': (232, None)}
 TEZGAH_UST = 118
 BOYLAR = {'kucuk': (12, 12), 'orta': (16, 24), 'buyuk': (24, 32), 'mobilya': (40, 48)}
 BOY_AD = {'kucuk': 'küçük', 'orta': 'orta', 'buyuk': 'büyük'}
@@ -179,7 +222,8 @@ def js_yaz(cikti):
          '// fiyat: öneri (Katalog birleşiminde kesinleşir).', '',
          'export const ISIK_SUSLERI = [']
     for sid, ad, boy, yer, fiyat, f in SUSLER:
-        L.append(f"  {{ id: '{sid}', ad: '{ad}', fiyat: {fiyat}, yer: {yer!r}, boy: '{boy}', kategori: 'isiklar' }},".replace('"', "'"))
+        tema = f", tema: '{TEMA[sid]}'" if sid in TEMA else ''
+        L.append(f"  {{ id: '{sid}', ad: '{ad}', fiyat: {fiyat}, yer: {yer!r}, boy: '{boy}', kategori: 'isiklar'{tema} }},".replace('"', "'"))
     L += ['];', '', 'export const ISIK_CIZIMLERI = {']
     for sid, ad, boy, yer, fiyat, f in SUSLER:
         kareler, (bx, by, w, h) = kirp(f)
@@ -214,17 +258,18 @@ def js_yaz(cikti):
     open(cikti, 'w').write('\n'.join(L))
 
 
-def katalog(cikti, olcek=6):
+def katalog(cikti, olcek=6, secili=None, baslik_yazi=None):
+    liste = [x for x in SUSLER if secili is None or x[0] in secili]
     try:
         yazi = ImageFont.truetype('DejaVuSans.ttf', 13); kucuk = ImageFont.truetype('DejaVuSans.ttf', 11)
         baslik = ImageFont.truetype('DejaVuSans-Bold.ttf', 17)
     except OSError:
         yazi = kucuk = baslik = ImageFont.load_default()
     huc = 34 * olcek
-    W = Image.new('RGB', (len(SUSLER) * (huc + 12) + 12, huc * 3 + 160), (37, 30, 52))
+    W = Image.new('RGB', (max(len(liste), 4) * (huc + 12) + 12, huc * 3 + 160), (37, 30, 52))
     d = ImageDraw.Draw(W)
-    d.text((14, 8), 'B · Işıklar — ilk taslak   1-2. satır: alevin iki karesi (titreme)   3. satır: parıltılı seçenek', fill=(255, 214, 90), font=baslik)
-    for i, (sid, ad, boy, yer, fiyat, f) in enumerate(SUSLER):
+    d.text((14, 8), baslik_yazi or 'B · Işıklar — ilk taslak   1-2. satır: alevin iki karesi (titreme)   3. satır: parıltılı seçenek', fill=(255, 214, 90), font=baslik)
+    for i, (sid, ad, boy, yer, fiyat, f) in enumerate(liste):
         kareler, (bx, by, w, h) = kirp(f)
         x = 12 + i * (huc + 12)
         for satir in (0, 1, 2):
@@ -246,7 +291,10 @@ def katalog(cikti, olcek=6):
 
 
 if __name__ == '__main__':
-    katalog(os.path.join(sys.argv[2], 'isiklar-taslak-1.png'))
+    ILK = ['tek-mum', 'mum-uclusu', 'uc-kollu-samdan', 'aplik', 'asma-fener', 'cicekli-fener', 'avize']
+    katalog(os.path.join(sys.argv[2], 'isiklar-taslak-1.png'), secili=ILK)
+    katalog(os.path.join(sys.argv[2], 'isiklar-taslak-2.png'), secili=[x[0] for x in SUSLER if x[0] not in ILK],
+            baslik_yazi='B · Işıklar — ek fikirler   1-2. satır: iki kare   3. satır: parıltılı')
     if len(sys.argv) > 3:
         js_yaz(sys.argv[3])
     print(len(SUSLER), 'süs çizildi')

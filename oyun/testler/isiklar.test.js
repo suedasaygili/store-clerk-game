@@ -88,3 +88,14 @@ test('varsayılan yer: pencereye ve yan raflara binmez; yüzey süsü tezgâhın
     kutular.push({ id: s.id, ...c });
   }
 });
+
+test('ek fikirler (Sueda 2026-12-08): fenerin renk çeşitleri ve tema etiketli süsler', () => {
+  const idler = ISIK_SUSLERI.map((s) => s.id);
+  for (const id of ['asma-fener-mavi', 'asma-fener-yesil', 'kabak-fener', 'kar-mumu']) expect(idler).toContain(id);
+  expect(isikBul('kabak-fener').tema).toBe('cadilar-bayrami');
+  expect(isikBul('kar-mumu').tema).toBe('kis');
+  for (const s of ISIK_SUSLERI) if (s.tema) expect(['cadilar-bayrami', 'kis']).toContain(s.tema);
+  // Renk çeşidi aynı biçimde, farklı renkte
+  const [a, m] = [ISIK_CIZIMLERI['asma-fener'], ISIK_CIZIMLERI['asma-fener-mavi']];
+  expect([m.w, m.h]).toEqual([a.w, a.h]);
+});

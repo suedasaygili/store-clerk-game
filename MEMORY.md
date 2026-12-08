@@ -65,6 +65,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)
+- ✅ Işık süsleri ilk 7 (mum, mum üçlüsü, üç kollu şamdan, aplik, asma/çiçekli fener, avize; alev 2 kare titrer): Sueda "gayet iyi" (2026-12-08).
 - **⌂ Tezgâh düğmesi** (Oturum 15): her istasyonda adım çubuğunun sağında; tek tıkla tezgâha döner, iş kaldığı yerde kalır; Teslim'de yok. Ortak kalıpta olduğu için yeni istasyonlar da kendiliğinden alır.
 - **Ortak kalıp `AletEkrani`**: üstte adım çubuğu, solda çalışma alanı, sağda fiş + bilgi + Geri/İleri. Yeni alet yalnız `calismaAlaniniKur`, `bilgiPaneliniKur`, `bittiMi` yazar.
 - **Yakın plan ekranları**: alete tıklayınca kendi ekranı açılır; tezgâh = genel bakış.
@@ -104,7 +105,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 ## 🌙 Sabah bakılacak
 Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13) ve dalga uzunluğu notu: `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
 
-- 🌙 Işık süsleri (B, 2026-12-07): 7 süs taslağı; ışık = 2 karelik alev titremesi (duvar parıltısı ⏸️), id'ler `samdan`'la çakışmaz, fiyat boya göre öneri. `docs/dekorasyon/isiklar/isiklar-tasarim.md`.
+- 🧪 Işık süsleri ek fikirler (2026-12-08): mavi/yeşil camlı asma fener (ayrı satır), kabak fener (`cadilar-bayrami`), karlı mum (`kis`); `isiklar-taslak-2.png`.
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**
@@ -173,7 +174,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Süsler: `veri/susler.js` (`SUSLER`), `dukkan.susler` + `satinAl`/`susDurumu`, yer ve çizim `tezgah/susCiz.js` (`SUS_YERLERI`, `SUS_RENKLERI`), Katalog `TezgahSahnesi.katalogKur` (`katalog`, `susKutulari`); testler `susler.test.js`, `e2e/katalog.spec.js`.
 - Son test sayıları (Oturum 17): Vitest 389/389, Playwright 277/277.
 
-- Işık süsleri: `docs/dekorasyon/isiklar/isik_cizim.py` → `oyun/src/veri/susler/isiklar.js` (ISIK_SUSLERI + ISIK_CIZIMLERI, üretilir, elle değiştirme) · test `isiklar.test.js` (Vitest 384/384).
+- Işık süsleri: `docs/dekorasyon/isiklar/isik_cizim.py` → `oyun/src/veri/susler/isiklar.js` (ISIK_SUSLERI + ISIK_CIZIMLERI, üretilir, elle değiştirme) · test `isiklar.test.js` (Vitest 8 test).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.

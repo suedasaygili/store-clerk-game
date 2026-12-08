@@ -6,6 +6,7 @@
 
 ## Görseller
 - `isiklar-taslak-1.png`: 7 süs; 1-2. satır alevin iki karesi, 3. satır parıltılı seçenek.
+- `isiklar-taslak-2.png`: ek fikirler (2026-12-08): renk çeşitleri ve tema süsleri.
 - `isiklar-dukkanda.png`: oyun koduyla (JS) boyanmış hâli, dükkân duvarında, iki kare.
 
 ## Süsler
@@ -18,6 +19,10 @@
 | asma-fener | Asma fener (bronz kafes, amber cam) | büyük | 15×30 | tavan | 60 |
 | cicekli-fener | Çiçekli fener (altın, pembe cam, sarmaşık) | büyük | 15×27 | yüzey, tavan | 65 |
 | avize | Mumlu avize (4 mum, mor kristal) | büyük | 21×23 | tavan | 80 |
+| asma-fener-mavi | Mavi camlı asma fener (renk çeşidi) | büyük | 15×30 | tavan | 60 |
+| asma-fener-yesil | Yeşil camlı asma fener (renk çeşidi) | büyük | 15×30 | tavan | 60 |
+| kabak-fener | Kabak fener · tema `cadilar-bayrami` | orta | 15×17 | yüzey | 35 |
+| kar-mumu | Karlı mum (çobanpüskülü) · tema `kis` | küçük | 12×12 | yüzey | 15 |
 
 ## Yapı (kod)
 - Çizim kaynağı: `isik_cizim.py` (`esya_cizim.py`'deki `Cizim`: bölge + malzeme, 3 ton, koyu kontur). Betik hem PNG'yi hem `oyun/src/veri/susler/isiklar.js`'i üretir; JS elle değiştirilmez.
@@ -32,6 +37,13 @@
 4. Fiyat önerisi boya göre: küçük 15–20, orta 35–40, büyük 60–80 (ekonomi konusu kesinleştirir).
 5. Yüzey süsleri alttan tezgâh çizgisine oturur (y + h = 118); ızgara x'te uygulanır.
 
+## Sueda'nın kararı (2026-12-08)
+- İlk 7 süs: "Gayet iyi" ✅. Ek fikirlere geçildi.
+
+## Ek fikirlerde verilen kararlar (Claude'un önerisi)
+6. Renk çeşidi ayrı süs satırı olur (`asma-fener-mavi`): katalogda ayrı alınır, aynı biçim, yalnız cam rengi farklı.
+7. Kabak fenerin ışığı alev yerine oyuk yüzden gelir; gözler ve ağız iki karede sarı ↔ açık sarı titrer.
+8. `tema` değerleri: `cadilar-bayrami`, `kis`.
+
 ## Sıradaki
-- Sueda görselleri seçer/eleştirir; beğenilmeyen ❌.
-- Ek fikirler (sonra): renk çeşitleri (aynı fenerin mavi/yeşil camı), `tema` etiketli kabak fener (Cadılar Bayramı) ve kar tepeli mum (Kış).
+- Sueda ek fikirleri dener; beğenilmeyen ❌.
