@@ -1,11 +1,11 @@
 # Kategori F · Büyücü masası süsleri — İLK TASLAK (2026-12-07)
 
-> Durum: 🧪 yapı kuruldu, ilk 15 süs çizildi; Sueda'nın sabah bakması bekleniyor. Son hâl değil.
+> Durum: ✅ Sueda ilk 15 süsü ve 7 gece kararını onayladı (2026-12-08: "harika"). 🧪 İkinci sıra 9 süs eklendi (toplam 24). Son hâl değil.
 > İlham: `kategoriler/F-buyucu-masasi.png` (31 görsel). Ortak kurallar: `../ortak-kurallar.md` (Sueda onayladı).
 
 ## Dosyalar
 - `f_cizim.py`: her süs bir fonksiyon (`@sus(id, ad, boy, yer)`), `esya_cizim.py`'nin `Cizim` sınıfıyla 3 ton + koyu kontur. Çıktı: `f-katalog.png`, `f-dukkanda.png`.
-- `test_f_cizim.py`: her süs boy sınırına sığıyor mu, yer etiketi geçerli mi, kutu sıkı mı, yarı saydam piksel yok mu. Son durum: 15 süs, 0 hata.
+- `test_f_cizim.py`: her süs boy sınırına sığıyor mu, yer etiketi geçerli mi, kutu sıkı mı, yarı saydam piksel yok mu. Son durum: 24 süs, 0 hata.
 - Görüntüler proje klasöründe de var: `store-clerk-game/dekorasyon/F-buyucu-masasi/`.
 
 ## İlk 15 süs
@@ -27,7 +27,7 @@
 | 14 | asa | Ay asası | büyük 10×30 | duvar | 30, 68 |
 | 15 | anahtar-yaprak | Yapraklı anahtar | orta 12×22 | duvar, yüzey | 60, 28, 66 |
 
-## Sueda yokken Claude'un verdiği kararlar (sabah bakılacak; beğenmediğini numarasıyla söyle)
+## Sueda yokken Claude'un verdiği kararlar (✅ Sueda 2026-12-08 onayladı)
 1. Önce her ilham türünden bir örnek (15 süs); renk çeşitlemeleri (ör. kırmızı/mor iksir) yapı onaylanınca eklenir.
 2. Ayrı `raf` yer etiketi açılmadı: ortak kurallara göre duvar rafının üstü de `yuzey` sayılır.
 3. Kuzgun siyah değil mor: koyu taş duvarda siyah kayboluyordu.
@@ -36,8 +36,21 @@
 6. Kafatası ve kuzgun Cadılar Bayramı'na yakın ama her zaman satılır; `tema` etiketi verilmedi (mevsim setleri sonra).
 7. Hayvan yüzlü asa (30) ve kanatlı anahtar (66) şimdilik çizilmedi; bilinen tasarıma benzememesi için özgün sürüm sonra.
 
+## İkinci sıra (2026-12-08) — 🧪 Sueda'nın bakması bekleniyor
+| id | Ad | Boy | Yer | İlham |
+|---|---|---|---|---|
+| iksir-yuvarlak-kirmizi / -mor | Kırmızı / mor iksir (renk çeşidi) | küçük 8×12 | yüzey | 24, 29 |
+| kum-saati | Kum saati | orta 12×18 | yüzey | 95 |
+| kitap-acik | Açık büyü kitabı | orta 16×10 | yüzey | 61 |
+| kitap-goz | Göz kapaklı kitap | orta 16×12 | yüzey | 22 |
+| muhurlu-mektup | Mühürlü mektup | küçük 12×9 | yüzey | 24 |
+| kristal-kavanoz | Kristal kavanozu | küçük 11×12 | yüzey | 95, 48 |
+| anahtar-kanat | Kanatlı anahtar (özgün, gümüş) | orta 16×20 | duvar, yüzey | 66 |
+| run-taslari | Rün taşları | küçük 12×7 | yüzey | 95 |
+Claude'un kararları: 8. Mum ve mantar çizilmedi (B Işıklar ve A Bitkiler kategorilerinde). 9. Rün taşları koyu duvarda okunsun diye gümüş, rünler mor. 10. Renk çeşidi ayrı süs sayılır (ayrı id, ayrı fiyat).
+
 ## Sonraki adımlar
-- Sabah Sueda'nın beğenmediklerini ❌ olarak işaretle, beğenilenleri çoğalt (renk çeşitleri, 2. sıra süsler: kum saati, mantar tıpalı küçük kavanozlar, açık kitap, harita rulosu).
+- Sueda ikinci sırayı görünce beğenmediğini ❌ işaretle. Kalan fikirler: hayvan yüzlü özgün asa (30), şişede küçük yaratık (56), büyük boy süsler (dükkân büyüyünce: kitap rafı, simya masası).
 - Fiyat ve Katalog'a ekleme: birleşim aşamasında (PR 15'e dokunulmaz).
 
 ## Oyun sözleşmesine dışa aktarım (2026-12-07)

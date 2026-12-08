@@ -94,7 +94,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 Raf, rün çizgisinin iki ucu, büyük/dağınık aletler, hazır tepsisinden elle teslim.
 - 🧪 **TEST EDİLMEDİ** yüzük (Taş yuvası `?ekran=tas`), pelerin (Dikiş `?ekran=dikis`), kalkan (Çekiç `?ekran=cekic`); Sueda göz attı, sıkıntı görmedi. Kurallar: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 - 🧪 Dalga seç (Oturum 16): kısayollarda alt satır ‹ Dalga N › (ortası o dalgayı açar) ya da `?dalga=N`; önceki dalgalar iyi geçmiş sayılır (hatıralar duvarda, Orin'in kehaneti). Görüntü `kontroller/dalga-sec.png`.
-- 🧪 Dekorasyon F · Büyücü masası: 15 süs ilk taslak (iksir, kitap, küre, kuzgun, asa, anahtar…) `docs/dekorasyon/F-buyucu-masasi/` (`f_cizim.py` + test; oyun biçimi `f-susler.js`); Claude'un 7 gece kararı `tasarim.md`'de.
+- ✅ Dekorasyon F · Büyücü masası: ilk 15 süs + 7 gece kararı onaylandı (Sueda "harika"); 🧪 2. sıra 9 süs (toplam 24) (iksir, kitap, küre, kuzgun, asa, anahtar…) `docs/dekorasyon/F-buyucu-masasi/` (`f_cizim.py` + test; oyun biçimi `f-susler.js`); Claude'un 7 gece kararı `tasarim.md`'de.
 - 🧪 Teslim'de pelerin balon kuyruğunun altından başlar, yaka ve toka görünür (etek alttan kesilir). Görüntü `kontroller/teslim-pelerin-yaka.png`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
@@ -189,3 +189,4 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-07 — Dekorasyon F: Büyücü masası (dal `claude/project-thread-itb4jk`)
 - Gece modu: `f_cizim.py` (esya_cizim'in Cizim'i, kutu çizimden ölçülür) + `test_f_cizim.py` (boy sınırı, yer, saydamlık; 15/15). Sıradaki adım: Sueda `f-katalog.png`/`f-dukkanda.png`'ye bakar, beğenmediği ❌, beğenilenler çoğaltılır.
+- 2026-12-08: Sueda onayladı; 2. sıra 9 süs (kum saati, açık/göz kitap, mektup, kavanoz, kanatlı anahtar, rün taşları, 2 iksir rengi), testler 24/24. Sıradaki: Sueda 2. sıraya bakar.

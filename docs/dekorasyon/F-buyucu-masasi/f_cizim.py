@@ -42,12 +42,19 @@ def sus(id_, ad, boy, yer):
 
 
 # ---------------------------------------------------------------- iksirler
-@sus('iksir-yuvarlak', 'Mavi iksir', 'kucuk', ['yuzey'])
-def iksir_yuvarlak(c):
-    c.rect(4, 1, 5, 2, 'kahve')             # mantar
-    c.rect(4, 3, 5, 4, 'camSaydam')         # boyun
-    c.elips(4.5, 7.5, 3, 3, 'camMavi')      # gövde
-    parilti(c, 3, 6)
+def _iksir_yuvarlak(mat):
+    def ciz(c):
+        c.rect(4, 1, 5, 2, 'kahve')             # mantar
+        c.rect(4, 3, 5, 4, 'camSaydam')         # boyun
+        c.elips(4.5, 7.5, 3, 3, mat)            # gövde
+        parilti(c, 3, 6)
+    return ciz
+
+
+for _id, _ad, _mat in (('iksir-yuvarlak', 'Mavi iksir', 'camMavi'),
+                       ('iksir-yuvarlak-kirmizi', 'Kırmızı iksir', 'camKirmizi'),
+                       ('iksir-yuvarlak-mor', 'Mor iksir', 'camMor')):
+    sus(_id, _ad, 'kucuk', ['yuzey'])(_iksir_yuvarlak(_mat))
 
 
 @sus('iksir-kalp', 'Kalp iksiri', 'kucuk', ['yuzey'])
@@ -174,6 +181,72 @@ def anahtar(c):
     c.px(1, 2, (120, 200, 100)); c.px(10, 2, (120, 200, 100))       # yaprak uçları
 
 
+# ---------------------------------------------------------------- ikinci sıra (2026-12-08)
+@sus('kum-saati', 'Kum saati', 'orta', ['yuzey'])
+def kum_saati(c):
+    c.rect(1, 1, 10, 2, 'altin', bolge=95)
+    c.rect(1, 15, 10, 16, 'altin', bolge=95)
+    c.rect(1, 3, 1, 14, 'ahsap'); c.rect(10, 3, 10, 14, 'ahsap')   # direkler
+    c.poly([(3, 3), (8, 3), (6, 8), (5, 8)], 'camSaydam', bolge=96)
+    c.poly([(5, 9), (6, 9), (8, 14), (3, 14)], 'camSaydam', bolge=96)
+    c.rect(4, 4, 7, 5, 'sari', bolge=97)       # üstte kalan kum
+    c.rect(4, 12, 7, 14, 'sari', bolge=97)     # altta biriken kum
+    c.px(5, 8, (255, 210, 60)); c.px(5, 10, (255, 210, 60))
+
+
+@sus('kitap-acik', 'Açık büyü kitabı', 'orta', ['yuzey'])
+def kitap_acik(c):
+    c.poly([(1, 9), (7, 8), (8, 8), (14, 9), (14, 10), (1, 10)], 'kirmizi')   # kapak
+    c.poly([(1, 3), (7, 4), (7, 8), (1, 8)], 'krem', bolge=98)
+    c.poly([(8, 4), (14, 3), (14, 8), (8, 8)], 'krem', bolge=99)
+    for y in (5, 7):
+        c.px(3, y, (150, 110, 160)); c.px(4, y, (150, 110, 160)); c.px(5, y, (150, 110, 160))
+    c.px(11, 5, (220, 80, 120)); c.px(10, 6, (220, 80, 120)); c.px(12, 6, (220, 80, 120)); c.px(11, 7, (220, 80, 120))  # rün
+
+
+@sus('kitap-goz', 'Göz kapaklı kitap', 'orta', ['yuzey'])
+def kitap_goz(c):
+    c.rect(1, 9, 14, 10, 'krem')
+    c.rect(1, 1, 14, 8, 'mor')
+    c.elips(7.5, 4.5, 3, 1.5, 'altin')
+    c.px(7, 4, (40, 30, 40)); c.px(8, 4, (40, 30, 40)); c.px(7, 5, (40, 30, 40)); c.px(8, 5, (40, 30, 40))
+    c.px(2, 2, (255, 226, 120)); c.px(13, 2, (255, 226, 120))
+
+
+@sus('muhurlu-mektup', 'Mühürlü mektup', 'kucuk', ['yuzey'])
+def mektup(c):
+    c.rect(1, 1, 10, 7, 'kagit')
+    c.px(2, 2, (186, 150, 100)); c.px(9, 2, (186, 150, 100)); c.px(3, 3, (186, 150, 100)); c.px(8, 3, (186, 150, 100))
+    c.elips(5.5, 4.5, 1.5, 1.5, 'kirmizi')    # balmumu mühür
+
+
+@sus('kristal-kavanoz', 'Kristal kavanozu', 'kucuk', ['yuzey'])
+def kavanoz(c):
+    c.rect(2, 1, 8, 2, 'kahve')
+    c.rect(1, 3, 9, 10, 'camSaydam')
+    c.poly([(3, 9), (4, 5), (5, 9)], 'camgobegi')
+    c.poly([(5, 9), (6, 4), (7, 9)], 'camMor')
+    c.px(2, 4, (255, 255, 240))
+
+
+@sus('anahtar-kanat', 'Kanatlı anahtar', 'orta', ['duvar', 'yuzey'])
+def anahtar_kanat(c):
+    c.poly([(1, 3), (5, 2), (5, 6), (2, 5)], 'tuy', bolge=100)     # sol kanat
+    c.poly([(10, 2), (14, 3), (13, 5), (10, 6)], 'tuy', bolge=101)  # sağ kanat
+    c.halka(7.5, 4, 2.5, 1.2, 'gumus')
+    c.rect(7, 7, 8, 19, 'gumus')
+    c.rect(9, 15, 10, 16, 'gumus'); c.rect(9, 18, 10, 19, 'gumus')
+    c.px(7, 4, (126, 200, 236)); c.px(8, 4, (126, 200, 236))
+
+
+@sus('run-taslari', 'Rün taşları', 'kucuk', ['yuzey'])
+def run_taslari(c):
+    c.elips(2.5, 6, 2, 2, 'gumus', bolge=102)
+    c.elips(7.5, 6, 2.5, 2, 'gumus', bolge=103)
+    c.px(2, 6, (124, 64, 168)); c.px(2, 5, (124, 64, 168))
+    c.px(7, 5, (124, 64, 168)); c.px(8, 6, (124, 64, 168)); c.px(7, 7, (124, 64, 168))
+
+
 # ---------------------------------------------------------------- çıktı
 def katalog(cikti, olcek=6):
     try:
@@ -199,7 +272,7 @@ def katalog(cikti, olcek=6):
 
 def dukkanda(cikti, olcek=4):
     """Dükkân duvarının bir dilimi: taş duvar + tezgâh yüzeyi; süsler ortak ölçekte (1 sanat pikseli = 4 px)."""
-    G, Y = 240, 60
+    G, Y = 360, 60
     img = Image.new('RGB', (G, Y), (58, 52, 72))
     d = ImageDraw.Draw(img)
     for sy in range(0, 44, 6):                      # taş sıraları
@@ -209,10 +282,12 @@ def dukkanda(cikti, olcek=4):
     d.rectangle([0, 44, G, 46], fill=(176, 116, 66))  # tezgâh üst kenarı
     d.rectangle([0, 47, G, Y], fill=(133, 82, 45))
     yerlesim = {  # id -> (x, alt kenar y)  duvar süsleri asılı, diğerleri yüzeyde
-        'asa': (4, 40), 'anahtar-yaprak': (18, 30), 'cadi-sapkasi': (34, 24),
+        'asa': (4, 40), 'anahtar-yaprak': (18, 30), 'cadi-sapkasi': (34, 24), 'anahtar-kanat': (52, 28),
     }
     yuzey = ['kitap-yigin', 'kitap-ay', 'iksir-yuvarlak', 'kehanet-kuresi', 'kafatasi', 'kuzgun',
-             'iksir-kalp', 'tuy-kalem', 'parsomen', 'iksir-uzun', 'iksir-uclu', 'iksir-kazan-sise']
+             'iksir-kalp', 'tuy-kalem', 'parsomen', 'iksir-uzun', 'iksir-uclu', 'iksir-kazan-sise',
+             'kum-saati', 'kitap-acik', 'kitap-goz', 'muhurlu-mektup', 'kristal-kavanoz', 'run-taslari',
+             'iksir-yuvarlak-kirmizi', 'iksir-yuvarlak-mor']
     x = 52
     for id_ in yuzey:
         s = next(s for s in S if s['id'] == id_)
