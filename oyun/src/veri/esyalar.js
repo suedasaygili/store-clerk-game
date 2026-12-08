@@ -170,7 +170,27 @@ export const BUYULU_FENER = {
   akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Isik', ad: 'Işık' }, { sahne: 'Teslim', ad: 'Hazır' }],
   kusurlar: [],
 };
-export const OZEL_ESYALAR = [BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE, BUYULU_FENER];
+/** Yabancı'nın tuhaf telefonu: başka bir dünyadan; ekranındaki leke süngerle silinir ama telefon burada açılmaz
+ *  (hikâye: kimse tamir edemez, son ziyarette hatıra olur). Gece modu: Claude'un önerisi (Sil mekaniği yeniden). */
+export const TUHAF_TELEFON = {
+  id: 'tuhaf-telefon',
+  ad: 'Tuhaf telefon',
+  adDe: 'Tuhaf telefonda',
+  kose: 'run',
+  cizim: 'telefon',
+  musteriSozu: '"Ekranı lekeli, hiç çekmiyor."',
+  mutluSoz: 'Ekran tertemiz… ama yine çekmiyor. Olsun, sağ ol.',
+  teslimSatirlari: ['✓ Ekran tertemiz', '… Telefon yine açılmıyor'],
+  bittiSozu: 'Ekran tertemiz: hazır tepsisine koy',
+  silBaslik: 'EKRAN LEKESİ',
+  silIpucu: 'Süngeri al · Lekenin üstünde basılı tutup ov',
+  lekeRenk: { lanet: '#6a5a48', lanetGolge: '#3a3028', soluk: '#7a6c5c', izi: '#5a5a66' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Sil', ad: 'Sil' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  // Ekrandaki leke: yukarıdan aşağı zikzak (lanet alanını kullanır; Sil kuralları aynı)
+  lanet: { orta: { x: 400, y: 296 }, olcek: 50, cizgiler: [[[-0.9, -1.8], [0.9, -1.2], [-0.9, -0.4], [0.9, 0.4], [-0.9, 1.2], [0.9, 1.8]]] },
+};
+export const OZEL_ESYALAR = [BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE, BUYULU_FENER, TUHAF_TELEFON];
 
 export function siradakiEsya(esya) {
   const i = MUSTERILER.findIndex((e) => e.id === esya.id);

@@ -1,5 +1,7 @@
 // Teslim ekranı: onarılmış küre ayağında; müşteri kalıcı izlere bakıp sözlü tepki verir (para/yıldız yok).
 // "Yeni müşteri ›" oyunu baştan başlatır. Eli boşken küre sürüklenerek çevrilebilir (beğenmek için).
+import { silCiz } from '../sil/silCiz.js';
+import { lanetHucreleri } from '../sil/silKurallari.js';
 import { isikCiz } from '../isik/isikCiz.js';
 import { FENER } from '../isik/isikKurallari.js';
 import Phaser from 'phaser';
@@ -57,6 +59,12 @@ export class TeslimSahnesi extends AletEkrani {
       this.pelerinAsagi = Math.max(0, Math.ceil((b.y + b.h + BALON_KUYRUK + 8 - alan.y) / PIKSEL) - YAKA.y);
       dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis', asagi: this.pelerinAsagi, sekil: this.durum.esya.cizim })
         .ciz({ dikilenler: this.durum.dikis.dikilenler, iplik: true, gevsekler: gevsek ? [4] : [] });
+      return;
+    }
+    if (this.durum.esya.cizim === 'telefon') { // telefon: ekran tertemiz ama karanlık (açılmıyor)
+      const hucreler = lanetHucreleri(this.durum.esya);
+      silCiz(this, alan, this.durum.esya, hucreler, { anahtar: 'teslim-sil', alet: false }).lanetiCiz(hucreler.map(() => 1));
+      this.balonuKur(alan);
       return;
     }
     if (this.durum.esya.cizim === 'fener') { // fener: 5 ateşböceği içinde, cam pırıl pırıl

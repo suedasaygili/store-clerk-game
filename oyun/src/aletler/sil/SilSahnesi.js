@@ -5,7 +5,6 @@ import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { silGuncelle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
-import { TILSIM_MERKEZ, TILSIM_YARICAP } from '../run/runKurallari.js';
 import { lanetHucreleri, silSur, silIlerleme, silBittiMi } from './silKurallari.js';
 import { silCiz, SIL_RENK } from './silCiz.js';
 
@@ -13,7 +12,6 @@ const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { zemin: '#2a2440', h: 28 };
 const kutuIcinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 const alanda = (p) => ({ x: p.x - ALAN.x, y: p.y - ALAN.y });
-const kolyede = (a) => Math.hypot(a.x - TILSIM_MERKEZ.x, a.y - TILSIM_MERKEZ.y) <= TILSIM_YARICAP + 20;
 const yuzde = (v) => `%${Math.floor(v * 100 + 1e-9)}`;
 
 export class SilSahnesi extends AletEkrani {
@@ -35,7 +33,7 @@ export class SilSahnesi extends AletEkrani {
     this.cizim = silCiz(this, alan, this.durum.esya, this.hucreler);
     this.cizim.lanetiCiz(this.asinma);
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Süngeri al · Lanet rününün üstünde basılı tutup ov', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, this.durum.esya.silIpucu ?? 'Süngeri al · Lanet rününün üstünde basılı tutup ov', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -50,12 +48,12 @@ export class SilSahnesi extends AletEkrani {
     if (!alanIcindeMi(p, ALAN)) return;
     if (kutuIcinde(p, this.cizim.sungerKutusu) && this.eldeki === 'bos') return this.eldekiDegistir('sunger', p);
     const a = alanda(p);
-    if (this.eldeki === 'sunger' && !kolyede(a)) { // keçeye tıkla: sünger tıklanan yere bırakılır
+    if (this.eldeki === 'sunger' && !this.cizim.esyada(a)) { // keçeye tıkla: sünger tıklanan yere bırakılır
       this.cizim.aletiKoy(p);
       return this.eldekiDegistir('bos', p);
     }
     if (this.eldeki === 'sunger') { this.ovuyor = true; this.onceki = a; return; }
-    if (kolyede(a)) { this.ileti = 'Önce süngeri al'; this.paneliGuncelle(); }
+    if (this.cizim.esyada(a)) { this.ileti = 'Önce süngeri al'; this.paneliGuncelle(); }
   }
 
   hareket(p) {
@@ -85,7 +83,7 @@ export class SilSahnesi extends AletEkrani {
 
   bilgiPaneliniKur(bolge) {
     let y = bolge.y;
-    this.baslik = this.add.text(bolge.x, y, 'LANET RÜNÜ', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
+    this.baslik = this.add.text(bolge.x, y, this.durum.esya.silBaslik ?? 'LANET RÜNÜ', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
     this.yuzdeYazisi = this.add.text(bolge.x + bolge.w, y + 1, '', { fontFamily: SAYI, fontSize: '14px', color: SIL_RENK.izi })
       .setLetterSpacing(1).setOrigin(1, 0);
     y += 30;
@@ -107,9 +105,9 @@ export class SilSahnesi extends AletEkrani {
     const oran = silIlerleme(this.asinma, this.hucreler);
     this.yuzdeYazisi.setText(yuzde(oran));
     this.dolgu.width = this.cubuk.w * oran;
-    const varsayilan = this.bittiMi() ? 'Lanet silindi: sıra Huzur rününde'
+    const varsayilan = this.bittiMi() ? (this.durum.esya.bittiSozu ?? 'Lanet silindi: sıra Huzur rününde')
       : this.eldeki === 'sunger' ? 'Basılı tut ve ov: rün soldukça siliniyor · Keçeye tıkla: süngeri bırak'
-      : 'Süngere tıkla, sonra lanet rününü ov';
+      : `Süngere tıkla, sonra ${this.durum.esya.cizim === 'telefon' ? 'lekeyi' : 'lanet rününü'} ov`;
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan));
   }
 

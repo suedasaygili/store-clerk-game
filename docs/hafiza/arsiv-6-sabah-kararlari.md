@@ -66,3 +66,12 @@ MEMORY.md'den 2026-12-07 (Oturum 16) taşındı; dosya 25 KB'ı geçmişti.
 - **Oturum 13-15 (2026-12-06/07)**: yüzük, pelerin, kalkan (PR 6), main ile birleşim; ⌂ Tezgâh düğmesi (PR 11). Ayrıntı: `docs/hafiza/arsiv-5-oturum-13-14.md`, `arsiv-7-oturum-15-16.md`.
 - **Oturum 16 (2026-12-07)**: Dalga seç (‹ Dalga N ›, `?dalga=N`) + Teslim'de pelerin yakası (PR 13). Ayrıntı: `arsiv-7-oturum-15-16.md`.
 - Soluk Hanım bir kez gelir (dalga 6); Bay Tak sonsuz sabırlı (`sonsuzSabir`); Morla'nın kedisi sol omuzda (sağda "…" balonu örtüyordu).
+
+## Oturum 17 günlüğünün uzun hâli
+
+### 2026-12-07 — Oturum 17: Özel müşterilerin kendi eşyaları (aynı dal, PR 12)
+- Sueda: "önce eşyaları ekleyelim"; kartlarda "yalnız sahibiyle gelsin" ve kolye için "Sil, sonra çiz". **Büyülü miğfer** (Bay Tak, Çekiç) ve **lanetli kolye** (Soluk Hanım, yeni Sil + Huzur rünü) eklendi, önce kırmızı test. PR 13 (Dalga seç) main'den birleştirildi. Sueda dünden beri eklenen her şeyi denedi ve onayladı.
+- **Uçan süpürge** (Morla, Dikiş ekranı `sekil:'supurge'`, sap + çalı demeti; Teslim'de de süpürge) eklendi, önce kırmızı test.
+- **Büyülü fener** (Mırnav, yeni Işık ekranı, ateşböceği yakala; Sueda kartta seçti). Gece modu: main (sikke + katalog) birleştirildi.
+- **Tuhaf telefon** (Yabancı, Sil ekranı `cizim:'telefon'`, `lekeRenk`, `silBaslik`). 5 özel eşya tamam.
+- Sıradaki adım: Sueda süpürge, fener, telefonu dener; sonra fenerde camı onarma ya da PR 12 birleştirme.

@@ -161,14 +161,14 @@ export const YABANCI = {
   id: 'yabanci',
   ad: 'Yabancı',
   musteri: { tip: 'insan-yabanci', varyant: 0 }, // elinde parlayan telefon
-  esya: 'koruyucu-tilsim',
+  esya: 'tuhaf-telefon',
   dalgalar: [7, 9, 11],
   fisSozleri: [
-    '"Şey… merhaba. Bir anda buraya düştüm, telefonum çekmiyor. Yolda bu tılsımı buldum, onarır mısın?"',
-    '"Yine ben. Telefonu kimse tamir edemiyor. Tılsım sanki bir kapı gösteriyor…"',
-    '"Sanırım bu tılsım beni eve götürecek! Son kez onarır mısın?"',
+    '"Şey… merhaba. Bir anda buraya düştüm. Telefonumun ekranına tuhaf bir leke bulaştı, silebilir misin?"',
+    '"Yine ben. Telefonu kimse tamir edemiyor ama ekranında bazen evimin ışıkları yanıyor…"',
+    '"Sanırım eve dönüyorum! Telefonumun ekranını son kez siler misin?"',
   ],
-  teslimSozleri: ['Vay… rünler parlıyor. Burada her şey çok tuhaf.', 'Tılsım bir yönü gösteriyor… eve mi?', null],
+  teslimSozleri: ['Tertemiz… ama burada hiç çekmiyor. Yine de sağ ol.', 'Ekranda bir an evim göründü… eve bir yol var!', null],
   hatiraSozu: 'Telefonum burada işe yaramıyor, sende kalsın. Hoşça kal!',
   hatira: 'telefon',
 };

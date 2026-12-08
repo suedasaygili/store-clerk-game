@@ -67,7 +67,7 @@ test('ağla böcek yakalanır, fenere bırakılınca fener ışır; 5 böcekte �
   await page.waitForTimeout(150);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
   expect(await t('balonYazisi')).toContain('Fenerim pırıl pırıl!');
-  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ 5 ateşböceği fenerde', '✓ Fener yine yanıyor', 'Kalıcı iz:', '0']);
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ 5 ateşböceği fenerde', '✓ Fener yine yanıyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(await page.evaluate(() => window.__oyun.textures.exists('teslim-isik-fener'))).toBe(true);
   expect(hatalar).toEqual([]);
 });

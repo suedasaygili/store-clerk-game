@@ -10,7 +10,7 @@ import { ayakParcalari, ayakBittiMi } from '../src/aletler/ayak/ayakKurallari.js
 const TUM = KRISTAL_KURE.kusurlar.map((k) => k.id);
 
 test('on dört ekran kısayolu (müşteri galerisi dahil), sahne anahtarlarıyla', () => {
-  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', musteriler: 'Galeri' });
+  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', musteriler: 'Galeri' });
 });
 
 test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {
@@ -152,7 +152,7 @@ test('dalgaDurumu: Tezgâh başında, o dalganın özel müşterileri pencerede'
   expect(d.esya).toBeNull();
   expect(d.dukkan.hikaye.dalga).toBe(7);
   expect(d.dukkan.musteriler['kristal-kure'].tip).toBe('elf-okcu'); // Lirael
-  expect(d.dukkan.pencere.length).toBe(7); // 6 eşya + Mırnav'ın feneri (7. dalga)
+  expect(d.dukkan.pencere.length).toBe(8); // 6 eşya + Mırnav'ın feneri + Yabancı'nın telefonu (7. dalga)
   expect(d.dukkan.pencere).toContain('buyulu-fener');
 });
 

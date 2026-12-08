@@ -44,7 +44,7 @@ test('zikzak bağlanınca hazır, ileti çalıdan söz eder; Teslim süpürgeyi 
   await page.waitForTimeout(150);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
   expect(await t('balonYazisi')).toContain('Çalılar sımsıkı!');
-  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Çalılar bağlandı', '✓ Süpürge yine dümdüz', 'Kalıcı iz:', '0']);
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Çalılar bağlandı', '✓ Süpürge yine dümdüz', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(await page.evaluate(() => window.__oyun.textures.exists('teslim-dikis-zemin'))).toBe(true);
   expect(hatalar).toEqual([]);
 });

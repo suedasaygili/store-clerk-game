@@ -3,7 +3,7 @@
 import { PIKSEL } from '../incele/kureCiz.js';
 import { pikselCizgisi } from '../incele/pikselSanat.js';
 import { runCiz } from '../run/runCiz.js';
-import { cizgiNoktalari } from '../run/runKurallari.js';
+import { cizgiNoktalari, TILSIM_MERKEZ, TILSIM_YARICAP } from '../run/runKurallari.js';
 
 export const SIL_RENK = { lanet: '#5a1a6a', lanetGolge: '#2a0a30', soluk: '#8a5a96', izi: '#b8a8c4', sunger: '#e8c040', sungerKoyu: '#b8902a', kontur: '#1c1410' };
 const R = SIL_RENK;
@@ -41,14 +41,56 @@ function lanetPikselleri(esya, hucreler) {
   return pikseller;
 }
 
-/** Çalışma alanını kurar. Dönüş: { sungerKutusu, eldekiniGoster(tur, n), aletiKoy(n), lanetiCiz(asinma) }. */
-export function silCiz(sahne, alan, esya, hucreler, { anahtar = 'sil' } = {}) {
-  runCiz(sahne, alan, { kalem: false, anahtar: `${anahtar}-zemin-run`, esya, oyuklar: false });
+// Tuhaf telefon (Yabancı): keçe üstünde koyu kasa, ortada ekran (sanat pikseli)
+const TELEFON = { x: 78, y: 26, w: 44, h: 100 };
+const EKRAN = { x: 82, y: 36, w: 36, h: 76 };
+
+function telefonuBoya(c, w, h) {
+  nokta(c, '#2e5238', 0, 0, w, h); // rün keçesiyle aynı yeşil
+  for (let y = 1; y < h; y += 5) for (let x = (y % 10 === 1 ? 2 : 4); x < w; x += 5) nokta(c, '#294a32', x, y);
+  const T = TELEFON;
+  nokta(c, '#1a2a1e', T.x + 2, T.y + 2, T.w, T.h); // gölge
+  nokta(c, R.kontur, T.x, T.y, T.w, T.h);
+  nokta(c, '#3a3a44', T.x + 1, T.y + 1, T.w - 2, T.h - 2);
+  nokta(c, '#4a4a56', T.x + 1, T.y + 1, T.w - 2, 1);
+  nokta(c, R.kontur, T.x + 18, T.y + 4, 8, 2); nokta(c, '#5a5a6a', T.x + 28, T.y + 4, 2, 2); // hoparlör, kamera
+  nokta(c, R.kontur, EKRAN.x - 1, EKRAN.y - 1, EKRAN.w + 2, EKRAN.h + 2);
+  nokta(c, '#1a2838', EKRAN.x, EKRAN.y, EKRAN.w, EKRAN.h);
+  nokta(c, '#22344a', EKRAN.x + 2, EKRAN.y + 2, 2, EKRAN.h - 4); // camın soluk parıltısı
+  nokta(c, R.kontur, T.x + 18, T.y + T.h - 9, 8, 6); nokta(c, '#4a4a56', T.x + 19, T.y + T.h - 8, 6, 4); // düğme
+}
+
+/** Çalışma alanını kurar. alet false: Teslim için sünger yok. Dönüş: { sungerKutusu, eldekiniGoster(tur, n), aletiKoy(n), lanetiCiz(asinma), esyada(a) }. */
+export function silCiz(sahne, alan, esya, hucreler, { anahtar = 'sil', alet = true } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
+  const telefon = esya.cizim === 'telefon';
+  if (telefon) {
+    const zt = tuval(sahne, `${anahtar}-telefon`, w, h);
+    telefonuBoya(zt.context, w, h);
+    zt.refresh();
+    sahne.add.image(alan.x, alan.y, `${anahtar}-telefon`).setOrigin(0).setScale(PIKSEL);
+  } else runCiz(sahne, alan, { kalem: false, anahtar: `${anahtar}-zemin-run`, esya, oyuklar: false });
+  const L = { ...R, ...(esya.lekeRenk ?? {}) };
   const ust = tuval(sahne, `${anahtar}-lanet`, w, h);
   sahne.add.image(alan.x, alan.y, `${anahtar}-lanet`).setOrigin(0).setScale(PIKSEL).setDepth(1);
   const pikseller = lanetPikselleri(esya, hucreler);
+  /** a (çalışma alanı koordinatı) eşyanın üstünde mi (değilse keçede: sünger bırakılır). */
+  const esyada = (a) => (telefon
+    ? a.x >= TELEFON.x * PIKSEL && a.x <= (TELEFON.x + TELEFON.w) * PIKSEL && a.y >= TELEFON.y * PIKSEL && a.y <= (TELEFON.y + TELEFON.h) * PIKSEL
+    : Math.hypot(a.x - TILSIM_MERKEZ.x, a.y - TILSIM_MERKEZ.y) <= TILSIM_YARICAP + 20);
+  const lanetiCiz = (asinma) => {
+    const c = ust.context;
+    c.clearRect(0, 0, w, h);
+    for (const p of pikseller) {
+      const a = asinma[p.hucre] ?? 0;
+      if (a >= 1) continue;
+      if (a < 1 / 3) nokta(c, L.lanetGolge, p.x + 1, p.y + 1, 2, 2);
+      nokta(c, a < 1 / 3 ? L.lanet : a < 2 / 3 ? L.soluk : L.izi, p.x, p.y, 2, 2);
+    }
+    ust.refresh();
+  };
+  if (!alet) return { lanetiCiz, esyada };
 
   const st = tuval(sahne, `${anahtar}-sunger`, SUNGER.w, SUNGER.h);
   sungeriBoya(st.context, 0, 0);
@@ -75,16 +117,7 @@ export function silCiz(sahne, alan, esya, hucreler, { anahtar = 'sil' } = {}) {
   };
   /** Testin bakacağı ilk lanet pikseli (oyun koordinatı). */
   api.lanetPikseli = { x: alan.x + (pikseller[0].x + 0.5) * PIKSEL, y: alan.y + (pikseller[0].y + 0.5) * PIKSEL };
-  api.lanetiCiz = (asinma) => {
-    const c = ust.context;
-    c.clearRect(0, 0, w, h);
-    for (const p of pikseller) {
-      const a = asinma[p.hucre] ?? 0;
-      if (a >= 1) continue;
-      if (a < 1 / 3) nokta(c, R.lanetGolge, p.x + 1, p.y + 1, 2, 2);
-      nokta(c, a < 1 / 3 ? R.lanet : a < 2 / 3 ? R.soluk : R.izi, p.x, p.y, 2, 2);
-    }
-    ust.refresh();
-  };
+  api.lanetiCiz = lanetiCiz;
+  api.esyada = esyada;
   return api;
 }

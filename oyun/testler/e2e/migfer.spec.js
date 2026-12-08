@@ -51,7 +51,7 @@ test('altı nokta düzelince hazır; Teslim düzelmiş miğferi gösterir, konso
   await page.waitForTimeout(150);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
   expect(await t('balonYazisi')).toContain('Tepesi yine yuvarlak.');
-  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Göçük düzeldi', '✓ Miğfer yine yuvarlak', 'Kalıcı iz:', '0']);
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Göçük düzeldi', '✓ Miğfer yine yuvarlak', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(await page.evaluate(() => window.__oyun.textures.exists('teslim-cekic-zemin'))).toBe(true); // miğfer çekiç çizimiyle
   expect(hatalar).toEqual([]);
 });

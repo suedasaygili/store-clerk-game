@@ -200,7 +200,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.cizim === 'supurge') supurgeyiCiz(et.context); else if (e.cizim === 'fener') feneriCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.cizim === 'supurge') supurgeyiCiz(et.context); else if (e.cizim === 'fener') feneriCiz(et.context); else if (e.cizim === 'telefon') telefonuCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
       et.refresh();
     }
     return anahtar;
@@ -330,6 +330,13 @@ function agiCiz(c) {
     }
   }
   nokta(c, R.siluet, x + 11, y + 5, 9, 3); nokta(c, '#7a4a2a', x + 12, y + 6, 8, 1);
+}
+
+/** Küçük tuhaf telefon (ESYA boyutunda): koyu kasa, lekeli karanlık ekran. */
+function telefonuCiz(c) {
+  nokta(c, R.siluet, 2, 0, 8, 14); nokta(c, '#3a3a44', 3, 1, 6, 12);
+  nokta(c, '#1a2838', 3, 2, 6, 9); nokta(c, '#6a5a48', 4, 4, 2, 1); nokta(c, '#6a5a48', 5, 5, 2, 1); nokta(c, '#6a5a48', 4, 7, 3, 1);
+  nokta(c, '#5a5a6a', 5, 12, 2, 1);
 }
 
 /** Küçük büyülü fener (ESYA boyutunda): halka, şapka, sönük cam, taban. */

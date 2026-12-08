@@ -1,6 +1,6 @@
 # Büyülü fener (Mırnav) — tasarım taslağı
 
-Durum: **taslak**, Sueda'nın kart seçimi bekleniyor (önerilen: ateşböceği yakala).
+Durum: Sueda kartta **ateşböceği yakala**yı seçti; yapıldı (Oturum 17). Ağın yeri keçenin sağ altı; ağdaki böcek ekrandan çıkınca kaçar.
 
 ## Eşya
 - Sahibi: Mırnav (Kedi × Postacı), dalga 4, 7, 10. Katalog no 30: "Işığı titriyor." Camı kırık, ışık sönük.
