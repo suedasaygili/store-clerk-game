@@ -24,6 +24,7 @@ import { tasCiz } from '../tas/tasCiz.js';
 import { dikisCiz, YAKA } from '../dikis/dikisCiz.js';
 import { cekicCiz } from '../cekic/cekicCiz.js';
 import { halkaCiz, PUSULA } from '../halka/halkaCiz.js';
+import { bileCiz } from '../bile/bileCiz.js';
 import { lekeCiz } from '../doldur/doldurCiz.js';
 import { RUNLER, esyaRunleri, runParcalari } from '../run/runKurallari.js';
 
@@ -55,6 +56,15 @@ export class TeslimSahnesi extends AletEkrani {
       const asagi = Math.min(alan.h / PIKSEL - 2 - (PUSULA.cy + PUSULA.kasa), Math.max(0, ust - (PUSULA.cy - PUSULA.kasa)));
       this.pusula = halkaCiz(this, alan, 'teslim-halka', asagi);
       this.pusula.ciz({ acilar: [0, 0], kilitli: [0, 1], cizikler, bitti: true });
+      return;
+    }
+    if (this.durum.esya.cizim === 'hancer') { // hançer: bilenmiş, taşın üstünde yatıyor; dik açı çentikleri ağızda
+      const centik = this.durum.hasarlar.filter((h) => h.tur === 'centik').length;
+      this.bileCizimi = bileCiz(this, alan, 'teslim-bile');
+      this.bileCizimi.ciz({ bilenen: 6, centik });
+      const [x0, x1] = this.bileCizimi.tasX;
+      this.bileCizimi.hancer.setPosition((x0 + x1) / 2 + 128, this.bileCizimi.tasUst);
+      this.balonuKur(alan);
       return;
     }
     if (['kalkan', 'migfer'].includes(this.durum.esya.cizim)) { // kalkan/miğfer: göçük düzelmiş; sert vuruşlar çekiç izi

@@ -20,6 +20,7 @@ test('yeni oyun İncele adımında, bulgu ve hasar olmadan, kıskaç açık baş
     sil: { asinma: [] },
     isik: { fenerde: [], agda: null },
     halka: { acilar: [130, -100], kilitli: [] },
+    bile: { yol: 0, bilenen: 0, cizildi: false },
     hasarlar: [],
   });
 });

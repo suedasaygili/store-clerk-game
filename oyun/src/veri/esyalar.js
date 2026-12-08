@@ -122,7 +122,22 @@ export const BUYULU_PUSULA = {
   kusurlar: [],
 };
 
-export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_PUSULA];
+// Metal ve mekanik köşesinin üçüncü eşyası (katalog 12; Sueda kartta seçti, 2026-12-07). Tek adımı Bile:
+// hançeri taşta doğru açıyla sürterek ağzı ve ucu yeniden bile.
+export const BUYULU_HANCER = {
+  id: 'buyulu-hancer',
+  ad: 'Büyülü hançer',
+  adDe: 'Büyülü hançerde',
+  kose: 'mekanik',
+  cizim: 'hancer',
+  musteriSozu: '"Ucu kırıldı."',
+  mutluSoz: 'Jilet gibi! Ay ışığını bile keser.',
+  teslimSatirlari: ['✓ Ağız bilendi', '✓ Uç yeniden sivri'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Bile', ad: 'Bile' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+};
+
+export const MUSTERILER = [KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_PUSULA, BUYULU_HANCER];
 
 // Özel müşterilerin kendi eşyaları (Sueda: "yalnız sahibiyle gelsin"): sıradan dalgada yok, sahibi gelince dalgaya eklenir.
 /** Kemikçi Bay Tak'ın armalı miğferi: tepesi göçük; kalkanla aynı Çekiç adımı, çizimi miğfer. */
