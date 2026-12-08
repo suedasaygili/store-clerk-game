@@ -14,6 +14,7 @@ const tonlar = (m) => MALZEME[m].map(rgb);
 /** Her eşyanın Dikiş ekranında kendine özgü bir pikseli (sanat pikseli) ve malzemesi: başka eşyanın çizimi gelmesin. */
 const ORNEK = {
   'buyu-kitabi': { x: 100, y: 18, malzeme: 'kahve' }, // cilt sırtı
+  'malzeme-kesesi': { x: 100, y: 66, malzeme: 'deri' }, // gövde
 };
 
 const orta = (k) => ({ x: k.x + k.w / 2, y: k.y + k.h / 2 });

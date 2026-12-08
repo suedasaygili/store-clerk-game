@@ -66,6 +66,19 @@ describe('dikiş grubu verisi', () => {
   });
 });
 
+describe('eşyaların kendi yırtığı', () => {
+  it('malzeme kesesi: dibin ortasındaki deliğin iki yanında kavisli 3’er delik', () => {
+    const { delikler } = esyaDikisi(bul('malzeme-kesesi'));
+    expect(delikler).toHaveLength(6);
+    const sol = delikler.filter((_, i) => i % 2 === 0);
+    const sag = delikler.filter((_, i) => i % 2 === 1);
+    expect(sol.every((d) => d.x < 100) && sag.every((d) => d.x > 100)).toBe(true);
+    expect(sol[1].x).toBeLessThan(sol[0].x); // kavis: ortadaki delik dışa doğru
+    expect(sag[1].x).toBeGreaterThan(sag[0].x);
+    expect(Math.min(...delikler.map((d) => d.y))).toBeGreaterThan(80); // dipte
+  });
+});
+
 describe('eşyaya göre dikiş kuralı', () => {
   it('delik sayısı eşyadan: son deliğe varınca biter (pelerinin 10’u değil)', () => {
     const kese = esyaDikisi(bul('buyu-kitabi'));

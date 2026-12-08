@@ -101,12 +101,43 @@ function kitapBuyuk(b) {
   for (let x = 64; x < 80; x++) if (x % 3) b.px(x, 16, '#ba9664'); // fırlamış sayfadaki yazı
 }
 
+// ---------------------------------------------------------------- 28 Büyü malzemeleri kesesi
+// Tasarım (esya-28): deri kese, krem büzgü bağı, ağzından yeşil ot ve mor kristal görünüyor. Dibin ortasında delik
+// (altından keçe görünür), delikten dökülmüş birkaç malzeme.
+function keseKucuk(b) {
+  b.elips(6, 9, 5, 4, 'deri');
+  b.poly([[3, 2], [9, 2], [8, 5], [4, 5]], 'deri');
+  b.rect(3, 5, 9, 5, 'krem');
+  b.px(4, 1, '#78c864'); b.px(5, 1, '#429248'); b.px(8, 1, '#b06ed2');
+  b.sil(6, 12, 6, 12); // dipteki delik
+}
+
+function keseBuyuk(b) {
+  b.elips(100, 18, 9, 9, 'yesil'); // ağzından taşan ot
+  b.elips(116, 14, 7, 8, 'mor'); // mor kristal
+  b.elips(100, 78, 48, 38, 'deri'); // gövde
+  b.poly([[72, 20], [128, 20], [116, 46], [84, 46]], 'deri'); // büzgülü ağız
+  b.rect(80, 42, 120, 49, 'krem'); // büzgü bağı
+  b.cizgi(118, 47, 128, 60, 'krem', 3); // sarkan bağ ucu
+  for (let x = 82; x < 120; x += 12) b.cizgi(x, 24, x + 2, 40, 'kahve', 1); // ağızdaki kırışıklar
+  b.elips(70, 64, 5, 7, 'kahve'); // gövdede yama izi (eski)
+  b.silElips(100, 99, 8, 10); // dipteki delik (altından keçe görünür)
+  // dökülen malzemeler (keçede)
+  b.elips(96, 124, 3, 2, 'yesil'); b.elips(108, 128, 2, 2, 'mor'); b.elips(86, 130, 2, 1, 'altin'); b.rect(114, 122, 116, 124, 'kemik');
+}
+
 export const CIZIMLER = {
   'buyu-kitabi': {
     kucuk: (c) => kucukBoya(c, kitapKucuk),
     dikisZemini: (c) => buyukBoya(c, kitapBuyuk),
     dikisRenk: { delikKenar: KONTUR, iplik: '#d84a4a' }, // ciltçi ipliği (kırmızı, sayfada okunur)
     teslim: teslimCiz('buyu-kitabi', 6),
+  },
+  'malzeme-kesesi': {
+    kucuk: (c) => kucukBoya(c, keseKucuk),
+    dikisZemini: (c) => buyukBoya(c, keseBuyuk),
+    dikisRenk: { delikKenar: KONTUR, iplik: '#ecdcbe' }, // krem bağ ipi
+    teslim: teslimCiz('malzeme-kesesi', 5),
   },
 };
 

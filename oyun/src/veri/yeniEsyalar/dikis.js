@@ -34,4 +34,27 @@ export const BUYU_KITABI = {
   },
 };
 
-export const ESYALAR = [BUYU_KITABI];
+/** 28 Büyü malzemeleri kesesi: deri kesenin dibi delinmiş; deliğin iki yanından kavisli bağlanır. */
+export const MALZEME_KESESI = {
+  id: 'malzeme-kesesi',
+  ad: 'Büyü malzemeleri kesesi',
+  adDe: 'Malzeme kesesinde',
+  kose: 'kagit',
+  cizim: 'malzeme-kesesi',
+  musteriSozu: '"Dibi delindi, malzemeler döküldü."',
+  mutluSoz: 'Dibi sapasağlam! Tek bir kök bile düşmez artık.',
+  teslimSatirlari: ['✓ Kesenin dibi dikildi', '✓ Malzemeler içinde kalıyor'],
+  gozlemler: { gevsek: 'Dipte küçük bir aralık kalmış, toz sızıyor.' },
+  bittiSozu: 'Kesenin dibi dikildi: hazır tepsisine koy',
+  akis: [GELEN, DIKIS, HAZIR],
+  kusurlar: [],
+  kisayollar: { kese: 'Dikis' },
+  dikis: {
+    delikler: zikzak(
+      [{ x: 87, y: 88 }, { x: 84, y: 99 }, { x: 87, y: 110 }], // deliğin solu (kavisli)
+      [{ x: 113, y: 88 }, { x: 116, y: 99 }, { x: 113, y: 110 }], // deliğin sağı
+    ),
+  },
+};
+
+export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI];

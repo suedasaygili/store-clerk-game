@@ -118,6 +118,13 @@ export class Bolgeler {
     }
   }
 
+  /** Elips biçiminde boşalt (yuvarlak delik). */
+  silElips(cx, cy, rx, ry) {
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+      if (((x - cx) / (rx + 0.5)) ** 2 + ((y - cy) / (ry + 0.5)) ** 2 <= 1) this.sil(x, y, x, y);
+    }
+  }
+
   /** ctx'e (ox, oy) kaydırarak boyar. */
   boya(c, ox = 0, oy = 0) {
     const { w, h, kalin } = this;
