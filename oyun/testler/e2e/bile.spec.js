@@ -108,7 +108,7 @@ test('Teslim: bilenmiş hançer, mutlu söz; çentik varsa müşteri fark eder',
   await page.waitForTimeout(100);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
   expect(await t('balonYazisi')).toContain('Jilet gibi! Ay ışığını bile keser.');
-  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Ağız bilendi', '✓ Uç yeniden sivri', 'Kalıcı iz:', '0']);
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Ağız bilendi', '✓ Uç yeniden sivri', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(await page.evaluate(() => window.__oyun.textures.exists('teslim-bile-hancer'))).toBe(true);
   await page.evaluate(() => {
     const o = window.__oyun;
