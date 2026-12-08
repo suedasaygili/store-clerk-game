@@ -12,7 +12,6 @@ import { DoldurSahnesi } from './aletler/doldur/DoldurSahnesi.js';
 import { TasSahnesi } from './aletler/tas/TasSahnesi.js';
 import { DikisSahnesi } from './aletler/dikis/DikisSahnesi.js';
 import { CekicSahnesi } from './aletler/cekic/CekicSahnesi.js';
-import { SilSahnesi } from './aletler/sil/SilSahnesi.js';
 import { HalkaSahnesi } from './aletler/halka/HalkaSahnesi.js';
 import { BileSahnesi } from './aletler/bile/BileSahnesi.js';
 import { GaleriSahnesi } from './musteri/GaleriSahnesi.js';
@@ -40,7 +39,6 @@ const sahneler = [
   new TasSahnesi(),
   new DikisSahnesi(),
   new CekicSahnesi(),
-  new SilSahnesi(),
   new HalkaSahnesi(),
   new BileSahnesi(),
   new GaleriSahnesi(),

@@ -40,7 +40,6 @@ const HALKA_ANAHTARI = { x: 256, y: 232 };
 const BILEGI_TASI = { x: 290, y: 234 }; // metal köşesinin sağ altı: kaidede bileği taşı (Bile, hançer) // metal köşesinin sol altı: pirinç halka anahtarı (Halka hizala, pusula)
 const IGNE_YASTIGI = { x: 192, y: 196 }; // kâğıt ve kumaş köşesi: iğne yastığı + iplik makarası (Dikiş)
 const PENSE = { x: 132, y: 234 }; // kuyumcu pensesi: rün köşesinin sağ altı (Taş yuvası)
-const SUNGER_YERI = { x: 118, y: 190 }; // sarı sünger: rün köşesinin ortası, kalemin altı (Sil, lanetli kolye)
 const RUN_KAYMA = { kalem: [21, 114], sise: [41, 110], tabla: [28, 116] };
 
 function tuval(sahne, anahtar, w, h) {
@@ -131,7 +130,6 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   const runAcik = koseler.find((k) => k.id === 'run')?.acik;
   const runIsareti = runAcik ? runAletleriniCiz(c) : null;
   if (runAcik) penseyiCiz(c);
-  if (runAcik) sungeriCiz(c);
   const kagitAcik = koseler.find((k) => k.id === 'kagit')?.acik;
   if (kagitAcik) dikisAletleriniCiz(c);
   const metalAcik = koseler.find((k) => k.id === 'mekanik')?.acik;
@@ -202,7 +200,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'pusula') pusulayiCiz(et.context); else if (e.cizim === 'hancer') hanceriCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'pusula') pusulayiCiz(et.context); else if (e.cizim === 'hancer') hanceriCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
       et.refresh();
     }
     return anahtar;
@@ -222,7 +220,6 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     ['cam', 'Doldur', { x: 29, y: 202, w: 21, h: 16 }],
   ];
   if (runAcik) aletler.push(['run', 'Tas', { x: PENSE.x, y: PENSE.y, w: 22, h: 12 }]);
-  if (runAcik) aletler.push(['run', 'Sil', { x: SUNGER_YERI.x, y: SUNGER_YERI.y, w: 16, h: 11 }]);
   if (kagitAcik) aletler.push(['kagit', 'Dikis', { x: IGNE_YASTIGI.x, y: IGNE_YASTIGI.y, w: 30, h: 16 }]);
   if (metalAcik) aletler.push(['mekanik', 'Cekic', { x: ORS.x, y: ORS.y - 6, w: 34, h: 24 }]);
   if (metalAcik) aletler.push(['mekanik', 'Bile', { x: BILEGI_TASI.x, y: BILEGI_TASI.y, w: 30, h: 10 }]);
@@ -322,14 +319,6 @@ function runAletleriniCiz(c) {
 }
 
 /** Kuyumcu pensesi (Taş yuvası): solda gümüş ince ağız, ortada mafsal, sağa açılan iki mor saplı kol. */
-/** Sarı sünger (Sil): gölgesiyle, üstünde delikler. */
-function sungeriCiz(c) {
-  const { x, y } = SUNGER_YERI;
-  nokta(c, R.golge, x + 1, y + 9, 15, 2);
-  nokta(c, R.siluet, x, y, 16, 10); nokta(c, '#e8c040', x + 1, y + 1, 14, 8); nokta(c, '#f4dc78', x + 1, y + 1, 14, 1);
-  for (const [dx, dy] of [[3, 3], [8, 4], [12, 3], [5, 6], [10, 6]]) nokta(c, '#b8902a', x + dx, y + dy);
-}
-
 function penseyiCiz(c) {
   const { x, y } = PENSE;
   nokta(c, R.golge, x + 1, y + 10, 21, 2);
@@ -428,33 +417,6 @@ function kalkaniCiz(c) {
       nokta(c, u > 5.2 ? R.siluet : u > 4.2 ? '#e0a83a' : u < 1.8 ? '#4a5268' : x + y < 12 ? '#e6ecf4' : '#b8c2d0', x, y);
     }
   }
-}
-
-/** Küçük lanetli kolye (ESYA boyutunda): V zincir, gümüş madalyon, ortasında mor (ters) rün. */
-function kolyeyiCiz(c) {
-  for (let i = 0; i < 4; i++) { nokta(c, '#9aa4b8', 2 + i, i); nokta(c, '#9aa4b8', 9 - i, i); } // zincir
-  for (let y = 3; y < 14; y++) {
-    for (let x = 0; x < 12; x++) {
-      const u = Math.hypot(x + 0.5 - 6, y + 0.5 - 8.5);
-      if (u > 5.2) continue;
-      nokta(c, u > 4.4 ? R.siluet : x + y < 12 ? '#e6ecf4' : '#b8c2d0', x, y);
-    }
-  }
-  nokta(c, '#5a1a6a', 6, 5, 1, 7); nokta(c, '#5a1a6a', 5, 9); nokta(c, '#5a1a6a', 4, 10); nokta(c, '#5a1a6a', 5, 11); // ters Wunjo
-}
-
-/** Küçük büyülü miğfer (ESYA boyutunda): gümüş kubbe, tepede göçük, deri siperlik, yanak korumaları. */
-function migferiCiz(c) {
-  for (let y = 2; y < 10; y++) {
-    for (let x = 0; x < 12; x++) {
-      const u = Math.hypot(x + 0.5 - 6, y + 0.5 - 10);
-      if (u > 6) continue;
-      nokta(c, u > 5.2 ? R.siluet : y === 9 ? '#e0a83a' : x + y < 10 ? '#e6ecf4' : '#b8c2d0', x, y);
-    }
-  }
-  nokta(c, '#4a5268', 5, 4, 2, 2); // göçük
-  nokta(c, R.siluet, 0, 10, 12, 2); nokta(c, '#7a4a28', 1, 10, 10, 1); // siperlik
-  for (const x of [1, 8]) { nokta(c, R.siluet, x - 1, 11, 4, 3); nokta(c, '#b8c2d0', x, 11, 2, 2); } // yanaklar
 }
 
 /** Küçük büyülü pelerin (ESYA boyutunda): mor yaka, altın toka, koyu mavi gövde, ortada yırtık. */
@@ -561,43 +523,5 @@ const HATIRALAR = {
     px(CERCEVE, 0, 0, 14, 14); px(0x2a2030, 2, 2, 10, 10);
     px(0xc87a3a, 4, 3, 6, 8); px(0xc87a3a, 3, 4, 8, 6); px(0xe8a060, 4, 4, 2, 2); // bakır para
     px(0x8a4a20, 6, 6, 2, 2); // ortası
-  } },
-  arma: { x: -48, y: 6, w: 14, h: 16, ciz(px) { // Kemikçi Bay Tak: kale arması
-    px(0x8a8a94, 0, 0, 14, 11); px(0x8a8a94, 1, 11, 12, 2); px(0x8a8a94, 3, 13, 8, 2); px(0x8a8a94, 5, 15, 4, 1); // kalkan kenarı
-    px(0xa83030, 1, 1, 12, 10); px(0xa83030, 2, 11, 10, 2); px(0xa83030, 4, 13, 6, 1);
-    px(0xf0c040, 6, 2, 2, 10); px(0xf0c040, 3, 5, 8, 2); // altın haç
-    px(CERCEVE, 6, -2, 2, 2);
-  } },
-  'ejderha-pulu': { x: -28, y: 8, w: 14, h: 14, ciz(px) { // Ser Tüylü
-    px(CERCEVE, 0, 0, 14, 14); px(0x2a2030, 2, 2, 10, 10);
-    px(0x2e8a6a, 4, 3, 6, 6); px(0x2e8a6a, 5, 9, 4, 1); px(0x2e8a6a, 6, 10, 2, 1); // yeşil pul
-    px(0x5ac09a, 5, 4, 2, 3); px(0x1c5a44, 4, 8, 6, 1); // parlama, gölge
-    px(CERCEVE, 6, -2, 2, 2);
-  } },
-  'solgun-gul': { x: -44, y: 88, w: 26, h: 14, ciz(px) { // Soluk Hanım: kurutulmuş gül
-    px(CERCEVE, 0, 0, 26, 14); px(0xe8e0d0, 2, 2, 22, 10);
-    for (let i = 0; i < 14; i++) px(0x7a9a6a, 4 + i, 8 - Math.floor(i / 7)); // sap
-    px(0x7a9a6a, 9, 9, 2, 1); px(0x7a9a6a, 13, 6, 2, 1); // yapraklar
-    px(0xc8a0b0, 17, 4, 4, 4); px(0xe0c0cc, 18, 5, 2, 2); px(0xa07888, 17, 7, 4, 1); // soluk gül
-    px(CERCEVE, 12, -2, 2, 2);
-  } },
-  'posta-pulu': { x: 98, y: 8, w: 14, h: 14, ciz(px) { // Mırnav
-    px(0xf0e8d0, 0, 0, 14, 14);
-    for (let i = 1; i < 14; i += 2) { px(0x2a2030, i, 0); px(0x2a2030, i, 13); px(0x2a2030, 0, i); px(0x2a2030, 13, i); } // dişli kenar
-    px(0x3a5a8a, 3, 3, 8, 8); px(0xe0a050, 5, 6, 4, 3); px(0xe0a050, 5, 5); px(0xe0a050, 8, 5); // mavi pul, kedi başı
-    px(CERCEVE, 6, -2, 2, 2);
-  } },
-  telefon: { x: 120, y: 8, w: 10, h: 16, ciz(px) { // Yabancı: çalışmayan telefon
-    px(0x20202a, 0, 0, 10, 16); px(0x3a3a48, 1, 2, 8, 11); // kasa, kararmış ekran
-    px(0x5a5a6a, 2, 3, 2, 1); px(0x5a5a6a, 3, 4); px(0x5a5a6a, 5, 7); px(0x5a5a6a, 6, 8, 2, 1); // ekran çatlağı
-    px(0x5a5a6a, 4, 14, 2, 1); // düğme
-    px(CERCEVE, 4, -2, 2, 2);
-  } },
-  supurge: { x: 120, y: 32, w: 10, h: 60, ciz(px) { // Morla Teyze: eski süpürge
-    px(0x7a4a2a, 4, 0, 2, 42); px(0x9a6a3a, 4, 0, 1, 42); // sap
-    px(0xa83030, 3, 40, 4, 3); // bağ
-    px(0xd8b060, 2, 43, 6, 5); px(0xd8b060, 1, 48, 8, 6); px(0xd8b060, 0, 54, 10, 6); // saman
-    for (const x of [2, 4, 6, 8]) px(0xa88040, x, 50, 1, 10); // saman çizgileri
-    px(CERCEVE, 4, -2, 2, 2);
   } },
 };
