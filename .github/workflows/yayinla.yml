@@ -1,0 +1,54 @@
+# Oyunun playtest sürümünü GitHub Pages'te yayınlar.
+# main'e her birleştirmede (ve Actions sekmesinden elle) çalışır:
+# önce Vitest testleri, geçerse docs/yayin/playtest-index.html + oyun/src yayınlanır.
+# Phaser jsDelivr'den gelir (sayfadaki importmap), derleme gerekmez.
+name: Oyunu yayınla
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: oyun/package-lock.json
+      - name: Testler (Vitest)
+        working-directory: oyun
+        run: |
+          npm ci
+          npm test
+      - name: Site klasörünü hazırla
+        run: |
+          mkdir -p _site
+          cp docs/yayin/playtest-index.html _site/index.html
+          cp -r oyun/src _site/src
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  yayinla:
+    needs: derle
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - id: yayin
+        uses: actions/deploy-pages@v4
