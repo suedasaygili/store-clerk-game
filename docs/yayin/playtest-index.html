@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Büyülü Tamir Dükkânı</title>
+<meta name="claude:search" content="Piksel sanat bir büyülü tamir dükkânı oyunu, oynanabilir test sürümü. Müşteriler pencereden kırık büyülü eşyalar uzatır; oyuncu kristal küre, tılsım, iksir şişesi gibi eşyaları adım adım tamir eder, sikke kazanır, sikkeyle süs alıp dükkânını düzenler. Koyu mor taş duvar, sıcak tahta tezgâh, kemerli pencere.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "phaser": "https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.esm.min.js" } }</script>
+<script>window.OYUN_PLAYTEST = true;</script>
+<style>
+  /* VOICE: sıcak, oyunsu · IDEA: dükkân kapısına asılı tahta tabela · PICTURE: oyunun kendisi arkada
+     COLOUR: gece moru #120f1c, tahta #c08040, kehribar #f0b35a · TYPE: Pixelify Sans · LAYOUT: ortada tek kart */
+  html, body { margin: 0; height: 100%; background: #120f1c; overflow: hidden; }
+  #oyun { width: 100vw; height: 100vh; }
+  #giris { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(12,9,20,.82); z-index: 10; font-family: "Pixelify Sans", system-ui, sans-serif; color: #ece3d0; padding: 16px; box-sizing: border-box; }
+  #giris[hidden] { display: none; }
+  .kart { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; background: #1a1528; border: 3px solid #f0b35a; border-radius: 8px; padding: 24px 28px; box-shadow: 0 8px 0 #5a3820; }
+  h1 { margin: 0 0 4px; font-size: 32px; line-height: 1.05; color: #f0b35a; font-weight: 700; }
+  .alt { margin: 0 0 16px; color: #cfc6dc; font-size: 17px; }
+  ol { margin: 0 0 16px; padding-inline-start: 22px; font-size: 17px; line-height: 1.45; }
+  li { margin-bottom: 6px; }
+  b { color: #f0b35a; font-weight: 700; }
+  .not { font-size: 15px; color: #a89fbc; margin: 0 0 18px; }
+  button { font: 700 18px "Pixelify Sans", system-ui, sans-serif; color: #120f1c; background: #f0b35a; border: 0; border-radius: 6px; padding: 12px 22px; min-height: 44px; cursor: pointer; box-shadow: 0 4px 0 #a0683a; }
+  button:focus-visible { outline: 3px solid #ece3d0; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div id="oyun"></div>
+<div id="giris" role="dialog" aria-labelledby="baslik">
+  <div class="kart">
+    <h1 id="baslik">Büyülü Tamir Dükkânı</h1>
+    <p class="alt">Küçük bir büyü dükkânın var. Müşteriler kırık eşyalarını pencereden uzatıyor.</p>
+    <ol>
+      <li>Penceredeki müşterinin uzattığı <b>eşyaya tıkla</b>: eşya rafa gider.</li>
+      <li><b>Tezgâha bak ▼</b> ile aşağı in (ya da S tuşu / fare tekeri). Raftan eşyayı seç, sonra tezgâhtaki <b>alete tıkla</b>.</li>
+      <li>Her ekranda üstte adımlar, sağda müşterinin fişi var. Alttaki yazı ne yapacağını hep söyler.</li>
+      <li>İş bitince eşyayı <b>Hazır</b> tepsisinden al, pencereye dön ve <b>müşteriye tıklayıp ver</b>. Müşteri memnunsa daha çok sikke öder.</li>
+      <li>Sikkeyle <b>Katalog</b>'dan süs al, <b>Düzenle</b>'de dükkânına diz.</li>
+    </ol>
+    <p class="not">Ceza yok: bir şey eksikse oyun seni yönlendirir. Oynadıktan sonra neyin kolay, neyin zor ya da kafa karıştırıcı olduğunu yazman çok işe yarar.</p>
+    <button id="basla" type="button">Oyuna başla</button>
+  </div>
+</div>
+<script>
+{
+  const giris = document.getElementById('giris');
+  document.getElementById('basla').addEventListener('click', () => { giris.hidden = true; });
+}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

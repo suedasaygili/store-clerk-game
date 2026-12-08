@@ -7,10 +7,12 @@ import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE, BUYULU_FENER, TUHAF_TELEFON, BUYULU_PUSULA, BUYULU_HANCER, MUSTERILER } from '../veri/esyalar.js';
-import { yeniDukkan, baslangicDurumu } from '../tezgah/dukkan.js';
+import { yeniDukkan, baslangicDurumu, satinAl } from '../tezgah/dukkan.js';
 import { OZEL_MUSTERILER, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 import { musteriSec } from '../veri/musteriTipleri.js';
-import { SUSLER } from '../veri/susler.js';
+
+/** Dükkânı düzenle kısayolunda alınmış süsler: her kategoriden ve her alandan biri (tavan, duvar, tezgâh üstü). */
+export const DUZENLE_SUSLERI = ['saksi_cicek', 'tek-mum', 'asma-fener', 'duvar-rafi', 'vitray-ay', 'kuzgun', 'kafe_fincan', 'lastik-ordek'];
 
 export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
@@ -52,7 +54,11 @@ const BITMIS = {
 /** ekran: EKRANLAR'daki bir anahtar. Eşyanın akışında o ekrandan önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
 export function hazirDurum(ekran, esya) {
   // Dükkânı düzenle: dükkânın başı, bütün süsler alınmış (denemek için)
-  if (ekran === 'duzenle') return baslangicDurumu({ ...yeniDukkan(() => 0), susler: SUSLER.map((s) => s.id) });
+  if (ekran === 'duzenle') {
+    let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 9999 });
+    for (const id of DUZENLE_SUSLERI) d = satinAl(d, id).durum; // her biri ilk boş yere konur
+    return baslangicDurumu({ ...d.dukkan, sikke: 0 });
+  }
   // Diğer müşteriler pencerede bekler; bu eşya tepside
   const dukkan = { pencere: MUSTERILER.filter((e) => e.id !== esya.id).map((e) => e.id), raf: [], musteriler: yeniDukkan(() => 0).musteriler };
   let d = gelenGuncelle(yeniOyunDurumu(esya, dukkan), { alindi: true });

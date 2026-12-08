@@ -2,7 +2,6 @@
 import { describe, it, expect } from 'vitest';
 import { IZGARA, ALANLAR, PENCERE_ICI, BOYLAR, boyu } from '../src/dekor/alanlar.js';
 import { konumOner, yerlesebilirMi, yerlestir, susKonumu, yerleriniBul } from '../src/dekor/yerlesimKurallari.js';
-import { SUS_YERLERI } from '../src/tezgah/susCiz.js';
 
 const saksi = { w: 14, h: 20, yer: ['yuzey'] };
 const fener = { w: 12, h: 24, yer: ['tavan'] };
@@ -66,13 +65,7 @@ describe('yerlesebilirMi', () => {
   it('alan dışına konamaz', () => {
     expect(yerlesebilirMi(tablo, { x: 20, y: 30 }).neden).toBe('Buraya konmaz: duvara konur');
   });
-  it('bugünkü üç süsün varsayılan yeri geçerli', () => {
-    for (const [id, y] of Object.entries(SUS_YERLERI)) {
-      const yer = yerleriniBul(y);
-      expect(yer.length, id).toBeGreaterThan(0);
-      expect(yerlesebilirMi({ w: y.w, h: y.h, yer }, { x: y.x, y: y.y }).tamam, id).toBe(true);
-    }
-  });
+  // 2026-12-08: süsün varsayılan yeri kalktı; alınan süs ilk boş yere konur (susKatalogu.test.js).
 });
 
 describe('yerlestir ve susKonumu', () => {
@@ -93,10 +86,10 @@ describe('susOnizle (Katalog küçük resmi)', () => {
   it('süsün kutusunda boyar ve boyutunu döner', async () => {
     const { susOnizle } = await import('../src/tezgah/susCiz.js');
     const boyalar = [];
-    const boyut = susOnizle('samdan', (renk, x, y, w = 1, h = 1) => boyalar.push({ x, y, w, h }));
-    expect(boyut).toEqual({ w: 8, h: 22 });
+    const boyut = susOnizle('tek-mum', (renk, x, y, w = 1, h = 1) => boyalar.push({ x, y, w, h }));
+    expect(boyut).toEqual({ w: 10, h: 12 });
     expect(boyalar.length).toBeGreaterThan(0);
-    expect(boyalar.every((b) => b.x >= 0 && b.y >= 0 && b.x + b.w <= 8 && b.y + b.h <= 22)).toBe(true);
+    expect(boyalar.every((b) => b.x >= 0 && b.y >= 0 && b.x + b.w <= 10 && b.y + b.h <= 12)).toBe(true);
   });
 });
 
@@ -113,12 +106,12 @@ describe('yeni dalga', () => {
 });
 
 describe('deneme kısayolu', () => {
-  it('?ekran=duzenle: dükkânın başı, bütün süsler alınmış, eşya yok', async () => {
-    const { hazirDurum, ekranEsyasi, EKRANLAR } = await import('../src/durum/hazirDurumlar.js');
-    const { SUSLER } = await import('../src/veri/susler.js');
+  it('?ekran=duzenle: dükkânın başı, kısayol süsleri alınmış ve yerleşmiş, eşya yok', async () => {
+    const { hazirDurum, ekranEsyasi, EKRANLAR, DUZENLE_SUSLERI } = await import('../src/durum/hazirDurumlar.js');
     expect(EKRANLAR.duzenle).toBe('Duzenle');
     const d = hazirDurum('duzenle', ekranEsyasi('duzenle'));
-    expect(d.dukkan.susler).toEqual(SUSLER.map((s) => s.id));
+    expect(d.dukkan.susler).toEqual(DUZENLE_SUSLERI);
+    expect(Object.keys(d.dukkan.yerlesim).sort()).toEqual([...DUZENLE_SUSLERI].sort());
     expect(d.esya).toBeFalsy();
   });
 });

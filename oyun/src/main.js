@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI } from './ayarlar.js';
+import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI, playtestMi } from './ayarlar.js';
 import { TezgahSahnesi } from './tezgah/TezgahSahnesi.js';
 import { InceleSahnesi } from './aletler/incele/InceleSahnesi.js';
 import { SabitleSahnesi } from './aletler/sabitle/SabitleSahnesi.js';
@@ -53,9 +53,9 @@ const sahneler = [
 await yaziTipleriniBekle();
 
 // Deneme kısayolu: adreste ?ekran=parlat (ya da #ekran=parlat) varsa o ekran, önceki adımlar bitmiş hâlde açılır.
-const ekran = adrestenEkran(window.location.search, window.location.hash);
+const ekran = playtestMi() ? null : adrestenEkran(window.location.search, window.location.hash); // playtest hep baştan
 // "Dalga seç": ?dalga=7 → Tezgâh 7. dalganın başında (önceki dalgalar iyi geçmiş gibi; hatıralar duvarda).
-const dalga = ekran ? null : adrestenDalga(window.location.search, window.location.hash);
+const dalga = ekran || playtestMi() ? null : adrestenDalga(window.location.search, window.location.hash);
 
 const oyun = new Phaser.Game({
   type: Phaser.AUTO,

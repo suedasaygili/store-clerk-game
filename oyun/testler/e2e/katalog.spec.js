@@ -1,7 +1,8 @@
 // Sikke harcama, 2. adım (Sueda, 2026-12-07): alt şeritte Katalog; sikkeyle süs alınır, dükkânda görünür.
 import { test, expect } from './temel.js';
 import { oyunuAc, oyunNoktasi, sahneyeGec, durum, gorunenRenk, bakisaGec } from './yardimci.js';
-import { SUS_RENKLERI } from '../../src/tezgah/susCiz.js';
+import { testRengi } from '../../src/tezgah/susCiz.js';
+import { SUSLER } from '../../src/veri/susler.js';
 
 const s = (page, alan) => page.evaluate((a) => window.__oyun.scene.getScene('Tezgah')[a], alan);
 async function tikla(page, k) {
@@ -26,52 +27,76 @@ async function ac(page, sikke = 0, susler = []) {
 }
 const kart = async (page, id) => (await s(page, 'katalog')).kartlar.find((k) => k.id === id);
 
-test('Katalog düğmesi paneli açar: üç süs, ad ve fiyat; Kapat kapatır', async ({ page }) => {
+const bitkiler = SUSLER.filter((x) => x.kategori === 'A');
+
+test('Katalog düğmesi paneli açar: 7 kategori sekmesi, Bitki sekmesinde ilk dört süs, ad ve fiyat; Kapat kapatır', async ({ page }) => {
   const hatalar = await ac(page, 0);
   expect((await s(page, 'katalog')).acik).toBe(false);
   await tikla(page, await s(page, 'katalogDugmesi'));
   const k = await s(page, 'katalog');
   expect(k.acik).toBe(true);
-  expect(k.kartlar.map((c) => [c.ad, c.fiyat, c.hal])).toEqual([['Saksı bitkisi', 20, 'pahali'], ['Mum şamdanı', 40, 'pahali'], ['Yıldız bayrakları', 60, 'pahali']]);
+  expect(k.sekmeler.map((x) => x.ad)).toEqual(['Bitki', 'Işık', 'Duvar', 'Mobilya', 'Kafe', 'Büyücü', 'Sevimli']);
+  expect(k.kategori).toBe('A');
+  expect(k.kartlar.map((c) => [c.ad, c.fiyat, c.hal])).toEqual(bitkiler.slice(0, 4).map((x) => [x.ad, x.fiyat, 'pahali']));
+  expect([k.sayfa, k.sayfaSayisi, k.oklarGorunur]).toEqual([0, 2, true]);
   await tikla(page, k.kapat);
   expect((await s(page, 'katalog')).acik).toBe(false);
+  expect(hatalar).toEqual([]);
+});
+
+test('sekmeye tıklayınca o kategorinin süsleri ilk sayfadan gelir', async ({ page }) => {
+  const hatalar = await ac(page, 0);
+  await tikla(page, await s(page, 'katalogDugmesi'));
+  await tikla(page, (await s(page, 'katalog')).ileri);
+  expect((await s(page, 'katalog')).sayfa).toBe(1);
+  for (const [i, kat] of ['B', 'C', 'D', 'E', 'F', 'G'].entries()) {
+    await tikla(page, (await s(page, 'katalog')).sekmeler[i + 1].kutu);
+    const k = await s(page, 'katalog');
+    expect(k.kategori).toBe(kat);
+    expect(k.sayfa).toBe(0);
+    expect(k.kartlar.map((c) => c.id)).toEqual(SUSLER.filter((x) => x.kategori === kat).slice(0, 4).map((x) => x.id));
+  }
   expect(hatalar).toEqual([]);
 });
 
 test('sikke yetmezse alınmaz, şerit ne kadar lazım olduğunu söyler', async ({ page }) => {
   await ac(page, 15);
   await tikla(page, await s(page, 'katalogDugmesi'));
-  await tikla(page, (await kart(page, 'saksi')).dugme);
+  await tikla(page, (await kart(page, 'kaktus')).dugme);
   expect((await durum(page)).dukkan).toMatchObject({ sikke: 15, susler: [] });
-  expect(await s(page, 'ileti')).toBe('Saksı bitkisi için 5 sikke daha lazım');
+  expect(await s(page, 'ileti')).toBe('Çiçekli kaktüs için 1 sikke daha lazım');
 });
 
-test('sikke yetince alınır: sayaç düşer, kart "Dükkânda", süs pencere görünümünde çizilir', async ({ page }) => {
+test('sikke yetince alınır: sayaç düşer, kart "Dükkânda", süs ilk boş yerde pencere görünümünde çizilir', async ({ page }) => {
   const hatalar = await ac(page, 50);
   expect(await s(page, 'susKutulari')).toEqual({});
   await tikla(page, await s(page, 'katalogDugmesi'));
-  expect((await kart(page, 'saksi')).hal).toBe('alinabilir');
-  await tikla(page, (await kart(page, 'saksi')).dugme);
+  expect((await kart(page, 'kaktus')).hal).toBe('alinabilir');
+  await tikla(page, (await kart(page, 'kaktus')).dugme);
   await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive() && window.__oyun.scene.getScene('Tezgah').katalog?.acik);
-  expect((await durum(page)).dukkan).toMatchObject({ sikke: 30, susler: ['saksi'] });
-  expect(await s(page, 'sikkeSayaci')).toBe('30');
-  expect((await kart(page, 'saksi')).hal).toBe('alindi'); // katalog açık kalır
+  expect((await durum(page)).dukkan).toMatchObject({ sikke: 34, susler: ['kaktus'] });
+  expect((await durum(page)).dukkan.yerlesim.kaktus).toBeTruthy();
+  expect(await s(page, 'sikkeSayaci')).toBe('34');
+  expect((await kart(page, 'kaktus')).hal).toBe('alindi'); // katalog açık kalır
   await tikla(page, (await s(page, 'katalog')).kapat);
   await bakisaGec(page, 'pencere');
-  const kutu = (await s(page, 'susKutulari')).saksi;
-  const renkler = Object.values(SUS_RENKLERI.saksi).map((h) => [16, 8, 0].map((b) => (h >> b) & 255).join(','));
-  expect(renkler).toContain(String(await gorunenRenk(page, kutu.test)));
+  const kutu = (await s(page, 'susKutulari')).kaktus;
+  expect(kutu.x).toBe((await durum(page)).dukkan.yerlesim.kaktus.x * 4);
+  const rgb = [16, 8, 0].map((b) => (testRengi('kaktus') >> b) & 255).join(',');
+  expect(String(await gorunenRenk(page, kutu.test))).toBe(rgb);
   expect(hatalar).toEqual([]);
 });
 
-test('alınmış üç süs pencere görünümünde, hatıralarla ve pencereyle çakışmadan', async ({ page }) => {
-  await ac(page, 0, ['saksi', 'samdan', 'flama']);
-  const k = await s(page, 'susKutulari');
-  expect(Object.keys(k).sort()).toEqual(['flama', 'saksi', 'samdan']);
-  const p = await s(page, 'pencereKutusu');
-  expect(k.saksi.x + k.saksi.w).toBeLessThanOrEqual(p.x);
-  expect(k.samdan.x).toBeGreaterThanOrEqual(p.x + p.w);
-  expect(k.flama.y).toBeLessThan(p.y); // duvarın en üstünde, pencerenin kemerinden önce başlar
+test('yere konan süs "Yakında": alınmaz, ileti nedenini söyler', async ({ page }) => {
+  await ac(page, 500);
+  await tikla(page, await s(page, 'katalogDugmesi'));
+  await tikla(page, (await s(page, 'katalog')).sekmeler[3].kutu);
+  const koltuk = await kart(page, 'kabak-koltuk');
+  expect(koltuk.hal).toBe('yakinda');
+  expect(koltuk.dugmeYazisi).toBe('Yakında');
+  await tikla(page, koltuk.dugme);
+  expect((await durum(page)).dukkan).toMatchObject({ sikke: 500, susler: [] });
+  expect(await s(page, 'ileti')).toBe('Kabak koltuk yere konur; dükkânda zemin henüz yok');
 });
 
 test('katalog açıkken dünyaya tıklama boşa gider (müşterinin eşyası rafa gitmez)', async ({ page }) => {
@@ -82,35 +107,23 @@ test('katalog açıkken dünyaya tıklama boşa gider (müşterinin eşyası raf
   expect((await durum(page)).dukkan.raf).toEqual([]);
 });
 
-test('3ten fazla süs: Katalog sayfalara bölünür, › ve ‹ sayfa değiştirir; çizimi olmayan süs de kart alır', async ({ page }) => {
+test('Büyücü sekmesi sayfalara bölünür; ikinci sayfadan alınır, katalog o sekme ve sayfada kalır', async ({ page }) => {
   const hatalar = await ac(page, 100);
-  await page.evaluate(async () => {
-    const { SUSLER } = await import('/src/veri/susler.js');
-    for (const id of ['deneme-1', 'deneme-2']) SUSLER.push({ id, ad: `Deneme ${id.at(-1)}`, fiyat: 5, yer: ['yuzey'] });
-    window.__oyun.scene.getScene('Tezgah').scene.restart({ katalogAcik: true });
-  });
-  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.katalog?.acik);
+  await tikla(page, await s(page, 'katalogDugmesi'));
+  await tikla(page, (await s(page, 'katalog')).sekmeler[5].kutu);
   let k = await s(page, 'katalog');
-  expect([k.sayfa, k.sayfaSayisi]).toEqual([0, 2]);
-  expect(k.kartlar.map((c) => c.id)).toEqual(['saksi', 'samdan', 'flama']);
+  const buyucu = SUSLER.filter((x) => x.kategori === 'F');
+  expect([k.sayfa, k.sayfaSayisi]).toEqual([0, Math.ceil(buyucu.length / 4)]);
   await tikla(page, k.ileri);
   k = await s(page, 'katalog');
   expect(k.sayfa).toBe(1);
-  expect(k.kartlar.map((c) => c.id)).toEqual(['deneme-1', 'deneme-2']);
-  await tikla(page, k.kartlar[0].dugme); // ikinci sayfadan da alınır, katalog o sayfada kalır
+  expect(k.kartlar.map((c) => c.id)).toEqual(buyucu.slice(4, 8).map((x) => x.id));
+  await tikla(page, k.kartlar[0].dugme);
   await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive() && window.__oyun.scene.getScene('Tezgah').katalog?.acik);
   k = await s(page, 'katalog');
-  expect(k.sayfa).toBe(1);
+  expect([k.kategori, k.sayfa]).toEqual(['F', 1]);
   expect(k.kartlar[0].hal).toBe('alindi');
   await tikla(page, k.geri);
   expect((await s(page, 'katalog')).sayfa).toBe(0);
   expect(hatalar).toEqual([]);
-});
-
-test('tek sayfada ‹ › okları görünmez', async ({ page }) => {
-  await ac(page, 0);
-  await tikla(page, await s(page, 'katalogDugmesi'));
-  const k = await s(page, 'katalog');
-  expect(k.sayfaSayisi).toBe(1);
-  expect(k.oklarGorunur).toBe(false);
 });

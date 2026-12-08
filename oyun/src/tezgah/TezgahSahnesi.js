@@ -5,10 +5,11 @@
 // Kutular içeride dünya koordinatında tutulur; dışarıya (testlere) o anki ekrandaki yerleriyle verilir.
 import Phaser from 'phaser';
 import { AletEkrani } from '../kalip/AletEkrani.js';
-import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI } from '../ayarlar.js';
+import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI, playtestMi } from '../ayarlar.js';
 import { sikkeKoy, SIKKE } from './sikkeCiz.js';
 import { SUS_YERLERI } from './susCiz.js';
-import { SUSLER, katalogSayfasi } from '../veri/susler.js';
+import { SUSLER, KATEGORILER, katalogSayfasi } from '../veri/susler.js';
+import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz, musteriDokusu } from './tezgahCiz.js';
@@ -89,7 +90,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.eldeki = null; // elde taşınan hazır eşyanın kimliği
     this.seridiKur();
     this.sikkeSayaciniKur();
-    this.katalogKur(Boolean(veri.katalogAcik), veri.katalogSayfa ?? 0);
+    this.katalogKur(Boolean(veri.katalogAcik), veri.katalogSayfa ?? 0, veri.katalogKategori ?? 'A');
     // Fareyle etrafa bakma (Sueda): yeniden çizimde yan bakış korunur; başka ekrandan gelince ortadan başlar
     this.fareX = veri.oncekiFareX ?? null;
     this.kameralariKur(veri.oncekiBakis ?? this.bakis, veri.oncekiX ?? 0);
@@ -149,17 +150,19 @@ export class TezgahSahnesi extends AletEkrani {
 
   /**
    * Süs kataloğu (Sueda, 2026-12-07: sikke harcama, önce dekorasyon). Alt şeritteki "Katalog" düğmesi açar/kapatır.
-   * Her kart: süsün resmi, adı, fiyatı ve "Satın al" düğmesi. Yetmezse ileti yönlendirir (ceza yok).
+   * 2026-12-08: üstte 7 kategori sekmesi (Bitki, Işık…), her sekmede sayfada 4 kart. Her kart: resim, ad, fiyat, düğme.
+   * Yetmezse, yer yoksa ya da süs yere konuyorsa (zemin henüz yok) ileti yönlendirir (ceza yok).
    */
-  katalogKur(acik, sayfa = 0) {
-    const dk = { x: this.kisayolDugmesi.x - 150, y: this.kisayolDugmesi.y, w: 140, h: this.kisayolDugmesi.h };
+  katalogKur(acik, sayfa = 0, kategori = 'A') {
+    const dk = { x: this.kisayolDugmesi.x - 130, y: this.kisayolDugmesi.y, w: 120, h: this.kisayolDugmesi.h };
     this.katalogDugmesi = dk;
     this.add.graphics().lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(dk.x, dk.y, dk.w, dk.h, 4);
     this.add.text(dk.x + dk.w / 2, dk.y + dk.h / 2, 'Katalog', { fontFamily: YAZI, fontSize: '16px', color: RENK.vurgu }).setOrigin(0.5);
     this.add.zone(dk.x, dk.y, dk.w, dk.h).setOrigin(0).setInteractive({ useHandCursor: true })
       .on('pointerup', () => this.katalogGoster(!this.katalogAcik));
+    this.duzenleDugmesiniKur(dk);
 
-    const P = { x: 300, y: 120, w: 720, h: 380 };
+    const P = { x: 260, y: 56, w: 800, h: 480 };
     const parcalar = [];
     const g = this.add.graphics().setDepth(20);
     g.fillStyle(sayiRenk(RENK.panel)).fillRoundedRect(P.x, P.y, P.w, P.h, 8).lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(P.x, P.y, P.w, P.h, 8);
@@ -169,7 +172,20 @@ export class TezgahSahnesi extends AletEkrani {
       this.add.text(kapat.x + kapat.w / 2, kapat.y + kapat.h / 2, 'Kapat ✕', { fontFamily: YAZI, fontSize: '16px', color: RENK.yazi }).setOrigin(0.5).setDepth(21),
       this.add.zone(kapat.x, kapat.y, kapat.w, kapat.h).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => { if (this.katalogAcik) this.katalogGoster(false); }));
 
-    // Sayfalar (gece, 2026-12-07): sayfada 3 süs, altta ‹ 1 / 2 › (tek sayfada gizli)
+    // Kategori sekmeleri: seçili sekme dolu, ötekiler çerçeveli (çizimi katalogSayfasinaGec yeniler)
+    const sw = (P.w - 48 - 6 * 8) / 7;
+    this.sekmeCizimi = this.add.graphics().setDepth(21);
+    parcalar.push(this.sekmeCizimi);
+    this.sekmeler = KATEGORILER.map((kat, i) => {
+      const kutu = { x: P.x + 24 + i * (sw + 8), y: P.y + 58, w: sw, h: 34 };
+      const yazi = this.add.text(kutu.x + kutu.w / 2, kutu.y + kutu.h / 2, kat.ad, { fontFamily: YAZI, fontSize: '16px', color: RENK.yazi }).setOrigin(0.5).setDepth(22);
+      const z = this.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true })
+        .on('pointerup', () => { if (this.katalogAcik) this.katalogSayfasinaGec(0, kat.id); });
+      parcalar.push(yazi, z);
+      return { id: kat.id, ad: kat.ad, kutu, yazi };
+    });
+
+    // Sayfalar: altta ‹ 1 / 2 › (tek sayfada gizli)
     const ok = (ad, x, yazi, yon) => {
       const kutu = { x, y: P.y + P.h - 44, w: 56, h: 34 };
       const parca = [this.add.graphics().setDepth(21).lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4),
@@ -187,51 +203,59 @@ export class TezgahSahnesi extends AletEkrani {
     this.katalogVerisi = { kapat, geri: geri.kutu, ileri: ileri.kutu };
     this.katalogPaneli = P;
     this.kartParcalari = [];
-    this.katalogSayfasinaGec(sayfa);
+    this.katalogKategori = kategori;
+    this.katalogSayfasinaGec(sayfa, kategori);
     this.katalogGoster(acik);
   }
 
-  /** Katalog'un `sayfa`. sayfasının kartlarını (yeniden) kurar. */
-  katalogSayfasinaGec(sayfa) {
+  /** Katalog'un `kategori` sekmesinde `sayfa`. sayfasının kartlarını (yeniden) kurar. */
+  katalogSayfasinaGec(sayfa, kategori = this.katalogKategori) {
     const P = this.katalogPaneli;
     for (const p of this.kartParcalari) p.destroy();
-    const { ogeler, sayfa: s, sayfaSayisi } = katalogSayfasi(SUSLER, sayfa);
+    this.katalogKategori = kategori;
+    // Sekmeler: seçili olan dolu
+    this.sekmeCizimi.clear();
+    for (const sk of this.sekmeler) {
+      const secili = sk.id === kategori;
+      if (secili) this.sekmeCizimi.fillStyle(sayiRenk(RENK.vurgu)).fillRoundedRect(sk.kutu.x, sk.kutu.y, sk.kutu.w, sk.kutu.h, 4);
+      else this.sekmeCizimi.lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(sk.kutu.x, sk.kutu.y, sk.kutu.w, sk.kutu.h, 4);
+      sk.yazi.setColor(secili ? RENK.zemin : RENK.yazi);
+    }
+    const liste = SUSLER.filter((x) => x.kategori === kategori);
+    const { ogeler, sayfa: s, sayfaSayisi } = katalogSayfasi(liste, sayfa);
     this.katalogSayfa = s;
     this.katalogSayfaSayisi = sayfaSayisi;
     this.katalogOklari = sayfaSayisi > 1;
     this.sayfaYazisi.setText(`${s + 1}/${sayfaSayisi}`);
     const parcalar = [];
-    const kw = 208;
+    const ara = 16;
+    const kw = (P.w - 48 - 3 * ara) / 4;
+    const ust = P.y + 106;
+    const kh = P.h - 106 - 56;
     this.katalogKartlari = ogeler.map((sus, i) => {
-      const k = { x: P.x + 24 + i * (kw + 20), y: P.y + 64, w: kw, h: P.h - 120 };
+      const k = { x: P.x + 24 + i * (kw + ara), y: ust, w: kw, h: kh };
       const hal = susDurumu(this.durum, sus.id);
       const kg = this.add.graphics().setDepth(21);
       kg.fillStyle(sayiRenk(RENK.zemin)).fillRoundedRect(k.x, k.y, k.w, k.h, 6).lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(k.x, k.y, k.w, k.h, 6);
       parcalar.push(kg);
-      // Süsün resmi: ortada, 5× (geniş süs yalnız ilk 26 pikseliyle); çizimi yoksa "?"
+      // Süsün resmi: üstte, 120 × 110 kutuya sığan en büyük tam ölçek (en çok 5×)
       const y = SUS_YERLERI[sus.id];
-      if (y) {
-        const w = Math.min(y.w, 26);
-        const olcek = 5;
-        const rx = k.x + (k.w - w * olcek) / 2;
-        const ry = k.y + 12 + (110 - y.h * olcek) / 2;
-        y.ciz((renk, x, yy, pw = 1, ph = 1) => {
-          if (x >= w) return;
-          kg.fillStyle(renk).fillRect(rx + x * olcek, ry + yy * olcek, (Math.min(x + pw, w) - x) * olcek, ph * olcek);
-        });
-      } else {
-        parcalar.push(this.add.text(k.x + k.w / 2, k.y + 67, '?', { fontFamily: SAYI, fontSize: '28px', color: RENK.bekleyenYazi }).setOrigin(0.5).setDepth(21));
-      }
-      const ad = this.add.text(k.x + k.w / 2, k.y + 132, sus.ad, { fontFamily: YAZI, fontSize: '17px', color: RENK.yazi }).setOrigin(0.5, 0).setDepth(21);
-      const fiyat = this.add.text(k.x + k.w / 2 + 12, k.y + 168, String(sus.fiyat), { fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu }).setOrigin(0, 0.5).setDepth(21);
-      const sikke = sikkeKoy(this, fiyat.x - 8 - SIKKE.boy * SIKKE.olcek, k.y + 168 - (SIKKE.boy * SIKKE.olcek) / 2, 21);
-      const dugme = { x: k.x + 16, y: k.y + k.h - 50, w: k.w - 32, h: 38 };
+      const olcek = Math.max(1, Math.min(5, Math.floor(120 / y.w), Math.floor(110 / y.h)));
+      const rx = Math.round(k.x + (k.w - y.w * olcek) / 2);
+      const ry = Math.round(k.y + 10 + (110 - y.h * olcek) / 2);
+      y.ciz((renk, x, yy, pw = 1, ph = 1) => kg.fillStyle(renk).fillRect(rx + x * olcek, ry + yy * olcek, pw * olcek, ph * olcek));
+      const ad = this.add.text(k.x + k.w / 2, k.y + 128, sus.ad, { fontFamily: YAZI, fontSize: '16px', color: RENK.yazi, align: 'center', wordWrap: { width: k.w - 16 } }).setOrigin(0.5, 0).setDepth(21);
+      const fy = k.y + k.h - 76;
+      const fiyat = this.add.text(k.x + k.w / 2 + 12, fy, String(sus.fiyat), { fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu }).setOrigin(0, 0.5).setDepth(21);
+      const sikke = sikkeKoy(this, fiyat.x - 8 - SIKKE.boy * SIKKE.olcek, fy - (SIKKE.boy * SIKKE.olcek) / 2, 21);
+      const dugme = { x: k.x + 12, y: k.y + k.h - 50, w: k.w - 24, h: 38 };
       const renk = hal === 'alinabilir' ? RENK.vurgu : RENK.bekleyenYazi;
+      const dugmeYazisi = { alindi: 'Dükkânda ✓', yakinda: 'Yakında' }[hal] ?? 'Satın al ›';
       const dg = this.add.graphics().setDepth(21).lineStyle(2, sayiRenk(renk)).strokeRoundedRect(dugme.x, dugme.y, dugme.w, dugme.h, 4);
-      const dy = this.add.text(dugme.x + dugme.w / 2, dugme.y + dugme.h / 2, hal === 'alindi' ? 'Dükkânda ✓' : 'Satın al ›', { fontFamily: YAZI, fontSize: '16px', color: renk }).setOrigin(0.5).setDepth(21);
+      const dy = this.add.text(dugme.x + dugme.w / 2, dugme.y + dugme.h / 2, dugmeYazisi, { fontFamily: YAZI, fontSize: '16px', color: renk }).setOrigin(0.5).setDepth(21);
       const z = this.add.zone(dugme.x, dugme.y, dugme.w, dugme.h).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => this.susAl(sus.id));
       parcalar.push(ad, fiyat, sikke.resim, dg, dy, z);
-      return { id: sus.id, ad: sus.ad, fiyat: sus.fiyat, hal, kutu: k, dugme };
+      return { id: sus.id, ad: sus.ad, fiyat: sus.fiyat, hal, dugmeYazisi, kutu: k, dugme };
     });
     this.kartParcalari = parcalar;
     // Yeni parçalar yalnız ui kamerasında görünsün (ana kamera dünyayı gösterir)
@@ -240,7 +264,8 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   get katalog() {
-    return { acik: this.katalogAcik, ...this.katalogVerisi, kartlar: this.katalogKartlari, sayfa: this.katalogSayfa, sayfaSayisi: this.katalogSayfaSayisi, oklarGorunur: this.katalogAcik && this.katalogOklari };
+    return { acik: this.katalogAcik, ...this.katalogVerisi, kartlar: this.katalogKartlari, sayfa: this.katalogSayfa, sayfaSayisi: this.katalogSayfaSayisi,
+      oklarGorunur: this.katalogAcik && this.katalogOklari, kategori: this.katalogKategori, sekmeler: this.sekmeler?.map(({ id, ad, kutu }) => ({ id, ad, kutu })) };
   }
 
   katalogGoster(acik) {
@@ -250,11 +275,32 @@ export class TezgahSahnesi extends AletEkrani {
     for (const p of this.okParcalari ?? []) p.setVisible(acik && this.katalogOklari);
   }
 
+  /** Hatıralar ve "+N" rozeti (sanat pikseli): satın alınan süs bunların üstüne konmaz. */
+  susEngelleri() {
+    const sanat = (k) => ({ x: k.x / PIKSEL, y: k.y / PIKSEL, w: k.w / PIKSEL, h: k.h / PIKSEL });
+    return [
+      ...Object.values(this.dk?.hatiraKutulari ?? {}).map((k) => ({ ...sanat(k), ad: 'hatıra' })),
+      ...(this.dk?.rozetKutusu ? [{ ...sanat(this.dk.rozetKutusu), ad: 'rozet' }] : []),
+    ];
+  }
+
   susAl(id) {
     if (!this.katalogAcik) return;
-    const { durum, ileti } = satinAl(this.durum, id);
-    if (ileti) { this.ileti = ileti; this.paneliGuncelle(); return; }
-    this.yenidenCiz(durum, `${SUSLER.find((s) => s.id === id).ad} dükkâna kondu`, { katalogAcik: true, katalogSayfa: this.katalogSayfa });
+    const { durum, ileti } = satinAl(this.durum, id, { engeller: this.susEngelleri() });
+    if (durum === this.durum) { this.ileti = ileti; this.paneliGuncelle(); return; }
+    this.yenidenCiz(durum, ileti ?? `${SUSLER.find((s) => s.id === id).ad} dükkâna kondu`, { katalogAcik: true, katalogSayfa: this.katalogSayfa, katalogKategori: this.katalogKategori });
+  }
+
+  /** Şeritte "Düzenle" (2026-12-08): Dükkânı düzenle ekranını açar (Katalog'un solunda). */
+  duzenleDugmesiniKur(katalogKutusu) {
+    const k = { x: katalogKutusu.x - 130, y: katalogKutusu.y, w: 120, h: katalogKutusu.h };
+    this.duzenleDugmesi = k;
+    this.add.graphics().lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(k.x, k.y, k.w, k.h, 4);
+    this.add.text(k.x + k.w / 2, k.y + k.h / 2, 'Düzenle', { fontFamily: YAZI, fontSize: '16px', color: RENK.vurgu }).setOrigin(0.5);
+    this.add.zone(k.x, k.y, k.w, k.h).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => {
+      if (this.katalogAcik || this.kayiyor) return;
+      this.scene.start('Duzenle');
+    });
   }
 
   /** Alt şerit: ileti, deneme kısayolları, bakış düğmesi. */
@@ -271,8 +317,13 @@ export class TezgahSahnesi extends AletEkrani {
     this.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true })
       .on('pointerup', () => this.bak(this.bakis === 'pencere' ? 'tezgah' : 'pencere'));
 
-    this.kisayolDugmesi = { x: kutu.x - 186, y: kutu.y, w: 176, h: kutu.h };
-    this.kisayollar = kisayollariKur(this, { x: GENISLIK - 620, alt: SERIT.y - 24, w: 590 }, this.kisayolDugmesi, 4, { zemin: true });
+    if (playtestMi()) { // playtest: deneme kısayolları yok; Katalog bakış düğmesinin hemen solunda
+      this.kisayolDugmesi = { x: kutu.x, y: kutu.y, w: 0, h: kutu.h };
+      this.kisayollar = [];
+    } else {
+      this.kisayolDugmesi = { x: kutu.x - 186, y: kutu.y, w: 176, h: kutu.h };
+      this.kisayollar = kisayollariKur(this, { x: GENISLIK - 620, alt: SERIT.y - 24, w: 590 }, this.kisayolDugmesi, 4, { zemin: true });
+    }
     this.paneliGuncelle();
   }
 
