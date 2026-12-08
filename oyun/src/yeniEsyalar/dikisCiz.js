@@ -1,3 +1,116 @@
-// dikis grubundaki eşyaların Tezgâh küçük resmi ve Teslim çizimi. Anahtar: eşyanın `cizim` alanı.
-// { [cizim]: { kucuk(ctx) { /* ESYA boyutunda canvas'a çiz */ }, teslim(sahne, alan) { /* Teslim'de çiz; balonu sahne kurar */ } } }
-export const CIZIMLER = {};
+// dikis grubundaki eşyaların çizimleri. Anahtar: eşyanın `cizim` alanı.
+// { [cizim]: { kucuk(ctx), teslim(sahne, alan), dikisZemini(c), dikisRenk?, runZemini?(c) } }
+//  kucuk: Tezgâh küçük resmi (12 × 14); dikisZemini: Dikiş ekranında keçenin üstündeki büyük eşya (200 × 140 sanat pikseli,
+//  delikleri istasyon çizer); runZemini: Rün ekranında dikişi bitmiş eşya (tılsım diskinin yerine).
+// Tasarım docs/esya-tasarim/esya_cizim.py'den: bölge + malzeme, 3 ton, koyu kontur (dikisPiksel.js).
+import { PIKSEL } from '../aletler/incele/kureCiz.js';
+import { pikselCizgisi } from '../aletler/incele/pikselSanat.js';
+import { dikisCiz, delikleriBoya, dikisleriBoya } from '../aletler/dikis/dikisCiz.js';
+import { esyaDikisi } from '../aletler/dikis/dikisKurallari.js';
+import { cizgiNoktalari, esyaRunleri } from '../aletler/run/runKurallari.js';
+import { RUN_RENK } from '../aletler/run/runCiz.js';
+import { Bolgeler, KONTUR } from './dikisPiksel.js';
+import { ESYALAR } from '../veri/yeniEsyalar/dikis.js';
+
+const W = 200;
+const H = 140;
+const BALON_KUYRUK = 16;
+const nokta = (c, renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(x, y, w, h); };
+const esyasi = (cizim) => ESYALAR.find((e) => e.cizim === cizim);
+
+/** Küçük resim (12 × 14) için bölge haritası: kenar tonu 1 piksel. */
+function kucukBoya(c, ciz) { const b = new Bolgeler(12, 14, 1); ciz(b); b.boya(c); }
+
+/** Büyük çizim (200 × 140): kenar tonu 2 piksel. */
+function buyukBoya(c, ciz) { const b = new Bolgeler(W, H, 2); ciz(b); b.boya(c); }
+
+/** Bitmiş rünler (ışık mürekkebi), Rün ekranındaki gibi 2 piksel kalın. */
+function runleriYak(c, esya) {
+  for (const run of esyaRunleri(esya)) {
+    for (const cizgi of run.cizgiler) {
+      const n = cizgiNoktalari(run, cizgi).map((p) => ({ x: Math.floor(p.x / PIKSEL), y: Math.floor(p.y / PIKSEL) }));
+      for (let k = 1; k < n.length; k++) {
+        const pk = pikselCizgisi(n[k - 1], n[k]);
+        for (const p of pk) nokta(c, RUN_RENK.isikKoyu, p.x + 1, p.y + 1, 2, 2);
+        for (const p of pk) { nokta(c, RUN_RENK.isik, p.x, p.y, 2, 2); nokta(c, RUN_RENK.isikAcik, p.x, p.y); }
+      }
+    }
+  }
+}
+
+/** Dikişi bitmiş eşya (Rün ekranı ve Teslim): çizim, delikler, bütün dikişler. */
+function dikilmisBoya(c, cizim, gevsekler = []) {
+  const esya = esyasi(cizim);
+  const { delikler } = esyaDikisi(esya);
+  const { dikisZemini, dikisRenk = {} } = CIZIMLER[cizim];
+  dikisZemini(c);
+  delikleriBoya(c, delikler, dikisRenk.delikKenar);
+  dikisleriBoya(c, delikler, delikler.map((_, i) => i), gevsekler, dikisRenk.iplik);
+}
+
+/**
+ * Teslim: eşya dikilmiş hâlde, balonun altında (pelerin dersi: yer balonun gerçek kutusundan). ust: eşyanın en üst satırı.
+ * Gevşek iz varsa ortadaki dikiş sarkık; rünlü eşyada rünler yanıyor.
+ */
+function teslimCiz(cizim, ust) {
+  return (sahne, alan) => {
+    const esya = sahne.durum.esya;
+    const b = sahne.balonKutusu;
+    const asagi = Math.max(0, Math.ceil((b.y + b.h + BALON_KUYRUK + 8 - alan.y) / PIKSEL) - ust);
+    sahne.esyaAsagi = asagi;
+    const n = esyaDikisi(esya).delikler.length;
+    const gevsek = sahne.durum.hasarlar.some((h) => h.tur === 'gevsek');
+    const tanim = CIZIMLER[cizim];
+    const ozel = {
+      ...tanim.dikisRenk,
+      yerler: esyaDikisi(esya).delikler,
+      boya: (c) => { tanim.dikisZemini(c); if (esya.runler) runleriYak(c, esya); },
+    };
+    dikisCiz(sahne, alan, { aletler: false, anahtar: 'teslim-dikis', asagi, ozel })
+      .ciz({ dikilenler: Array.from({ length: n }, (_, i) => i), iplik: true, gevsekler: gevsek ? [Math.floor(n / 2)] : [] });
+  };
+}
+
+// ---------------------------------------------------------------- 3 Büyü kitabı
+// Tasarım (esya-03): kırmızı deri kapak, kahverengi sırt, sayfalar, altın yıldız. Burada açık hâli: sol sayfa destesi
+// sırttan kopmuş (aradaki yarıkta keçe görünür), birkaç sayfa karışmış, eğri duruyor.
+function kitapKucuk(b) {
+  b.rect(1, 1, 10, 12, 'kirmizi');
+  b.rect(9, 2, 10, 12, 'kagit');
+  b.rect(1, 1, 2, 12, 'kahve');
+  b.rect(5, 0, 8, 1, 'kagit'); // kopup dışarı kayan sayfa
+  b.px(6, 6, '#ffe278'); b.px(5, 6, '#e8a830'); b.px(7, 6, '#e8a830'); b.px(6, 5, '#e8a830'); b.px(6, 7, '#e8a830');
+}
+
+function kitapBuyuk(b) {
+  b.rect(40, 16, 160, 108, 'kirmizi'); // kapak (açık, iki kanat)
+  b.rect(96, 14, 104, 110, 'kahve'); // sırt
+  b.rect(106, 18, 154, 102, 'kagit'); // sağ sayfa destesi (yerinde)
+  // sol sayfa destesi: sırttan kopmuş, biraz aşağı ve sola kaymış
+  b.rect(46, 21, 92, 105, 'kagit');
+  b.poly([[52, 12], [84, 6], [88, 24], [56, 30]], 'kagit'); // üstten fırlamış, karışmış bir sayfa
+  b.poly([[58, 98], [90, 102], [88, 118], [56, 113]], 'kagit'); // alttan kaymış bir sayfa
+  b.sil(93, 18, 95, 108); // kopuk yarık: sayfa kenarıyla sırt arası
+  // sayfalardaki yazı satırları (büyü)
+  for (let y = 30; y < 98; y += 7) {
+    for (let x = 52; x < 88; x += 1) if ((x * 7 + y * 3) % 11 > 2) b.px(x, y, '#ba9664');
+    for (let x = 112; x < 150; x += 1) if ((x * 5 + y) % 9 > 1 && (y < 46 || y > 74 || x < 118 || x > 146)) b.px(x, y, '#ba9664');
+  }
+  // sağ sayfada altın yıldız (tasarımdaki kapak yıldızı)
+  b.poly([[132, 48], [135, 56], [144, 57], [137, 62], [139, 71], [132, 66], [125, 71], [127, 62], [120, 57], [129, 56]], 'altin');
+  for (let x = 64; x < 80; x++) if (x % 3) b.px(x, 16, '#ba9664'); // fırlamış sayfadaki yazı
+}
+
+export const CIZIMLER = {
+  'buyu-kitabi': {
+    kucuk: (c) => kucukBoya(c, kitapKucuk),
+    dikisZemini: (c) => buyukBoya(c, kitapBuyuk),
+    dikisRenk: { delikKenar: KONTUR, iplik: '#d84a4a' }, // ciltçi ipliği (kırmızı, sayfada okunur)
+    teslim: teslimCiz('buyu-kitabi', 6),
+  },
+};
+
+// Rün ekranı zemini: dikişi bitmiş eşya (yalnız rünlü eşyalarda)
+for (const [cizim, tanim] of Object.entries(CIZIMLER)) {
+  if (esyasi(cizim)?.runler) tanim.runZemini = (c) => dikilmisBoya(c, cizim);
+}
