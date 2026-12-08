@@ -81,3 +81,36 @@ test('katalog açıkken dünyaya tıklama boşa gider (müşterinin eşyası raf
   await tikla(page, pencereEsya);
   expect((await durum(page)).dukkan.raf).toEqual([]);
 });
+
+test('3ten fazla süs: Katalog sayfalara bölünür, › ve ‹ sayfa değiştirir; çizimi olmayan süs de kart alır', async ({ page }) => {
+  const hatalar = await ac(page, 100);
+  await page.evaluate(async () => {
+    const { SUSLER } = await import('/src/veri/susler.js');
+    for (const id of ['deneme-1', 'deneme-2']) SUSLER.push({ id, ad: `Deneme ${id.at(-1)}`, fiyat: 5, yer: ['yuzey'] });
+    window.__oyun.scene.getScene('Tezgah').scene.restart({ katalogAcik: true });
+  });
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.katalog?.acik);
+  let k = await s(page, 'katalog');
+  expect([k.sayfa, k.sayfaSayisi]).toEqual([0, 2]);
+  expect(k.kartlar.map((c) => c.id)).toEqual(['saksi', 'samdan', 'flama']);
+  await tikla(page, k.ileri);
+  k = await s(page, 'katalog');
+  expect(k.sayfa).toBe(1);
+  expect(k.kartlar.map((c) => c.id)).toEqual(['deneme-1', 'deneme-2']);
+  await tikla(page, k.kartlar[0].dugme); // ikinci sayfadan da alınır, katalog o sayfada kalır
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive() && window.__oyun.scene.getScene('Tezgah').katalog?.acik);
+  k = await s(page, 'katalog');
+  expect(k.sayfa).toBe(1);
+  expect(k.kartlar[0].hal).toBe('alindi');
+  await tikla(page, k.geri);
+  expect((await s(page, 'katalog')).sayfa).toBe(0);
+  expect(hatalar).toEqual([]);
+});
+
+test('tek sayfada ‹ › okları görünmez', async ({ page }) => {
+  await ac(page, 0);
+  await tikla(page, await s(page, 'katalogDugmesi'));
+  const k = await s(page, 'katalog');
+  expect(k.sayfaSayisi).toBe(1);
+  expect(k.oklarGorunur).toBe(false);
+});
