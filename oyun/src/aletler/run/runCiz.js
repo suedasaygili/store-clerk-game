@@ -85,10 +85,11 @@ function oyuklariBoya(c, runler = RUNLER) {
 
 /**
  * @param {{ kalem?: boolean, anahtar?: string, esya?: object, oyuklar?: boolean }} ayar kalem: false → masada kalem yok (Teslim);
- *   esya: kolyede gümüş renkler ve kendi rünleri; oyuklar: false → sönük rün oyukları çizilmez (Sil)
+ *   esya: kolyede gümüş renkler ve kendi rünleri; oyuklar: false → sönük rün oyukları çizilmez (Sil);
+ *   zemin: tılsım diski yerine eşyanın kendi çizimi (c) => … (yeni eşyalar, src/yeniEsyalar/)
  * @returns {{ tilsimKutusu, kalemKutusu, el, eldekiniGoster(tur, n), aletiKoy(n), runleriCiz(parcalar, dolanlar, ipuclari) }}
  */
-export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null, oyuklar = true } = {}) {
+export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null, oyuklar = true, zemin = null } = {}) {
   renklerAyarla(esya);
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
@@ -104,16 +105,19 @@ export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null
       else if (t > 0.96) nokta(c, R.keceAcik, x, y);
     }
   }
-  // Tılsımın gölgesi (keçede, sağ alt)
-  const cx = TILSIM_MERKEZ.x / PIKSEL;
-  const cy = TILSIM_MERKEZ.y / PIKSEL;
-  const r = TILSIM_YARICAP / PIKSEL;
-  for (let y = cy - r + 3; y < cy + r + 3; y++) {
-    for (let x = cx - r + 3; x < cx + r + 3; x++) {
-      if (Math.hypot(x + 0.5 - cx - 3, y + 0.5 - cy - 3) <= r) nokta(c, R.keceKoyu, x, y);
+  if (zemin) zemin(c); // yeni eşya: kendi çizimi (tılsım ve gölgesi yok)
+  else {
+    // Tılsımın gölgesi (keçede, sağ alt)
+    const cx = TILSIM_MERKEZ.x / PIKSEL;
+    const cy = TILSIM_MERKEZ.y / PIKSEL;
+    const r = TILSIM_YARICAP / PIKSEL;
+    for (let y = cy - r + 3; y < cy + r + 3; y++) {
+      for (let x = cx - r + 3; x < cx + r + 3; x++) {
+        if (Math.hypot(x + 0.5 - cx - 3, y + 0.5 - cy - 3) <= r) nokta(c, R.keceKoyu, x, y);
+      }
     }
+    tilsimiBoya(c);
   }
-  tilsimiBoya(c);
   if (oyuklar) oyuklariBoya(c, esyaRunleri(esya));
   // Işık mürekkebi şişesi (sol üst, süs)
   nokta(c, R.cerceve, 14, 12, 10, 12); nokta(c, R.isikKoyu, 15, 15, 8, 8); nokta(c, R.isik, 16, 16, 3, 3); nokta(c, '#7a4e2c', 17, 9, 4, 3);

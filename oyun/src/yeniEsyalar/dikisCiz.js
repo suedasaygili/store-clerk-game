@@ -229,6 +229,34 @@ function yayBuyuk(b) {
   b.px(82, 40, '#ecdcbe'); b.px(84, 39, '#ecdcbe'); b.px(81, 38, '#bea482');
 }
 
+// ---------------------------------------------------------------- 4 Kara kitap (grimoire)
+// Tasarım (esya-04): siyah kapak, üstte ve altta demir şerit, krem göz süsü (kırmızı bebek), sağda sayfa kenarı ve altın
+// kilit. Burada kilit, kapağın sağ altında bronz bir mühür (rün onun üstüne); kırık altın dil yana sarkıyor.
+// Yırtık sol üst köşeden çapraz iner (altından keçe görünür).
+const MUHUR = { x: 118, y: 94, r: 19 };
+function karaKitapKucuk(b) {
+  b.rect(1, 1, 10, 13, 'siyah');
+  b.rect(10, 2, 11, 13, 'kagit');
+  b.rect(1, 1, 10, 2, 'demir'); b.rect(1, 12, 10, 13, 'demir');
+  b.px(5, 6, '#fff8e6'); b.px(6, 6, '#de3c46'); b.px(7, 6, '#fff8e6');
+  b.px(8, 10, '#e8a830');
+  b.sil(2, 3, 2, 3); b.sil(3, 4, 3, 4); // köşedeki yırtık
+}
+
+function karaKitapBuyuk(b) {
+  b.rect(148, 16, 156, 124, 'kagit'); // sayfa kenarı (arkada)
+  b.rect(48, 10, 150, 124, 'siyah'); // kapak
+  b.rect(48, 10, 150, 20, 'demir'); b.rect(48, 114, 150, 124, 'demir'); // demir şeritler
+  for (let x = 54; x < 148; x += 10) { b.px(x, 15, '#8c94a6'); b.px(x, 119, '#8c94a6'); } // perçinler
+  b.elips(124, 44, 14, 8, 'krem'); b.elips(124, 44, 5, 5, 'camKirmizi'); // göz süsü
+  b.px(124, 44, '#1e0a14'); b.px(125, 44, '#1e0a14'); b.px(121, 42, '#ffffff');
+  b.elips(MUHUR.x, MUHUR.y, MUHUR.r, MUHUR.r, 'bronz'); // kilit mührü
+  b.halka(MUHUR.x, MUHUR.y, MUHUR.r - 3, 1, 'bronz');
+  b.poly([[136, 90], [152, 92], [160, 108], [154, 110], [146, 98], [136, 98]], 'altin'); // kırık kilit dili
+  // çapraz yırtık: sol üst köşeden sağa aşağı (2 piksel genişliğinde, keçe görünür)
+  for (let i = 0; i <= 52; i++) b.sil(60 + i, 24 + i, 61 + i, 25 + i);
+}
+
 export const CIZIMLER = {
   'buyu-kitabi': {
     kucuk: (c) => kucukBoya(c, kitapKucuk),
@@ -265,6 +293,12 @@ export const CIZIMLER = {
     dikisZemini: (c) => buyukBoya(c, yayBuyuk),
     dikisRenk: { delikKenar: KONTUR, iplik: '#e8a830' }, // bal mumlu sarı bağ ipi
     teslim: teslimCiz('yay', 6),
+  },
+  'kara-kitap': {
+    kucuk: (c) => kucukBoya(c, karaKitapKucuk),
+    dikisZemini: (c) => buyukBoya(c, karaKitapBuyuk),
+    dikisRenk: { delikKenar: '#8c94a6', iplik: '#de3c46' }, // kırmızı iplik (siyah kapakta okunur)
+    teslim: teslimCiz('kara-kitap', 10),
   },
 };
 

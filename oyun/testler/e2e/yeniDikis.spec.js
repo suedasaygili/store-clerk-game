@@ -7,6 +7,8 @@ import { ALAN } from '../../src/ayarlar.js';
 import { ESYALAR } from '../../src/veri/yeniEsyalar/dikis.js';
 import { MALZEME } from '../../src/yeniEsyalar/dikisPiksel.js';
 import { esyaDikisi } from '../../src/aletler/dikis/dikisKurallari.js';
+import { runParcalari, esyaRunleri } from '../../src/aletler/run/runKurallari.js';
+import { RUN_RENK } from '../../src/aletler/run/runCiz.js';
 
 const CIKTI = '/home/user/ciktilar/dikis';
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -19,6 +21,7 @@ const ORNEK = {
   'buyulu-cizme': { x: 96, y: 60, malzeme: 'deri' }, // konç
   'gorunmezlik-pecesi': { x: 100, y: 18, malzeme: 'gumus' }, // üst şerit
   yay: { x: 88, y: 19, malzeme: 'ahsap' }, // üst yay kolu
+  'kara-kitap': { x: 100, y: 15, malzeme: 'demir' }, // üst demir şerit
 };
 
 const orta = (k) => ({ x: k.x + k.w / 2, y: k.y + k.h / 2 });
@@ -65,7 +68,7 @@ for (const esya of ESYALAR) {
     expect((await durum(page)).dikis.dikilenler).toEqual(delikler.map((_, i) => i));
     expect((await durum(page)).hasarlar).toEqual([]);
     expect(await sahne(page, 'Dikis', 'ileriAcik')).toBe(true);
-    if (!esya.runler) expect(await page.evaluate(() => window.__oyun.scene.getScene('Dikis').iletiYazisi.text)).toBe(esya.bittiSozu);
+    expect(await page.evaluate(() => window.__oyun.scene.getScene('Dikis').iletiYazisi.text)).toBe(esya.bittiSozu);
     await goruntu(page, `${dikisAnahtari}-dikildi`);
 
     await teslimeGec(page, 'Dikis');
@@ -79,6 +82,44 @@ for (const esya of ESYALAR) {
     await goruntu(page, `${dikisAnahtari}-teslim`);
     expect(hatalar).toEqual([]);
   });
+
+  if (esya.runler) {
+    const runAnahtari = Object.keys(esya.kisayollar).find((k) => esya.kisayollar[k] === 'Run');
+    test(`${esya.ad}: Rün kısayolu dikilmiş eşyayla açılır; ${esya.runler[0].ad} rünü çizilince Hazır, Teslim'de rün yanar`, async ({ page }) => {
+      const hatalar = await ac(page, runAnahtari, 'Run');
+      expect((await durum(page)).esya.id).toBe(esya.id);
+      expect(await page.evaluate(() => window.__oyun.scene.getScene('Run').panelYazilari())).toEqual(['RÜNLER', `… ${esya.runler[0].ad} rünü`, '%0']);
+      expect(await page.evaluate(() => window.__oyun.textures.exists('run-zemin'))).toBe(true);
+      // eşyanın kendi çizimi (tılsım diski değil) ve sönük rün oyuğu
+      const ornek = ORNEK[esya.id];
+      expect(tonlar(ornek.malzeme)).toContainEqual(await gorunenRenk(page, sanatta(ornek)));
+      await goruntu(page, runAnahtari);
+      const P = runParcalari(esyaRunleri(esya));
+      const ekranda = (a) => ({ x: ALAN.x + a.x, y: ALAN.y + a.y });
+      const kalem = await page.evaluate(() => window.__oyun.scene.getScene('Run').cizim.kalemKutusu);
+      await tikla(page, orta(kalem));
+      const baslar = P.map((p, j) => (p.bas ? j : -1)).filter((j) => j >= 0);
+      for (let i = 0; i < baslar.length; i++) {
+        const yol = P.slice(baslar[i], baslar[i + 1] ?? P.length).map(ekranda);
+        const ilk = await oyunNoktasi(page, yol[0]);
+        await page.mouse.move(ilk.x, ilk.y);
+        await page.mouse.down();
+        for (const n of yol.slice(1)) { const q = await oyunNoktasi(page, n); await page.mouse.move(q.x, q.y, { steps: 3 }); }
+        await page.mouse.up();
+        await page.waitForTimeout(40);
+      }
+      expect((await durum(page)).run.dolanlar).toHaveLength(P.length);
+      expect(await sahne(page, 'Run', 'ileriAcik')).toBe(true);
+      await goruntu(page, `${runAnahtari}-cizildi`);
+      await teslimeGec(page, 'Run');
+      const asagi = await sahne(page, 'Teslim', 'esyaAsagi');
+      const yanan = P[Math.floor(P.length / 2)];
+      const renk = await gorunenRenk(page, { x: ALAN.x + yanan.x + 1, y: ALAN.y + yanan.y + 1 + asagi * 4 });
+      expect([RUN_RENK.isik, RUN_RENK.isikAcik, RUN_RENK.isikKoyu].map(rgb)).toContainEqual(renk);
+      await goruntu(page, `${runAnahtari}-teslim`);
+      expect(hatalar).toEqual([]);
+    });
+  }
 
   test(`${esya.ad}: Tezgâh'ta tepside küçük resmi çizilir`, async ({ page }) => {
     const hatalar = await ac(page, dikisAnahtari, 'Dikis');

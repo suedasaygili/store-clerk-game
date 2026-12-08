@@ -6,6 +6,7 @@
 const GELEN = { sahne: 'Tezgah', ad: 'Gelen' };
 const DIKIS = { sahne: 'Dikis', ad: 'Dikiş' };
 const HAZIR = { sahne: 'Teslim', ad: 'Hazır' };
+const RUN = { sahne: 'Run', ad: 'Rün' };
 
 /** İki yanın delikleri sırayla birleşir: [a0, b0, a1, b1, …]. */
 const zikzak = (a, b) => a.flatMap((p, i) => [p, b[i]]);
@@ -153,4 +154,32 @@ export const YAY = {
   },
 };
 
-export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI, BUYULU_CIZME, GORUNMEZLIK_PECESI, YAY];
+/** 4 Kara kitap (grimoire): kilidi kırılınca kapak çırpınıp köşeden çapraz yırtılmış; önce yırtık dikilir, sonra
+ *  kilit mührüne Thurisaz rünü (Elder Futhark 3: diken, kapı, koruma) yeniden çizilir. */
+export const KARA_KITAP = {
+  id: 'kara-kitap',
+  ad: 'Kara kitap',
+  adDe: 'Kara kitapta',
+  kose: 'kagit',
+  cizim: 'kara-kitap',
+  musteriSozu: '"Kilidi kırıldı, kendi kendine açılıyor!"',
+  mutluSoz: 'Kapağı sımsıkı kapalı. Ohh, sonunda sessizlik.',
+  teslimSatirlari: ['✓ Kapaktaki yırtık dikildi', '✓ Kilit mührü yine parlıyor'],
+  gozlemler: { gevsek: 'Kapağın köşesi biraz kalkık, bir dikiş gevşek.' },
+  bittiSozu: 'Kapak dikildi: sıra kilit mührünün rününde',
+  akis: [GELEN, DIKIS, RUN, HAZIR],
+  kusurlar: [],
+  kisayollar: { 'kara-kitap': 'Dikis', 'kara-kitap-run': 'Run' },
+  dikis: {
+    sira: 'alt yan, üst yan…',
+    // yırtık sol üst köşeden sağa aşağı iner; yanlar yırtığın altı (sol) ve üstü (sağ)
+    delikler: zikzak(
+      [0, 1, 2, 3, 4].map((i) => ({ x: 59 + i * 11, y: 33 + i * 11 })),
+      [0, 1, 2, 3, 4].map((i) => ({ x: 69 + i * 11, y: 23 + i * 11 })),
+    ),
+  },
+  // Thurisaz: önce dik çizgi, sonra ortadan sağa üçgen çıkıntı (rün tablosundaki çizim sırası)
+  runler: [{ ad: 'Mühür', orta: { x: 472, y: 376 }, olcek: 52, cizgiler: [[[0, -1], [0, 1]], [[0, -0.5], [0.55, 0], [0, 0.5]]] }],
+};
+
+export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI, BUYULU_CIZME, GORUNMEZLIK_PECESI, YAY, KARA_KITAP];

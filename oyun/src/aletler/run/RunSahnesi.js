@@ -8,6 +8,7 @@ import { runGuncelle } from '../../durum/oyunDurumu.js';
 import { hazirla } from '../../tezgah/dukkan.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { runCiz, RUN_RENK } from './runCiz.js';
+import { YENI_CIZIMLER } from '../../yeniEsyalar/cizimler.js';
 import {
   esyaRunleri, TILSIM_MERKEZ, TILSIM_YARICAP, runParcalari, runSur, siradakiUclar, yeniCizgiMi, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
 } from './runKurallari.js';
@@ -38,7 +39,7 @@ export class RunSahnesi extends AletEkrani {
     this.eldeki = 'bos';
     this.suruyor = false;
     this.onceki = null;
-    this.cizim = runCiz(this, alan, { esya: this.durum.esya });
+    this.cizim = runCiz(this, alan, { esya: this.durum.esya, zemin: YENI_CIZIMLER[this.durum.esya.cizim]?.runZemini }); // yeni eşya: kendi çizimi
     this.runleriCiz();
 
     this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Rün kalemi: basılı tut, parlayan noktadan başla', {

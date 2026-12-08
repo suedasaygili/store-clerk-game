@@ -4,6 +4,7 @@ import { ESYALAR } from '../src/veri/yeniEsyalar/dikis.js';
 import { CIZIMLER } from '../src/yeniEsyalar/dikisCiz.js';
 import { dik, dikisBittiMi, esyaDikisi } from '../src/aletler/dikis/dikisKurallari.js';
 import { hazirDurum } from '../src/durum/hazirDurumlar.js';
+import { runParcalari, esyaRunleri, TILSIM_MERKEZ, TILSIM_YARICAP } from '../src/aletler/run/runKurallari.js';
 import { musteriTepkisi } from '../src/aletler/teslim/teslimKurallari.js';
 
 const bul = (id) => ESYALAR.find((e) => e.id === id);
@@ -120,6 +121,21 @@ it('yay: kopan kirişin iki ucu üst üste; delikler iki uç boyunca (üst uç s
   expect(ust.at(-1).x).toBeLessThan(ust[0].x); // uçlar kiriş boyunca hafif eğik
   expect(alt.at(-1).x).toBeLessThan(alt[0].x);
   expect(sira).toBe('üst uç, alt uç, üst uç…');
+});
+
+it('kara kitap: kapak köşeden çapraz yırtık (iki yan çapraz sırada, 5’er); kilit mührü Thurisaz rünü', () => {
+  const e = bul('kara-kitap');
+  const { delikler } = esyaDikisi(e);
+  expect(delikler).toHaveLength(10);
+  for (let i = 2; i < delikler.length; i++) { // her iki yan da sağa-aşağı ilerler
+    expect(delikler[i].x).toBeGreaterThan(delikler[i - 2].x);
+    expect(delikler[i].y).toBeGreaterThan(delikler[i - 2].y);
+  }
+  // Thurisaz (Elder Futhark 3, diken/kapı: koruma): dik çizgi + ortadan sağa üçgen çıkıntı, tek çizgide
+  expect(e.runler).toEqual([expect.objectContaining({
+    ad: 'Mühür', cizgiler: [[[0, -1], [0, 1]], [[0, -0.5], [0.55, 0], [0, 0.5]]],
+  })]);
+  for (const p of runParcalari(esyaRunleri(e))) expect(Math.hypot(p.x - TILSIM_MERKEZ.x, p.y - TILSIM_MERKEZ.y)).toBeLessThan(TILSIM_YARICAP);
 });
 
 describe('eşyaya göre dikiş kuralı', () => {
