@@ -98,7 +98,6 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 Uçan süpürge (Morla Teyze): Dikiş ekranında çalı demetinin yarığı zikzak bağlanır; kısayol `?ekran=supurge`; görüntüler `kontroller/supurge-*.png`.
 - 🧪 **TEST EDİLMEDİ** Büyülü hançer + Bile: taşta basılı sürt, yükseklik = açı, dik = çentik. `?ekran=bile`, `kontroller/hancer-*.png`.
 - ✅ Büyülü pusula + Halka hizala (Sueda: "güzel olmuş"): halkaları çevir, çentikte ±6° bırak; önce dış; 540°/s üstü kasa çiziği. `?ekran=halka`.
-- 🧪 G · Sevimli koleksiyon: ilk 16 süs ✅ (Sueda 2026-12-08); ek 5 süs (kedi kulaklı cep yaratığı ×2, şişede yaratık, peri biblosu, ejderha yumurtası küresi) bakılacak, kararlar 9-12 `docs/dekorasyon/G-sevimli-koleksiyon/tasarim.md`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
 - 🧪 Katalog: 3 süs (20/40/60), yetmezse "N sikke daha lazım"; çizimler **yer tutucu**, gerçek süsler dekorasyon konusundan gelecek. Ayrıntı arşivde.
@@ -187,7 +186,3 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ### 2026-12-08 — Oturum 19: Dekorasyon yapısı (dal `claude/project-thread-w8xcnf`, gece modu, PR 24)
 - 97 ilham görseli 7 kategoriye ayrıldı (`dekorasyon/kategoriler.md`), ortak kurallar onaylandı; yerleştirme kuralları + Dükkânı düzenle ekranı + `dukkan.yerlesim` (önce testler); Sueda onayladı ("çok tatlı olmuş").
 - Sıradaki adım: PR 24 birleşir; şeride "Düzenle" düğmesi; kategori süsleri `SUSLER`/`SUS_YERLERI`'ne birleştirilir.
-
-### 2026-12-07/08 — G · Sevimli koleksiyon süsleri (dal `claude/project-thread-20661z`, PR 19)
-- 21 süs kodla çizildi (`docs/dekorasyon/G-sevimli-koleksiyon/`, `G-susler.js` süs sözleşmesi biçiminde, `node g_kontrol.mjs` 0 hata); Sueda ilk 16'yı onayladı. Ders: 12 px ekranda kedi yüzü okunmuyor, şekli gövdeye (kulak) ver.
-- Sıradaki adım: Sueda ek 5 süse (kararlar 9-12) bakar; fiyat/Katalog birleşimi dekorasyon ana konusunda.
