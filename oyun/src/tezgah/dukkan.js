@@ -14,8 +14,11 @@ const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('t
 /** Pencerede bütün eşyalar; her eşyayı getiren müşteri rastgele bir tip (Sueda: 130 müşteri tipi). */
 export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = undefined) {
   const musteriler = Object.fromEntries(MUSTERILER.map((e) => [e.id, musteriSec(rastgele)]));
+  const pencere = MUSTERILER.map((e) => e.id);
   if (hikaye) {
     const ozeller = dalganinOzelleri(hikaye.dalga);
+    // Kendi eşyasını getiren özel müşteri: eşya sıradakilerin sonuna eklenir (Sueda: yalnız sahibiyle gelsin)
+    for (const o of ozeller) if (!pencere.includes(o.esya)) pencere.push(o.esya);
     // Önceki dalgada kürede görülen müşteri gelir (yerinde özel müşteri yoksa)
     if (hikaye.kehanet && !ozeller.some((o) => o.esya === MUSTERILER[0].id)) musteriler[MUSTERILER[0].id] = hikaye.kehanet;
     let kehanet = null;
@@ -27,10 +30,10 @@ export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = 
     hikaye = { ...hikaye, kehanet };
   }
   return {
-    pencere: MUSTERILER.map((e) => e.id),
+    pencere,
     raf: [],
     musteriler,
-    gelis: Object.fromEntries(MUSTERILER.map((e) => [e.id, simdi])), // müşterinin pencereye geldiği an (sabır)
+    gelis: Object.fromEntries(pencere.map((id) => [id, simdi])), // müşterinin pencereye geldiği an (sabır)
     sikke: 0, // altın sikke (Sueda, 2026-12-07); teslimEt yeni dalgaya taşır
     susler: [], // sikkeyle alınan süslerin kimlikleri (taşınır)
     ...(hikaye ? { hikaye } : {}),
@@ -55,6 +58,7 @@ export const musteriOf = (durum, esyaId) => durum.dukkan?.musteriler?.[esyaId] ?
 export function sabirsizMi(durum, esyaId, simdi = Date.now()) {
   const gelis = durum.dukkan?.gelis?.[esyaId];
   if (gelis == null) return false;
+  if (ozelBul(musteriOf(durum, esyaId).ozel)?.sonsuzSabir) return false; // Bay Tak hiç sabırsızlanmaz
   return simdi - gelis > SABIR_SURESI[sabir(musteriOf(durum, esyaId).tip)];
 }
 
@@ -167,7 +171,7 @@ export function koseHedefi(durum, koseId) {
  * alet, işin en ileri gelinen adımına kadar açılır, sonrası yönlendirir (ceza yok). -> { sahne } | { ileti }
  */
 // Tezgâhtaki aletlerin adları (yönlendirme iletisi için)
-const ALET_ADI = { Incele: 'büyüteç', Sabitle: 'kıskaç', Onar: 'alev lambası', Parlat: 'parlatma tablası', Doldur: 'huni', Run: 'rün kalemi', Tas: 'kuyumcu pensesi', Dikis: 'iğne', Cekic: 'çekiç', Halka: 'halka anahtarı', Bile: 'bileği taşı' };
+const ALET_ADI = { Incele: 'büyüteç', Sabitle: 'kıskaç', Onar: 'alev lambası', Parlat: 'parlatma tablası', Doldur: 'huni', Run: 'rün kalemi', Tas: 'kuyumcu pensesi', Dikis: 'iğne', Cekic: 'çekiç', Sil: 'sünger', Isik: 'ateşböceği ağı', Halka: 'halka anahtarı', Bile: 'bileği taşı' };
 
 export function aletHedefi(durum, koseId, sahne) {
   const kose = koseHedefi(durum, koseId);

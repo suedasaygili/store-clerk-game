@@ -428,6 +428,23 @@ test('metal köşesinde halka anahtarı: pusulada Halka’yı açar; pusulada ç
   await sahneyeGec(page, 'Halka');
 });
 
+test('cam köşesinde ateşböceği ağı: fenerde Işık’ı açar, kürede kullanılmaz', async ({ page }) => {
+  await oyunuAc(page);
+  await esyayiAl(page, 'kristal-kure');
+  await aleteTikla(page, 'Isik');
+  expect(await ileti(page)).toBe('Kristal kürede ateşböceği ağı kullanılmaz');
+  await oyunuAc(page, '/?ekran=fener');
+  await sahneyeGec(page, 'Isik');
+  await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Isik');
+    s.registry.set('durum', { ...s.registry.get('durum'), bakis: 'tezgah' });
+    s.scene.start('Tezgah');
+  });
+  await sahneyeGec(page, 'Tezgah');
+  await aleteTikla(page, 'Isik');
+  await sahneyeGec(page, 'Isik');
+});
+
 test('metal köşesinde bileği taşı: hançerde Bile’yi açar; hançerde halka anahtarı yönlendirir', async ({ page }) => {
   await oyunuAc(page, '/?ekran=bile');
   await sahneyeGec(page, 'Bile');

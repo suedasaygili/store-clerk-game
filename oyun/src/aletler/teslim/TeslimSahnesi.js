@@ -1,5 +1,9 @@
 // Teslim ekranı: onarılmış küre ayağında; müşteri kalıcı izlere bakıp sözlü tepki verir (para/yıldız yok).
 // "Yeni müşteri ›" oyunu baştan başlatır. Eli boşken küre sürüklenerek çevrilebilir (beğenmek için).
+import { silCiz } from '../sil/silCiz.js';
+import { lanetHucreleri } from '../sil/silKurallari.js';
+import { isikCiz } from '../isik/isikCiz.js';
+import { FENER } from '../isik/isikKurallari.js';
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
@@ -22,7 +26,7 @@ import { cekicCiz } from '../cekic/cekicCiz.js';
 import { halkaCiz, PUSULA } from '../halka/halkaCiz.js';
 import { bileCiz } from '../bile/bileCiz.js';
 import { lekeCiz } from '../doldur/doldurCiz.js';
-import { RUNLER, runParcalari } from '../run/runKurallari.js';
+import { RUNLER, esyaRunleri, runParcalari } from '../run/runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const IZ_YARICAP = 14;
@@ -63,20 +67,31 @@ export class TeslimSahnesi extends AletEkrani {
       this.balonuKur(alan);
       return;
     }
-    if (this.durum.esya.cizim === 'kalkan') { // kalkan: göçük düzelmiş; sert vuruşlar çekiç izi olarak görünür
+    if (['kalkan', 'migfer'].includes(this.durum.esya.cizim)) { // kalkan/miğfer: göçük düzelmiş; sert vuruşlar çekiç izi
       const izler = this.durum.hasarlar.filter((h) => h.tur === 'cekic-izi').length;
-      cekicCiz(this, alan, { alet: false, anahtar: 'teslim-cekic' }).ciz({ duzelenler: [0, 1, 2, 3, 4, 5], izler });
+      cekicCiz(this, alan, { alet: false, anahtar: 'teslim-cekic', sekil: this.durum.esya.cizim }).ciz({ duzelenler: [0, 1, 2, 3, 4, 5], izler });
       this.balonuKur(alan);
       return;
     }
-    if (this.durum.esya.cizim === 'pelerin') { // pelerin: yırtık zikzak dikilmiş; gevşek iz varsa bir dikiş sarkık
+    if (['pelerin', 'supurge'].includes(this.durum.esya.cizim)) { // pelerin/süpürge: yırtık zikzak dikilmiş; gevşek iz varsa bir dikiş sarkık
       const gevsek = this.durum.hasarlar.some((h) => h.tur === 'gevsek');
       // Sueda: yaka balonun altında kalıyordu → önce balon, pelerin balon kuyruğunun 8 px altından başlar
       this.balonuKur(alan);
       const b = this.balonKutusu;
       this.pelerinAsagi = Math.max(0, Math.ceil((b.y + b.h + BALON_KUYRUK + 8 - alan.y) / PIKSEL) - YAKA.y);
-      dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis', asagi: this.pelerinAsagi })
+      dikisCiz(this, alan, { aletler: false, anahtar: 'teslim-dikis', asagi: this.pelerinAsagi, sekil: this.durum.esya.cizim })
         .ciz({ dikilenler: this.durum.dikis.dikilenler, iplik: true, gevsekler: gevsek ? [4] : [] });
+      return;
+    }
+    if (this.durum.esya.cizim === 'telefon') { // telefon: ekran tertemiz ama karanlık (açılmıyor)
+      const hucreler = lanetHucreleri(this.durum.esya);
+      silCiz(this, alan, this.durum.esya, hucreler, { anahtar: 'teslim-sil', alet: false }).lanetiCiz(hucreler.map(() => 1));
+      this.balonuKur(alan);
+      return;
+    }
+    if (this.durum.esya.cizim === 'fener') { // fener: 5 ateşböceği içinde, cam pırıl pırıl
+      isikCiz(this, alan, { alet: false, anahtar: 'teslim-isik' }).feneriCiz(FENER.bocekSayisi);
+      this.balonuKur(alan);
       return;
     }
     if (this.durum.esya.cizim === 'yuzuk') { // yüzük: taş yuvada, tırnaklar kapalı; eğri iz varsa eğri
@@ -85,9 +100,9 @@ export class TeslimSahnesi extends AletEkrani {
       this.balonuKur(alan);
       return;
     }
-    if (!this.durum.esya.kure) { // tılsım: bütün rünler yanmış
-      const parcalar = runParcalari(RUNLER);
-      runCiz(this, alan, { kalem: false, anahtar: 'teslim-run' }).runleriCiz(parcalar, parcalar.map((_, i) => i));
+    if (!this.durum.esya.kure) { // tılsım (ya da kolye): bütün rünler yanmış
+      const parcalar = runParcalari(esyaRunleri(this.durum.esya));
+      runCiz(this, alan, { kalem: false, anahtar: 'teslim-run', esya: this.durum.esya }).runleriCiz(parcalar, parcalar.map((_, i) => i));
       this.balonuKur(alan);
       return;
     }

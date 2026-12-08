@@ -23,6 +23,8 @@ export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
     tas: { yuvada: false, kapali: [] }, // Taş yuvası: taş yuvada mı, kapanan tırnaklar (sırasıyla)
     dikis: { iplik: false, dikilenler: [] }, // Dikiş: iğnede iplik var mı, dikilen delikler (sırasıyla)
     cekic: { duzelenler: [] }, // Çekiç: göçüğün kenarında düzelen noktalar
+    sil: { asinma: [] }, // Sil: lanet rününün her parçası ne kadar silindi (0–1)
+    isik: { fenerde: [], agda: null }, // Işık topla: fenere giren ateşböcekleri, ağdaki böcek
     halka: { acilar: [...HALKA.baslangic], kilitli: [] }, // Halka hizala: halkaların açısı (0 = kuzey), yerine oturanlar
     bile: { yol: 0, bilenen: 0, cizildi: false }, // Bile: bu darbede sürtülen yol (px), bilenen bölüm, bu darbede çentik açıldı mı
     hasarlar: [],
@@ -67,6 +69,14 @@ export function dikisGuncelle(durum, degisiklik) {
 
 export function cekicGuncelle(durum, degisiklik) {
   return { ...durum, cekic: { ...durum.cekic, ...degisiklik } };
+}
+
+export function silGuncelle(durum, degisiklik) {
+  return { ...durum, sil: { ...durum.sil, ...degisiklik } };
+}
+
+export function isikGuncelle(durum, degisiklik) {
+  return { ...durum, isik: { ...durum.isik, ...degisiklik } };
 }
 
 export function halkaGuncelle(durum, degisiklik) {
