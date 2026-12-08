@@ -4,6 +4,7 @@
 import { PIKSEL } from '../incele/kureCiz.js';
 import { bayer, pikselCizgisi } from '../incele/pikselSanat.js';
 import { RUNLER, TILSIM_MERKEZ, TILSIM_YARICAP, cizgiNoktalari, esyaRunleri } from './runKurallari.js';
+import { RUN_ZEMINLERI } from '../../yeniEsyalar/runZeminleri.js';
 
 export const RUN_RENK = {
   kece: '#2e5238', keceKoyu: '#294a32', keceAcik: '#34593f',
@@ -19,7 +20,8 @@ const KOLYE_RENK = {
   oyuk: '#5a6478', oyukGolge: '#3a4050', kordon: '#9aa4b8',
 };
 let R = RUN_RENK;
-const renklerAyarla = (esya) => { R = esya?.cizim === 'kolye' ? KOLYE_RENK : RUN_RENK; };
+// Eşya kendi rün oyuğu rengini verebilir (esya.runRenk, ör. parşömende solmuş mürekkep)
+const renklerAyarla = (esya) => { R = { ...(esya?.cizim === 'kolye' ? KOLYE_RENK : RUN_RENK), ...(esya?.runRenk ?? {}) }; };
 const KALEM = { x: 176, y: 104, w: 5, h: 28 }; // sanat pikseli, keçenin sağ altı
 
 function tuval(sahne, anahtar, w, h) {
@@ -104,16 +106,18 @@ export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null
       else if (t > 0.96) nokta(c, R.keceAcik, x, y);
     }
   }
+  const ozel = RUN_ZEMINLERI[esya?.cizim]; // rün grubu eşyası: kendi çizimi (src/yeniEsyalar/runZeminleri.js)
+  if (ozel) ozel.boya(c, esya, { golge: R.keceKoyu, tasli: true });
   // Tılsımın gölgesi (keçede, sağ alt)
   const cx = TILSIM_MERKEZ.x / PIKSEL;
   const cy = TILSIM_MERKEZ.y / PIKSEL;
   const r = TILSIM_YARICAP / PIKSEL;
-  for (let y = cy - r + 3; y < cy + r + 3; y++) {
+  for (let y = cy - r + 3; y < cy + r + 3 && !ozel; y++) {
     for (let x = cx - r + 3; x < cx + r + 3; x++) {
       if (Math.hypot(x + 0.5 - cx - 3, y + 0.5 - cy - 3) <= r) nokta(c, R.keceKoyu, x, y);
     }
   }
-  tilsimiBoya(c);
+  if (!ozel) tilsimiBoya(c);
   if (oyuklar) oyuklariBoya(c, esyaRunleri(esya));
   // Işık mürekkebi şişesi (sol üst, süs)
   nokta(c, R.cerceve, 14, 12, 10, 12); nokta(c, R.isikKoyu, 15, 15, 8, 8); nokta(c, R.isik, 16, 16, 3, 3); nokta(c, '#7a4e2c', 17, 9, 4, 3);
@@ -143,6 +147,7 @@ export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null
       nokta(ctx, R.ipucuKenar, p.x - o - 1, p.y - o - 1, boy + 2, boy + 2);
       nokta(ctx, R.ipucu, p.x - o, p.y - o, boy, boy);
     }
+    if (ozel?.bitince && parcalar.length && dolanlar.length >= parcalar.length) ozel.bitince(ctx, esya); // ör. mumun alevi
     y_.refresh();
   }
 

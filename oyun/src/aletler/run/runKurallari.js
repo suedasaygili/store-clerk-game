@@ -37,6 +37,11 @@ export const RUNLER = [
 /** Bir rün çizgisinin köşe noktaları (çalışma alanı koordinatı). */
 export const cizgiNoktalari = (run, cizgi) => cizgi.map(([x, y]) => ({ x: run.orta.x + x * (run.olcek ?? RUN.olcek), y: run.orta.y + y * (run.olcek ?? RUN.olcek) }));
 
+/** a (çalışma alanı koordinatı) eşyanın üstünde mi: eşyanın `alanlar` kutuları (px) varsa onlar, yoksa tılsım diski. pay: kenar payı (px). */
+export const esyadaMi = (esya, a, pay = 20) => (esya?.alanlar
+  ? esya.alanlar.some((k) => a.x >= k.x - pay && a.x <= k.x + k.w + pay && a.y >= k.y - pay && a.y <= k.y + k.h + pay)
+  : Math.hypot(a.x - TILSIM_MERKEZ.x, a.y - TILSIM_MERKEZ.y) <= TILSIM_YARICAP + pay);
+
 /** Eşyanın rünleri: eşya kendi rünlerini taşıyorsa onlar (lanetli kolye), yoksa tılsımın üç rünü. */
 export const esyaRunleri = (esya) => esya?.runler ?? RUNLER;
 

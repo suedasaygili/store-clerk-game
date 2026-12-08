@@ -9,15 +9,15 @@ import { hazirla } from '../../tezgah/dukkan.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { runCiz, RUN_RENK } from './runCiz.js';
 import {
-  esyaRunleri, TILSIM_MERKEZ, TILSIM_YARICAP, runParcalari, runSur, siradakiUclar, yeniCizgiMi, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
+  esyaRunleri, esyadaMi, runParcalari, runSur, siradakiUclar, yeniCizgiMi, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
 } from './runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { zemin: '#2a2440', h: 28 };
-const KENAR_PAYI = 20; // px: tılsımın hemen dışına basmak da kalemi kullanır
+const KENAR_PAYI = 20; // px: eşyanın hemen dışına basmak da kalemi kullanır
 const kutuIcinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 const alanda = (p) => ({ x: p.x - ALAN.x, y: p.y - ALAN.y });
-const tilsimda = (a) => Math.hypot(a.x - TILSIM_MERKEZ.x, a.y - TILSIM_MERKEZ.y) <= TILSIM_YARICAP + KENAR_PAYI;
+
 const yuzde = (v) => `%${Math.floor(v * 100 + 1e-9)}`;
 
 export class RunSahnesi extends AletEkrani {
@@ -63,7 +63,7 @@ export class RunSahnesi extends AletEkrani {
       return;
     }
     const a = alanda(p);
-    if (this.eldeki === 'kalem' && !tilsimda(a)) { // keçeye tıkla: kalem tıklanan yere bırakılır
+    if (this.eldeki === 'kalem' && !esyadaMi(this.durum.esya, a, KENAR_PAYI)) { // keçeye tıkla: kalem tıklanan yere bırakılır
       this.cizim.aletiKoy(p);
       this.eldekiDegistir('bos', p);
       return;
@@ -73,7 +73,7 @@ export class RunSahnesi extends AletEkrani {
       this.onceki = null;
       this.baslatabilir = true;
       this.sur(a);
-    } else if (tilsimda(a)) {
+    } else if (esyadaMi(this.durum.esya, a, KENAR_PAYI)) {
       this.ileti = 'Önce rün kalemini al';
       this.paneliGuncelle();
     }
