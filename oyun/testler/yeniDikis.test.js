@@ -90,6 +90,17 @@ it('el çantası: kopan sap sağda; sap ucu (üst sıra) ile çanta kulağı (al
   expect(sira).toBe('sap, kulak, sap…');
 });
 
+it('büyülü çizme: kopan kanat topuğun solunda; kanat yanı çapraz açılır, topuk yanı dik, 4’er delik', () => {
+  const { delikler, sira } = esyaDikisi(bul('buyulu-cizme'));
+  expect(delikler).toHaveLength(8);
+  const kanat = delikler.filter((_, i) => i % 2 === 0);
+  const topuk = delikler.filter((_, i) => i % 2 === 1);
+  expect(new Set(topuk.map((d) => d.x)).size).toBe(1);
+  expect(kanat.every((d, i) => i === 0 || d.x < kanat[i - 1].x)).toBe(true); // aşağı indikçe sola açılır
+  expect(Math.max(...topuk.map((d) => d.x))).toBeLessThan(100); // topuk sol yanda (çizme sağa bakar)
+  expect(sira).toBe('kanat, topuk, kanat…');
+});
+
 describe('eşyaya göre dikiş kuralı', () => {
   it('delik sayısı eşyadan: son deliğe varınca biter (pelerinin 10’u değil)', () => {
     const kese = esyaDikisi(bul('buyu-kitabi'));

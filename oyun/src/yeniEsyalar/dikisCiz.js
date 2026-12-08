@@ -154,6 +154,32 @@ function cantaBuyuk(b) {
   b.rect(114, 46, 152, 56, 'kahve'); // sağ kulak (sap kopmuş)
 }
 
+// ---------------------------------------------------------------- 38 Büyülü çizme
+// Tasarım (esya-38): deri çizme (sağa bakar), kahverengi ağız ve taban, topukta kemik rengi kanat. Kanat kopmuş,
+// topuğun solunda yatıyor; kökü topuğa çapraz duruyor.
+function cizmeKucuk(b) {
+  b.poly([[4, 1], [8, 1], [8, 9], [11, 10], [11, 13], [4, 13]], 'deri');
+  b.rect(4, 1, 8, 2, 'kahve');
+  b.rect(4, 12, 11, 13, 'kahve');
+  b.poly([[0, 5], [2, 4], [2, 8], [0, 9]], 'kemik'); // kopan kanat
+}
+
+function cizmeBuyuk(b) {
+  b.poly([[72, 14], [114, 14], [114, 92], [158, 98], [162, 126], [72, 126]], 'deri'); // çizme
+  b.rect(68, 10, 118, 24, 'kahve'); // ağız
+  b.rect(70, 118, 164, 128, 'kahve'); // taban
+  b.rect(72, 110, 92, 118, 'kahve'); // topuk
+  for (let y = 34; y < 90; y += 14) { b.px(108, y, '#ffe278'); b.px(108, y + 1, '#a4621e'); } // bağcık delikleri
+  b.cizgi(76, 96, 112, 96, 'kahve', 2); // ayak bileği kıvrımı
+  // kopan kanat: kök şeridi + üç tüy (soldan yelpaze)
+  const kok = b.poly([[56, 42], [66, 44], [60, 92], [48, 90]], 'kemik');
+  b.poly([[56, 46], [18, 26], [28, 48]], 'kemik');
+  b.poly([[54, 60], [12, 52], [22, 70]], 'kemik');
+  b.poly([[52, 74], [14, 80], [26, 92]], 'kemik');
+  b.poly([[50, 86], [24, 104], [40, 104]], 'kemik');
+  b.koy(56, 43, 'kemik', kok);
+}
+
 export const CIZIMLER = {
   'buyu-kitabi': {
     kucuk: (c) => kucukBoya(c, kitapKucuk),
@@ -172,6 +198,12 @@ export const CIZIMLER = {
     dikisZemini: (c) => buyukBoya(c, cantaBuyuk),
     dikisRenk: { delikKenar: KONTUR, iplik: '#ffe278' }, // altın iplik
     teslim: teslimCiz('el-cantasi', 16),
+  },
+  'buyulu-cizme': {
+    kucuk: (c) => kucukBoya(c, cizmeKucuk),
+    dikisZemini: (c) => buyukBoya(c, cizmeBuyuk),
+    dikisRenk: { delikKenar: KONTUR, iplik: '#e6ecf5' }, // gümüş iplik
+    teslim: teslimCiz('buyulu-cizme', 10),
   },
 };
 

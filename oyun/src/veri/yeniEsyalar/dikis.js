@@ -81,4 +81,28 @@ export const EL_CANTASI = {
   },
 };
 
-export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI];
+/** 38 Büyülü çizme: topuktaki kanat kopmuş, yanında duruyor; kanadın kökü topuğa çapraz dikilir. */
+export const BUYULU_CIZME = {
+  id: 'buyulu-cizme',
+  ad: 'Büyülü çizme',
+  adDe: 'Büyülü çizmede',
+  kose: 'kagit',
+  cizim: 'buyulu-cizme',
+  musteriSozu: '"Kanadı koptu, uçamıyorum."',
+  mutluSoz: 'Kanadı yerinde! Hop, yine havadayım.',
+  teslimSatirlari: ['✓ Kanat topuğa dikildi', '✓ Çizme yine uçuyor'],
+  gozlemler: { gevsek: 'Kanat biraz sallanıyor, bir dikiş gevşek.' },
+  bittiSozu: 'Kanat dikildi: hazır tepsisine koy',
+  akis: [GELEN, DIKIS, HAZIR],
+  kusurlar: [],
+  kisayollar: { cizme: 'Dikis' },
+  dikis: {
+    sira: 'kanat, topuk, kanat…',
+    delikler: zikzak(
+      [0, 1, 2, 3].map((i) => ({ x: 60 - i * 3, y: 50 + i * 12 })), // kanadın kökü (çapraz)
+      [0, 1, 2, 3].map((i) => ({ x: 76, y: 50 + i * 12 })), // topuk
+    ),
+  },
+};
+
+export const ESYALAR = [BUYU_KITABI, MALZEME_KESESI, EL_CANTASI, BUYULU_CIZME];
