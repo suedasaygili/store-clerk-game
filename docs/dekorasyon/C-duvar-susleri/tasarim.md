@@ -33,9 +33,10 @@ Veri (ortak biçim): `{ id, ad, kategori: 'C', boy, yer: ['duvar'], tema? }` —
 6. **Duvar kapasitesi**: bugünkü iki duvar şeridi (48×100 sanat px ×2) ≈ 2 vitray + 4 orta + 4 küçük alır (bkz. `C-duvarda.png`). Dükkân büyüyünce yeni duvar şeridi eklenir; süs verisi değişmez.
 7. **Asma**: her süsün üst ortasında 2×2 çivi (hatıralardaki gibi) oyunda kendiliğinden çizilir; taslakta yok.
 
-## Bilinen zayıf yanlar (sonraki tur)
-- Pul-kedi 12×12'de okunmuyor (kedi silüeti büyütülmeli). Arma hilali biraz bulanık.
-- Gül pencerenin altındaki kanca gereksiz olabilir.
+## Bilinen zayıf yanlar (2026-12-08 düzeltildi)
+- Pul-kedi: mor gökte küçük dolunay + oturan kara kedi silüeti (kulak, yeşil göz, genişleyen gövde); eski hâli (kedi büyük ayın önünde, lacivert zeminde) okunmuyordu.
+- Arma hilali elle piksel piksel çizildi, yanında küçük yıldız (iki elips kesişimi bulanıktı).
+- Gül penceredeki alt kanca kaldırıldı (asma çivisi oyunda zaten çiziliyor).
 - Daha sonra eklenebilir: duvar halısı/flama (uzun ince), duvar saati, ay takvimi, çerçeveli rün tabelası.
 
 ## Süs sözleşmesi çıktısı

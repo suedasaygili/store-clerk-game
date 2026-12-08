@@ -103,7 +103,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 
 ## 🌙 Sabah bakılacak
 Sueda yokken verilen kararlar (müşteri dalı Oturum 10, eşya dalı Oturum 13) ve dalga uzunluğu notu: `docs/hafiza/arsiv-7-oturum-15-16.md` sonunda.
-- **Duvar süsleri (C, 2026-12-07 gece)**: 13 süs taslağı (Sueda: "çok tatlı" ✅; sonra tüm kategorilerden ortak duvar görseli ✅) + 7 gece kararı (vitray pano, yatay orta boy, hatıra yerleri dolu sayılır…) `docs/dekorasyon/C-duvar-susleri/tasarim.md`.
+- **Duvar süsleri (C, 2026-12-07 gece)**: 13 süs taslağı (Sueda: "çok tatlı" ✅; sonra tüm kategorilerden ortak duvar görseli ✅) + 7 gece kararı (vitray pano, yatay orta boy, hatıra yerleri dolu sayılır…); 12-08 zayıf yanlar düzeltildi (kedi pulu, arma hilali, gül kancası) `docs/dekorasyon/C-duvar-susleri/tasarim.md`.
 
 ## Test dersleri (aynı hatayı tekrarlama)
 **Yöntem**

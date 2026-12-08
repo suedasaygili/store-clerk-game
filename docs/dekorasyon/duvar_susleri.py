@@ -96,8 +96,6 @@ def vitray_gul(c):
     for i, (dx, dy) in enumerate(((0, -5), (4, -3), (5, 1), (3, 5), (-1, 6), (-5, 3), (-5, -2), (-3, -5))):
         c.elips(11 + dx, 12 + dy, 2, 2, 'camKirmizi' if i % 2 else 'camMor')
     c.elips(11, 12, 2, 2, 'sari')
-    c.rect(9, 23, 13, 25, 'ahsap')  # asma kancası
-    c.mat[24][11] = None
 
 
 @sus('vitray-balkabagi', 'Balkabağı vitrayı', 'buyuk', tema='cadilar')
@@ -142,9 +140,13 @@ def arma(c):
     c.cizgi(14, 3, 1, 20, 'ahsap', 2)
     c.poly([(2, 2), (13, 2), (13, 12), (8, 19), (7, 19), (2, 12)], 'altin')
     c.poly([(4, 4), (11, 4), (11, 12), (8, 16), (7, 16), (4, 12)], 'mor')
-    c.elips(7, 9, 3, 3, 'sari')
-    c.elips(9, 8, 2, 3, 'mor')
-    c.px(10, 12, (255, 246, 150))
+    # Hilal elle piksel piksel (iki elips kesişimi küçük boyda bulanık kalıyordu)
+    acik, ana = (255, 246, 150), (255, 210, 60)
+    for x, y in ((7, 5), (8, 5), (6, 6), (7, 6), (5, 7), (6, 7), (5, 8), (6, 8), (5, 9), (6, 9),
+                 (6, 10), (7, 10), (7, 11), (8, 11)):
+        c.px(x, y, acik if x <= 5 or y <= 6 else ana)
+    c.px(10, 7, acik)                                   # yıldız
+    c.px(9, 7, ana); c.px(10, 6, ana); c.px(10, 8, ana)
 
 
 @sus('palet', 'Ressam paleti', 'orta')
@@ -186,11 +188,20 @@ def pul(c, ic):
 
 @sus('pul-kedi', 'Pul: aydaki kedi', 'kucuk')
 def pul_kedi(c):
-    pul(c, 'gece')
-    c.elips(7, 4, 1, 1, 'sari')
-    c.rect(3, 6, 5, 9, 'siyah')
-    c.px(3, 5, (54, 48, 66)); c.px(5, 5, (54, 48, 66))
-    c.px(6, 9, (54, 48, 66)); c.px(7, 8, (54, 48, 66))
+    # Büyük sarı dolunayın önünde kara kedi silüeti (küçük boyda okunsun diye zıt renk)
+    pul(c, 'mor')
+    c.elips(4, 4, 1, 1, 'sari')                     # sol üstte dolunay
+    K = (24, 18, 32)
+    kedi = ['....#.#.',   # x 2..9, y 4..9: kulaklar, baş, gövde genişleyerek oturur
+            '....###.',
+            '....###.',
+            '.....#..',
+            '...####.',
+            '..#####.']
+    pts = [(2 + i, 4 + j) for j, r in enumerate(kedi) for i, ch in enumerate(r) if ch == '#']
+    for x, y in pts:
+        c.px(x, y, K)
+    c.px(6, 5, (150, 230, 110)); c.px(8, 5, (150, 230, 110))   # yeşil gözler
 
 
 @sus('pul-mantar', 'Pul: mantar', 'kucuk')
