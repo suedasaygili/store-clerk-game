@@ -31,4 +31,27 @@ export const RUN_ZEMINLERI = {
       });
     },
   },
+  // Büyülü mum: bronz tabakta krem mum, eriyen damlalar; fitili kopmuş (kısa kütük, kopan parça tabakta).
+  // Rün (Kenaz) bitince fitilin üstünde alev yanar (Teslim balonunun altında kalsın diye mum aşağıda).
+  mum: {
+    boya(c, esya, { golge }) {
+      ciz(c, golge, (b) => {
+        b.elips(100, 123, 44, 7, 'bronz');
+        b.elips(100, 121, 36, 4, 'bronz');
+        b.rect(76, 56, 123, 119, 'krem');
+        b.elips(100, 56, 23, 4, 'krem');
+        b.rect(80, 58, 83, 70, 'krem'); b.elips(81, 71, 2, 2, 'krem', 99); // damla
+        b.rect(115, 58, 117, 64, 'krem');
+        b.rect(99, 47, 101, 54, 'siyah'); // kopmuş fitil
+        b.cizgi(132, 121, 141, 117, 'siyah', 2); // kopan parça
+      });
+    },
+    bitince(c) {
+      const b = bolgeCizim(W, H, 1);
+      b.poly([[100, 28], [108, 40], [105, 47], [95, 47], [92, 40]], 'turuncu');
+      b.elips(100, 42, 3, 4, 'sari');
+      b.ust(99, 41, 100, 43, '#fffbe0');
+      b.boya(c, 0, 0, { bant: 2 });
+    },
+  },
 };

@@ -22,6 +22,7 @@ export const MALZEME = {
   pembe: ['#ffc4d6', '#ec8cac', '#b4547e'],
   krem: ['#fff8e6', '#ecdcbe', '#bea482'],
   turuncu: ['#ffba5a', '#f08028', '#b4481e'],
+  sari: ['#fff696', '#ffd23c', '#d28c1e'],
   camgobegi: ['#b4fff8', '#50dcdc', '#1e8ca0'],
   lacivert: ['#545296', '#36326e', '#201c46'],
 };

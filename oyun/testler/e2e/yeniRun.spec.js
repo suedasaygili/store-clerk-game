@@ -86,3 +86,13 @@ test('Büyü parşömeni: kalem kâğıdın dışına (keçeye) tıklanınca bı
   await tikla(page, oyunda({ x: 40, y: 520 })); // keçe
   expect(await sahne(page, 'Run', 'eldeki')).toBe('bos');
 });
+
+/** Alevin ortası (fitilin üstü), oyun koordinatı. */
+const ALEV = oyunda({ x: 100 * 4 + 2, y: 38 * 4 + 2 }); // balonun altında kalır
+test('Büyülü mum: Kenaz yeniden çizilince fitilin üstünde alev yanar (Rün’de ve Teslim’de)', async ({ page }) => {
+  await ac(page, 'mum', 'Run');
+  expect([renk('#2e5238'), renk('#294a32'), renk('#34593f')]).toContainEqual(await gorunenRenk(page, ALEV)); // alev yok: keçe
+  await page.goto('about:blank');
+  await runIsi(page, 'buyulu-mum', 'mum');
+  expect([renk('#2e5238'), renk('#294a32'), renk('#34593f')]).not.toContainEqual(await gorunenRenk(page, ALEV));
+});

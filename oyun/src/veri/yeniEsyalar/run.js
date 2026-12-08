@@ -28,4 +28,22 @@ export const BUYU_PARSOMENI = {
   ],
 };
 
-export const ESYALAR = [BUYU_PARSOMENI];
+/** 25: Büyülü mum. Fitili koptu; gövdedeki Kenaz (meşale) rünü yeniden çizilince alev kendiliğinden yanar. */
+export const BUYULU_MUM = {
+  id: 'buyulu-mum',
+  ad: 'Büyülü mum',
+  adDe: 'Büyülü mumda',
+  kose: 'run',
+  cizim: 'mum',
+  musteriSozu: '"Fitili koptu, alevi yanmıyor."',
+  mutluSoz: 'Alev yine dans ediyor! Odam büyüyle ışıldayacak.',
+  teslimSatirlari: ['✓ Meşale rünü yandı', '✓ Alev yeniden yanıyor'],
+  akis: AKIS_RUN,
+  kusurlar: [],
+  kisayollar: { mum: 'Run' },
+  alanlar: [{ x: 224, y: 104, w: 352, h: 404 }],
+  runRenk: { oyuk: '#bea482', oyukGolge: '#dccbaa' },
+  runler: [{ ad: 'Meşale', orta: { x: 400, y: 348 }, olcek: 52, cizgiler: [[[0.5, -1], [-0.5, 0]], [[-0.5, 0], [0.5, 1]]] }], // Kenaz
+};
+
+export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM];

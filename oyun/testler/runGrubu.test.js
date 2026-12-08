@@ -76,3 +76,14 @@ describe('Büyü parşömeni', () => {
     expect(e.runler.map((r) => r.ad)).toEqual(['Söz', 'Yol', 'Hasat']);
   });
 });
+
+describe('Büyülü mum', () => {
+  const e = esya('buyulu-mum');
+  it('veri: katalog sözü, Rün akışı, kısayol, gövdede tek rün (Kenaz); bitince alev çizimi var', () => {
+    expect(e.musteriSozu).toBe('"Fitili koptu, alevi yanmıyor."');
+    expect(sahneler(e)).toEqual(['Tezgah', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ mum: 'Run' });
+    expect(e.runler.map((r) => r.ad)).toEqual(['Meşale']);
+    expect(typeof RUN_ZEMINLERI.mum.bitince).toBe('function');
+  });
+});

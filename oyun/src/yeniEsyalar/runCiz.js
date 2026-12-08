@@ -30,6 +30,11 @@ const KUCUKLER = {
     for (const y of [11, 17]) c.cizgi(10, y, 22, y, 'kahve');
     c.elips(19, 22, 2, 2, 'kirmizi');
   },
+  mum: (c) => { // fitili kopuk: alevsiz
+    c.elips(16, 28, 10, 2, 'bronz');
+    c.rect(11, 12, 21, 27, 'krem');
+    c.rect(15, 9, 16, 11, 'siyah');
+  },
 };
 
 export const CIZIMLER = Object.fromEntries(Object.entries(KUCUKLER).map(([ad, ops]) => [ad, { kucuk: kucuk(ops), teslim: runTeslim }]));
