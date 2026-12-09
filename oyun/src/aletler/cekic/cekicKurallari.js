@@ -17,4 +17,10 @@ export function vur(cekic, i, guc) {
   return { cekic: yeni, hasar: null, ileti: null };
 }
 
-export const cekicBittiMi = ({ duzelenler }) => duzelenler.length === NOKTA_SAYISI;
+/** Eşyanın vuruş noktası sayısı: yeni eşyalar göçüklerini `esya.cekic.gocukler`'de verir
+ *  (göçük/delik: `nokta` kadar, çatlak: parça sayısı); yoksa kalkanın 6 noktası. */
+export const cekicNoktaSayisi = (esya) => (esya?.cekic?.gocukler
+  ? esya.cekic.gocukler.reduce((t, g) => t + (g.tur === 'catlak' ? g.yol.length - 1 : g.nokta), 0)
+  : NOKTA_SAYISI);
+
+export const cekicBittiMi = ({ duzelenler }, sayi = NOKTA_SAYISI) => duzelenler.length === sayi;

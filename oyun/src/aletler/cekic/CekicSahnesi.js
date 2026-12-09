@@ -7,8 +7,9 @@ import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { cekicGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { PIKSEL } from '../incele/kureCiz.js';
-import { CEKIC, NOKTA_SAYISI, gucHesapla, vur, cekicBittiMi } from './cekicKurallari.js';
-import { cekicCiz, noktaYeri, CEKIC_BOY, SIPERLIK_NOKTASI } from './cekicCiz.js';
+import { CEKIC, gucHesapla, vur, cekicBittiMi } from './cekicKurallari.js';
+import { cekicCiz, CEKIC_BOY, SIPERLIK_NOKTASI } from './cekicCiz.js';
+import { YENI_CIZIMLER } from '../../yeniEsyalar/cizimler.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { zemin: '#2a2440', bant: '#3f8a5a', dolgu: '#e0a83a', h: 28 };
@@ -23,6 +24,10 @@ export class CekicSahnesi extends AletEkrani {
 
   get cekicDurumu() { return this.durum.cekic; }
   get izler() { return this.durum.hasarlar.filter((h) => h.tur === 'cekic-izi').length; }
+  /** Eşyanın kendi yazıları (yeni eşyalar `esya.cekic.metin`'de verir; yoksa kalkanınkiler). */
+  get metin() {
+    return { ipucu: 'Çekici al · Noktaya basılı tut, yeşil bantta bırak', bitti: 'Göçük düzeldi: hazır tepsisine koy', ...this.durum.esya.cekic?.metin };
+  }
   get cekicKutusu() { return ortaKutu(this.cizim.cekic, CEKIC_BOY.w * PIKSEL, CEKIC_BOY.h * PIKSEL + 16); }
 
   /** Miğferde siperliğin ekrandaki bir pikseli (test için); kalkanda null. */
@@ -34,11 +39,12 @@ export class CekicSahnesi extends AletEkrani {
   calismaAlaniniKur(alan) {
     this.iletiYazisi = null; // panel sonra kurulur (yeniden girişte eski yazılara dokunma)
     this.alan = alan;
-    this.cizim = cekicCiz(this, alan, { sekil: this.durum.esya.cizim === 'migfer' ? 'migfer' : 'kalkan' });
-    this.noktaKutulari = Array.from({ length: NOKTA_SAYISI }, (_, i) => {
-      const { x, y } = noktaYeri(i);
-      return ortaKutu({ x: alan.x + (x + 0.5) * PIKSEL, y: alan.y + (y + 0.5) * PIKSEL }, 44, 44);
+    const ozel = YENI_CIZIMLER[this.durum.esya.cizim]?.cekic; // yeni eşyanın gövdesi; göçükleri veriden
+    this.cizim = cekicCiz(this, alan, {
+      sekil: this.durum.esya.cizim === 'migfer' ? 'migfer' : 'kalkan',
+      ozel: ozel && { ...ozel, gocukler: this.durum.esya.cekic.gocukler },
     });
+    this.noktaKutulari = this.cizim.noktalar.map(({ x, y }) => ortaKutu({ x: alan.x + (x + 0.5) * PIKSEL, y: alan.y + (y + 0.5) * PIKSEL }, 44, 44));
     this.cizim.cekic.setPosition(alan.x + 140, alan.y + 470);
     this.eldeki = 'bos';
     this.ileti = null;
@@ -46,7 +52,7 @@ export class CekicSahnesi extends AletEkrani {
     this.hedef = null; // basılı tutulan nokta
     this.yenile();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Çekici al · Noktaya basılı tut, yeşil bantta bırak', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, this.metin.ipucu, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -153,13 +159,13 @@ export class CekicSahnesi extends AletEkrani {
     if (!this.iletiYazisi) return;
     this.yuzdeYazisi.setText(yuzde(this.guc));
     this.dolgu.width = this.cubuk.w * this.guc;
-    this.durumYazisi.setText(`Düzelen nokta: ${this.cekicDurumu.duzelenler.length}/${NOKTA_SAYISI}`);
-    const varsayilan = this.bittiMi() ? 'Göçük düzeldi: hazır tepsisine koy'
+    this.durumYazisi.setText(`Düzelen nokta: ${this.cekicDurumu.duzelenler.length}/${this.noktaKutulari.length}`);
+    const varsayilan = this.bittiMi() ? this.metin.bitti
       : this.hedef !== null ? 'Güç doluyor: yeşil bantta bırak'
       : this.eldeki !== 'cekic' ? 'Çekice tıkla (al)'
       : 'Sarı noktaya basılı tut, yeşil bantta bırak';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }
 
-  bittiMi() { return Boolean(this.durum?.cekic) && this.hedef === null && cekicBittiMi(this.cekicDurumu); }
+  bittiMi() { return Boolean(this.durum?.cekic) && this.hedef === null && cekicBittiMi(this.cekicDurumu, this.noktaKutulari?.length); }
 }

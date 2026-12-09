@@ -1,7 +1,7 @@
 // Ekranlar arasında taşınan tek durum nesnesi. Hiçbir fonksiyon eski durumu değiştirmez.
 import { BASLANGIC_ACISI } from '../aletler/sabitle/sabitleKurallari.js';
 import { yeniParlat } from '../aletler/parlat/parlatKurallari.js';
-import { HALKA } from '../aletler/halka/halkaKurallari.js';
+import { halkaBaslangici } from '../aletler/halka/halkaKurallari.js';
 
 // dukkan: pencerede bekleyen müşterilerin ve raftaki eşyaların kimlikleri (Sueda: eşyalar raftan seçilsin).
 export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
@@ -26,7 +26,7 @@ export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
     cekic: { duzelenler: [] }, // Çekiç: göçüğün kenarında düzelen noktalar
     sil: { asinma: [] }, // Sil: lanet rününün her parçası ne kadar silindi (0–1)
     isik: { fenerde: [], agda: null }, // Işık topla: fenere giren ateşböcekleri, ağdaki böcek
-    halka: { acilar: [...HALKA.baslangic], kilitli: [] }, // Halka hizala: halkaların açısı (0 = kuzey), yerine oturanlar
+    halka: { acilar: halkaBaslangici(esya), kilitli: [] }, // Halka hizala: halkaların açısı (0 = kuzey), yerine oturanlar
     bile: { yol: 0, bilenen: 0, cizildi: false }, // Bile: bu darbede sürtülen yol (px), bilenen bölüm, bu darbede çentik açıldı mı
     hasarlar: [],
   };

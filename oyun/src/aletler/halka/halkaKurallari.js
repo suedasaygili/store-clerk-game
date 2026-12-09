@@ -38,4 +38,11 @@ export function birak(halka, i) {
   };
 }
 
-export const halkaBittiMi = ({ kilitli }) => kilitli.length === HALKA.sayi;
+export const halkaBittiMi = ({ kilitli }, sayi = HALKA.sayi) => kilitli.length === sayi;
+
+// Yeni eşyalar halkalarını `esya.halka.halkalar`'da verir ({ ad, cx, cy, ic, dis, baslangic, hedef, … });
+// açılar halkanın kendi çentiğine göredir (0 = çentikte), bu yüzden kurallar aynı kalır.
+/** Eşyanın halka sayısı (yoksa pusulanın 2 halkası). */
+export const halkaSayisi = (esya) => esya?.halka?.halkalar?.length ?? HALKA.sayi;
+/** Eşyanın başlangıç açıları (yoksa pusulanınkiler). */
+export const halkaBaslangici = (esya) => esya?.halka?.halkalar?.map((h) => h.baslangic) ?? [...HALKA.baslangic];
