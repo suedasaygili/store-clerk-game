@@ -8,6 +8,8 @@ const RENK = {
   y: 0xf4d050, Y: 0xe8c040, d: 0xb8902a, // sünger
   p: 0xf2e6ff, P: 0xd8c4f4, m: 0xa890cc, // ipek bez: açık, orta, gölge
   w: 0xffffff, // parıltı
+  r: 0xd84860, R: 0x9a2a40, // kurdele: açık, koyu
+  b: 0x5aa8c8, B: 0x3a7a9a, // paket kâğıdı: açık, koyu
 };
 
 const satirlardan = (satirlar) => ({
@@ -69,8 +71,27 @@ const IPEK_BEZ = [
   '.kkkkkkkkkkkkkkkk...',
 ];
 
+// Hediye paketi (yeni alet): mavi kutu, kırmızı kurdele, üstte fiyonk
+const HEDIYE_PAKETI = [
+  '.....kk....kk.......',
+  '....krRk..kRrk......',
+  '....krrRkkRrrk......',
+  '.....kRrrrrRk.......',
+  '..kkkkkkrrkkkkkkk...',
+  '..kbbbbbrRbbbbbbk...',
+  '..kbbbbbrRbbbbbbk...',
+  '..krrrrrrRrrrrrrk...',
+  '..kRRRRRRRRRRRRRk...',
+  '..kbBbbbrRbbbbBbk...',
+  '..kbbbbbrRbbbbbbk...',
+  '..kbbbbbrRbbbbbbk...',
+  '..kBBBBBrRBBBBBBk...',
+  '..kkkkkkkkkkkkkkk...',
+];
+
 export const YUKSELTME_CIZIMLERI = {
   'altin-kalem': satirlardan(ALTIN_KALEM),
   'buyuk-sunger': satirlardan(BUYUK_SUNGER),
   'ipek-bez': satirlardan(IPEK_BEZ),
+  'hediye-paketi': satirlardan(HEDIYE_PAKETI),
 };

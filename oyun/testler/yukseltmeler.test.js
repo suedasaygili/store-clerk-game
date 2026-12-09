@@ -5,10 +5,10 @@ import { RUN } from '../src/aletler/run/runKurallari.js';
 import { SIL } from '../src/aletler/sil/silKurallari.js';
 import { PARLAT } from '../src/aletler/parlat/parlatKurallari.js';
 
-test('üç yükseltme: altın kalem, büyük sünger, ipek bez; fiyatlar ikinin kuvveti', () => {
-  expect(YUKSELTMELER.map((y) => y.id)).toEqual(['altin-kalem', 'buyuk-sunger', 'ipek-bez']);
-  expect(YUKSELTMELER.map((y) => y.fiyat)).toEqual([64, 32, 64]);
-  expect(YUKSELTMELER.map((y) => y.alet)).toEqual(['run', 'sil', 'parlat']);
+test('üç yükseltme + yeni alet (hediye paketi); fiyatlar ikinin kuvveti', () => {
+  expect(YUKSELTMELER.map((y) => y.id)).toEqual(['altin-kalem', 'buyuk-sunger', 'ipek-bez', 'hediye-paketi']);
+  expect(YUKSELTMELER.map((y) => y.fiyat)).toEqual([64, 32, 64, 128]);
+  expect(YUKSELTMELER.map((y) => y.alet)).toEqual(['run', 'sil', 'parlat', 'paket']);
   for (const y of YUKSELTMELER) { expect(y.ad.length).toBeGreaterThan(0); expect(y.aciklama.length).toBeGreaterThan(0); }
   expect(yukseltmeBul('ipek-bez').ad).toBe('İpek bez');
   expect(yukseltmeBul('yok')).toBeNull();

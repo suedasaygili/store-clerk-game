@@ -20,13 +20,13 @@ async function katalogAc(page) {
   await page.waitForTimeout(150);
 }
 
-test('?ekran=alet-katalog: Alet sekmesinde üç yükseltme; altın kalem alınınca sikke düşer, kart "Takılı ✓"', async ({ page }) => {
+test('?ekran=alet-katalog: Alet sekmesinde üç yükseltme + hediye paketi; altın kalem alınınca sikke düşer, kart "Takılı ✓"', async ({ page }) => {
   const hatalar = hataTopla(page);
   await katalogAc(page);
   let k = await s(page, 'katalog');
   expect(k.kategori).toBe('ALET');
   expect(k.sekmeler.map((x) => x.ad).at(-1)).toBe('Alet');
-  expect(k.kartlar.map((c) => [c.id, c.fiyat, c.hal])).toEqual([['altin-kalem', 64, 'alinabilir'], ['buyuk-sunger', 32, 'alinabilir'], ['ipek-bez', 64, 'alinabilir']]);
+  expect(k.kartlar.map((c) => [c.id, c.fiyat, c.hal])).toEqual([['altin-kalem', 64, 'alinabilir'], ['buyuk-sunger', 32, 'alinabilir'], ['ipek-bez', 64, 'alinabilir'], ['hediye-paketi', 128, 'alinabilir']]);
   await tikla(page, k.kartlar[0].dugme);
   const d = await page.evaluate(() => window.__oyun.registry.get('durum').dukkan);
   expect(d.sikke).toBe(136);
@@ -61,7 +61,7 @@ test('yetmezse düğme sönük, ileti kaç sikke lazım olduğunu söyler', asyn
   await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.katalog?.acik);
   await page.waitForTimeout(100);
   const k = await s(page, 'katalog');
-  expect(k.kartlar.map((c) => c.hal)).toEqual(['pahali', 'alinabilir', 'pahali']);
+  expect(k.kartlar.map((c) => c.hal)).toEqual(['pahali', 'alinabilir', 'pahali', 'pahali']);
   await tikla(page, k.kartlar[0].dugme);
   expect(await s(page, 'ileti')).toBe('Altın rün kalemi için 24 sikke daha lazım');
   expect((await page.evaluate(() => window.__oyun.registry.get('durum').dukkan.sikke))).toBe(40);
