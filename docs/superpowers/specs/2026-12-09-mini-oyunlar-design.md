@@ -38,3 +38,10 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 
 ## Builder'a kalanlar
 - Taş çizimi, balon, kart düzeni; rastgelelik testte sabit tohumla.
+
+## 2. oyun: Kazı kazan parşömen (2026-12-09, Claude'un kararları)
+- Parşömende 3 × 3 kutu, üstleri gümüş tozla kaplı. Fareye basılı tutup sürükleyince toz kazınır (Sil'deki ovma gibi, daha hızlı).
+- Kutunun %70'i kazınınca kutu açılır, altındaki sembol tam görünür. Semboller (6): rün taşı, kristal, sikke, iksir, yıldız, ay.
+- **Üç aynı sembol** varsa kazandın (+12); yoksa bu parşömen boş çıktı (0). Berabere yok. Parşömenlerin üçte biri kazandırır (tek üçlü), diğerlerinde her sembol en çok iki kez.
+- "Hepsini aç" düğmesi kalan tozu bir kerede siler (sabırsız oyuncu için). Bütün kutular açılınca sonuç ve ödül.
+- Kısayol `?ekran=kazi-kazan`.

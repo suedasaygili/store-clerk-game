@@ -5,8 +5,8 @@ import { musteriSec } from '../veri/musteriTipleri.js';
 
 /** Liste docs/mini-oyunlar-listesi.md; sahne: oyunun Phaser sahnesi (yapılmışsa). */
 export const MINI_OYUNLAR = [
-  { id: 'run21', ad: 'Rün 21', yapildi: true, sahne: 'Run21' },
-  { id: 'kazi-kazan', ad: 'Kazı kazan parşömen' },
+  { id: 'run21', ad: 'Rün 21', yapildi: true, sahne: 'Run21', davet: 'bir el Rün 21 oynayalım mı' },
+  { id: 'kazi-kazan', ad: 'Kazı kazan parşömen', yapildi: true, sahne: 'KaziKazan', davet: 'bir parşömen kazıyalım mı' },
   { id: 'kristal-hafiza', ad: 'Kristal hafıza' },
   { id: 'uc-sise', ad: 'Üç şişe' },
   { id: 'buyulu-zar', ad: 'Büyülü zar' },

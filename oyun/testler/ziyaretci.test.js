@@ -8,9 +8,10 @@ import { dalganinYeniEsyalari } from '../src/veri/yeniEsyalar.js';
 const HEPSI = [...MUSTERILER.map((e) => e.id), ...dalganinYeniEsyalari(1)];
 const sirali = () => { let i = 0; return () => ((i++ * 0.37) % 1); };
 
-test('12 oyun, Rün 21 yapıldı; sıra 12 oyunun karışık hâli', () => {
+test('12 oyun, Rün 21 ve Kazı kazan yapıldı; sıra 12 oyunun karışık hâli', () => {
   expect(MINI_OYUNLAR.length).toBe(12);
   expect(MINI_OYUNLAR.find((o) => o.id === 'run21')).toMatchObject({ ad: 'Rün 21', yapildi: true });
+  expect(MINI_OYUNLAR.find((o) => o.id === 'kazi-kazan')).toMatchObject({ ad: 'Kazı kazan parşömen', yapildi: true, sahne: 'KaziKazan' });
   const s = oyunSirasi(sirali());
   expect([...s].sort()).toEqual(MINI_OYUNLAR.map((o) => o.id).sort());
 });
@@ -18,15 +19,17 @@ test('12 oyun, Rün 21 yapıldı; sıra 12 oyunun karışık hâli', () => {
 test('dalganın oyunu: sıradaki yapılmış oyun (yapılmamışlar atlanır); dalga sırayı döndürür', () => {
   const s = MINI_OYUNLAR.map((o) => o.id);
   const yapilmis = MINI_OYUNLAR.filter((o) => o.yapildi).map((o) => o.id);
-  expect(yapilmis).toEqual(['run21']);
-  for (const dalga of [1, 2, 7, 13]) expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga } })).toBe('run21');
+  expect(yapilmis).toEqual(['run21', 'kazi-kazan']);
+  for (const dalga of [1, 3, 7, 13]) expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga } })).toBe('run21');
+  for (const dalga of [2, 14]) expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga } })).toBe('kazi-kazan');
   expect(dalganinOyunu({})).toBe('run21'); // eski kayıt: sıra ve hikâye yok
 });
 
 test('yeni dükkân: sıra ve bekleyen ziyaretçi; ödül tablosu', () => {
   const d = yeniDukkan(() => 0);
   expect(d.oyunSirasi.length).toBe(12);
-  expect(d.ziyaretci).toMatchObject({ oyun: 'run21', hal: 'bekliyor' });
+  expect(d.ziyaretci).toMatchObject({ oyun: dalganinOyunu(d), hal: 'bekliyor' });
+  expect(['run21', 'kazi-kazan']).toContain(d.ziyaretci.oyun);
   expect(d.ziyaretci.tip).toEqual(expect.objectContaining({ tip: expect.any(String) }));
   expect(ODUL).toEqual({ kazandi: 12, berabere: 4, kaybetti: 0 });
   expect(yeniZiyaretci(d, () => 0).hal).toBe('bekliyor');
@@ -75,4 +78,6 @@ test('kısayollar: ziyaretci (pencere boş, bekliyor), run21 (oynuyor)', async (
   expect(ziyaretciGorunurMu(z)).toBe(true);
   expect(z.dukkan.sikke).toBe(20);
   expect(hazirDurum('run21', ekranEsyasi('run21')).dukkan.ziyaretci.hal).toBe('oynandi');
+  expect(ekranSahnesi('kazi-kazan')).toBe('KaziKazan');
+  expect(hazirDurum('kazi-kazan', ekranEsyasi('kazi-kazan')).dukkan.ziyaretci).toMatchObject({ oyun: 'kazi-kazan', hal: 'oynandi' });
 });

@@ -1,0 +1,8 @@
+# Arşiv 15: Oturum 25 ayrıntıları (2026-12-09)
+
+MEMORY.md'den taşındı (dosya 25 KB'ı geçti).
+
+- Kural 10 eklendi (sormadan plandan devam). Tasarım + plan Claude'un kararlarıyla: Katalog'da "Alet" sekmesi; altın rün kalemi 64 (uç 22→30), büyük sünger 32 (42 px, 100 px ovma), ipek bez 64 (sürtünme 0,0015); `dukkan.yukseltmeler` taşınır.
+- 6 görev bitti (önce test): Vitest 813/813; e2e yukseltme 7/7, katalog, run, sil, telefon, parlat, kisayol, sikke, duzenle, yeniRun geçti. Mini oyunlar listesi `docs/mini-oyunlar-listesi.md` (plan, kod yok).
+- Yeni alet = hediye paketi (Sueda kartta seçti): 4 görev; Vitest 825/825, e2e paket 6/6 + tezgah/teslim/sikke/katalog/kisayol/yukseltme/tezgahaDon 86/86. Aynı dal/PR 39.
+- Mini oyunlar 1. adım (gece modu): ziyaretçi + teklif kartı + Rün 21; Vitest 839/839, e2e ziyaretci 4/4, run21 3/3, ilgili 144 test geçti (2 eski "pencere boş" testi ziyaretçiye göre güncellendi).

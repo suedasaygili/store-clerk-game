@@ -17,7 +17,7 @@ export function teklifKartiKur(sahne, ziyaretci, { oyna, reddet }) {
   ekle(sahne.add.graphics()).fillStyle(sayiRenk(RENK.panel)).fillRoundedRect(P.x, P.y, P.w, P.h, 8)
     .lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(P.x, P.y, P.w, P.h, 8);
   ekle(sahne.add.text(P.x + 24, P.y + 20, 'Bir ziyaretçi', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1));
-  api.soz = `"Elimde tamir edilecek bir şey yok, ama bir el ${oyun.ad} oynayalım mı? Kazanırsan ${ODUL.kazandi} sikke senin."`;
+  api.soz = `"Elimde tamir edilecek bir şey yok, ama ${oyun.davet ?? `bir el ${oyun.ad} oynayalım mı`}? Kazanırsan ${ODUL.kazandi} sikke senin."`;
   ekle(sahne.add.text(P.x + 24, P.y + 54, api.soz, { fontFamily: YAZI, fontSize: '20px', color: RENK.yazi, wordWrap: { width: P.w - 48 }, lineSpacing: 6 }));
   ekle(sahne.add.text(P.x + 24, P.y + 170, 'Kaybetmenin bedeli yok.', { fontFamily: YAZI, fontSize: '16px', color: RENK.bekleyenYazi }));
   const dugme = (ad, etiket, x, dolu, yap) => {
