@@ -1,5 +1,6 @@
 import { test, expect } from 'vitest';
 import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi } from '../src/durum/hazirDurumlar.js';
+import { dalganinYeniEsyalari } from '../src/veri/yeniEsyalar.js';
 import { yeniOyunDurumu } from '../src/durum/oyunDurumu.js';
 import { KRISTAL_KURE, MUSTERILER } from '../src/veri/esyalar.js';
 import { guvenliMi } from '../src/aletler/sabitle/sabitleKurallari.js';
@@ -152,7 +153,7 @@ test('dalgaDurumu: Tezgâh başında, o dalganın özel müşterileri pencerede'
   expect(d.esya).toBeNull();
   expect(d.dukkan.hikaye.dalga).toBe(7);
   expect(d.dukkan.musteriler['kristal-kure'].tip).toBe('elf-okcu'); // Lirael
-  expect(d.dukkan.pencere.length).toBe(MUSTERILER.length + 2); // + Mırnav'ın feneri + Yabancı'nın telefonu (7. dalga)
+  expect(d.dukkan.pencere.length).toBe(MUSTERILER.length + dalganinYeniEsyalari(7).length + 2); // + Mırnav'ın feneri + Yabancı'nın telefonu (7. dalga)
   expect(d.dukkan.pencere).toContain('buyulu-fener');
 });
 

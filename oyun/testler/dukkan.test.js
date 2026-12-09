@@ -1,9 +1,11 @@
 import { test, expect } from 'vitest';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, esyaBul, MUSTERILER } from '../src/veri/esyalar.js';
 import { baslangicDurumu, yeniDukkan, penceredenAl, raftanSec, teslimEt, tezgahIletisi, koseHedefi, aletHedefi, hazirla } from '../src/tezgah/dukkan.js';
+import { dalganinYeniEsyalari } from '../src/veri/yeniEsyalar.js';
 import { gelenGuncelle } from '../src/durum/oyunDurumu.js';
 
-const HEPSI = MUSTERILER.map((e) => e.id);
+// 1. dalga: sıradakiler + listeden bu dalgada gelen eşyalar (hikâye)
+const HEPSI = [...MUSTERILER.map((e) => e.id), ...dalganinYeniEsyalari(1)];
 const haric = (...ids) => HEPSI.filter((id) => !ids.includes(id));
 const hepsiRafta = () => HEPSI.reduce((d) => penceredenAl(d), baslangicDurumu());
 
@@ -17,7 +19,7 @@ test('başlangıç: müşteriler pencerede sırayla, raf ve tepsi boş', () => {
   expect(d.esya).toBe(null);
   expect(d.gelen.alindi).toBe(false);
   expect(d.dukkan).toMatchObject({ pencere: HEPSI, raf: [] });
-  expect(yeniDukkan().pencere).toEqual(d.dukkan.pencere);
+  expect([...yeniDukkan().pencere, ...dalganinYeniEsyalari(1)]).toEqual(d.dukkan.pencere); // hikâyesiz dükkânda yeni eşya yok
 });
 
 test('pencereden almak: ilk müşterinin eşyası rafa konur, sıradaki müşteri pencereye gelir', () => {
@@ -59,7 +61,7 @@ test('teslim: tepsi boşalır, raftaki eşyalar kalır; pencere ve raf boşsa ye
   expect(t1.esya).toBe(null);
   expect(t1.dukkan).toMatchObject({ pencere: [], raf: haric('kristal-kure') });
   const t2 = haric('kristal-kure').reduce((d, id) => teslimEt(raftanSec(d, id).durum), t1);
-  expect(t2.dukkan).toMatchObject({ pencere: [...yeniDukkan().pencere, 'ucan-supurge'], raf: [] }); // 2. dalga: Morla Teyze süpürgesini getirir
+  expect(t2.dukkan).toMatchObject({ pencere: [...yeniDukkan().pencere, ...dalganinYeniEsyalari(2), 'ucan-supurge'], raf: [] }); // 2. dalga: Morla Teyze süpürgesini getirir
 });
 
 test('tezgâh iletisi duruma göre yönlendirir', () => {
@@ -125,7 +127,7 @@ import { VARSAYILAN_MUSTERI } from '../src/veri/musteriTipleri.js';
 
 test('yeni dükkânda her eşyaya bir müşteri atanır', () => {
   const d = yeniDukkan(() => 0);
-  expect(d.musteriler).toEqual(Object.fromEntries(HEPSI.map((id) => [id, { tip: 'insan-cadi', varyant: 0 }])));
+  expect(d.musteriler).toEqual(Object.fromEntries(MUSTERILER.map((e) => e.id).map((id) => [id, { tip: 'insan-cadi', varyant: 0 }])));
   const rastgele = yeniDukkan();
   for (const id of rastgele.pencere) expect(rastgele.musteriler[id]).toMatchObject({ tip: expect.any(String), varyant: expect.any(Number) });
 });
@@ -202,9 +204,9 @@ test('sikke: başta 0; teslimde müşterinin ödemesi eklenir, yeni dalgada koru
   d = teslimEt(t);
   expect(d.dukkan.sikke).toBe(13);
   // kalan dört eşya teslim edilince pencere ve raf boşalır, yeni dalga gelir; sikke korunur
-  const kalan = MUSTERILER.map((e) => e.id).slice(2); // eşya listesi büyüyünce test kırılmasın
+  const kalan = HEPSI.slice(2); // eşya listesi büyüyünce test kırılmasın
   d = kalan.reduce((d, id) => teslimEt(raftanSec(d, id).durum), d);
-  expect(d.dukkan.pencere).toEqual([...yeniDukkan().pencere, 'ucan-supurge']); // 2. dalga: Morla Teyze süpürgesini getirir
+  expect(d.dukkan.pencere).toEqual([...yeniDukkan().pencere, ...dalganinYeniEsyalari(2), 'ucan-supurge']); // 2. dalga: Morla Teyze süpürgesini getirir
   expect(d.dukkan.sikke).toBe(13 + kalan.length * 10);
 });
 

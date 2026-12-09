@@ -8,6 +8,7 @@ import { musteriSec, tipBul, TURLER, meslekBul, VARSAYILAN_MUSTERI, titizlik, ti
 import { musteriTepkisi, odeme } from '../aletler/teslim/teslimKurallari.js';
 import { susBul, satilirMi } from '../veri/susler.js';
 import { bosYerBul, yerlesikKutular, rafYuzeyleri, raftakiler } from '../dekor/yerlesimKurallari.js';
+import { dalganinYeniEsyalari } from '../veri/yeniEsyalar.js';
 import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
@@ -18,6 +19,8 @@ export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = 
   const pencere = MUSTERILER.map((e) => e.id);
   if (hikaye) {
     const ozeller = dalganinOzelleri(hikaye.dalga);
+    // Listeden kalan eşyalar: her biri kendi dalgasında sıradakilerin ardından gelir (src/veri/yeniEsyalar.js)
+    for (const id of dalganinYeniEsyalari(hikaye.dalga)) { pencere.push(id); musteriler[id] = musteriSec(rastgele); }
     // Kendi eşyasını getiren özel müşteri: eşya sıradakilerin sonuna eklenir (Sueda: yalnız sahibiyle gelsin)
     for (const o of ozeller) if (!pencere.includes(o.esya)) pencere.push(o.esya);
     // Önceki dalgada kürede görülen müşteri gelir (yerinde özel müşteri yoksa)
@@ -75,10 +78,14 @@ export function fisSozu(durum) {
 /** Tepsi boş, müşteriler pencerede. */
 export const baslangicDurumu = (dukkan = yeniDukkan(Math.random, Date.now(), yeniHikaye())) => yeniOyunDurumu(null, dukkan);
 
-/** Penceredeki ilk müşterinin eşyası rafa konur; pencere boşsa değişmez. */
+/** Rafta yer: iki yanda 3 satır × 2 yuva (tezgahCiz RAF_SATIRLARI × RAF_YUVALARI). */
+export const RAF_YUVA_SAYISI = 12;
+const rafDolu = (dukkan) => dukkan.raf.length >= RAF_YUVA_SAYISI;
+
+/** Penceredeki ilk eşya rafa konur; raf doluysa (yer açılana kadar) alınmaz. */
 export function penceredenAl(durum) {
   const [ilk, ...kalan] = durum.dukkan.pencere;
-  if (!ilk) return durum;
+  if (!ilk || rafDolu(durum.dukkan)) return durum;
   return { ...durum, dukkan: { ...durum.dukkan, pencere: kalan, raf: [...durum.dukkan.raf, ilk] } };
 }
 
@@ -234,6 +241,7 @@ export function tezgahIletisi(durum, eldeki = false) {
   }
   if (esya && gelen.alindi) return `${esya.ad} gelen tepsisinde: ${tezgahta ? '' : 'tezgâha bak, '}${koseAdi(esya.kose)} köşesine tıkla`;
   if (tezgahta) return 'Tepsi boş: yukarı bak, raftan bir eşya seç';
+  if (dukkan.pencere.length && rafDolu(dukkan)) return 'Raf dolu: önce raftan bir eşya seç, sonra pencereden yenisini al';
   if (dukkan.pencere.length) return 'Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur';
   if (dukkan.raf.length) return 'Raftan bir eşya seç: gelen tepsisine konur';
   return 'Dükkân sakin';

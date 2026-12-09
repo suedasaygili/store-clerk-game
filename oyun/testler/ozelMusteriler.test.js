@@ -7,8 +7,8 @@ import { sabirsizMi } from '../src/tezgah/dukkan.js';
 
 const ORIN = ozelMusterisi(YASLI_ORIN);
 const hikaye = (dalga, ek = {}) => ({ ...yeniHikaye(), dalga, ...ek });
-// Bir eşyayı teslim edilmiş say: penceredekilerin hepsini rafa al, birini seç, teslim et
-const hepsiniAl = (d) => (d.dukkan.pencere.length ? hepsiniAl(penceredenAl(d)) : d);
+// Bir eşyayı teslim edilmiş say: penceredekileri rafa sığdığı kadar al, birini seç, teslim et
+const hepsiniAl = (d) => { const s = penceredenAl(d); return s === d ? d : hepsiniAl(s); }; // raf dolunca (12 yuva) durur
 const teslim = (d, id) => teslimEt(raftanSec(hepsiniAl(d), id).durum, () => 0, 0);
 const dalgayiBitir = (d) => [...d.dukkan.pencere].reduce((s, id) => teslim(s, id), d); // özel eşya da dahil
 
