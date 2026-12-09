@@ -76,7 +76,7 @@ export async function kaymaBitti(page, bakis) {
   }, bakis);
 }
 
-async function tezgahKutusunaTikla(page, ad) {
+export async function tezgahKutusunaTikla(page, ad) {
   const k = await page.evaluate((a) => window.__oyun.scene.getScene('Tezgah')[a], ad);
   const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
   await page.mouse.click(p.x, p.y);
