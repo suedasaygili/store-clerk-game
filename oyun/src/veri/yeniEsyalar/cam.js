@@ -10,6 +10,7 @@ const akis = (...adimlar) => [{ sahne: 'Tezgah', ad: 'Gelen' }, ...adimlar.map((
 const INCELE = ['Incele', 'İncele'];
 const SABITLE = ['Sabitle', 'Sabitle'];
 const ONAR = ['Onar', 'Onar'];
+const ISIK = ['Isik', 'Işık'];
 
 /** 26 Kristal parçaları: kırık kristal; kopan parça maşayla takılır, kırıklar alevle kaynar. */
 export const KRISTAL_PARCALARI = {
@@ -183,4 +184,24 @@ export const KUM_SAATI = {
   ],
 };
 
-export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI, SIMYA_SISESI, SISEDE_ANI, KUM_SAATI];
+/** 42 Kavanozda peri kanadı: kavanoz iki yerden sızdırıyor, kanat solmuş; çatlaklar kaynar, Işık'ta ateşböcekleriyle renklenir. */
+export const PERI_KANADI = {
+  id: 'peri-kanadi',
+  ad: 'Kavanozda peri kanadı',
+  adDe: 'Peri kanadı kavanozunda',
+  kose: 'cam',
+  cizim: 'peri-kavanoz',
+  musteriSozu: '"Kanat soldu, kavanoz sızdırıyor."',
+  mutluSoz: 'Kanatlar yine pembe pembe! Kavanoz da kupkuru.',
+  teslimSatirlari: ['✓ Sızıntılar kaynadı', '✓ Kanat ışık topladı', '✓ Renkler geri geldi'],
+  bittiSozu: 'Kanat ışıl ışıl: hazır tepsisine koy',
+  akis: akis(SABITLE, ONAR, ISIK),
+  kisayollar: { 'peri-sabitle': 'Sabitle', 'peri-onar': 'Onar', 'peri-isik': 'Isik' },
+  kure: { x: 420, y: 264, r: 140 },
+  kusurlar: [
+    { id: 'kapak-sizintisi', ad: 'Kapak altında sızıntı', kisaAd: 'Kapak sızıntısı', boylam: -20, enlem: 55, r: 30, onarilir: true },
+    { id: 'dip-sizintisi', ad: 'Dipte sızıntı çatlağı', kisaAd: 'Dip sızıntısı', boylam: 50, enlem: -48, r: 34, onarilir: true },
+  ],
+};
+
+export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI, SIMYA_SISESI, SISEDE_ANI, KUM_SAATI, PERI_KANADI];

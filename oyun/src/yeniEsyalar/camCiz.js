@@ -159,4 +159,16 @@ export const CIZIMLER = {
     },
     teslim: govdeTeslim,
   },
+  'peri-kavanoz': {
+    kucuk(c) { // ahşap kapaklı cam kavanoz, içinde pembe ve mor kanatlar
+      kucukBoya(c, birlestir(
+        (x, y) => (x === 2 && y === 4 ? '#fffff0' : null),
+        (x, y) => ((y === 5 || y === 6) && (x === 3 || x === 4 || x === 7 || x === 8) ? M.pembe[1] : null),
+        (x, y) => ((y === 8 || y === 9) && (x === 4 || x === 7) ? M.camMor[1] : null),
+        uctonlu((x, y) => x >= 2 && x <= 9 && y >= 0 && y <= 1, M.ahsap),
+        uctonlu((x, y) => x >= 1 && x <= 10 && y >= 2 && y <= 13, M.camSaydam),
+      ));
+    },
+    teslim: govdeTeslim,
+  },
 };

@@ -4,6 +4,8 @@ import { describe, test, expect } from 'vitest';
 import { ESYALAR } from '../src/veri/yeniEsyalar/cam.js';
 import { GOVDELER, LEKELER } from '../src/yeniEsyalar/camGovde.js';
 import { CIZIMLER } from '../src/yeniEsyalar/camCiz.js';
+import { ISIK_KAPLARI } from '../src/yeniEsyalar/camIsik.js';
+import { ISIK_NOKTASI } from '../src/aletler/isik/isikCiz.js';
 import { kureyiBoya, PALET } from '../src/aletler/incele/pikselSanat.js';
 import { esyaSecenegi } from '../src/aletler/incele/kureCiz.js';
 import { akisAdlari } from '../src/kalip/adimCubugu.js';
@@ -283,5 +285,41 @@ describe('Büyülü kum saati', () => {
     const bel = (aci) => boya(e, aci).d[(R + 1) * b + (R + 1) - 10];
     expect(bel(0)).toBe(bel(90));
     expect(g().palet[bel(0)]).toEqual([0xe8, 0xa8, 0x30]);
+  });
+});
+
+/** Işık ekranındaki kap: 128×128'lik sahte tuvale çizer, ışık pikselinin rengini döner. */
+function kapIsigi(cizim, dolu) {
+  const renkler = new Map();
+  let renk = null;
+  const ctx = { set fillStyle(v) { renk = v; }, fillRect(x, y, w, h) { for (let i = x; i < x + w; i++) for (let j = y; j < y + h; j++) renkler.set(`${i},${j}`, renk); } };
+  ISIK_KAPLARI[cizim](ctx, dolu);
+  return { isik: renkler.get(`${ISIK_NOKTASI.x},${ISIK_NOKTASI.y}`), renkler };
+}
+/** Gövdede, içteki nesnenin (son) parlak renklerinin piksel sayısı. */
+const parlakSayisi = (e, isik, adlar) => {
+  const g = GOVDELER[e.cizim];
+  const { d } = boya(e, 0, { isik: { fenerde: [...Array(isik).keys()] } });
+  return [...d].filter((v) => adlar.map((a) => g.no[a]).includes(v)).length;
+};
+
+describe('Kavanozda peri kanadı', () => {
+  const e = bul('peri-kanadi');
+  test('veri: söz, akış Sabitle › Onar › Işık, kısayollar', () => {
+    expect(e).toMatchObject({ ad: 'Kavanozda peri kanadı', cizim: 'peri-kavanoz', musteriSozu: '"Kanat soldu, kavanoz sızdırıyor."' });
+    expect(akisAdlari(e)).toEqual(['Gelen', 'Sabitle', 'Onar', 'Işık', 'Hazır']);
+    expect(e.kisayollar).toEqual({ 'peri-sabitle': 'Sabitle', 'peri-onar': 'Onar', 'peri-isik': 'Isik' });
+  });
+  test('kusurlar: kavanozda iki sızıntı çatlağı (biri dipte), Onar’da kaynar', () => {
+    expect(onarilacaklar(e.kusurlar)).toHaveLength(2);
+    expect(e.kusurlar.some((k) => k.enlem < -40)).toBe(true);
+  });
+  test('kanatlar ışık topladıkça renklenir (gövde)', () => {
+    expect(parlakSayisi(e, 0, ['kanatPembe', 'kanatMor'])).toBe(0);
+    expect(parlakSayisi(e, 5, ['kanatPembe', 'kanatMor'])).toBeGreaterThan(40);
+  });
+  test('Işık ekranında kendi kavanozu: ışık pikseli doldukça değişir', () => {
+    expect(kapIsigi('peri-kavanoz', 0).isik).toBeTruthy();
+    expect(kapIsigi('peri-kavanoz', 5).isik).not.toBe(kapIsigi('peri-kavanoz', 0).isik);
   });
 });

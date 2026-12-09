@@ -132,3 +132,24 @@ for (const esya of ESYALAR.filter((e) => Object.values(e.kisayollar).includes('D
     expect(hatalar).toEqual([]);
   });
 }
+
+for (const esya of ESYALAR.filter((e) => Object.values(e.kisayollar).includes('Isik'))) {
+  test(`${esya.ad}: Işık’ta fener yerine kendi kabı; ağla böcek yakalanıp kaba bırakılınca kap ışır`, async ({ page }) => {
+    const hatalar = konsolu(page);
+    const anahtar = Object.keys(esya.kisayollar).find((k) => esya.kisayollar[k] === 'Isik');
+    await kisayolla(page, anahtar, 'Isik');
+    expect(await page.evaluate(() => window.__oyun.scene.getScene('Isik').cizim.kap)).toBe(esya.cizim);
+    const isikPikseli = await sahneDegeri(page, 'Isik', 'fenerIsikPikseli');
+    const sonuk = String(await gorunenRenk(page, isikPikseli));
+    const tikla = async (n) => { const p = await oyunNoktasi(page, n); await page.mouse.click(p.x, p.y); await page.waitForTimeout(40); };
+    const orta = (k) => ({ x: k.x + k.w / 2, y: k.y + k.h / 2 });
+    await tikla(orta(await sahneDegeri(page, 'Isik', 'agKutusu')));
+    await tikla(await page.evaluate(() => window.__oyun.scene.getScene('Isik').bocekNoktasi(2)));
+    expect((await durum(page)).isik.agda).toBe(2);
+    await tikla(orta(await sahneDegeri(page, 'Isik', 'fenerKutusu')));
+    expect((await durum(page)).isik.fenerde).toEqual([2]);
+    expect(String(await gorunenRenk(page, isikPikseli))).not.toBe(sonuk);
+    await page.screenshot({ path: `${CIKTI}/${anahtar}-bir-bocek.png` });
+    expect(hatalar).toEqual([]);
+  });
+}

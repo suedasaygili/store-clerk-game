@@ -492,6 +492,53 @@ GOVDELER['kum-saat'] = {
   },
 };
 
+// 42 Kavanozda peri kanadı: saydam cam kavanoz, ortada dört kanat (ışık toplayınca renklenir); geniş ahşap kapak.
+const PERI = paletKur({
+  cam: ['#2e3448', '#4a5470', '#7080a0', '#9cacc8', '#d4e0f0'], kontur: '#1b1020', kenar: '#f8f0ff',
+  ekler: { kanatPembe: M.pembe[1], kanatPembeAcik: M.pembe[0], kanatMor: M.camMor[1], kanatMorAcik: M.camMor[0], solukPembe: '#8a7a84', solukMor: '#5e586c', govdecik: '#3a2a40' },
+});
+/** Kanat üçgenleri (gövde merkezine göre sanat pikseli). */
+const PERI_KANATLARI = [
+  { ad: 'Pembe', u: [[0, -2], [-15, -18], [-13, -1]] }, { ad: 'Pembe', u: [[0, -2], [15, -18], [13, -1]] },
+  { ad: 'Mor', u: [[0, 0], [-9, 11], [-3, 12]] }, { ad: 'Mor', u: [[0, 0], [9, 11], [3, 12]] },
+];
+const ucgende = (x, y, [a, b, c]) => {
+  const s = (p, q, r) => (p[0] - r[0]) * (q[1] - r[1]) - (q[0] - r[0]) * (p[1] - r[1]);
+  const n = [x, y];
+  const d1 = s(n, a, b); const d2 = s(n, b, c); const d3 = s(n, c, a);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+};
+
+GOVDELER['peri-kavanoz'] = {
+  palet: PERI.palet,
+  no: PERI.no,
+  ic: () => null, // düz saydam cam (kürenin cam tonları, paletten)
+  /** Kanatlar ortada, dönmez (kavanozda asılı); ışık yoksa soluk, varsa renkli ve kenarı açık. */
+  son(d, boyut, c, R, aci, secenek) {
+    const isik = secenek.isik ?? 0;
+    for (let y = -20; y <= 14; y++) {
+      for (let x = -17; x <= 17; x++) {
+        const kanat = PERI_KANATLARI.find((k) => ucgende(x, y, k.u));
+        if (!kanat) continue;
+        const kenar = PERI_KANATLARI.filter((k) => k === kanat).some((k) => !ucgende(x + 1, y, k.u) || !ucgende(x, y - 1, k.u));
+        const ad = isik > 0 ? `kanat${kanat.ad}${kenar ? 'Acik' : ''}` : `soluk${kanat.ad}`;
+        d[(c + y) * boyut + c + x] = PERI.no[ad];
+      }
+    }
+    for (let y = -6; y <= 4; y++) d[(c + y) * boyut + c] = PERI.no.govdecik;
+  },
+  alan(ctx, kure, { ayak }) {
+    const { cx, tepe } = olcu(kure);
+    if (ayak) masaGolgesi(ctx, kure);
+    // Geniş ahşap kapak, kavanozun ağzında
+    nokta(ctx, KONTUR, cx - 19, tepe - 6, 38, 9);
+    nokta(ctx, M.ahsap[1], cx - 18, tepe - 5, 36, 7);
+    nokta(ctx, M.ahsap[0], cx - 18, tepe - 5, 36, 1);
+    nokta(ctx, M.ahsap[2], cx - 18, tepe + 1, 36, 1);
+    for (let x = cx - 15; x < cx + 16; x += 5) nokta(ctx, M.ahsap[2], x, tepe - 3, 1, 3);
+  },
+};
+
 /** esyaSecenegi'nin cam grubu dalı: { govde } (+ sıvılılarda sise.seviye: Doldur'dan, yoksa eşyanın kendi seviyesi). */
 export function govdeSecenegi(govde, durum) {
   const { esya } = durum;
