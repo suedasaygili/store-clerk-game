@@ -144,7 +144,7 @@ export const RENK_ADI = {
 };
 
 /** Çizimi hazır, sahiplenilebilen türler (köpek Görev 9, kurbağa Görev 10'da eklenir). */
-export const HAZIR_TURLER = ['kedi'];
+export const HAZIR_TURLER = ['kedi', 'kopek'];
 
 /**
  * Sahiplenme kartında seçilen türü ve rengi yatağa yerleştir (Görev 8). Yalnız yatak alınmış ve hayvan bekleniyorken;

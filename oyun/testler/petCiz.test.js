@@ -71,3 +71,30 @@ test('kara kedi dış çizgiden ayrılır (gövde çizgi renginden açık)', () 
   const parlak = (c) => ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255);
   expect(parlak(PALETLER.kedi.kara.orta) - parlak(PALETLER.kedi.kara.kenar)).toBeGreaterThan(40);
 });
+
+// Görev 9: köpek
+import { HAZIR_TURLER } from '../src/pet/petKurallari.js';
+const HALLER = { dolas: 4, otur: 2, uyu: 2, ye: 2, sevil: 2, oyala: 2 };
+
+test('köpek sahiplenilebilir; kare sayıları kediyle aynı, kutuda, ayak alt satırda, kareler farklı', () => {
+  expect(HAZIR_TURLER).toContain('kopek');
+  const { w, h } = PET_BOY.kopek;
+  for (const [hal, n] of Object.entries(HALLER)) {
+    expect(PET_KARELERI.kopek[hal].length, hal).toBe(n);
+    for (let i = 0; i < n; i += 1) {
+      const b = boyama('kopek', 'sari', hal, i);
+      for (const k of b.keys()) { const [x, y] = k.split(',').map(Number); expect(x >= 0 && x < w && y >= 0 && y < h, `${hal}/${i} ${k}`).toBe(true); }
+      expect([...b.keys()].some((k) => k.endsWith(`,${h - 1}`)), `${hal}/${i} alt satır`).toBe(true);
+    }
+    expect(JSON.stringify([...boyama('kopek', 'sari', hal, 1)]), hal).not.toBe(JSON.stringify([...boyama('kopek', 'sari', hal, 0)]));
+  }
+});
+
+test('köpeğin 4 rengi farklı, kareler aynı biçimde; köpek kediden farklı görünür', () => {
+  const renkler = ['sari', 'kahvebeyaz', 'benekli', 'gri'];
+  expect(Object.keys(PALETLER.kopek)).toEqual(renkler);
+  expect(new Set(renkler.map((r) => JSON.stringify(PALETLER.kopek[r]))).size).toBe(4);
+  const bicim = (r) => [...boyama('kopek', r, 'otur', 0).keys()].sort().join(' ');
+  for (const r of renkler) expect(bicim(r), r).toBe(bicim('sari'));
+  expect(bicim('sari')).not.toBe([...boyama('kedi', 'tekir', 'otur', 0).keys()].sort().join(' '));
+});

@@ -15,6 +15,12 @@ export const PALETLER = {
     ucrenkli: { kenar: KENAR, orta: 0xe8964a, koyu: 0x3c302c, acik: 0xfaf4ea, cizgi: 0x3c302c, goz: 0x8a9a2a, burun: 0xf0a0a8 }, // turuncu gövde, beyaz göğüs, kara benekler
     smokin: { kenar: KENAR, orta: 0x3c3444, koyu: 0x2a2430, acik: 0xf2ece0, cizgi: 0x3c3444, goz: 0x7ab040, burun: 0xe8a0ac },
   },
+  kopek: {
+    sari: { kenar: KENAR, orta: 0xe0b060, koyu: 0xa87a38, acik: 0xf6e0b0, cizgi: 0xd0a050, goz: 0x2a1c14, burun: 0xe86a80 },
+    kahvebeyaz: { kenar: KENAR, orta: 0x8a5a34, koyu: 0x5e3a20, acik: 0xf4ece0, cizgi: 0x8a5a34, goz: 0x2a1c14, burun: 0xe86a80 },
+    benekli: { kenar: KENAR, orta: 0xf4f0e8, koyu: 0x3a3438, acik: 0xffffff, cizgi: 0x2e2a30, goz: 0x2a1c14, burun: 0xe86a80 },
+    gri: { kenar: KENAR, orta: 0x8c8c98, koyu: 0x5c5c6a, acik: 0xc8c8d0, cizgi: 0x7a7a86, goz: 0x2a1c14, burun: 0xe86a80 },
+  },
 };
 
 // Şekil yardımcıları: renk palet anahtarı ('orta' …), boyarken çözülür
@@ -107,6 +113,91 @@ function kediYe(cene) {
   ];
 }
 
+
+// ——— Köpek (Görev 9): sarkık kulak, uzun burun, sallanan kuyruk; benekli renkte 'cizgi' benekleri ———
+/** Köpek başı (yana bakar): sarkık kulak ayrı katmanda; dil: sevinirken pembe dil. */
+function kopekBasi(cx, cy, { uyku = false, mutlu = false, dil = false } = {}) {
+  return [
+    E(cx, cy, 3.6, 3.3, 'orta'),
+    K(cx + 2, cy, 3, 2, 'acik'), // burun kemeri
+    N(cx - 1, cy - 2, 'cizgi'),
+    ...(uyku ? [N(cx, cy - 1, KENAR), N(cx + 1, cy - 1, KENAR)]
+      : mutlu ? [N(cx, cy - 1, KENAR), N(cx + 1, cy - 2, KENAR), N(cx + 2, cy - 1, KENAR)]
+        : [N(cx + 1, cy - 1, 'goz')]),
+    N(cx + 4, cy, KENAR), // burun ucu
+    ...(dil ? [N(cx + 3, cy + 2, 'burun'), N(cx + 3, cy + 3, 'burun')] : []),
+    '|',
+    K(cx - 3, cy - 3, 2, 5, 'koyu'), // sarkık kulak
+  ];
+}
+
+function kopekYuru(bacak, kuyruk = 0) {
+  return [
+    ...(kuyruk ? [K(1, 3, 2, 5, 'orta')] : [K(0, 5, 3, 2, 'orta'), K(1, 4, 2, 2, 'orta')]),
+    K(4, 11, 3, 5 - bacak[0], 'koyu'), K(12, 11, 3, 5 - bacak[2], 'koyu'),
+    '|',
+    E(9.5, 9.5, 7, 3.8, 'orta'),
+    E(10, 11.2, 5, 1.5, 'acik'),
+    N(6, 8, 'cizgi'), N(9, 7, 'cizgi'), N(12, 9, 'cizgi'), N(8, 10, 'cizgi'),
+    '|',
+    K(6, 11, 3, 5 - bacak[1], 'orta'), K(14, 11, 3, 5 - bacak[3], 'orta'),
+    '|',
+    ...kopekBasi(15, 6),
+  ];
+}
+
+/** Oturan köpek; kuyruk 0/1 sallanır. */
+function kopekOtur(kuyruk, bas = {}, egik = 0) {
+  return [
+    ...(kuyruk ? [K(1, 11, 2, 4, 'orta'), K(2, 14, 4, 2, 'orta')] : [K(0, 13, 7, 3, 'orta')]),
+    '|',
+    E(9, 12.5, 5.2, 3.5, 'orta'),
+    E(11, 10, 4, 5, 'orta'),
+    E(12.5, 10.5, 1.8, 3, 'acik'),
+    N(8, 11, 'cizgi'), N(10, 8, 'cizgi'), N(7, 13, 'cizgi'),
+    '|',
+    K(12, 12, 3, 4, 'orta'),
+    '|',
+    ...kopekBasi(13, 5 + egik, bas),
+  ];
+}
+
+/** Yana yatıp uyuyan köpek; nefes 0/1. */
+function kopekUyu(nefes) {
+  return [
+    E(9.5, 12.5 - nefes * 0.5, 8, 3.5 + nefes * 0.5, 'orta'),
+    E(10, 14, 5, 1.2, 'acik'),
+    N(6, 11 - nefes, 'cizgi'), N(9, 10 - nefes, 'cizgi'), N(12, 11, 'cizgi'),
+    '|',
+    K(1, 13, 3, 2, 'orta'), // uzanmış kuyruk
+    '|',
+    ...kopekBasi(15, 12, { uyku: true }),
+  ];
+}
+
+function kopekYe(cene) {
+  return [
+    K(1, 4, 2, 5, 'orta'),
+    K(4, 11, 3, 5, 'koyu'), K(12, 11, 3, 5, 'koyu'),
+    '|',
+    E(9.5, 9, 7, 3.8, 'orta'),
+    E(10, 10.8, 5, 1.5, 'acik'),
+    N(7, 7, 'cizgi'), N(10, 7, 'cizgi'),
+    '|',
+    K(6, 11, 3, 5, 'orta'), K(13, 12, 3, 4, 'orta'),
+    '|',
+    ...kopekBasi(15, 10 + cene),
+  ];
+}
+
+function kopekOyala(pati) {
+  return [
+    ...kopekOtur(pati, { mutlu: Boolean(pati), dil: Boolean(pati) }),
+    '|',
+    ...(pati ? [K(15, 7, 2, 5, 'orta'), K(15, 6, 3, 2, 'acik')] : [K(14, 9, 3, 3, 'orta')]),
+  ];
+}
+
 /** Tür → hâl → kare şekil listeleri (palet anahtarlarıyla). */
 export const PET_KARELERI = {
   kedi: {
@@ -116,6 +207,14 @@ export const PET_KARELERI = {
     ye: [kediYe(0), kediYe(1)],
     sevil: [kediOtur(1, { mutlu: true }), kediOtur(0, { mutlu: true, egik: 1 })],
     oyala: [kediOyala(0), kediOyala(1)],
+  },
+  kopek: {
+    dolas: [kopekYuru([0, 1, 1, 0], 0), kopekYuru([0, 0, 0, 0], 1), kopekYuru([1, 0, 0, 1], 0), kopekYuru([0, 0, 0, 0], 1)],
+    otur: [kopekOtur(0), kopekOtur(1)],
+    uyu: [kopekUyu(0), kopekUyu(1)],
+    ye: [kopekYe(0), kopekYe(1)],
+    sevil: [kopekOtur(1, { mutlu: true, dil: true }), kopekOtur(0, { mutlu: true, dil: true }, 1)],
+    oyala: [kopekOyala(0), kopekOyala(1)],
   },
 };
 

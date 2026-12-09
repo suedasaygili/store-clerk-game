@@ -183,12 +183,12 @@ async function kutuyaTikla(page, k) {
   await page.mouse.click(p.x, p.y);
 }
 
-test('?ekran=sahiplen: kart açık, 6 kedi rengi, köpek ve kurbağa "yakında"; hayvan yok; konsol temiz', async ({ page }) => {
+test('?ekran=sahiplen: kart açık, 6 kedi rengi, kurbağa "yakında"; hayvan yok; konsol temiz', async ({ page }) => {
   const hatalar = await kartla(page);
   const k = await kart(page);
   expect(k.acik).toBe(true);
   expect(k.renkler.map((r) => r.renk)).toEqual(['tekir', 'sarman', 'kara', 'beyaz', 'ucrenkli', 'smokin']);
-  expect(k.sekmeler.map((s) => [s.tur, s.hazir])).toEqual([['kedi', true], ['kopek', false], ['kurbaga', false]]);
+  expect(k.sekmeler.map((s) => [s.tur, s.hazir])).toEqual([['kedi', true], ['kopek', true], ['kurbaga', false]]);
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet)).toBe(null);
   for (const r of k.renkler) { expect(r.kutu.x).toBeGreaterThan(0); expect(r.kutu.x + r.kutu.w).toBeLessThan(1320); }
   expect(hatalar).toEqual([]);
@@ -211,9 +211,23 @@ test('renk seç, Sahiplen: kedi o renkle odada; kart kapanır, ileti söyler', a
 test('"yakında" sekmesine tıklamak türü değiştirmez; pencereye bakınca kart gizlenir', async ({ page }) => {
   await kartla(page);
   const k = await kart(page);
-  await kutuyaTikla(page, k.sekmeler.find((s) => s.tur === 'kopek').kutu);
+  await kutuyaTikla(page, k.sekmeler.find((s) => s.tur === 'kurbaga').kutu);
   expect((await kart(page)).tur).toBe('kedi');
   await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').bak('pencere'));
   await page.waitForFunction(() => !window.__oyun.scene.getScene('Tezgah').kayiyor);
   expect((await kart(page)).acik).toBe(false);
+});
+
+test('köpek sekmesi: 4 renk; benekli köpek sahiplenilir, odada dolaşır', async ({ page }) => {
+  const hatalar = await kartla(page);
+  await kutuyaTikla(page, (await kart(page)).sekmeler.find((s) => s.tur === 'kopek').kutu);
+  const k = await kart(page);
+  expect(k.tur).toBe('kopek');
+  expect(k.renkler.map((r) => r.renk)).toEqual(['sari', 'kahvebeyaz', 'benekli', 'gri']);
+  await kutuyaTikla(page, k.renkler.find((r) => r.renk === 'benekli').kutu);
+  await kutuyaTikla(page, k.dugme);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.pet?.sprite);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet.sprite.texture.key)).toMatch(/^pet-kopek-benekli-/);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').iletiYazisi.text)).toBe('Benekli köpek yatağına yerleşti!');
+  expect(hatalar).toEqual([]);
 });
