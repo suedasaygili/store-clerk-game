@@ -7,12 +7,12 @@ import { bileGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { PIKSEL } from '../incele/kureCiz.js';
 import { BILE, aciHesapla, surt, bileBittiMi } from './bileKurallari.js';
-import { bileCiz, HANCER } from './bileCiz.js';
+import { bileCiz } from './bileCiz.js';
+import { YENI_CIZIMLER } from '../../yeniEsyalar/cizimler.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { zemin: '#2a2440', bant: '#3f8a5a', dik: '#8a3a3a', isaret: '#e0a83a', h: 28 };
 const kutuIcinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
-const BOY = HANCER.w * PIKSEL; // hançerin ekrandaki boyu (px)
 const YUKARI = 220; // taşın ne kadar üstüne kadar sürtme alanı (px; 55° üstü zaten kırpılır)
 
 export class BileSahnesi extends AletEkrani {
@@ -22,11 +22,16 @@ export class BileSahnesi extends AletEkrani {
 
   get bile() { return this.durum.bile; }
   get centik() { return this.durum.hasarlar.filter((h) => h.tur === 'centik').length; }
-  get hancerKutusu() { return { x: this.dinlenme.x - BOY, y: this.dinlenme.y - 40, w: BOY, h: 56 }; }
+  get hancerKutusu() { return { x: this.dinlenme.x - this.boy, y: this.dinlenme.y - 40, w: this.boy, h: 56 }; }
+  /** Eşyanın kendi yazıları (yeni eşyalar `esya.bile.metin`'de verir; yoksa hançerinkiler). */
+  get metin() {
+    return { ipucu: 'Hançeri al · Taşın üstünde basılı tutup sür · Yükseklik = açı', al: 'Hançere tıkla (al)', bitti: 'Uç yeniden sivri: hazır tepsisine koy', ...this.durum.esya.bile?.metin };
+  }
 
   calismaAlaniniKur(alan) {
     this.iletiYazisi = null; // panel sonra kurulur (yeniden girişte eski yazılara dokunma)
-    this.cizim = bileCiz(this, alan);
+    this.cizim = bileCiz(this, alan, 'bile', YENI_CIZIMLER[this.durum.esya.cizim]?.bile); // eşyanın kendi bıçağı varsa o
+    this.boy = this.cizim.boy; // bıçağın ekrandaki boyu (px)
     this.dinlenme = { x: alan.x + 560, y: alan.y + 150 }; // hançer keçede yatıyor (uç noktası)
     this.cizim.hancer.setPosition(this.dinlenme.x, this.dinlenme.y);
     this.eldeki = 'bos';
@@ -35,7 +40,7 @@ export class BileSahnesi extends AletEkrani {
     this.ileti = null;
     this.yenile();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Hançeri al · Taşın üstünde basılı tutup sür · Yükseklik = açı', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, this.metin.ipucu, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -71,7 +76,7 @@ export class BileSahnesi extends AletEkrani {
     }
     // Taşın dışına tıklamak: hançer oraya bırakılır
     this.eldeki = 'bos';
-    this.dinlenme = { x: Math.max(ALAN.x + BOY, p.x), y: p.y };
+    this.dinlenme = { x: Math.max(ALAN.x + this.boy, p.x), y: p.y };
     this.cizim.hancer.setPosition(this.dinlenme.x, this.dinlenme.y).setAngle(0);
     this.ileti = null;
     this.yenile();
@@ -83,7 +88,7 @@ export class BileSahnesi extends AletEkrani {
     const { tasUst, tasX: [x0, x1] } = this.cizim;
     if (this.tasUstunde(p) || this.basili) {
       this.aci = aciHesapla(tasUst - p.y);
-      const uc = Math.min(x1, Math.max(x0 + BOY * 0.75, p.x + BOY / 2)); // fare ağzın ortasında
+      const uc = Math.min(x1, Math.max(x0 + this.boy * 0.75, p.x + this.boy / 2)); // fare ağzın ortasında
       this.cizim.hancer.setPosition(uc, this.basili ? tasUst : tasUst - 16).setAngle(this.aci); // köken uçta: saat yönü sapı kaldırır
       if (this.basili) {
         const dx = p.x >= x0 && p.x <= x1 ? p.x - this.son : 0;
@@ -98,7 +103,7 @@ export class BileSahnesi extends AletEkrani {
         }
       }
     } else {
-      this.cizim.hancer.setPosition(p.x + BOY / 2, p.y + 16).setAngle(0);
+      this.cizim.hancer.setPosition(p.x + this.boy / 2, p.y + 16).setAngle(0);
     }
     this.yenile();
   }
@@ -152,8 +157,8 @@ export class BileSahnesi extends AletEkrani {
     this.aciYazisi.setText(`${Math.round(this.aci)}°`);
     this.isaret.x = this.cubuk.x + this.cubuk.w * (this.aci / BILE.enDik);
     this.bolumYazisi.setText(`${this.bile.bilenen}/${BILE.bolum}`);
-    const varsayilan = this.bittiMi() ? 'Uç yeniden sivri: hazır tepsisine koy'
-      : this.eldeki !== 'hancer' ? 'Hançere tıkla (al)'
+    const varsayilan = this.bittiMi() ? this.metin.bitti
+      : this.eldeki !== 'hancer' ? this.metin.al
       : this.basili ? 'Sürt: açıyı yeşil bantta tut'
       : 'Taşın üstünde basılı tut, sağa sola sürt';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);

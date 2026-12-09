@@ -59,8 +59,10 @@ export function hanceriBoya(c, bilenen, centik) {
   }
 }
 
-/** Çalışma alanını kurar. Dönüş: { hancer (görüntü), tasUst (ekran px), tasX: [x0, x1] ekran px, ciz({ bilenen, centik }) }. */
-export function bileCiz(sahne, alan, anahtar = 'bile') {
+/** Çalışma alanını kurar. sekil: eşyanın kendi bıçağı { w, h, kenar, boya(c, bilenen, centik) } (yoksa hançer).
+ *  Dönüş: { hancer (görüntü), boy (ekran px), tasUst (ekran px), tasX: [x0, x1] ekran px, ciz({ bilenen, centik }) }. */
+export function bileCiz(sahne, alan, anahtar = 'bile', sekil = null) {
+  const S = sekil ?? { ...HANCER, boya: hanceriBoya };
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   if (sahne.textures.exists(`${anahtar}-zemin`)) sahne.textures.remove(`${anahtar}-zemin`);
@@ -69,15 +71,16 @@ export function bileCiz(sahne, alan, anahtar = 'bile') {
   zemin.refresh();
   sahne.add.image(alan.x, alan.y, `${anahtar}-zemin`).setOrigin(0).setScale(PIKSEL);
   if (sahne.textures.exists(`${anahtar}-hancer`)) sahne.textures.remove(`${anahtar}-hancer`);
-  const t = sahne.textures.createCanvas(`${anahtar}-hancer`, HANCER.w, HANCER.h);
+  const t = sahne.textures.createCanvas(`${anahtar}-hancer`, S.w, S.h);
   // Köken: ucun alt kenarı (kenar çizgisi, en sağ); açı sapı kaldırır, uç taşta kalır
-  const hancer = sahne.add.image(0, 0, `${anahtar}-hancer`).setScale(PIKSEL).setOrigin(1, (HANCER.kenar + 1) / HANCER.h).setDepth(3);
+  const hancer = sahne.add.image(0, 0, `${anahtar}-hancer`).setScale(PIKSEL).setOrigin(1, (S.kenar + 1) / S.h).setDepth(3);
   return {
     hancer,
+    boy: S.w * PIKSEL,
     tasUst: alan.y + TAS.ust * PIKSEL,
     tasX: [alan.x + TAS.x0 * PIKSEL, alan.x + TAS.x1 * PIKSEL],
     ciz({ bilenen, centik = 0 }) {
-      hanceriBoya(t.context, bilenen, centik);
+      S.boya(t.context, bilenen, centik);
       t.refresh();
     },
   };
