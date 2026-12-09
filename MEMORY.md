@@ -165,7 +165,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Sil, Işık, Halka, dalga kısayolu, özel eşya/müşteri ekleme, süs taslakları satırları: `docs/hafiza/arsiv-12-oturum-22.md` sonunda.
 - Arka oda (`dekor/oda.js`, `odaCiz.js`, dönüş `donusCiz.js`) satırı: `arsiv-13-oturum-24.md`.
 - Evcil hayvan: `src/pet/` → `petKurallari.js` (PET, TURLER, `yeniPet`, `petAdimi` hâl makinesi), `petCiz.js` (kareler palet anahtarlı, `petDokusu`), `petSahnede.js` (`petiKur`, derinlik, uyurken yatağın ön kenarı üstte), `pikselSekil.js` (elips/kutu + otomatik dış çizgi); yatak türe göre `susGorunumu(id, yon, { petTur })` (kurbağada nilüfer); eşyalar `veri/susler/pet.js`; testler `pet.test.js`, `petCiz.test.js`, `e2e/pet.spec.js`.
-- Son test sayıları (Oturum 24, arka oda): Vitest 742/742, Playwright 421/425 (4 yeni eşya testi main'de de ~30 sn sınırında takılıyor; arka odayla ilgisiz).
+- Son test sayıları (Oturum 24b, evcil hayvan): Vitest 794/794, Playwright 438/444 (yeniRun Asa/ayna/maske ve yeniMetal Cep boyutu main'de de 30 sn sınırında düşüyor; kılıç/ışınlanma sınırda; hayvanla ilgisiz).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
