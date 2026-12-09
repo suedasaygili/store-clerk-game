@@ -200,4 +200,23 @@ export const BUYULU_MUSKA = {
   runler: [{ ad: 'Şifa', orta: { x: 400, y: 448 }, olcek: 40, cizgiler: [[[-0.5, -1], [-0.5, 1]], [[-0.5, -1], [0.55, -0.5], [-0.5, 0]], [[-0.5, 0], [0.55, 0.5], [-0.5, 1]]] }], // Berkano
 };
 
-export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA, DONUSUM_MASKESI, DEGNEK, BUYULU_MUSKA];
+/** 34: Ruh bağı yüzüğü. Gümüş yüzüğün camgöbeği taşı düşünce bağ kopmuş: taş oturtulur, halkanın altına Gebo (bağ, karşılıklı armağan) çizilir. */
+export const RUH_BAGI_YUZUGU = {
+  id: 'ruh-bagi-yuzugu',
+  ad: 'Ruh bağı yüzüğü',
+  adDe: 'Ruh bağı yüzüğünde',
+  kose: 'run',
+  cizim: 'ruh-yuzugu',
+  musteriSozu: '"Bağ koptu, artık hissetmiyorum."',
+  mutluSoz: 'İşte! Kalbim yine onunla birlikte atıyor.',
+  teslimSatirlari: ['✓ Taş yuvaya oturdu', '✓ Can bağı rünü yandı'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Tas', ad: 'Taş yuvası' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { 'ruh-yuzugu': 'Tas', 'ruh-yuzugu-run': 'Run' },
+  alanlar: [{ x: 216, y: 96, w: 368, h: 424 }],
+  runRenk: { oyuk: '#687088', oyukGolge: '#e6ecf5' },
+  tasYuvasi: { yuvalar: [{ cx: 100, cy: 40 }], tas: { w: 18, h: 18, malzeme: 'camgobegi' }, ne: 'yüzüğün', bittiSozu: 'Taş yerinde: sıra halkadaki ründe' },
+  runler: [{ ad: 'Can bağı', orta: { x: 400, y: 464 }, olcek: 28, cizgiler: [[[-0.6, -1], [0.6, 1]], [[0.6, -1], [-0.6, 1]]] }], // Gebo
+};
+
+export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA, DONUSUM_MASKESI, DEGNEK, BUYULU_MUSKA, RUH_BAGI_YUZUGU];

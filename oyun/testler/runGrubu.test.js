@@ -170,3 +170,14 @@ describe('Büyülü muska', () => {
     expect(e.runler.map((r) => r.ad)).toEqual(['Şifa']);
   });
 });
+
+describe('Ruh bağı yüzüğü', () => {
+  const e = esya('ruh-bagi-yuzugu');
+  it('veri: katalog sözü, Taş yuvası › Rün akışı, iki kısayol, camgöbeği taş, halkada Gebo', () => {
+    expect(e.musteriSozu).toBe('"Bağ koptu, artık hissetmiyorum."');
+    expect(sahneler(e)).toEqual(['Tezgah', 'Tas', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ 'ruh-yuzugu': 'Tas', 'ruh-yuzugu-run': 'Run' });
+    expect(e.tasYuvasi.tas.malzeme).toBe('camgobegi');
+    expect(e.runler.map((r) => r.ad)).toEqual(['Can bağı']);
+  });
+});

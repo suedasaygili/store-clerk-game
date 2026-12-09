@@ -199,3 +199,7 @@ test('Değnek: Taş yuvası’nda uçtaki mor taş oturur, Rün’de sapa Eihwaz
 test('Büyülü muska: Taş yuvası’nda yeşil taş oturur, Rün’de Berkano çizilir, Teslim', async ({ page }) => {
   await tasRunIsi(page, 'buyulu-muska', 'muska');
 });
+
+test('Ruh bağı yüzüğü: Taş yuvası’nda camgöbeği taş oturur, Rün’de halkaya Gebo çizilir, Teslim', async ({ page }) => {
+  await tasRunIsi(page, 'ruh-bagi-yuzugu', 'ruh-yuzugu');
+});

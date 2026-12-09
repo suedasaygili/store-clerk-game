@@ -194,4 +194,14 @@ export const RUN_ZEMINLERI = {
       });
     },
   },
+  // Ruh bağı yüzüğü: kalın gümüş halka, tepesinde gümüş tabla ve camgöbeği taş; rün halkanın altında.
+  'ruh-yuzugu': {
+    boya(c, esya, { golge, tasli }) {
+      ciz(c, golge, (b) => {
+        b.halka(100, 84, 44, 20, 'gumus');
+        b.elips(100, 38, 13, 13, 'gumus'); // taşın tablası
+        if (tasli) tasliYuvalar(b, esya);
+      });
+    },
+  },
 };
