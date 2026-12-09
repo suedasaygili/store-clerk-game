@@ -60,6 +60,14 @@ const KUCUKLER = {
     c.elips(16, 12, 6, 8, 'camMavi');
     c.cizgi(12, 9, 19, 15, 'siyah'); // kara çatlak
   },
+  maske: (c) => {
+    c.poly([[3, 6], [8, 1], [10, 7]], 'mor');
+    c.poly([[29, 6], [24, 1], [22, 7]], 'mor');
+    c.poly([[4, 8], [16, 5], [28, 8], [27, 20], [21, 28], [11, 28], [5, 20]], 'krem');
+    c.poly([[8, 12], [14, 12], [14, 16], [8, 16]], 'siyah');
+    c.poly([[18, 12], [24, 12], [24, 16], [18, 16]], 'siyah');
+    c.cizgi(10, 22, 22, 22, 'kirmizi');
+  },
 };
 
 export const CIZIMLER = Object.fromEntries(Object.entries(KUCUKLER).map(([ad, ops]) => [ad, { kucuk: kucuk(ops), teslim: runTeslim }]));

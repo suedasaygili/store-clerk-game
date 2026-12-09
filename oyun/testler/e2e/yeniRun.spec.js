@@ -152,3 +152,7 @@ test('Asa: Sil’de gövdedeki kurum silinir, Rün’de uçtaki iki rün (Tiwaz,
 test('Büyülü ayna: Sil’de camdaki kara çatlak silinir, Rün’de Dagaz çizilir, Teslim', async ({ page }) => {
   await silRunIsi(page, 'buyulu-ayna', 'ayna');
 });
+
+test('Dönüşüm maskesi: Sil’de alındaki yarım büyü silinir, Rün’de Ehwaz çizilir, Teslim', async ({ page }) => {
+  await silRunIsi(page, 'donusum-maskesi', 'maske');
+});

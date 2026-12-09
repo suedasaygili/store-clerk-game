@@ -141,4 +141,19 @@ export const RUN_ZEMINLERI = {
       });
     },
   },
+  // Dönüşüm maskesi: krem yüz maskesi, kara göz delikleri, kırmızı ağız, tepede kalmış iki mor hayvan kulağı.
+  // Sil'de alnı yarım kalmış mor büyü (esya.lanet) kaplar.
+  maske: {
+    boya(c, esya, { golge }) {
+      ciz(c, golge, (b) => {
+        b.poly([[41, 44], [64, 24], [73, 48]], 'mor');
+        b.poly([[159, 44], [136, 24], [127, 48]], 'mor');
+        b.poly([[46, 52], [100, 40], [154, 52], [150, 100], [122, 132], [78, 132], [50, 100]], 'krem');
+        b.rect(64, 76, 91, 90, 'siyah');
+        b.rect(109, 76, 136, 90, 'siyah');
+        b.cizgi(66, 112, 134, 112, 'kirmizi', 3);
+        b.ust(60, 52, 66, 52, '#ffffff');
+      });
+    },
+  },
 };

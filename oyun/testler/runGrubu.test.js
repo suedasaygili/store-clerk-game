@@ -134,3 +134,15 @@ describe('Büyülü ayna', () => {
     expect(lanetHucreleri(e).length).toBeGreaterThan(5);
   });
 });
+
+describe('Dönüşüm maskesi', () => {
+  const e = esya('donusum-maskesi');
+  it('veri: katalog sözü, Sil › Rün akışı, iki kısayol, alında yarım büyü ve Ehwaz', () => {
+    expect(e.musteriSozu).toBe('"Yarım dönüştüm, kulaklarım kaldı!"');
+    expect(sahneler(e)).toEqual(['Tezgah', 'Sil', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ maske: 'Sil', 'maske-run': 'Run' });
+    expect(e.runler.map((r) => r.ad)).toEqual(['Dönüşüm']);
+    expect(e.silBaslik).toBe('YARIM BÜYÜ');
+    expect(lanetHucreleri(e).length).toBeGreaterThan(5);
+  });
+});

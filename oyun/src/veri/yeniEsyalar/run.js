@@ -137,4 +137,28 @@ export const BUYULU_AYNA = {
   runler: [{ ad: 'Şafak', orta: { x: 336, y: 304 }, olcek: 56, cizgiler: [[[-0.7, 1], [-0.7, -1]], [[-0.7, -1], [0.7, 1], [0.7, -1], [-0.7, 1]]] }], // Dagaz
 };
 
-export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA];
+/** 37: Dönüşüm maskesi. Alnında yarım kalmış mor büyü izi var (dönüşümü yarıda kesmiş): süngerle silinir, sonra Ehwaz (değişim) çizilir. */
+export const DONUSUM_MASKESI = {
+  id: 'donusum-maskesi',
+  ad: 'Dönüşüm maskesi',
+  adDe: 'Dönüşüm maskesinde',
+  kose: 'run',
+  cizim: 'maske',
+  musteriSozu: '"Yarım dönüştüm, kulaklarım kaldı!"',
+  mutluSoz: 'Baştan sona kurt oldum, sonra yine ben! Kulaklar da gitti.',
+  teslimSatirlari: ['✓ Yarım büyü silindi', '✓ Dönüşüm rünü yandı'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Sil', ad: 'Sil' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { maske: 'Sil', 'maske-run': 'Run' },
+  alanlar: [{ x: 164, y: 96, w: 472, h: 440 }],
+  runRenk: { oyuk: '#bea482', oyukGolge: '#fff8e6' },
+  silBaslik: 'YARIM BÜYÜ',
+  silIpucu: 'Süngeri al · Alındaki mor büyünün üstünde basılı tutup ov',
+  silNe: 'yarım kalan büyüyü',
+  bittiSozu: 'Yarım büyü silindi: sıra dönüşüm rününde',
+  // Yarım büyü: alında dalgalı mor iz (rünün yerini örter)
+  lanet: { orta: { x: 400, y: 224 }, olcek: 40, cizgiler: [[[-2.5, -0.6], [-1.5, 0.4], [-0.5, -0.6], [0.5, 0.4], [1.5, -0.6], [2.5, 0.4]], [[-1.2, 0.9], [1.2, 0.9]]] },
+  runler: [{ ad: 'Dönüşüm', orta: { x: 400, y: 232 }, olcek: 40, cizgiler: [[[-0.8, 1], [-0.8, -1]], [[-0.8, -1], [0, -0.2], [0.8, -1]], [[0.8, -1], [0.8, 1]]] }], // Ehwaz
+};
+
+export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA, DONUSUM_MASKESI];
