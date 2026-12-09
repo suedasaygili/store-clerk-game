@@ -9,6 +9,8 @@ import { sikkeDokusu, SIKKE } from '../tezgah/sikkeCiz.js';
 
 /** 5×4 piksel kalp: [x, y, genişlik] satırları. */
 const KALP = [[0, 0, 2], [3, 0, 2], [0, 1, 5], [1, 2, 3], [2, 3, 1]];
+/** Pervazda hayvan 1,5 kat (Sueda 2026-12-09: "pencerede biraz küçük"); tam sayı ekran pikseli kalsın diye 6. */
+const PERVAZ_OLCEK = PIKSEL * 1.5;
 const ON_KENAR = 3; // yatağın kediyi örten ön kenarı (alt satır sayısı)
 const UYKU_PAYI = 1; // uyuyan kedinin altı yatağın altından bu kadar yukarıda
 
@@ -107,8 +109,8 @@ export function petiKur(sahne, dunya, dukkan, susNesneleri = {}, pencereKutusu =
 
   // Oyalama (Görev 6): hayvan pencere pervazına atlar, OYALAMA_MS boyunca müşteriye patiyle uzanır; odada görünmez
   const pv = pencereKutusu ?? { x: 121 * PIKSEL, y: 6 * PIKSEL, w: 88 * PIKSEL, h: 106 * PIKSEL };
-  const pervaz = sahne.add.image(pv.x + (boy.w / 2 + 4) * PIKSEL, pv.y + pv.h, petDokusu(sahne, pet.tur, pet.renk, 'oyala', 0))
-    .setOrigin(0.5, 1).setScale(PIKSEL).setVisible(false);
+  const pervaz = sahne.add.image(pv.x + (boy.w / 2 + 3) * PERVAZ_OLCEK, pv.y + pv.h, petDokusu(sahne, pet.tur, pet.renk, 'oyala', 0))
+    .setOrigin(0.5, 1).setScale(PERVAZ_OLCEK).setVisible(false);
   dunya.add(pervaz);
   api.pervaz = pervaz;
   let oyalaKalan = 0; let oyalaKare = 0;

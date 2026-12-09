@@ -128,6 +128,8 @@ test('kedi sabırsız müşteriyi oyalar: pervazda görünür, müşteri sakinle
   expect(r.pervaz).toBe(true);
   expect(r.oda).toBe(false);
   expect(r.doku).toMatch(/-oyala-/);
+  // Sueda 2026-12-09: "pencerede biraz küçük" → pervazda 1,5 kat (tam sayı piksel: 6 ekran pikseli)
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet.pervaz.scale)).toBe(6);
   expect(r.ileti).toBe('Kedi müşteriyi oyaladı');
   await page.waitForFunction(() => !window.__oyun.scene.getScene('Tezgah').pet.pervaz.visible, null, { timeout: 5000 });
   expect((await t()).oda).toBe(true);

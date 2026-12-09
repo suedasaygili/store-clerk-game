@@ -182,5 +182,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-09 — Oturum 24b: Evcil hayvan tasarımı (dal `claude/project-thread-tlbh99`, PR 37)
 - Sueda: ortadaki yol, yardım = oyalama + sikke, tür = kedi/köpek/kurbağa seçimi; tasarım ve 10 görevlik plan yazıldı (kod yok).
-- Görev 1-7 bitti: yatak/kap 4 yönlü, hâl makinesi, kedi kareleri, sevme (kalp), yeme, oyalama (pervazda, dalgada 2), yatağa sikke (3 teslimde 1-3); Vitest 780/780, pet e2e 12/12 (tam e2e koşulmadı); görüntüler `kontroller/pet-*`.
+- Görev 1-7 bitti: yatak/kap 4 yönlü, hâl makinesi, kedi kareleri, sevme (kalp), yeme, oyalama (pervazda 1,5 kat — Sueda "biraz küçük", dalgada 2), yatağa sikke (3 teslimde 1-3); Vitest 780/780, pet e2e 12/12 (tam e2e koşulmadı); görüntüler `kontroller/pet-*`.
 - Sıradaki adım: Sueda davranışları dener (Sueda "çok tatlı" dedi, Görev 3 görünüşü ✅); sonra Görev 8 (sahiplenme kartı + kedi renkleri).
