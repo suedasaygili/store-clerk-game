@@ -108,4 +108,24 @@ export const RUN_ZEMINLERI = {
       });
     },
   },
+  // Asa: yatık ahşap asa; uca doğru kalınlaşan oymalı gövdede iki rün, altın bilezik, ucunda sarı yıldız kristal.
+  // Sil'de gövdeyi kurum kaplar (Sil istasyonu esya.lanet'ten çizer).
+  asa: {
+    boya(c, esya, { golge }) {
+      ciz(c, golge, (b) => {
+        b.rect(14, 70, 70, 77, 'ahsap');
+        b.rect(8, 68, 15, 79, 'kahve');
+        b.poly([[62, 66], [146, 54], [146, 90], [62, 81]], 'ahsap');
+        b.rect(146, 52, 152, 92, 'altin');
+        const yildiz = [];
+        for (let k = 0; k < 10; k++) {
+          const a = -Math.PI / 2 + (k * Math.PI) / 5;
+          const r = k % 2 ? 9 : 21;
+          yildiz.push([170 + Math.cos(a) * r, 72 + Math.sin(a) * r]);
+        }
+        b.poly(yildiz, 'sari');
+        b.ust(165, 66, 166, 67, '#fffbe0');
+      });
+    },
+  },
 };

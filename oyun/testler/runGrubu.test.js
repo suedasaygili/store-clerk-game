@@ -110,3 +110,15 @@ describe('Büyülü saç tokası', () => {
     expect(e.runler.map((r) => r.ad)).toEqual(['Güneş']);
   });
 });
+
+describe('Asa', () => {
+  const e = esya('asa');
+  it('veri: katalog sözü, Sil › Rün akışı, iki kısayol, kurum izi ve uçta iki rün (Tiwaz, Naudiz)', () => {
+    expect(e.musteriSozu).toBe('"Ucundan kıvılcım çıkmıyor."');
+    expect(sahneler(e)).toEqual(['Tezgah', 'Sil', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ asa: 'Sil', 'asa-run': 'Run' });
+    expect(e.runler.map((r) => r.ad)).toEqual(['Zafer', 'Kıvılcım']);
+    expect(e.silBaslik).toBe('KURUM İZİ');
+    expect(lanetHucreleri(e).length).toBeGreaterThan(5);
+  });
+});

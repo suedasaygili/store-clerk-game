@@ -3,7 +3,7 @@ import { test, expect } from './temel.js';
 import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla } from './yardimci.js';
 import { ALAN } from '../../src/ayarlar.js';
 import { ESYALAR } from '../../src/veri/yeniEsyalar/run.js';
-import { runParcalari, esyaRunleri } from '../../src/aletler/run/runKurallari.js';
+import { runParcalari, esyaRunleri, cizgiNoktalari } from '../../src/aletler/run/runKurallari.js';
 
 const CIKTI = '/home/user/ciktilar/run';
 const esya = (id) => ESYALAR.find((e) => e.id === id);
@@ -53,11 +53,8 @@ async function teslimeGec(page, key) {
   return sahne(page, 'Teslim', 'panelYazilari');
 }
 
-/** Rün akışı biten eşya: işi bitir, ekran görüntüsü, Teslim'de yanan rün görünür. */
-async function runIsi(page, id, anahtar, { goruntu = true } = {}) {
-  const e = esya(id);
-  const hatalar = await ac(page, anahtar, 'Run');
-  expect((await durum(page)).esya.id).toBe(id);
+/** Rün ekranında (açık): işi bitir, ekran görüntüsü, Hazır'a geç, Teslim'de yanan rün görünür. */
+async function runBitir(page, e, anahtar, goruntu = true) {
   expect(await sahne(page, 'Run', 'ileriAcik')).toBe(false);
   if (goruntu) await page.screenshot({ path: `${CIKTI}/${anahtar}.png` });
   await runleriCiz(page, e);
@@ -68,7 +65,41 @@ async function runIsi(page, id, anahtar, { goruntu = true } = {}) {
   const P = runParcalari(esyaRunleri(e));
   const ikinci = P.findIndex((p, i) => i > 0 && !p.bas); // ilk çizginin ikinci parçası: yanmış ışık
   expect(ISIK).toContainEqual(await gorunenRenk(page, oyunda({ x: Math.floor(P[ikinci].x / 4) * 4 + 1, y: Math.floor(P[ikinci].y / 4) * 4 + 1 })));
-  await page.screenshot({ path: `${CIKTI}/${anahtar}-teslim.png` });
+  await page.screenshot({ path: `${CIKTI}/${e.cizim}-teslim.png` });
+}
+
+/** Rün akışı biten eşya: kısayolla Rün'ü aç, işi bitir, Teslim'e kadar git; konsol temiz. */
+async function runIsi(page, id, anahtar, { goruntu = true } = {}) {
+  const e = esya(id);
+  const hatalar = await ac(page, anahtar, 'Run');
+  expect((await durum(page)).esya.id).toBe(id);
+  await runBitir(page, e, anahtar, goruntu);
+  expect(hatalar).toEqual([]);
+  return e;
+}
+
+/** Sil › Rün eşyası: kısayolla Sil'i aç, lekeyi süngerle ov (her çizgide 3 gidiş-dönüş), İleri ile Rün'e geç, rünleri çiz, Teslim. */
+async function silRunIsi(page, id, anahtar) {
+  const e = esya(id);
+  const hatalar = await ac(page, anahtar, 'Sil');
+  expect((await durum(page)).esya.id).toBe(id);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Sil').baslik.text)).toBe(e.silBaslik);
+  await page.screenshot({ path: `${CIKTI}/${anahtar}.png` });
+  await tikla(page, orta(await sahne(page, 'Sil', 'sungerKutusu')));
+  for (const c of e.lanet.cizgiler) {
+    const yol = cizgiNoktalari(e.lanet, c).map(oyunda);
+    await git(page, yol[0]);
+    await page.mouse.down();
+    for (let t = 0; t < 3; t++) for (const n of [...yol.slice(1), ...yol.slice(0, -1).reverse()]) await git(page, n, 4);
+    await page.mouse.up();
+  }
+  await page.waitForTimeout(40);
+  expect(await sahne(page, 'Sil', 'ileriAcik')).toBe(true);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Sil').iletiYazisi.text)).toBe(e.bittiSozu);
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Run');
+  await page.waitForTimeout(100);
+  await runBitir(page, e, `${anahtar}-run`);
   expect(hatalar).toEqual([]);
   return e;
 }
@@ -112,4 +143,8 @@ test('Büyülü küpe: parlak küpenin rünü baştan ışıkta; sönük küpe �
 
 test('Büyülü saç tokası: Sowilo yeniden çizilir, Teslim’de parlıyor', async ({ page }) => {
   await runIsi(page, 'buyulu-sac-tokasi', 'toka');
+});
+
+test('Asa: Sil’de gövdedeki kurum silinir, Rün’de uçtaki iki rün (Tiwaz, Naudiz) çizilir, Teslim', async ({ page }) => {
+  await silRunIsi(page, 'asa', 'asa');
 });

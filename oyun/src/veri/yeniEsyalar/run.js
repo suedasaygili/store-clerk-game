@@ -84,4 +84,32 @@ export const BUYULU_SAC_TOKASI = {
   runler: [{ ad: 'Güneş', orta: { x: 432, y: 256 }, olcek: 48, cizgiler: [[[0.35, -1], [-0.35, -0.25], [0.35, 0.25], [-0.35, 1]]] }], // Sowilo
 };
 
-export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI];
+/** 1: Asa. Gövdesini kurum (lanet izi) kaplamış: önce süngerle silinir, sonra uçtaki Tiwaz ve Naudiz (ihtiyaç ateşi) yeniden çizilir. */
+export const ASA = {
+  id: 'asa',
+  ad: 'Asa',
+  adDe: 'Asada',
+  kose: 'run',
+  cizim: 'asa',
+  musteriSozu: '"Ucundan kıvılcım çıkmıyor."',
+  mutluSoz: 'Çat! Kıvılcımlar geri geldi. Kaşlarım bile ürperdi!',
+  teslimSatirlari: ['✓ Kurum silindi', '✓ Zafer rünü yandı', '✓ Kıvılcım rünü yandı'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Sil', ad: 'Sil' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { asa: 'Sil', 'asa-run': 'Run' },
+  alanlar: [{ x: 32, y: 200, w: 728, h: 184 }],
+  runRenk: { oyuk: '#58341e', oyukGolge: '#b07442' },
+  silBaslik: 'KURUM İZİ',
+  silIpucu: 'Süngeri al · Kurumun üstünde basılı tutup ov',
+  silNe: 'kurumu',
+  bittiSozu: 'Kurum silindi: sıra uçtaki rünlerde',
+  lekeRenk: { lanet: '#2a2420', lanetGolge: '#16120e', soluk: '#4e443a', izi: '#6e5e4c' },
+  // Kurum: gövde boyunca dalgalı is ve üstünde kısa bir leke (rünlerin üstünü örter)
+  lanet: { orta: { x: 452, y: 288 }, olcek: 64, cizgiler: [[[-1.4, -0.1], [-1, 0.3], [-0.55, -0.3], [-0.1, 0.3], [0.35, -0.3], [0.8, 0.3], [1.2, -0.1]], [[-0.4, -0.55], [0.6, -0.5]]] },
+  runler: [
+    { ad: 'Zafer', orta: { x: 400, y: 288 }, olcek: 34, cizgiler: [[[-0.55, -0.4], [0, -1], [0.55, -0.4]], [[0, -1], [0, 1]]] }, // Tiwaz
+    { ad: 'Kıvılcım', orta: { x: 512, y: 288 }, olcek: 34, cizgiler: [[[0, -1], [0, 1]], [[-0.45, -0.5], [0.45, 0.3]]] }, // Naudiz
+  ],
+};
+
+export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA];

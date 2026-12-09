@@ -3,7 +3,7 @@
 import { PIKSEL } from '../incele/kureCiz.js';
 import { pikselCizgisi } from '../incele/pikselSanat.js';
 import { runCiz } from '../run/runCiz.js';
-import { cizgiNoktalari, TILSIM_MERKEZ, TILSIM_YARICAP } from '../run/runKurallari.js';
+import { cizgiNoktalari, esyadaMi } from '../run/runKurallari.js';
 
 export const SIL_RENK = { lanet: '#5a1a6a', lanetGolge: '#2a0a30', soluk: '#8a5a96', izi: '#b8a8c4', sunger: '#e8c040', sungerKoyu: '#b8902a', kontur: '#1c1410' };
 const R = SIL_RENK;
@@ -78,7 +78,7 @@ export function silCiz(sahne, alan, esya, hucreler, { anahtar = 'sil', alet = tr
   /** a (çalışma alanı koordinatı) eşyanın üstünde mi (değilse keçede: sünger bırakılır). */
   const esyada = (a) => (telefon
     ? a.x >= TELEFON.x * PIKSEL && a.x <= (TELEFON.x + TELEFON.w) * PIKSEL && a.y >= TELEFON.y * PIKSEL && a.y <= (TELEFON.y + TELEFON.h) * PIKSEL
-    : Math.hypot(a.x - TILSIM_MERKEZ.x, a.y - TILSIM_MERKEZ.y) <= TILSIM_YARICAP + 20);
+    : esyadaMi(esya, a)); // tılsım diski ya da eşyanın kendi alanları (esya.alanlar)
   const lanetiCiz = (asinma) => {
     const c = ust.context;
     c.clearRect(0, 0, w, h);
