@@ -56,3 +56,18 @@ test('sevil: 2 kare (mutlu gözler)', () => {
 test('oyala: 2 kare (pervazda patiyle uzanır)', () => {
   expect(PET_KARELERI.kedi.oyala.length).toBe(2);
 });
+
+test('6 kedi rengi: hepsinin paleti var, birbirinden farklı, kareler aynı biçimde (yalnız renk değişir)', () => {
+  const renkler = ['tekir', 'sarman', 'kara', 'beyaz', 'ucrenkli', 'smokin'];
+  expect(Object.keys(PALETLER.kedi)).toEqual(renkler);
+  const anahtar = ['kenar', 'orta', 'koyu', 'acik', 'cizgi', 'goz', 'burun'];
+  for (const r of renkler) expect(Object.keys(PALETLER.kedi[r]).sort(), r).toEqual([...anahtar].sort());
+  expect(new Set(renkler.map((r) => JSON.stringify(PALETLER.kedi[r]))).size).toBe(6);
+  const bicim = (r) => [...boyama('kedi', r, 'otur', 0).keys()].sort().join(' ');
+  for (const r of renkler) expect(bicim(r), r).toBe(bicim('tekir'));
+});
+
+test('kara kedi dış çizgiden ayrılır (gövde çizgi renginden açık)', () => {
+  const parlak = (c) => ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255);
+  expect(parlak(PALETLER.kedi.kara.orta) - parlak(PALETLER.kedi.kara.kenar)).toBeGreaterThan(40);
+});

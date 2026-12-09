@@ -2,7 +2,7 @@
 // Tasarım: docs/superpowers/specs/2026-12-09-evcil-hayvan-design.md · Plan: docs/superpowers/plans/2026-12-09-evcil-hayvan.md
 import { test, expect } from 'vitest';
 import { baslangicDurumu, yeniDukkan, satinAl, susDurumu, teslimEt } from '../src/tezgah/dukkan.js';
-import { yeniPet } from '../src/pet/petKurallari.js';
+import { yeniPet, sahiplen, TURLER, HAZIR_TURLER, RENK_ADI } from '../src/pet/petKurallari.js';
 import { susBul } from '../src/veri/susler.js';
 import { susGorunumu, donerMi, SUS_YERLERI } from '../src/tezgah/susCiz.js';
 
@@ -28,16 +28,43 @@ test('oda kapalıyken yatak "yakında"; açıkken alınabilir', () => {
   expect(susDurumu(acik({ sikke: 99 }), 'pet-yatagi')).toBe('alinabilir');
 });
 
-test('yatak alınınca hayvan gelir (varsayılan tekir kedi), ileti söyler; ikinci kez gelmez', () => {
+test('yatak alınınca sahiplenme beklenir (kart açılır); sahiplenince hayvan gelir; kap hayvanı değiştirmez', () => {
   expect(yeniPet()).toEqual({ tur: 'kedi', renk: 'tekir', oyalama: 0, teslimSayaci: 0, buluntu: 0 });
   const { durum, ileti } = satinAl(acik({ sikke: 32 }), 'pet-yatagi');
-  expect(durum.dukkan.pet).toEqual(yeniPet());
+  expect(durum.dukkan.pet).toBeUndefined();
+  expect(durum.dukkan.petBekliyor).toBe(true);
   expect(durum.dukkan.sikke).toBe(0);
-  expect(ileti).toBe('Yatağa biri yerleşti!');
+  expect(ileti).toBe('Yatağa kim gelsin? Arka odadaki karttan seç');
+  const s = sahiplen(durum, 'kedi', 'ucrenkli');
+  expect(s.durum.dukkan.pet).toEqual(yeniPet('kedi', 'ucrenkli'));
+  expect(s.durum.dukkan.petBekliyor).toBeUndefined();
+  expect(s.ileti).toBe('Üç renkli kedi yatağına yerleşti!');
   // kap hayvanı değiştirmez
   const pet = { ...yeniPet(), oyalama: 1 };
-  const r = satinAl({ ...durum, dukkan: { ...durum.dukkan, pet, sikke: 16 } }, 'mama-kabi');
+  const r = satinAl({ ...s.durum, dukkan: { ...s.durum.dukkan, pet, sikke: 16 } }, 'mama-kabi');
   expect(r.durum.dukkan.pet).toBe(pet);
+});
+
+test('sahiplen: geçersiz tür/renk ya da henüz hazır olmayan tür reddedilir, durum aynı; bekleyen yoksa da aynı', () => {
+  const { durum } = satinAl(acik({ sikke: 32 }), 'pet-yatagi');
+  for (const [t, r] of [['ejderha', 'kirmizi'], ['kedi', 'mor'], ['kedi', 'sari']]) expect(sahiplen(durum, t, r).durum, `${t}/${r}`).toBe(durum);
+  for (const t of Object.keys(TURLER).filter((x) => !HAZIR_TURLER.includes(x))) {
+    const r = sahiplen(durum, t, TURLER[t][0]);
+    expect(r.durum).toBe(durum);
+    expect(r.ileti).toContain('yakında');
+  }
+  const bos = acik();
+  expect(sahiplen(bos, 'kedi', 'tekir').durum).toBe(bos);
+});
+
+test('TURLER ve renk adları tasarımdaki gibi', () => {
+  expect(TURLER).toEqual({ kedi: ['tekir', 'sarman', 'kara', 'beyaz', 'ucrenkli', 'smokin'], kopek: ['sari', 'kahvebeyaz', 'benekli', 'gri'], kurbaga: ['yesil', 'mavi', 'kristal', 'ates'] });
+  for (const renkler of Object.values(TURLER)) for (const r of renkler) expect(RENK_ADI[r], r).toBeTruthy();
+});
+
+test('sahiplenme bekleyen dükkân yeni dalgada da bekler', () => {
+  const d = acik({ pencere: [], raf: [], petBekliyor: true });
+  expect(teslimEt(d, () => 0, 0).dukkan.petBekliyor).toBe(true);
 });
 
 test('kap alınınca hayvan gelmez (yatak gerekir)', () => {
@@ -153,6 +180,7 @@ test('?ekran=pet: oda açık, yatak ve kap odada, kedi var, bakış oda, pencere
   expect(d.bakis).toBe('oda');
   expect(d.dukkan.genisleme).toBe(1);
   expect(d.dukkan.pet).toEqual(yeniPet());
+  expect(d.dukkan.petBekliyor).toBeUndefined();
   expect(d.dukkan.yerlesim['pet-yatagi']).toBeTruthy();
   expect(d.dukkan.yerlesim['mama-kabi']).toBeTruthy();
   expect(sabirsizMi(d, d.dukkan.pencere[0], Date.now())).toBe(true);
@@ -240,4 +268,12 @@ test('teslim hayvanın sayacını ilerletir (aynı dalgada ve yeni dalgada)', ()
   expect(ayniDalga.dukkan.pet).toMatchObject({ teslimSayaci: 0, buluntu: 1 });
   const yeniDalga = teslimEt(acik({ pencere: [], raf: [], pet: { ...yeniPet(), teslimSayaci: 1 } }), () => 0, 0);
   expect(yeniDalga.dukkan.pet).toMatchObject({ teslimSayaci: 2, oyalama: 0 });
+});
+
+test('?ekran=sahiplen: yatak alınmış, sahiplenme bekliyor, bakış oda', () => {
+  expect(EKRANLAR.sahiplen).toBe('Tezgah');
+  const d = hazirDurum('sahiplen', MUSTERILER[0]);
+  expect(d.bakis).toBe('oda');
+  expect(d.dukkan.petBekliyor).toBe(true);
+  expect(d.dukkan.pet).toBeUndefined();
 });

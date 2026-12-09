@@ -18,7 +18,8 @@ import { satinAl, susDurumu, musteriOf, sabirsizMi, fisSozu, penceredenAl, rafta
 import { GORUS, BAKIS, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas, odaDugmesiHedefi, odaDugmesiYazisi, bakisDugmesiHedefi, bakisDugmesiYazisi } from './bakis.js';
 import { odaCiz } from './odaCiz.js';
 import { petiKur } from '../pet/petSahnede.js';
-import { oyalayabilirMi, oyala, oyalamaIletisi, buluntuAl } from '../pet/petKurallari.js';
+import { oyalayabilirMi, oyala, oyalamaIletisi, buluntuAl, sahiplen } from '../pet/petKurallari.js';
+import { sahiplenmeKartiKur } from '../pet/sahiplenmeKarti.js';
 import { odaAcikMi, odayiAc, odaIletisi } from '../dekor/oda.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -107,6 +108,13 @@ export class TezgahSahnesi extends AletEkrani {
     this.sikkeSayaciniKur();
     this.odaDugmesiniKur();
     this.katalogKur(Boolean(veri.katalogAcik), veri.katalogSayfa ?? 0, veri.katalogKategori ?? 'A');
+    // Sahiplenme kartı (Görev 8): yatak alınmış, hayvan seçilmemişse odaya bakınca açılır
+    this.sahiplenme = sahiplenmeKartiKur(this, Boolean(dukkan.petBekliyor && !dukkan.pet), (tur, renk) => {
+      const r = sahiplen(this.durum, tur, renk);
+      if (r.durum === this.durum) { this.ileti = r.ileti; this.paneliGuncelle(); return; }
+      this.yenidenCiz(r.durum, r.ileti);
+    });
+    this.kartiGuncelle();
     // Fareyle etrafa bakma (Sueda): yeniden çizimde yan bakış korunur; başka ekrandan gelince ortadan başlar
     this.fareX = veri.oncekiFareX ?? null;
     this.kameralariKur(veri.oncekiBakis ?? this.bakis, veri.oncekiX ?? 0);
@@ -296,6 +304,7 @@ export class TezgahSahnesi extends AletEkrani {
 
   katalogGoster(acik) {
     this.katalogAcik = acik;
+    this.kartiGuncelle();
     for (const p of this.katalogParcalari) p.setVisible(acik);
     for (const p of this.kartParcalari ?? []) p.setVisible(acik);
     for (const p of this.okParcalari ?? []) p.setVisible(acik && this.katalogOklari);
@@ -427,7 +436,7 @@ export class TezgahSahnesi extends AletEkrani {
       scrollY: BAKIS[bakis].y,
       duration: GECIS_MS,
       ease: 'Sine.easeInOut',
-      onComplete: () => { this.kayiyor = false; },
+      onComplete: () => { this.kayiyor = false; this.kartiGuncelle(); },
     });
   }
 
@@ -440,7 +449,7 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   bas(p) {
-    if (this.kayiyor || this.kisayollar.some((k) => k.gorunur()) || this.katalogAcik) return;
+    if (this.kayiyor || this.kisayollar.some((k) => k.gorunur()) || this.katalogAcik || this.sahiplenme?.gorunur) return;
     const d = this.dunyaNoktasi(p);
     if (!d) return; // şerit ya da adım çubuğu: dünyaya tıklama değil
     const k = this.dk;
@@ -503,6 +512,11 @@ export class TezgahSahnesi extends AletEkrani {
     this.paneliGuncelle();
   }
 
+  /** Sahiplenme kartı yalnız odaya bakarken (kayma bitince, Katalog kapalıyken) görünür. */
+  kartiGuncelle() {
+    this.sahiplenme?.goster(this.bakis === 'oda' && !this.kayiyor && !this.katalogAcik && Boolean(this.durum.dukkan.petBekliyor));
+  }
+
   paneliGuncelle() {
     const varsayilan = this.bakis === 'oda' ? odaIletisi(this.durum.dukkan) : tezgahIletisi(this.durum, Boolean(this.eldeki));
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
@@ -510,6 +524,7 @@ export class TezgahSahnesi extends AletEkrani {
     g.clear().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);
     yazi.setText(bakisDugmesiYazisi(this.bakis));
     this.odaDugmesi?.yazi.setText(odaDugmesiYazisi(this.bakis));
+    this.kartiGuncelle();
   }
 
   bittiMi() { return false; }

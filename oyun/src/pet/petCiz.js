@@ -9,6 +9,11 @@ import { PET_BOY } from './petKurallari.js';
 export const PALETLER = {
   kedi: {
     tekir: { kenar: KENAR, orta: 0xa87c4c, koyu: 0x7a5432, acik: 0xd8b484, cizgi: 0x5a3a20, goz: 0x5c8c2c, burun: 0xe0909c },
+    sarman: { kenar: KENAR, orta: 0xe08a3c, koyu: 0xb0602a, acik: 0xf6c890, cizgi: 0xb45a22, goz: 0x6a9a2a, burun: 0xf0a0a8 },
+    kara: { kenar: KENAR, orta: 0x463c52, koyu: 0x302838, acik: 0x625872, cizgi: 0x3a3246, goz: 0xe8c040, burun: 0xb07888 },
+    beyaz: { kenar: KENAR, orta: 0xf2ece0, koyu: 0xc8c0b4, acik: 0xffffff, cizgi: 0xe2dacc, goz: 0x4a88c8, burun: 0xf0a0b0 },
+    ucrenkli: { kenar: KENAR, orta: 0xe8964a, koyu: 0x3c302c, acik: 0xfaf4ea, cizgi: 0x3c302c, goz: 0x8a9a2a, burun: 0xf0a0a8 }, // turuncu gövde, beyaz göğüs, kara benekler
+    smokin: { kenar: KENAR, orta: 0x3c3444, koyu: 0x2a2430, acik: 0xf2ece0, cizgi: 0x3c3444, goz: 0x7ab040, burun: 0xe8a0ac },
   },
 };
 

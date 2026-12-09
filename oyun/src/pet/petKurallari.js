@@ -135,3 +135,26 @@ export function buluntuAl(durum) {
     ileti: `${TUR_ADI[dukkan.pet.tur]} yatağına +${n} sikke getirmiş`,
   };
 }
+
+/** Renklerin oyundaki adları (sahiplenme kartı, iletiler). */
+export const RENK_ADI = {
+  tekir: 'Tekir', sarman: 'Sarman', kara: 'Kara', beyaz: 'Beyaz', ucrenkli: 'Üç renkli', smokin: 'Smokin',
+  sari: 'Sarı', kahvebeyaz: 'Kahve-beyaz', benekli: 'Benekli', gri: 'Gri',
+  yesil: 'Yeşil', mavi: 'Mavi', kristal: 'Kristal', ates: 'Ateş',
+};
+
+/** Çizimi hazır, sahiplenilebilen türler (köpek Görev 9, kurbağa Görev 10'da eklenir). */
+export const HAZIR_TURLER = ['kedi'];
+
+/**
+ * Sahiplenme kartında seçilen türü ve rengi yatağa yerleştir (Görev 8). Yalnız yatak alınmış ve hayvan bekleniyorken;
+ * geçersiz seçim ya da hazır olmayan tür durumu değiştirmez (ceza yok, ileti söyler). -> { durum, ileti }
+ */
+export function sahiplen(durum, tur, renk) {
+  const { dukkan } = durum;
+  if (!dukkan.petBekliyor || dukkan.pet) return { durum, ileti: null };
+  if (!TURLER[tur]?.includes(renk)) return { durum, ileti: 'Bu seçim yok' };
+  if (!HAZIR_TURLER.includes(tur)) return { durum, ileti: `${TUR_ADI[tur]} yakında` };
+  const { petBekliyor, ...kalan } = dukkan;
+  return { durum: { ...durum, dukkan: { ...kalan, pet: yeniPet(tur, renk) } }, ileti: `${RENK_ADI[renk]} ${TUR_ADI[tur].toLocaleLowerCase('tr')} yatağına yerleşti!` };
+}

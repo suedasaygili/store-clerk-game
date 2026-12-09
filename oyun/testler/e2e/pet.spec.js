@@ -166,3 +166,54 @@ test('buluntu yokken yatakta sikke yok', async ({ page }) => {
   await ac(page, 0.3);
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet.buluntuResmi.visible)).toBe(false);
 });
+
+// Görev 8: sahiplenme kartı
+async function kartla(page) {
+  const hatalar = [];
+  page.on('pageerror', (e) => hatalar.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') hatalar.push(m.text()); });
+  await oyunuAc(page, '/?ekran=sahiplen');
+  await sahneyeGec(page, 'Tezgah');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sahiplenme);
+  return hatalar;
+}
+const kart = (page) => page.evaluate(() => window.__oyun.scene.getScene('Tezgah').sahiplenme.bilgi());
+async function kutuyaTikla(page, k) {
+  const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  await page.mouse.click(p.x, p.y);
+}
+
+test('?ekran=sahiplen: kart açık, 6 kedi rengi, köpek ve kurbağa "yakında"; hayvan yok; konsol temiz', async ({ page }) => {
+  const hatalar = await kartla(page);
+  const k = await kart(page);
+  expect(k.acik).toBe(true);
+  expect(k.renkler.map((r) => r.renk)).toEqual(['tekir', 'sarman', 'kara', 'beyaz', 'ucrenkli', 'smokin']);
+  expect(k.sekmeler.map((s) => [s.tur, s.hazir])).toEqual([['kedi', true], ['kopek', false], ['kurbaga', false]]);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet)).toBe(null);
+  for (const r of k.renkler) { expect(r.kutu.x).toBeGreaterThan(0); expect(r.kutu.x + r.kutu.w).toBeLessThan(1320); }
+  expect(hatalar).toEqual([]);
+});
+
+test('renk seç, Sahiplen: kedi o renkle odada; kart kapanır, ileti söyler', async ({ page }) => {
+  const hatalar = await kartla(page);
+  const k = await kart(page);
+  await kutuyaTikla(page, k.renkler.find((r) => r.renk === 'ucrenkli').kutu);
+  expect((await kart(page)).secili).toBe('ucrenkli');
+  await kutuyaTikla(page, k.dugme);
+  await page.waitForFunction(() => window.__oyun.registry.get('durum').dukkan.pet?.renk === 'ucrenkli');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.pet?.sprite);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet.sprite.texture.key)).toMatch(/^pet-kedi-ucrenkli-/);
+  expect((await kart(page)).acik).toBe(false);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').iletiYazisi.text)).toBe('Üç renkli kedi yatağına yerleşti!');
+  expect(hatalar).toEqual([]);
+});
+
+test('"yakında" sekmesine tıklamak türü değiştirmez; pencereye bakınca kart gizlenir', async ({ page }) => {
+  await kartla(page);
+  const k = await kart(page);
+  await kutuyaTikla(page, k.sekmeler.find((s) => s.tur === 'kopek').kutu);
+  expect((await kart(page)).tur).toBe('kedi');
+  await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').bak('pencere'));
+  await page.waitForFunction(() => !window.__oyun.scene.getScene('Tezgah').kayiyor);
+  expect((await kart(page)).acik).toBe(false);
+});
