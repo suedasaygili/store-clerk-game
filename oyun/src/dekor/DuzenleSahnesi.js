@@ -77,9 +77,11 @@ export class DuzenleSahnesi extends Phaser.Scene {
     this.ui.ignore(this.dunya);
     ana.ignore(this.children.list.filter((o) => o !== this.dunya));
 
-    this.input.on('pointerdown', (p) => this.bas(p));
+    // Sağ tık (Sueda 2026-12-09): eldeki süsü sürüklerken çevirir; elde süs yokken altındaki süsü çevirir. Tarayıcı menüsü açılmaz.
+    this.input.mouse?.disableContextMenu();
+    this.input.on('pointerdown', (p) => (p.button === 2 ? this.sagTik(p) : this.bas(p)));
     this.input.on('pointermove', (p) => this.tasi(p));
-    this.input.on('pointerup', (p) => this.birak(p));
+    this.input.on('pointerup', (p) => { if (p.button !== 2) this.birak(p); });
   }
 
   alanlariCiz() {
@@ -131,13 +133,30 @@ export class DuzenleSahnesi extends Phaser.Scene {
     this.seciliGoster();
   }
 
-  cevir() {
-    if (this.surukle) return;
-    const id = this.seciliId;
+  /** id: çevrilecek süs; verilmezse eldeki, o da yoksa seçili süs. */
+  cevir(id = this.surukle?.id ?? this.seciliId) {
     if (!id) { this.iletiYaz('Önce çevireceğin süse tıkla'); return; }
     this.registry.set('durum', { ...this.durum, dukkan: susuCevir(this.durum.dukkan, id) });
     this.susuBoya(id, this.susler[id].g);
     this.iletiYaz(`${susBul(id).ad} çevrildi`);
+  }
+
+  sagTik(p) {
+    if (this.surukle) { this.cevir(this.surukle.id); return; }
+    if (p.y > GORUS.y + GORUS.h || p.y < GORUS.y) return;
+    const id = this.ustteki(this.sanatNoktasi(p));
+    if (!id) return;
+    this.seciliId = id;
+    this.seciliGoster();
+    this.cevir(id);
+  }
+
+  /** Noktadaki en öndeki süs (yoksa undefined). */
+  ustteki(n) {
+    return cizimSirasi(this.kutular(), ODA_ALANLARI).reverse().find((i) => {
+      const s = this.susler[i]; const c = SUS_YERLERI[i];
+      return n.x >= s.x && n.x <= s.x + c.w && n.y >= s.y && n.y <= s.y + c.h;
+    });
   }
 
   /** Seçili süsün çevresinde ince çerçeve; Çevir düğmesi seçim yokken soluk. */
@@ -184,11 +203,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
   bas(p) {
     if (p.y > GORUS.y + GORUS.h || p.y < GORUS.y) return;
     const n = this.sanatNoktasi(p);
-    // Üstte çizilen (sonra eklenen) süs önce
-    const id = cizimSirasi(this.kutular(), ODA_ALANLARI).reverse().find((i) => { // öndeki (son çizilen) önce
-      const s = this.susler[i]; const c = SUS_YERLERI[i];
-      return n.x >= s.x && n.x <= s.x + c.w && n.y >= s.y && n.y <= s.y + c.h;
-    });
+    const id = this.ustteki(n); // öndeki (son çizilen) önce
     this.seciliId = id ?? null; // tıklanan süs seçilir (Çevir için); boşluğa tıklamak seçimi bırakır
     this.seciliGoster();
     if (!id) return;

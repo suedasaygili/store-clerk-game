@@ -46,3 +46,4 @@ Oda çiziminin ayrıntısı (tuğla, tahta, lamba), düğme ölçüleri, test ad
 - Çevirmek = yatay ayna (süs sola/sağa bakar); piksel sanatta 90° döndürmek eşyayı yan yatırır, o yüzden seçilmedi (Claude'un kararı).
 - Düzenle'de süse tıklayınca seçilir (ince çerçeve); üst çubukta "Çevir ⇄" ya da R tuşu. Çevrik hâl `yerlesim[id].ayna` olarak kalır, taşınınca korunur; kutuya kalkınca sıfırlanır.
 - Her süste çalışır (pencere duvarındakiler dahil); Tezgâh ve Düzenle çevrik çizer.
+- Sağ tık (Sueda): süs eldeyken (sürüklerken) sağ tık çevirir ve sürükleme sürer; elde değilken altındaki süsü çevirir. Tarayıcı menüsü Düzenle'de kapalı.

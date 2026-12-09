@@ -176,4 +176,4 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ### 2026-12-09 — Oturum 24: dükkân genişletme 1, arka oda (dal `claude/project-thread-he2peo`)
 - Sueda "sen başla": tasarım → plan → 3 görev Claude'un kararlarıyla; arka oda üçüncü bakış, 60 sikke, ilk zemin alanı, Düzenle'de oda.
 - Sıradaki adım: Sueda `?ekran=oda` ile dener (fiyat 60, oda çizimi); beğenmediğini ❌ işaretle; sonra pet (odada) ya da 2. genişletme.
-- Derinlik ve perspektif (Sueda 15:21, 15:35): derin zemin, önlü arkalı dizme, gölge; tek kaçış noktalı oda, iki yan duvar (`ARKA_DUVAR`, `KACIS_NOKTASI`); süs çevirme: Düzenle'de tıkla seç, "Çevir ⇄"/R (`susuCevir`, `yerlesim[id].ayna`, `aynala`).
+- Derinlik ve perspektif (Sueda 15:21, 15:35): derin zemin, önlü arkalı dizme, gölge; tek kaçış noktalı oda, iki yan duvar (`ARKA_DUVAR`, `KACIS_NOKTASI`); süs çevirme: Düzenle'de tıkla seç, "Çevir ⇄"/R/sağ tık (eldeyken de) (`susuCevir`, `yerlesim[id].ayna`, `aynala`).

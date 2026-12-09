@@ -234,3 +234,33 @@ test('Düzenle: süse tıkla, "Çevir ⇄" ile aynada döner; R tuşu geri çevi
   expect(await gorunenRenk(page, t.test)).toEqual(rgb(testRengi('kabak-koltuk')));
   expect(hatalar).toEqual([]);
 });
+
+test('Düzenle: süs eldeyken sağ tık çevirir, sürükleme sürer ve bırakınca çevrik konur; elde değilken sağ tık da çevirir', async ({ page }) => {
+  const hatalar = await duzenleAc(page, { acik: true });
+  await tikla(page, (await dk(page, 'odaDugmesi')).kutu);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Duzenle').cameras.main.scrollX === 1600);
+  const k = (await dk(page, 'susKutulari'))['kabak-koltuk'];
+  const a = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  const b = await oyunNoktasi(page, { x: k.x + k.w / 2 + 200, y: k.y + k.h / 2 + 40 });
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.up({ button: 'right' });
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'].ayna).toBe(true);
+  expect((await page.evaluate(() => window.__oyun.scene.getScene('Duzenle').golge))?.id).toBe('kabak-koltuk'); // hâlâ elde
+  await page.mouse.move(b.x + 8, b.y, { steps: 2 });
+  await page.mouse.up();
+  await page.waitForTimeout(80);
+  const yer = (await durum(page)).dukkan.yerlesim['kabak-koltuk'];
+  expect(yer.ayna).toBe(true);
+  expect(yer.x).toBeGreaterThan(k.x / 4 + 400 + 40); // taşındı
+  // Elde değilken: süsün üstünde sağ tık çevirir, taşımaz
+  const k2 = (await dk(page, 'susKutulari'))['kabak-koltuk'];
+  const c = await oyunNoktasi(page, { x: k2.x + k2.w / 2, y: k2.y + k2.h / 2 });
+  await page.mouse.click(c.x, c.y, { button: 'right' });
+  await page.waitForTimeout(50);
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk']).toEqual({ x: yer.x, y: yer.y });
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Duzenle').golge)).toBe(null);
+  expect(hatalar).toEqual([]);
+});
