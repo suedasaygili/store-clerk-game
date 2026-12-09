@@ -64,7 +64,8 @@ export function runParcalari(runler) {
   return parcalar;
 }
 
-const yakinMi = (a, b, p) => parcaKusurdanGeciyorMu(a, b, { x: p.x, y: p.y, r: RUN.kalemYaricap });
+// ayar: kalemin sabiti (altın rün kalemi ucu genişletir, veri/yukseltmeler.js); varsayılan RUN
+const yakinMi = (a, b, p, ayar = RUN) => parcaKusurdanGeciyorMu(a, b, { x: p.x, y: p.y, r: ayar.kalemYaricap });
 
 /** Çizgilerin parça aralıkları [ilk, son] (dahil), sırayla. */
 function cizgiAraliklari(parcalar) {
@@ -105,7 +106,7 @@ function siradaki(yanan, parcalar) {
  * baslatabilir: false → bu basışta bir çizgi bitti; yeni çizgi ancak kalem kaldırılıp yeniden basınca başlar.
  * Sıralı dizi döner; girdiyi değiştirmez.
  */
-export function runSur(dolanlar, parcalar, onceki, simdiki, { baslatabilir = true } = {}) {
+export function runSur(dolanlar, parcalar, onceki, simdiki, { baslatabilir = true, ayar = RUN } = {}) {
   const a = onceki ?? simdiki;
   const yanan = new Set(dolanlar);
   let yaktim = false;
@@ -116,11 +117,11 @@ export function runSur(dolanlar, parcalar, onceki, simdiki, { baslatabilir = tru
     if (!s.baslandi) {
       if (!baslatabilir || yaktim) break; // çizgi bitti: yenisi yeni bir sürüşle başlar
       for (const i of s.adaylar) {
-        if (yakinMi(a, a, parcalar[i]) || yakinMi(simdiki, simdiki, parcalar[i])) { yanan.add(i); ilerledi = true; }
+        if (yakinMi(a, a, parcalar[i], ayar) || yakinMi(simdiki, simdiki, parcalar[i], ayar)) { yanan.add(i); ilerledi = true; }
       }
     } else {
       for (const i of s.adaylar) {
-        if (!yanan.has(i) && yakinMi(a, simdiki, parcalar[i])) { yanan.add(i); ilerledi = true; }
+        if (!yanan.has(i) && yakinMi(a, simdiki, parcalar[i], ayar)) { yanan.add(i); ilerledi = true; }
       }
     }
     if (!ilerledi) break;
@@ -138,11 +139,11 @@ export const runIlerleme = (dolanlar, parcalar) => dolanlar.length / parcalar.le
 export const runBittiMi = (dolanlar, parcalar) => dolanlar.length >= parcalar.length;
 
 /** Kalem sıradaki parçanın yakınında değil ama henüz yanmamış başka bir parçanın üstünde mi (ileti için). */
-export function yanlisYerdeMi(dolanlar, parcalar, nokta) {
+export function yanlisYerdeMi(dolanlar, parcalar, nokta, ayar = RUN) {
   const yanan = new Set(dolanlar);
   const adaylar = siradaki(yanan, parcalar)?.adaylar ?? [];
-  if (!adaylar.length || adaylar.some((i) => yakinMi(nokta, nokta, parcalar[i]))) return false;
-  return parcalar.some((p, j) => !yanan.has(j) && !adaylar.includes(j) && yakinMi(nokta, nokta, p));
+  if (!adaylar.length || adaylar.some((i) => yakinMi(nokta, nokta, parcalar[i], ayar))) return false;
+  return parcalar.some((p, j) => !yanan.has(j) && !adaylar.includes(j) && yakinMi(nokta, nokta, p, ayar));
 }
 
 /** Rün başına { ad, bitti }. */

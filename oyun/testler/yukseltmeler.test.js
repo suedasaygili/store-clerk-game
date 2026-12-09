@@ -44,3 +44,14 @@ test('kısayol alet-katalog: Tezgâh, 200 sikke, Katalog Alet sekmesinde açık;
     expect(boyalar.every(([r, x, yy]) => typeof r === 'number' && x >= 0 && yy >= 0 && x < c.w && yy < c.h)).toBe(true);
   }
 });
+
+test('yükseltme kısayolları: aletin kendi kısayoluyla aynı ekran ve eşya, yükseltme takılı', async () => {
+  const { hazirDurum, ekranSahnesi, ekranEsyasi } = await import('../src/durum/hazirDurumlar.js');
+  for (const [kisayol, alet] of [['altin-kalem', 'run'], ['buyuk-sunger', 'kolye'], ['ipek-bez', 'parlat']]) {
+    expect(ekranSahnesi(kisayol)).toBe(ekranSahnesi(alet));
+    expect(ekranEsyasi(kisayol)).toBe(ekranEsyasi(alet));
+    const d = hazirDurum(kisayol, ekranEsyasi(kisayol));
+    const temel = hazirDurum(alet, ekranEsyasi(alet));
+    expect(d).toEqual({ ...temel, dukkan: { ...temel.dukkan, yukseltmeler: [kisayol] } });
+  }
+});

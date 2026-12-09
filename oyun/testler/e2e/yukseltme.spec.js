@@ -67,3 +67,22 @@ test('yetmezse düğme sönük, ileti kaç sikke lazım olduğunu söyler', asyn
   expect((await page.evaluate(() => window.__oyun.registry.get('durum').dukkan.sikke))).toBe(40);
   expect(hatalar).toEqual([]);
 });
+
+test('?ekran=altin-kalem: Rün ekranında altın kalem yazısı; kalem altın renkte', async ({ page }) => {
+  const hatalar = hataTopla(page);
+  await oyunuAc(page, '/?ekran=altin-kalem');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Run')?.sys.isActive() && window.__oyun.scene.getScene('Run').aletYazisi);
+  const r = await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Run');
+    return { yazi: s.aletYazisi.text, yaricap: s.kalemAyari.kalemYaricap, doku: s.cizim.kalemResmi.texture.key };
+  });
+  expect(r).toEqual({ yazi: '★ Altın rün kalemi: basılı tut, parlayan noktadan başla', yaricap: 30, doku: 'run-kalem-altin' });
+  expect(hatalar).toEqual([]);
+});
+
+test('?ekran=run: yükseltme yokken sıradan kalem', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=run');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Run')?.sys.isActive() && window.__oyun.scene.getScene('Run').aletYazisi);
+  const r = await page.evaluate(() => { const s = window.__oyun.scene.getScene('Run'); return [s.aletYazisi.text, s.kalemAyari.kalemYaricap]; });
+  expect(r).toEqual(['Rün kalemi: basılı tut, parlayan noktadan başla', 22]);
+});

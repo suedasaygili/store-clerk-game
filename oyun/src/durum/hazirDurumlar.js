@@ -24,7 +24,11 @@ export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
   doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah',
   'alet-katalog': 'Tezgah',
+  'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat',
 };
+
+/** Alet yükseltmesi kısayolları: yükseltme takılı, aletin kendi kısayoluyla aynı ekran ve eşya. */
+const YUKSELTME_KISAYOLU = { 'altin-kalem': 'run', 'buyuk-sunger': 'kolye', 'ipek-bez': 'parlat' };
 
 /** Kısayolun sahneye verdiği açılış verisi (ör. Katalog açık, Alet sekmesinde); çoğu ekranda yok. */
 const EKRAN_VERISI = { 'alet-katalog': { katalogAcik: true, katalogKategori: 'ALET' } };
@@ -32,7 +36,7 @@ export const ekranVerisi = (ekran) => EKRAN_VERISI[ekran];
 
 /** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, Halka → pusula, Bile → hançer, diğerleri → kristal küre. */
 const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK, dikis: BUYULU_PELERIN, cekic: BUYULU_KALKAN, migfer: BUYULU_MIGFER, kolye: LANETLI_KOLYE, supurge: UCAN_SUPURGE, fener: BUYULU_FENER, telefon: TUHAF_TELEFON, halka: BUYULU_PUSULA, bile: BUYULU_HANCER };
-export const ekranEsyasi = (ekran) => KISAYOL_ESYASI[ekran] ?? YENI_KISAYOLLAR[ekran]?.esya ?? KRISTAL_KURE;
+export const ekranEsyasi = (ekran) => KISAYOL_ESYASI[YUKSELTME_KISAYOLU[ekran] ?? ekran] ?? YENI_KISAYOLLAR[ekran]?.esya ?? KRISTAL_KURE;
 /** Kısayolun açtığı sahne: EKRANLAR'da ya da yeni eşyanın kendi kısayollarında. */
 export const ekranSahnesi = (ekran) => EKRANLAR[ekran] ?? YENI_KISAYOLLAR[ekran]?.sahne;
 const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
@@ -69,6 +73,10 @@ const BITMIS = {
 
 /** ekran: EKRANLAR'daki bir anahtar. Eşyanın akışında o ekrandan önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
 export function hazirDurum(ekran, esya) {
+  if (YUKSELTME_KISAYOLU[ekran]) {
+    const d = hazirDurum(YUKSELTME_KISAYOLU[ekran], esya);
+    return { ...d, dukkan: { ...d.dukkan, yukseltmeler: [ekran] } };
+  }
   // Dükkânı düzenle: dükkânın başı, bütün süsler alınmış (denemek için)
   if (ekran === 'duzenle') {
     let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 9999 });
