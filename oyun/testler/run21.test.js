@@ -59,3 +59,8 @@ test('torba biterse: çekilemez, ziyaretçi elindekiyle durur; hata yok', () => 
   el = dur(el);
   expect(el.sonuc).toBe('kazandi'); // 5 > 4
 });
+
+test('ziyaretçi tam 17 iken çekmez', () => {
+  expect(dur(torbali([10, 8], [10, 7], [5])).ziyaretci).toEqual([10, 7]);
+  expect(dur(torbali([10, 8], [10, 6], [1, 5])).ziyaretci).toEqual([10, 6, 1]);
+});
