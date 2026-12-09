@@ -46,7 +46,8 @@ export function halSec(rastgele, { kap }) {
 /** Hayvanın sahnedeki ilk anlık hâli: yatağın önünde oturur. */
 export function ilkHal(zemin, yatak, tur = 'kedi') {
   const s = sinirlar(zemin, tur);
-  const p = yatak ? iceri(s, yatak.x + yatak.w / 2, yatak.y + yatak.h + 4) : iceri(s, zemin.x + zemin.w / 2, zemin.alt - 8);
+  // yatağın yanında, biraz önde
+  const p = yatak ? iceri(s, yatak.x + yatak.w + 14, yatak.y + yatak.h + 6) : iceri(s, zemin.x + zemin.w / 2, zemin.alt - 8);
   return { tur, hal: 'otur', x: p.x, y: p.y, yon: 1, kalan: PET.HAL_MS[0], kare: 0, kareSure: 0, hedef: null, sonra: null };
 }
 
