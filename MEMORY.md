@@ -164,7 +164,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Özel müşteriler: `veri/ozelMusteriler.js` (OZEL_MUSTERILER), `dukkan.hikaye`, `ozelSoz(durum)`; ayrıntı arşivde.
 - Sikke, Süsler/Katalog, Dekor yerleşimi, yeni eşyalar satırları: `docs/hafiza/arsiv-13-oturum-24.md`.
 - Sil, Işık, Halka, dalga kısayolu, özel eşya/müşteri ekleme, süs taslakları satırları: `docs/hafiza/arsiv-12-oturum-22.md` sonunda.
-- Arka oda: `src/dekor/oda.js` (`ODA`, `ODA_ALANLARI`, `ZEMIN_ARKA` 84 / `ZEMIN_ON` 124 (alanın `taban`ı), `DERINLIK_ARASI` 8, `cizimSirasi`, `ODA_FIYATI` 60, `odaAlanlari(dukkan)`, `odayiAc`, `alanlariBirlestir`), `dukkan.genisleme`, `dukkanAlanlari` (oda + raf yüzeyi = `ekAlanlar`); çizim `tezgah/odaCiz.js`; bakışlar `bakis.BAKIS {x,y}` (oda x 1600); 90° dönüş `yerlesim[id].yon` 0-3, `susGorunumu`, `donerMi`, `sonrakiYon`, çizim `donusCiz.js` ← `donus_cizim.py`; testler `oda.test.js`, `e2e/oda.spec.js`.
+- Arka oda (`dekor/oda.js`, `odaCiz.js`, dönüş `donusCiz.js`) satırı: `arsiv-13-oturum-24.md`.
 - Evcil hayvan: `src/pet/` → `petKurallari.js` (PET, TURLER, `yeniPet`, `petAdimi` hâl makinesi), `petCiz.js` (kareler palet anahtarlı, `petDokusu`), `petSahnede.js` (`petiKur`, derinlik, uyurken yatağın ön kenarı üstte), `pikselSekil.js` (elips/kutu + otomatik dış çizgi, '|' katman); eşyalar `veri/susler/pet.js`; testler `pet.test.js`, `petCiz.test.js`, `e2e/pet.spec.js`.
 - Son test sayıları (Oturum 24, arka oda): Vitest 742/742, Playwright 421/425 (4 yeni eşya testi main'de de ~30 sn sınırında takılıyor; arka odayla ilgisiz).
 
