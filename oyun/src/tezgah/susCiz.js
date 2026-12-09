@@ -2,7 +2,11 @@
 // 2026-12-08: çizimler 7 kategorinin taslaklarından (veri/susler.js SUS_CIZIMLERI). Ölçüler sanat pikseli.
 // px(renk, x, y, w, h) kutunun içine boyar. test: rengi kesin süsün olan bir piksel (testler için).
 import { SUS_CIZIMLERI, susBul } from '../veri/susler.js';
-import { DONUS_CIZIM } from '../veri/dekorasyon/donusCiz.js';
+import { DONUS_CIZIM as URETILEN_DONUS } from '../veri/dekorasyon/donusCiz.js';
+import { PET_DONUS } from '../veri/susler/pet.js';
+
+/** Dönen süslerin yan/arka çizimleri: donus_cizim.py'nin ürettikleri + evcil hayvan yatağı. */
+const DONUS_CIZIM = { ...URETILEN_DONUS, ...PET_DONUS };
 
 export const SUS_YERLERI = SUS_CIZIMLERI;
 
@@ -41,7 +45,7 @@ export const aynala = (px, w, ayna) => (ayna
   : (renk, x, y, pw = 1, ph = 1, ...ek) => px(renk, x, y, pw, ph, ...ek));
 
 /** Yalnız önden görünen ama her yandan aynı duran süsler (yuvarlak saksı): döner, çizimi değişmez. */
-const HER_YANDAN_AYNI = ['buyuk_saksi'];
+const HER_YANDAN_AYNI = ['buyuk_saksi', 'mama-kabi'];
 
 /** Süs 90° döndürülebilir mi (Sueda 2026-12-09: "tam 90 derece çevirmek")? Zemin mobilyası ve büyük bitki. */
 export const donerMi = (id) => Boolean(DONUS_CIZIM[id]) || HER_YANDAN_AYNI.includes(id);
