@@ -1,14 +1,14 @@
 // dikis grubundaki eşyaların çizimleri. Anahtar: eşyanın `cizim` alanı.
-// { [cizim]: { kucuk(ctx), teslim(sahne, alan), dikisZemini(c), dikisRenk?, runZemini?(c) } }
+// { [cizim]: { kucuk(ctx), teslim(sahne, alan), dikisZemini(c), dikisRenk?, run?: { zemin(c, w, h) } } }
 //  kucuk: Tezgâh küçük resmi (12 × 14); dikisZemini: Dikiş ekranında keçenin üstündeki büyük eşya (200 × 140 sanat pikseli,
-//  delikleri istasyon çizer); runZemini: Rün ekranında dikişi bitmiş eşya (tılsım diskinin yerine).
+//  delikleri istasyon çizer); run.zemin: Rün ekranında dikişi bitmiş eşya (tılsım diskinin yerine).
 // Tasarım docs/esya-tasarim/esya_cizim.py'den: bölge + malzeme, 3 ton, koyu kontur (dikisPiksel.js).
 import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { pikselCizgisi } from '../aletler/incele/pikselSanat.js';
 import { dikisCiz, delikleriBoya, dikisleriBoya } from '../aletler/dikis/dikisCiz.js';
 import { esyaDikisi } from '../aletler/dikis/dikisKurallari.js';
 import { cizgiNoktalari, esyaRunleri } from '../aletler/run/runKurallari.js';
-import { RUN_RENK } from '../aletler/run/runCiz.js';
+import { RUN_RENK, keceBoya } from '../aletler/run/runCiz.js';
 import { Bolgeler, KONTUR } from './dikisPiksel.js';
 import { ESYALAR } from '../veri/yeniEsyalar/dikis.js';
 
@@ -345,5 +345,5 @@ export const CIZIMLER = {
 
 // Rün ekranı zemini: dikişi bitmiş eşya (yalnız rünlü eşyalarda)
 for (const [cizim, tanim] of Object.entries(CIZIMLER)) {
-  if (esyasi(cizim)?.runler) tanim.runZemini = (c) => dikilmisBoya(c, cizim);
+  if (esyasi(cizim)?.runler) tanim.run = { zemin: (c, w, h) => { keceBoya(c, w, h); dikilmisBoya(c, cizim); } };
 }

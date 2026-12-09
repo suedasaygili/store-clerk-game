@@ -2,6 +2,8 @@
 // (Sueda: "her seferinde baştan denemek yerine direkt konunun olduğu kısmı test edebilir miyim").
 import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle, doldurGuncelle, tasGuncelle, dikisGuncelle, cekicGuncelle, silGuncelle, isikGuncelle, runGuncelle, halkaGuncelle, bileGuncelle } from './oyunDurumu.js';
 import { lanetHucreleri } from '../aletler/sil/silKurallari.js';
+import { cekicNoktaSayisi } from '../aletler/cekic/cekicKurallari.js';
+import { halkaSayisi } from '../aletler/halka/halkaKurallari.js';
 import { esyaRunleri, runParcalari } from '../aletler/run/runKurallari.js';
 import { esyaDikisi } from '../aletler/dikis/dikisKurallari.js';
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
@@ -46,11 +48,14 @@ const BITMIS = {
   },
   Doldur: (d) => doldurGuncelle(d, { seviye: 0.85, huni: true }),
   Tas: (d) => tasGuncelle(d, { yuvada: true, kapali: [0, 2, 1, 3] }),
-  Cekic: (d) => cekicGuncelle(d, { duzelenler: [0, 1, 2, 3, 4, 5] }),
+  Cekic: (d, esya) => cekicGuncelle(d, { duzelenler: [...Array(cekicNoktaSayisi(esya)).keys()] }), // yeni eşyalarda nokta sayısı veriden
   Isik: (d) => isikGuncelle(d, { fenerde: [0, 1, 2, 3, 4], agda: null }),
   Sil: (d, esya) => silGuncelle(d, { asinma: lanetHucreleri(esya).map(() => 1) }),
   Run: (d, esya) => runGuncelle(d, { dolanlar: runParcalari(esyaRunleri(esya)).map((_, i) => i) }),
-  Halka: (d) => halkaGuncelle(d, { acilar: [0, 0], kilitli: [0, 1] }),
+  Halka: (d, esya) => { // yeni eşyalarda halka sayısı veriden (pusula 2)
+    const n = halkaSayisi(esya);
+    return halkaGuncelle(d, { acilar: Array(n).fill(0), kilitli: [...Array(n).keys()] });
+  },
   Bile: (d) => bileGuncelle(d, { yol: 0, bilenen: 6, cizildi: false }),
   Dikis: (d, esya) => dikisGuncelle(d, { iplik: true, dikilenler: esyaDikisi(esya).delikler.map((_, i) => i) }), // eşyanın kendi delik sayısı
 };

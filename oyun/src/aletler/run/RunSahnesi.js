@@ -10,15 +10,13 @@ import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { runCiz, RUN_RENK } from './runCiz.js';
 import { YENI_CIZIMLER } from '../../yeniEsyalar/cizimler.js';
 import {
-  esyaRunleri, TILSIM_MERKEZ, TILSIM_YARICAP, runParcalari, runSur, siradakiUclar, yeniCizgiMi, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
+  esyaRunleri, runParcalari, runSur, siradakiUclar, yeniCizgiMi, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
 } from './runKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { zemin: '#2a2440', h: 28 };
-const KENAR_PAYI = 20; // px: tılsımın hemen dışına basmak da kalemi kullanır
 const kutuIcinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 const alanda = (p) => ({ x: p.x - ALAN.x, y: p.y - ALAN.y });
-const tilsimda = (a) => Math.hypot(a.x - TILSIM_MERKEZ.x, a.y - TILSIM_MERKEZ.y) <= TILSIM_YARICAP + KENAR_PAYI;
 const yuzde = (v) => `%${Math.floor(v * 100 + 1e-9)}`;
 
 export class RunSahnesi extends AletEkrani {
@@ -39,7 +37,7 @@ export class RunSahnesi extends AletEkrani {
     this.eldeki = 'bos';
     this.suruyor = false;
     this.onceki = null;
-    this.cizim = runCiz(this, alan, { esya: this.durum.esya, zemin: YENI_CIZIMLER[this.durum.esya.cizim]?.runZemini }); // yeni eşya: kendi çizimi
+    this.cizim = runCiz(this, alan, { esya: this.durum.esya, ozel: YENI_CIZIMLER[this.durum.esya.cizim]?.run }); // yeni eşyanın gövdesi
     this.runleriCiz();
 
     this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Rün kalemi: basılı tut, parlayan noktadan başla', {
@@ -64,7 +62,7 @@ export class RunSahnesi extends AletEkrani {
       return;
     }
     const a = alanda(p);
-    if (this.eldeki === 'kalem' && !tilsimda(a)) { // keçeye tıkla: kalem tıklanan yere bırakılır
+    if (this.eldeki === 'kalem' && !this.cizim.esyada(a)) { // keçeye tıkla: kalem tıklanan yere bırakılır
       this.cizim.aletiKoy(p);
       this.eldekiDegistir('bos', p);
       return;
@@ -74,7 +72,7 @@ export class RunSahnesi extends AletEkrani {
       this.onceki = null;
       this.baslatabilir = true;
       this.sur(a);
-    } else if (tilsimda(a)) {
+    } else if (this.cizim.esyada(a)) {
       this.ileti = 'Önce rün kalemini al';
       this.paneliGuncelle();
     }

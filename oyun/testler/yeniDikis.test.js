@@ -63,7 +63,7 @@ describe('dikiş grubu verisi', () => {
       expect(typeof CIZIMLER[e.cizim].teslim).toBe('function');
       expect(typeof CIZIMLER[e.cizim].dikisZemini).toBe('function');
     }
-    for (const id of Object.keys(RUNLU)) if (bul(id)) expect(typeof CIZIMLER[bul(id).cizim].runZemini).toBe('function');
+    for (const id of Object.keys(RUNLU)) if (bul(id)) expect(typeof CIZIMLER[bul(id).cizim].run?.zemin).toBe('function');
   });
 });
 
