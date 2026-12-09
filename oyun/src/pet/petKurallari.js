@@ -84,5 +84,9 @@ export function petAdimi(a, dt, o) {
   }
   const kalan = b.kalan - dt;
   if (kalan > 0) return { ...b, kalan };
+  if (b.hal === 'sevil') return { ...b, hal: 'otur', kare: 0, kareSure: 0, kalan: sure(o.rastgele) }; // sevildikten sonra keyifle oturur
   return yeniHal(b, o);
 }
+
+/** Oyuncu hayvana tıkladı: olduğu yerde durur, SEVIL_MS boyunca mutlu (uyuyorsa uyanır). */
+export const sev = (a) => ({ ...a, hal: 'sevil', kalan: PET.SEVIL_MS, hedef: null, sonra: null, kare: 0, kareSure: 0 });

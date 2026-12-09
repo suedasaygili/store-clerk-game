@@ -74,3 +74,41 @@ test('yatak yokken hayvan çizilmez (oda kısayolu)', async ({ page }) => {
   await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.odaDugmesi);
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet)).toBe(null);
 });
+
+// Görev 4: sevme
+import { oyunNoktasi } from './yardimci.js';
+
+test('kediye tıklayınca sevilir: mutlu kare ve üstünde kalp; sonra kalp kaybolur', async ({ page }) => {
+  const hatalar = await ac(page, 0.5);
+  await page.evaluate(() => { window.__oyun.scene.getScene('Tezgah').pet.anlik.kalan = 60000; }); // otursun
+  const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').petKutusu);
+  const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah').pet.anlik.hal === 'sevil');
+  expect((await pet(page)).doku).toMatch(/-sevil-/);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet.kalp.visible)).toBe(true);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah').pet.anlik.hal !== 'sevil', null, { timeout: 4000 });
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet.kalp.visible)).toBe(false);
+  expect(hatalar).toEqual([]);
+});
+
+test('kedinin dışına tıklamak onu sevmez', async ({ page }) => {
+  await ac(page, 0.5);
+  await page.evaluate(() => { window.__oyun.scene.getScene('Tezgah').pet.anlik.kalan = 60000; });
+  const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').petKutusu);
+  const p = await oyunNoktasi(page, { x: k.x + k.w + 200, y: k.y + k.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await page.waitForTimeout(200);
+  expect((await pet(page)).hal).toBe('otur');
+});
+
+// Görev 5: mama kabı
+test('kap varken kedi kaba gidip yer', async ({ page }) => {
+  test.setTimeout(40000);
+  await ac(page, 0.7); // ağırlıklı seçimde "ye"
+  await page.evaluate(() => { const a = window.__oyun.scene.getScene('Tezgah').pet.anlik; a.x = 560; a.y = 110; a.kalan = 0; });
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah').pet.anlik.hal === 'ye', null, { timeout: 30000 });
+  const { p, kap } = await page.evaluate(() => { const t = window.__oyun.scene.getScene('Tezgah'); return { p: t.pet.anlik, kap: t.pet.kap }; });
+  expect(Math.abs(p.x - kap.x)).toBeLessThan(12); // kabın hemen solunda
+  expect((await pet(page)).doku).toMatch(/-ye-/);
+});

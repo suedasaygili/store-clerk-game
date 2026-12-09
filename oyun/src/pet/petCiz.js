@@ -18,14 +18,16 @@ const K = (x, y, w, h, renk) => ({ kutu: [x, y, w, h], renk });
 const N = (x, y, renk) => ({ nokta: [x, y], renk });
 
 /** Kedi başı (yana bakar): cx, cy merkez; uyku: gözler kapalı. Ayrı katman, gövdeden çizgiyle ayrılır. */
-function kediBasi(cx, cy, { uyku = false } = {}) {
+function kediBasi(cx, cy, { uyku = false, mutlu = false } = {}) {
   return [
     K(cx - 3, cy - 4, 2, 2, 'orta'), K(cx - 2, cy - 5, 1, 1, 'orta'), // arka kulak
     K(cx + 1, cy - 4, 2, 2, 'orta'), K(cx + 2, cy - 5, 1, 1, 'orta'), // ön kulak
     E(cx + 0.5, cy + 0.5, 4, 3.5, 'orta'),
     E(cx + 2.2, cy + 1.6, 1.8, 1.4, 'acik'), // ağız çevresi
     N(cx - 2, cy - 3, 'burun'), N(cx + 2, cy - 3, 'burun'), // iç kulak
-    ...(uyku ? [N(cx, cy, KENAR), N(cx + 1, cy, KENAR)] : [N(cx + 1, cy - 1, 'goz'), N(cx + 1, cy, 'goz')]),
+    ...(uyku ? [N(cx, cy, KENAR), N(cx + 1, cy, KENAR)]
+      : mutlu ? [N(cx, cy, KENAR), N(cx + 1, cy - 1, KENAR), N(cx + 2, cy, KENAR), N(cx + 1, cy + 1, 'burun')] // ^ göz, al yanak
+        : [N(cx + 1, cy - 1, 'goz'), N(cx + 1, cy, 'goz')]),
     N(cx + 3, cy + 1, 'burun'),
     N(cx - 1, cy - 2, 'cizgi'), N(cx, cy - 2, 'cizgi'),
   ];
@@ -47,8 +49,8 @@ function kediYuru(bacak, kuyruk = 0) {
   ];
 }
 
-/** Oturan kedi (yandan); kuyruk 0 yerde, 1 ucu kalkık. */
-function kediOtur(kuyruk) {
+/** Oturan kedi (yandan); kuyruk 0 yerde, 1 ucu kalkık. bas: baş seçenekleri ve aşağı kayması (sevilirken). */
+function kediOtur(kuyruk, { mutlu = false, egik = 0 } = {}) {
   return [
     ...(kuyruk ? [K(2, 13, 6, 2, 'orta'), K(1, 10, 2, 4, 'orta')] : [K(1, 13, 8, 3, 'orta')]),
     '|',
@@ -59,7 +61,7 @@ function kediOtur(kuyruk) {
     '|',
     K(12, 12, 3, 4, 'orta'), // ön bacak
     '|',
-    ...kediBasi(13, 5),
+    ...kediBasi(13, 5 + egik, { mutlu }),
   ];
 }
 
@@ -98,11 +100,12 @@ export const PET_KARELERI = {
     otur: [kediOtur(0), kediOtur(1)],
     uyu: [kediUyu(0), kediUyu(1)],
     ye: [kediYe(0), kediYe(1)],
+    sevil: [kediOtur(1, { mutlu: true }), kediOtur(0, { mutlu: true, egik: 1 })],
   },
 };
 
 /** Kaç adımda bir kare değişir (PET.KARE_MS birimi): yürüyüş her adım, oturma/uyku yavaş. */
-const BOLEN = { dolas: 1, otur: 6, uyu: 5, ye: 2 };
+const BOLEN = { dolas: 1, otur: 6, uyu: 5, ye: 2, sevil: 2 };
 
 /** Anlık hâlin kare sayacından çizilecek karenin sırası. */
 export function kareSec(tur, hal, kare) {

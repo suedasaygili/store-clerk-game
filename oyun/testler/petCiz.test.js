@@ -48,3 +48,7 @@ test('tekir paleti: koyu dış çizgi ve tekir çizgileri var', () => {
   expect(renkler.has(0x1b1020)).toBe(true);
   expect(renkler.has(PALETLER.kedi.tekir.cizgi)).toBe(true);
 });
+
+test('sevil: 2 kare (mutlu gözler)', () => {
+  expect(PET_KARELERI.kedi.sevil.length).toBe(2);
+});

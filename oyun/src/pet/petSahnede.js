@@ -3,9 +3,11 @@
 import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { ODA_ALANLARI, ZEMIN_ARKA, ZEMIN_ON, odaAcikMi } from '../dekor/oda.js';
 import { susGorunumu } from '../tezgah/susCiz.js';
-import { ilkHal, petAdimi } from './petKurallari.js';
+import { ilkHal, petAdimi, sev, PET, PET_BOY } from './petKurallari.js';
 import { petDokusu, kareSec } from './petCiz.js';
 
+/** 5×4 piksel kalp: [x, y, genişlik] satırları. */
+const KALP = [[0, 0, 2], [3, 0, 2], [0, 1, 5], [1, 2, 3], [2, 3, 1]];
 const ON_KENAR = 3; // yatağın kediyi örten ön kenarı (alt satır sayısı)
 const UYKU_PAYI = 1; // uyuyan kedinin altı yatağın altından bu kadar yukarıda
 
@@ -77,9 +79,30 @@ export function petiKur(sahne, dunya, dukkan, susNesneleri = {}) {
     if (s.texture.key !== k) s.setTexture(k);
     siraya();
   };
+  // Sevilince başının üstünde küçük kalp (Görev 4): kalkarak süzülür
+  const kalp = sahne.add.graphics();
+  for (const [x, y, w] of KALP) kalp.fillStyle(0xe8486c).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, PIKSEL);
+  kalp.fillStyle(0xffb0c0).fillRect(PIKSEL, PIKSEL, PIKSEL, PIKSEL);
+  kalp.setVisible(false);
+  dunya.add(kalp);
+  api.kalp = kalp;
+  const boy = PET_BOY[pet.tur];
+  /** Hayvanın dünya kutusu (ekran ölçeğinde, tıklama için). */
+  api.kutu = () => {
+    const a = api.anlik;
+    return { x: (a.x - boy.w / 2) * PIKSEL, y: (s.y / PIKSEL - boy.h) * PIKSEL, w: boy.w * PIKSEL, h: boy.h * PIKSEL };
+  };
+  api.sev = () => { api.anlik = sev(api.anlik); ciz(); };
   api.guncelle = (dt) => {
     api.anlik = petAdimi(api.anlik, dt, { rastgele, zemin, yatak, kap });
     ciz();
+    const a = api.anlik;
+    kalp.setVisible(a.hal === 'sevil');
+    if (a.hal === 'sevil') {
+      const gecen = 1 - a.kalan / PET.SEVIL_MS;
+      kalp.setPosition((a.x + (a.yon < 0 ? -5 : 2)) * PIKSEL, (s.y / PIKSEL - boy.h - 5 - gecen * 4) * PIKSEL);
+      dunya.bringToTop(kalp);
+    }
   };
   ciz();
   return api;

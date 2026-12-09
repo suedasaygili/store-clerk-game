@@ -157,3 +157,24 @@ test('?ekran=pet: oda açık, yatak ve kap odada, kedi var, bakış oda, pencere
   expect(d.dukkan.yerlesim['mama-kabi']).toBeTruthy();
   expect(sabirsizMi(d, d.dukkan.pencere[0], Date.now())).toBe(true);
 });
+
+// Görev 4: sevme
+import { sev } from '../src/pet/petKurallari.js';
+
+test('sevilince "sevil" hâli SEVIL_MS sürer, sonra oturur; yürürken sevilirse durur', () => {
+  const o = { rastgele: () => 0.5, zemin: ZEMIN, yatak: YATAK, kap: null };
+  let a = { ...ilkHal(ZEMIN, YATAK, 'kedi'), hal: 'dolas', hedef: { x: 600, y: 100 }, sonra: 'otur' };
+  a = sev(a);
+  expect(a).toMatchObject({ hal: 'sevil', kalan: PET.SEVIL_MS, hedef: null, kare: 0 });
+  const x = a.x;
+  a = petAdimi(a, PET.SEVIL_MS - 1, o);
+  expect(a.hal).toBe('sevil');
+  expect(a.x).toBe(x); // sevilirken yürümez
+  a = petAdimi(a, 2, o);
+  expect(a.hal).toBe('otur');
+});
+
+test('uyurken sevilen kedi uyanır (sevil, sonra oturur)', () => {
+  const a = sev({ ...ilkHal(ZEMIN, YATAK, 'kedi'), hal: 'uyu', kalan: 9000 });
+  expect(a.hal).toBe('sevil');
+});

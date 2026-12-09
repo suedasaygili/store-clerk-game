@@ -53,6 +53,8 @@ export class TezgahSahnesi extends AletEkrani {
 
   get odaAcKutusu() { return this.ek(this.oda?.acKutusu); }
 
+  get petKutusu() { return this.ek(this.pet?.kutu()); }
+
   get runAletIsareti() {
     const n = this.dk?.runAletIsareti;
     return n ? { x: n.x - this.cameras.main.scrollX, y: GORUS.y + n.y - this.cameras.main.scrollY } : null;
@@ -114,7 +116,7 @@ export class TezgahSahnesi extends AletEkrani {
       const d = this.dunyaNoktasi(p);
       const k = this.dk;
       const tiklanir = d && (icinde(d, k.hazirKutusu) || icinde(d, k.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(d, k.pencereKutusu))
-        || icinde(d, this.oda.acKutusu) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
+        || icinde(d, this.oda.acKutusu) || (this.pet && icinde(d, this.pet.kutu())) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
     this.input.keyboard?.on('keydown', (e) => { const b = tusBakisi(e.key); if (b) this.bak(b); });
@@ -431,6 +433,7 @@ export class TezgahSahnesi extends AletEkrani {
     const d = this.dunyaNoktasi(p);
     if (!d) return; // şerit ya da adım çubuğu: dünyaya tıklama değil
     const k = this.dk;
+    if (this.pet && icinde(d, this.pet.kutu())) { this.pet.sev(); return; } // evcil hayvanı sev (Görev 4)
     if (icinde(d, this.oda.acKutusu)) { // arka odayı sikkeyle aç (ceza yok: yetmezse ileti)
       const { durum, ileti } = odayiAc(this.durum);
       if (durum === this.durum) { this.ileti = ileti; this.paneliGuncelle(); return; }
