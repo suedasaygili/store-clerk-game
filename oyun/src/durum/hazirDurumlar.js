@@ -10,7 +10,7 @@ import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE, BUYULU_FENER, TUHAF_TELEFON, BUYULU_PUSULA, BUYULU_HANCER, MUSTERILER } from '../veri/esyalar.js';
-import { yeniDukkan, baslangicDurumu, satinAl } from '../tezgah/dukkan.js';
+import { yeniDukkan, baslangicDurumu, satinAl, yeniHikaye, penceredenAl } from '../tezgah/dukkan.js';
 import { OZEL_MUSTERILER, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 import { YENI_KISAYOLLAR } from '../veri/yeniEsyalar.js';
 import { musteriSec } from '../veri/musteriTipleri.js';
@@ -25,6 +25,7 @@ export const EKRANLAR = {
   doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah',
   'alet-katalog': 'Tezgah',
   'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket',
+  run21: 'Run21', ziyaretci: 'Tezgah',
 };
 
 /** Alet yükseltmesi kısayolları: yükseltme takılı, aletin kendi kısayoluyla aynı ekran ve eşya. */
@@ -82,6 +83,13 @@ export function hazirDurum(ekran, esya) {
     let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 9999 });
     for (const id of DUZENLE_SUSLERI) d = satinAl(d, id).durum; // her biri ilk boş yere konur
     return baslangicDurumu({ ...d.dukkan, sikke: 0 });
+  }
+  // Mini oyunlar (2026-12-09): ilk dalganın eşyaları rafta, pencere boş; ziyaretçi bekliyor (run21'de oynuyor)
+  if (ekran === 'run21' || ekran === 'ziyaretci') {
+    let d = baslangicDurumu({ ...yeniDukkan(() => 0, 0, yeniHikaye()), sikke: 20 });
+    while (d.dukkan.pencere.length) d = penceredenAl(d);
+    const ziyaretci = { ...d.dukkan.ziyaretci, hal: ekran === 'run21' ? 'oynandi' : 'bekliyor' };
+    return { ...d, bakis: 'pencere', dukkan: { ...d.dukkan, ziyaretci } };
   }
   // Hediye paketi (yeni alet): kristal küre bitmiş ve hazır tepsisinde, paket alınmış
   if (ekran === 'paket') {

@@ -66,3 +66,13 @@ test('yeni dalgada yeni ziyaretçi bekler; sıra korunur', () => {
   expect(d.dukkan.ziyaretci.hal).toBe('bekliyor');
   expect(d.dukkan.oyunSirasi).toEqual(sira);
 });
+
+test('kısayollar: ziyaretci (pencere boş, bekliyor), run21 (oynuyor)', async () => {
+  const { hazirDurum, ekranSahnesi, ekranEsyasi } = await import('../src/durum/hazirDurumlar.js');
+  expect(ekranSahnesi('run21')).toBe('Run21');
+  expect(ekranSahnesi('ziyaretci')).toBe('Tezgah');
+  const z = hazirDurum('ziyaretci', ekranEsyasi('ziyaretci'));
+  expect(ziyaretciGorunurMu(z)).toBe(true);
+  expect(z.dukkan.sikke).toBe(20);
+  expect(hazirDurum('run21', ekranEsyasi('run21')).dukkan.ziyaretci.hal).toBe('oynandi');
+});
