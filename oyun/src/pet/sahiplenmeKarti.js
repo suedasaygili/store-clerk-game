@@ -1,9 +1,9 @@
 // Sahiplenme kartı (Görev 8, 2026-12-09): yatak alınınca arka odada açılır; oyuncu türü ve rengi seçer, "Sahiplen ›".
 // Yalnız odaya bakarken görünür (pencere/tezgâh oyununu örtmesin). Parçalar ui kamerasında (sahne kameraları kurmadan
-// önce eklenir). Seçim kalıcı: bir dükkân, bir hayvan.
+// önce eklenir). Seçim kalıcı: bir dükkân, bir hayvan. İsim (Sueda 2026-12-09) isteğe bağlı: kart açıkken klavyeyle yazılır.
 import Phaser from 'phaser';
 import { RENK, YAZI } from '../ayarlar.js';
-import { TURLER, HAZIR_TURLER, TUR_ADI, RENK_ADI } from './petKurallari.js';
+import { TURLER, HAZIR_TURLER, TUR_ADI, RENK_ADI, adHarfiEkle } from './petKurallari.js';
 import { kareBoya } from './petCiz.js';
 import { PET_BOY } from './petKurallari.js';
 
@@ -12,11 +12,11 @@ const P = { x: 330, y: 110, w: 660, h: 380 };
 const DERIN = 30;
 
 /**
- * acik: dükkân sahiplenme bekliyor mu. sahiplen(tur, renk): seçim onaylanınca sahnenin çağıracağı işlev.
+ * acik: dükkân sahiplenme bekliyor mu. sahiplen(tur, renk, ad): seçim onaylanınca sahnenin çağıracağı işlev.
  * -> { parcalar, goster(gorunur), bilgi() }
  */
 export function sahiplenmeKartiKur(sahne, acik, sahiplen) {
-  const api = { tur: 'kedi', secili: TURLER.kedi[0], gorunur: false, renkler: [], sekmeler: [], dugme: null };
+  const api = { tur: 'kedi', secili: TURLER.kedi[0], ad: '', gorunur: false, renkler: [], sekmeler: [], dugme: null };
   const parcalar = [];
   const ekle = (o) => { parcalar.push(o.setDepth(DERIN)); return o; };
   if (!acik) {
@@ -88,8 +88,29 @@ export function sahiplenmeKartiKur(sahne, acik, sahiplen) {
   ekle(sahne.add.graphics()).lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(dugme.x, dugme.y, dugme.w, dugme.h, 4);
   ekle(sahne.add.text(dugme.x + dugme.w / 2, dugme.y + dugme.h / 2, 'Sahiplen ›', { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu }).setOrigin(0.5));
   ekle(sahne.add.zone(dugme.x, dugme.y, dugme.w, dugme.h).setOrigin(0).setInteractive({ useHandCursor: true }))
-    .on('pointerup', () => { if (api.gorunur) sahiplen(api.tur, api.secili); });
-  ekle(sahne.add.text(P.x + 24, P.y + P.h - 50, 'Seçim kalıcı: dükkânın tek hayvanı olur.', { fontFamily: YAZI, fontSize: '15px', color: RENK.bekleyenYazi }));
+    .on('pointerup', () => { if (api.gorunur) sahiplen(api.tur, api.secili, api.ad); });
+
+  // İsim kutusu: kart açıkken yazılan harfler buraya gelir (tıklamak gerekmez); Enter sahiplendirir
+  const adKutusu = { x: P.x + 100, y: P.y + 278, w: 300, h: 34 };
+  api.adKutusu = adKutusu;
+  ekle(sahne.add.text(P.x + 24, adKutusu.y + adKutusu.h / 2, 'İsim:', { fontFamily: YAZI, fontSize: '17px', color: RENK.yazi }).setOrigin(0, 0.5));
+  ekle(sahne.add.graphics()).fillStyle(sayiRenk(RENK.zemin)).fillRoundedRect(adKutusu.x, adKutusu.y, adKutusu.w, adKutusu.h, 4)
+    .lineStyle(2, sayiRenk(RENK.cizgi)).strokeRoundedRect(adKutusu.x, adKutusu.y, adKutusu.w, adKutusu.h, 4);
+  const adYazisi = ekle(sahne.add.text(adKutusu.x + 10, adKutusu.y + adKutusu.h / 2, '', { fontFamily: YAZI, fontSize: '17px', color: RENK.yazi }).setOrigin(0, 0.5));
+  let imlec = true;
+  const adiYaz = () => {
+    if (api.ad) adYazisi.setText(api.ad + (imlec ? '|' : ' ')).setColor(RENK.yazi);
+    else adYazisi.setText(imlec ? '|  klavyeyle yaz (isteğe bağlı)' : '   klavyeyle yaz (isteğe bağlı)').setColor(RENK.bekleyenYazi);
+  };
+  adiYaz();
+  sahne.time?.addEvent({ delay: 500, loop: true, callback: () => { imlec = !imlec; if (api.gorunur) adiYaz(); } });
+  sahne.input.keyboard?.on('keydown', (e) => {
+    if (!api.gorunur) return;
+    if (e.key === 'Enter') { sahiplen(api.tur, api.secili, api.ad); return; }
+    const yeni = adHarfiEkle(api.ad, e.key);
+    if (yeni !== api.ad) { api.ad = yeni; imlec = true; adiYaz(); }
+  });
+  ekle(sahne.add.text(P.x + 24, P.y + P.h - 34, 'Seçim kalıcı: dükkânın tek hayvanı olur.', { fontFamily: YAZI, fontSize: '15px', color: RENK.bekleyenYazi }));
 
   renkleriKur();
   api.parcalar = parcalar;
@@ -97,7 +118,7 @@ export function sahiplenmeKartiKur(sahne, acik, sahiplen) {
     api.gorunur = gorunur;
     for (const p of [...parcalar, ...renkParcalari]) p.setVisible(gorunur);
   };
-  api.bilgi = () => ({ acik: api.gorunur, tur: api.tur, secili: api.secili, renkler: api.renkler, sekmeler: api.sekmeler.map(({ tur, hazir, kutu }) => ({ tur, hazir, kutu })), dugme });
+  api.bilgi = () => ({ acik: api.gorunur, tur: api.tur, secili: api.secili, ad: api.ad, adKutusu: api.adKutusu, renkler: api.renkler, sekmeler: api.sekmeler.map(({ tur, hazir, kutu }) => ({ tur, hazir, kutu })), dugme });
   api.goster(false);
   return api;
 }

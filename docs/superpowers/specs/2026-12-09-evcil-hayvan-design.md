@@ -34,7 +34,7 @@ Dükkân genişledi (arka oda, PR 36); oda boş bir yer ve rahat oyunda dükkân
 - **Tür: kedi, kurbağa ya da köpek; sahiplenirken oyuncu seçer** (S, kartta).
 - **Sahiplenme (C):** yatak alınınca odada küçük bir seçim kartı açılır: 3 tür × kürk/renk. Seçim kalıcı (bir dükkân, bir hayvan).
 - **Renkler (C), aynı kareler yalnız palet değişir:** kedi 6 (tekir, sarman, kara, beyaz, üç renkli, smokin) · köpek 4 (sarı, kahve-beyaz, benekli, gri) · kurbağa 4 (yeşil, mavi, kristal, ateş; büyü dükkânına uysun diye son ikisi büyülü parıltılı).
-- **Boy (C):** kedi ve köpek ~20×16, kurbağa ~14×10 sanat pikseli; 1 px koyu dış çizgi, 3 ton gölge (süslerle aynı kural).
+- **Boy (C):** kedi ve köpek ~20×16, kurbağa 18×13 sanat pikseli, önden (Sueda: yandan 14×10 benzemedi); 1 px koyu dış çizgi, 3 ton gölge (süslerle aynı kural).
 - **Türe göre hareket (C):** kedi yürür, uyurken top gibi kıvrılır (örneklerdeki yuvarlak uyuyan kediler); köpek yürür, kuyruk sallar, uyurken yana yatar; kurbağa yürümez **zıplar**, uyurken gözlerini kapar, oyalarken dilini çıkarır.
 - **Kareler (C):** dolaş 4, otur 2 (göz kırpma/kuyruk), uyu 2 (nefes), ye 2, sevil 2 (+ kalp), oyala 2.
 - **Yatak (C):** tek süs, oyunda hayvanın türüne göre çizilir: kedi/köpek yuvarlak minder, kurbağa nilüfer yaprağı.

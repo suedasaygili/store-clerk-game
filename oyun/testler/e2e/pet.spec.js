@@ -249,3 +249,23 @@ test('kurbağa sekmesi: kristal kurbağa sahiplenilir; yatak nilüfer olur; dola
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet.sprite.texture.key)).toBe('pet-kurbaga-kristal-dolas-1');
   expect(hatalar).toEqual([]);
 });
+
+test('isim koyma: kart açıkken klavyeyle yazılır (W bakışı değiştirmez), Backspace siler; Enter sahiplendirir, ileti adı söyler', async ({ page }) => {
+  const hatalar = await kartla(page);
+  // Türkçe klavyedeki gibi her harf bir keydown (Playwright 'ı' tuşunu tanımıyor: olayı pencereye biz göndeririz)
+  // (aynı anda gönderilen olayları Phaser kuyruğu yineleyebiliyor; gerçek yazıştaki gibi aralıklı gönder)
+  for (const key of 'Zıpzıpw') {
+    await page.evaluate((k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k })), key);
+    await page.waitForTimeout(60);
+  }
+  await page.keyboard.press('Backspace');
+  expect((await kart(page)).ad).toBe('Zıpzıp');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').bakis)).toBe('oda');
+  await kutuyaTikla(page, (await kart(page)).sekmeler.find((s) => s.tur === 'kurbaga').kutu);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__oyun.registry.get('durum').dukkan.pet?.ad === 'Zıpzıp');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.pet?.sprite);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').iletiYazisi.text)).toBe('Zıpzıp yatağına yerleşti!');
+  expect(await page.evaluate(() => window.__oyun.registry.get('durum').dukkan.pet.tur)).toBe('kurbaga');
+  expect(hatalar).toEqual([]);
+});

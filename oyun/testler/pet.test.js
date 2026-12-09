@@ -316,3 +316,45 @@ test('kurbağanın yatağı nilüfer: yatakla aynı boy, test pikseli yeşil, he
   expect(susGorunumu('pet-yatagi', 0, { petTur: 'kedi' })).toBe(minder);
   expect(susGorunumu('pet-yatagi', 2, { petTur: 'kopek' })).toBe(susGorunumu('pet-yatagi', 2));
 });
+
+// İsim koyma (Sueda 2026-12-09: "Evcil hayvanına isim koyma ekler misin?")
+import { adTemizle, petAdi, AD_SINIRI, oyalamaIletisi, buluntuAl, adHarfiEkle } from '../src/pet/petKurallari.js';
+
+const sahiplenmeyeHazir = () => satinAl(acik({ sikke: 99 }), 'pet-yatagi').durum;
+
+test('isim: boşluklar kırpılır, en çok 12 harf, Türkçe harf olur; izinsiz işaret atılır', () => {
+  expect(AD_SINIRI).toBe(12);
+  expect(adTemizle('  Pamuk  ')).toBe('Pamuk');
+  expect(adTemizle('Çağlayan Şükrü Öz')).toBe('Çağlayan Şük');
+  expect(adTemizle('Mı<r>nav!')).toBe('Mırnav');
+  expect(adTemizle('')).toBe('');
+  expect(adTemizle(undefined)).toBe('');
+});
+
+test('isim kutusuna yazma: harf eklenir, sınırda durur, Backspace siler, izinsiz tuş yok sayılır', () => {
+  expect(adHarfiEkle('Pam', 'u')).toBe('Pamu');
+  expect(adHarfiEkle('Pamu', 'Backspace')).toBe('Pam');
+  expect(adHarfiEkle('', 'Backspace')).toBe('');
+  expect(adHarfiEkle('Pam', 'Shift')).toBe('Pam');
+  expect(adHarfiEkle('Pam', '!')).toBe('Pam');
+  expect(adHarfiEkle('Pam', ' ')).toBe('Pam ');
+  expect(adHarfiEkle('', ' ')).toBe(''); // başta boşluk yok
+  expect(adHarfiEkle('abcdefghijkl', 'm')).toBe('abcdefghijkl');
+});
+
+test('isimle sahiplenince hayvanın adı olur; iletiler adı söyler', () => {
+  const r = sahiplen(sahiplenmeyeHazir(), 'kurbaga', 'kristal', '  Zıpzıp ');
+  expect(r.durum.dukkan.pet.ad).toBe('Zıpzıp');
+  expect(r.ileti).toBe('Zıpzıp yatağına yerleşti!');
+  expect(petAdi(r.durum.dukkan.pet)).toBe('Zıpzıp');
+  expect(oyalamaIletisi(r.durum.dukkan.pet)).toBe('Zıpzıp müşteriyi oyaladı');
+  const b = { ...r.durum, dukkan: { ...r.durum.dukkan, pet: { ...r.durum.dukkan.pet, buluntu: 2 } } };
+  expect(buluntuAl(b).ileti).toBe('Zıpzıp yatağına +2 sikke getirmiş');
+});
+
+test('isimsiz sahiplenince eskisi gibi tür adı kullanılır', () => {
+  const r = sahiplen(sahiplenmeyeHazir(), 'kedi', 'tekir', '   ');
+  expect(r.durum.dukkan.pet.ad).toBeUndefined();
+  expect(r.ileti).toBe('Tekir kedi yatağına yerleşti!');
+  expect(petAdi(r.durum.dukkan.pet)).toBe('Kedi');
+});

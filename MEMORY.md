@@ -29,6 +29,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (kodu değiştirince yeniden yayınla; Vite'sız `index.html` + `src/`, Phaser jsDelivr'den). Özel eşyalar dalı (PR 12) kendi bağlantısında: https://claude.ai/artifact/QWUqEwkcj3VvvxsguRaGmV
 
 ## ❌ Bir daha önerme (tam liste)
+- Kurbağayı yandan 14×10 çizmek — KÖTÜ (Sueda: "pek kurbağaya benzemiyor"); önden, iki iri gözlü çizim kullan.
 | Ne | Neden (Sueda) |
 |---|---|
 | "Store clerk" = kasiyer oyunu yorumu — YANLIŞ | Kendi tamir dükkânı, müşteri açıklıktan eşya verir |
@@ -71,6 +72,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)
+- Evcil hayvana isim (Sueda 2026-12-09): sahiplenme kartında yazılır, isteğe bağlı; iletiler adı söyler, isimsizse tür adı.
 - **⌂ Tezgâh düğmesi** (Oturum 15): her istasyonda adım çubuğunun sağında; tek tıkla tezgâha döner, iş kaldığı yerde kalır; Teslim'de yok. Ortak kalıpta olduğu için yeni istasyonlar da kendiliğinden alır.
 - **Ortak kalıp `AletEkrani`**: üstte adım çubuğu, solda çalışma alanı, sağda fiş + bilgi + Geri/İleri. Yeni alet yalnız `calismaAlaniniKur`, `bilgiPaneliniKur`, `bittiMi` yazar.
 - **Yakın plan ekranları**: alete tıklayınca kendi ekranı açılır; tezgâh = genel bakış.
@@ -105,7 +107,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **Kalan 39 eşya** (Oturum 23, Claude'un kararları): kısayollar `?ekran=kitap`, `kilic`, `asa`, `kum-incele`…; liste `arsiv-11-oturum-23.md`. Hikâyede dalga başına 2-4 yeni eşya.
 - 🧪 **TEST EDİLMEDİ** Arka oda (Oturum 24, Claude'un kararları): "Arka oda ↻" ile yana dön; tabela 60 sikke; duvar/tavan/derin zemin (önlü arkalı, gölgeli); Düzenle'de "Arka oda ▸"; süs 90° döner (Çevir ⇄/R/sağ tık). `?ekran=oda`, `kontroller/oda-*.png`, `2026-12-09-arka-oda-design.md`.
 - ⏸️ Sonra: alet yükseltmesi, yeni alet, odanın 2. genişletme seviyesi.
-- 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa zıplar, yatağı nilüfer. `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
+- 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa önden 18×13 zıplar, yatağı nilüfer; kartta isteğe bağlı isim (klavyeyle, 12 harf). `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
 ## 🌙 Sabah bakılacak
@@ -144,6 +146,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Derin zeminde süsün altı arka çizgideyse (84) hayvan onun "arkasına" giremez (y sınırı); yatakta uyuma için sıra özel kuralla + ön kenar ayrı katman.
 - `?ekran=pet` müşteriyi sabırsız açar: 1 sn sonra kedi pencereye gider, odadaki hâl durur; oyalamayla ilgisiz testte `pet.oyalama = 2` yap.
 - `kareBoya` '|' katman ayırıcısını düzleştiriyor (pet karelerinde katman yok); onaylı kedi/köpek görünüşü buna göre, düzeltme görünüşü bozar. Kurbağa katmansız çizildi.
+- Phaser klavye kuyruğu aynı anda gönderilen sahte keydown'ları yineleyebiliyor: e2e'de harfleri 60 ms arayla gönder; Playwright `press('ı')` tanımıyor, `KeyboardEvent` gönder.
 - 14×10 gibi küçük karede 1 px dış çizgi ince şekli yutar: gösterilecek parça en az 3 px olsun; `nokta` koordinatı tam sayı olmalı (kesirli nokta boyanmaz).
 - 100+ dosyalı deneme bağlantısı: yayınlanan her dosya önce okunmalı; yerine GIF/ekran görüntüsü ya da Pages kullan.
 - `cd X; komut` yerine `cd X && komut` yaz: `cd` başarısız olunca komut depoda çalıştı, başka dalın dosyaları commit'e girdi (hançer, PR 12 dosyaları).
@@ -176,5 +179,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ### 2026-12-09 — Oturum 24b: Evcil hayvan tasarımı (dal `claude/project-thread-tlbh99`, PR 37)
 - Sueda: ortadaki yol, yardım = oyalama + sikke, tür = kedi/köpek/kurbağa seçimi; tasarım ve 10 görevlik plan yazıldı (kod yok).
 - Görev 1-7 bitti: yatak/kap 4 yönlü, hâl makinesi, kedi kareleri, sevme (kalp), yeme, oyalama (pervazda 1,5 kat — Sueda "biraz küçük", dalgada 2), yatağa sikke (3 teslimde 1-3); Vitest 780/780, pet e2e 12/12 (tam e2e koşulmadı); görüntüler `kontroller/pet-*`.
-- Görev 8-10: sahiplenme kartı (yatak alınınca, tür sekmeleri + renkler), köpek (sarkık kulak, dil), kurbağa (zıplama `PET.ZIPLA`, nilüfer yatak, büyülü parıltı); Vitest 794/794, pet e2e 17/17.
+- Görev 8-10: sahiplenme kartı (yatak alınınca, tür sekmeleri + renkler), köpek (sarkık kulak, dil), kurbağa (zıplama `PET.ZIPLA`, nilüfer yatak, büyülü parıltı); Vitest 798/798, pet e2e 18/18. Sueda: kurbağa benzemedi → önden yeniden çizildi; isim koyma eklendi.
 - Sıradaki adım: Sueda `?ekran=sahiplen` ile köpek ve kurbağayı dener (kurbağa oturuşu küçük/kutumsu olabilir); beğenmediğini ❌ işaretle; sonra PR 37 birleşir.

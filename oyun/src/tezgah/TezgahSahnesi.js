@@ -110,8 +110,8 @@ export class TezgahSahnesi extends AletEkrani {
     this.odaDugmesiniKur();
     this.katalogKur(Boolean(veri.katalogAcik), veri.katalogSayfa ?? 0, veri.katalogKategori ?? 'A');
     // Sahiplenme kartı (Görev 8): yatak alınmış, hayvan seçilmemişse odaya bakınca açılır
-    this.sahiplenme = sahiplenmeKartiKur(this, Boolean(dukkan.petBekliyor && !dukkan.pet), (tur, renk) => {
-      const r = sahiplen(this.durum, tur, renk);
+    this.sahiplenme = sahiplenmeKartiKur(this, Boolean(dukkan.petBekliyor && !dukkan.pet), (tur, renk, ad) => {
+      const r = sahiplen(this.durum, tur, renk, ad);
       if (r.durum === this.durum) { this.ileti = r.ileti; this.paneliGuncelle(); return; }
       this.yenidenCiz(r.durum, r.ileti);
     });
@@ -131,7 +131,10 @@ export class TezgahSahnesi extends AletEkrani {
         || icinde(d, this.oda.acKutusu) || (this.pet && (icinde(d, this.pet.kutu()) || icinde(d, this.pet.buluntuKutusu()))) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
-    this.input.keyboard?.on('keydown', (e) => { const b = tusBakisi(e.key); if (b) this.bak(b); });
+    this.input.keyboard?.on('keydown', (e) => { // sahiplenme kartı açıkken tuşlar isme gider
+      if (this.sahiplenme?.gorunur) return;
+      const b = tusBakisi(e.key); if (b) this.bak(b);
+    });
     this.input.on('wheel', (_p, _nesneler, _dx, dy) => { const b = tekerBakisi(dy); if (b) this.bak(b); }); // Sueda: tekerlek de
   }
 

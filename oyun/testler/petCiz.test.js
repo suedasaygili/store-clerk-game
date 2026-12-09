@@ -102,10 +102,10 @@ test('köpeğin 4 rengi farklı, kareler aynı biçimde; köpek kediden farklı 
 // Görev 10: kurbağa (zıplar; dolaş = çömel + havada)
 const KURBAGA_HALLER = { dolas: 2, otur: 2, uyu: 2, ye: 2, sevil: 2, oyala: 2 };
 
-test('kurbağa sahiplenilebilir; 14×10 kutuda, ayak alt satırda, her hâlin kareleri farklı', () => {
+test('kurbağa sahiplenilebilir; 18×13 kutuda, ayak alt satırda, her hâlin kareleri farklı', () => {
   expect(HAZIR_TURLER).toEqual(['kedi', 'kopek', 'kurbaga']);
   const { w, h } = PET_BOY.kurbaga;
-  expect({ w, h }).toEqual({ w: 14, h: 10 });
+  expect({ w, h }).toEqual({ w: 18, h: 13 });
   for (const [hal, n] of Object.entries(KURBAGA_HALLER)) {
     expect(PET_KARELERI.kurbaga[hal].length, hal).toBe(n);
     for (let i = 0; i < n; i += 1) {

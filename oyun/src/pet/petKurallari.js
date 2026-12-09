@@ -21,7 +21,7 @@ export const PET = { HIZ: 10, KARE_MS: 220, HAL_MS: [3000, 7000], SEVIL_MS: 1500
   ZIPLA: { HAVA_MS: 440, DUR_MS: 260, YUK: 4, HIZ_KAT: 1.6 } };
 
 /** Türün çizim boyu (sanat pikseli). */
-export const PET_BOY = { kedi: { w: 20, h: 16 }, kopek: { w: 20, h: 16 }, kurbaga: { w: 14, h: 10 } };
+export const PET_BOY = { kedi: { w: 20, h: 16 }, kopek: { w: 20, h: 16 }, kurbaga: { w: 18, h: 13 } }; // kurbağa önden, 18×13 (Sueda: 14×10 yandan kurbağaya benzemedi)
 
 const sure = (rastgele, kat = 1) => kat * (PET.HAL_MS[0] + rastgele() * (PET.HAL_MS[1] - PET.HAL_MS[0]));
 const sinirla = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -121,7 +121,10 @@ export function oyala(durum, esyaId, simdi = Date.now()) {
   return { ...durum, dukkan: { ...dukkan, gelis: { ...dukkan.gelis, [esyaId]: simdi }, pet: { ...dukkan.pet, oyalama: dukkan.pet.oyalama + 1 } } };
 }
 
-export const oyalamaIletisi = (pet) => `${TUR_ADI[pet.tur]} müşteriyi oyaladı`;
+/** Hayvanın iletilerdeki adı: oyuncunun koyduğu isim, yoksa tür adı. */
+export const petAdi = (pet) => pet?.ad || TUR_ADI[pet?.tur] || '';
+
+export const oyalamaIletisi = (pet) => `${petAdi(pet)} müşteriyi oyaladı`;
 
 /**
  * Bir teslim oldu (Görev 7): her BULUNTU_ARALIGI teslimde bir yatağa 1-3 sikke bırakır. Alınmamış buluntu varken
@@ -142,7 +145,7 @@ export function buluntuAl(durum) {
   if (!n) return { durum, ileti: null };
   return {
     durum: { ...durum, dukkan: { ...dukkan, sikke: (dukkan.sikke ?? 0) + n, pet: { ...dukkan.pet, buluntu: 0 } } },
-    ileti: `${TUR_ADI[dukkan.pet.tur]} yatağına +${n} sikke getirmiş`,
+    ileti: `${petAdi(dukkan.pet)} yatağına +${n} sikke getirmiş`,
   };
 }
 
@@ -160,11 +163,26 @@ export const HAZIR_TURLER = ['kedi', 'kopek', 'kurbaga'];
  * Sahiplenme kartında seçilen türü ve rengi yatağa yerleştir (Görev 8). Yalnız yatak alınmış ve hayvan bekleniyorken;
  * geçersiz seçim ya da hazır olmayan tür durumu değiştirmez (ceza yok, ileti söyler). -> { durum, ileti }
  */
-export function sahiplen(durum, tur, renk) {
+/** İsim koyma (Sueda 2026-12-09): en çok AD_SINIRI harf; harf (Türkçe dahil), rakam, boşluk, - ve ' olur. */
+export const AD_SINIRI = 12;
+const AD_HARFI = /^[\p{L}\p{N} '-]$/u;
+export const adTemizle = (ad) => [...String(ad ?? '')].filter((h) => AD_HARFI.test(h)).join('').trim().replace(/\s+/g, ' ')
+  .slice(0, AD_SINIRI).trim();
+
+/** İsim kutusuna bir tuş: harf eklenir (sınırda durur), Backspace siler, başta boşluk ve izinsiz tuş yok sayılır. */
+export function adHarfiEkle(ad, tus) {
+  if (tus === 'Backspace') return ad.slice(0, -1);
+  if ([...tus].length !== 1 || !AD_HARFI.test(tus) || ad.length >= AD_SINIRI || (tus === ' ' && (!ad || ad.endsWith(' ')))) return ad;
+  return ad + tus;
+}
+
+export function sahiplen(durum, tur, renk, ad = '') {
   const { dukkan } = durum;
   if (!dukkan.petBekliyor || dukkan.pet) return { durum, ileti: null };
   if (!TURLER[tur]?.includes(renk)) return { durum, ileti: 'Bu seçim yok' };
   if (!HAZIR_TURLER.includes(tur)) return { durum, ileti: `${TUR_ADI[tur]} yakında` };
   const { petBekliyor, ...kalan } = dukkan;
-  return { durum: { ...durum, dukkan: { ...kalan, pet: yeniPet(tur, renk) } }, ileti: `${RENK_ADI[renk]} ${TUR_ADI[tur].toLocaleLowerCase('tr')} yatağına yerleşti!` };
+  const isim = adTemizle(ad);
+  const pet = { ...yeniPet(tur, renk), ...(isim ? { ad: isim } : {}) };
+  return { durum: { ...durum, dukkan: { ...kalan, pet } }, ileti: `${isim || `${RENK_ADI[renk]} ${TUR_ADI[tur].toLocaleLowerCase('tr')}`} yatağına yerleşti!` };
 }

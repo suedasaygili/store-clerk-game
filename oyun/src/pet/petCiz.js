@@ -205,54 +205,36 @@ function kopekOyala(pati) {
   ];
 }
 
-/** Kurbağa (14×10, yana bakar, katmansız): göz başın üstünde tümsek. bogaz: boğaz şişer; dil: dilini çıkarır. */
-function kurbagaGozu(x, y, { uyku = false, mutlu = false } = {}) { // x, y: gözün sol üst iç pikseli
+/**
+ * Kurbağa (18×13, önden; Sueda: yandan "pek kurbağaya benzemiyor"): başın üstünde iki iri göz, geniş gülüş, yanlara
+ * katlanmış arka bacaklar. Önden bakar, aynalanınca aynı kalır. o: { dy, gergin, goz, dil, bogaz, yanak }
+ */
+function kurbaga({ dy = 0, gergin = false, goz = 'acik', dil = false, bogaz = false, yanak = false } = {}) {
+  const y = (v) => v + dy;
+  const gozler = goz === 'uyku' ? [K(3, y(3), 4, 1, KENAR), K(11, y(3), 4, 1, KENAR)]
+    : goz === 'mutlu' ? [N(4, y(3), KENAR), N(5, y(2), KENAR), N(6, y(3), KENAR), N(11, y(3), KENAR), N(12, y(2), KENAR), N(13, y(3), KENAR)]
+      : [K(4, y(2), 3, 2, 'goz'), K(5, y(2), 2, 2, KENAR), N(5, y(2), 0xffffff), K(11, y(2), 3, 2, 'goz'), K(11, y(2), 2, 2, KENAR), N(11, y(2), 0xffffff)];
   return [
-    E(x + 1.5, y + 1.5, 2.6, 2.6, 'orta'),
-    ...(uyku ? [K(x, y + 1, 3, 1, KENAR)]
-      : mutlu ? [N(x, y + 1, KENAR), N(x + 1, y, KENAR), N(x + 2, y + 1, KENAR)]
-        : [K(x, y, 3, 2, 'goz'), N(x + 1, y + 1, KENAR), N(x + 2, y + 1, KENAR)]),
+    ...(gergin // havada: arka bacaklar aşağı gerilir
+      ? [K(3, y(8), 3, 13 - y(8), 'orta'), K(12, y(8), 3, 13 - y(8), 'orta'), K(2, 12, 4, 1, 'koyu'), K(12, 12, 4, 1, 'koyu')]
+      : [E(3.5, 10.5, 3.5, 2.5, 'orta'), E(14.5, 10.5, 3.5, 2.5, 'orta'), K(0, 12, 5, 1, 'koyu'), K(13, 12, 5, 1, 'koyu')]),
+    E(9, y(8.5), 6.3, 4.3, 'orta'), // gövde
+    E(9, y(5.5), 7, 3.4, 'orta'), // baş
+    E(5, y(3), 2.8, 2.8, 'orta'), E(13, y(3), 2.8, 2.8, 'orta'), // göz tümsekleri
+    E(9, y(9.8), bogaz ? 4.4 : 3.8, bogaz ? 2.6 : 2.2, 'acik'), // karın
+    N(8, y(4), 'cizgi'), N(10, y(5), 'cizgi'), N(4, y(8), 'cizgi'), N(14, y(8), 'cizgi'), N(15, 10, 'cizgi'), N(2, 10, 'cizgi'),
+    N(7, y(5), 'parilti'), N(11, y(10), 'parilti'), N(3, 11, 'parilti'), // yalnız büyülü renklerde
+    ...gozler,
+    K(6, y(7), 6, 1, KENAR), N(5, y(6), KENAR), N(12, y(6), KENAR), // gülüş
+    ...(yanak || goz === 'mutlu' ? [N(4, y(6), 'burun'), N(13, y(6), 'burun')] : []),
+    ...(dil ? [K(8, y(8), 2, 3, 'burun')] : []),
+    K(6, Math.min(11, y(11)), 2, 13 - Math.min(11, y(11)), 'orta'), K(10, Math.min(11, y(11)), 2, 13 - Math.min(11, y(11)), 'orta'), // ön ayaklar
+    N(6, 12, 'koyu'), N(11, 12, 'koyu'),
   ];
 }
-const PARILTI = [N(3, 6, 'parilti'), N(6, 5, 'parilti')]; // yalnız büyülü renklerde boyanır
-function kurbagaOtur(bogaz = 0, { uyku = false, mutlu = false, dil = false } = {}) {
-  return [
-    E(6.5, 6.8, 6, 3.2, 'orta'), // gövde ve baş
-    ...kurbagaGozu(9, 1, { uyku, mutlu }),
-    E(3.6, 7.2, 3, 2.3, 'koyu'), E(3.6, 7, 2.2, 1.6, 'orta'), // arka bacağın kalçası
-    K(1, 9, 5, 1, 'koyu'),
-    E(8, 8.5, 2.5, 1, 'acik'), // karın
-    K(9, 7, 3, 3, 'orta'), K(8, 7, 1, 2, 'koyu'), // ön ayak
-    N(5, 5, 'cizgi'), N(7, 5, 'cizgi'),
-    ...PARILTI,
-    K(11, 5, 2, 1, 'koyu'), // ağız
-    ...(bogaz ? [K(11, 6, 2, 1, 'acik')] : []),
-    ...(dil ? [K(12, 6, 2, 1, 'burun'), N(13, 7, 'burun')] : []),
-  ];
-}
-/** Havada: gövde uzar, arka bacaklar geride gerilir, ön ayaklar öne uzanır. */
-function kurbagaHavada() {
-  return [
-    E(7, 5, 6, 2.8, 'orta'),
-    K(0, 5, 4, 3, 'koyu'), K(0, 7, 3, 3, 'orta'), // arka bacak gerili
-    K(10, 7, 4, 3, 'orta'), // ön ayaklar öne
-    ...kurbagaGozu(9, 1),
-    E(7.5, 6.8, 3, 0.9, 'acik'),
-    N(5, 4, 'cizgi'), N(3, 5, 'cizgi'),
-    ...PARILTI.map((p) => ({ ...p, nokta: [p.nokta[0] + 1, p.nokta[1] - 1] })),
-    K(11, 5, 2, 1, 'koyu'),
-  ];
-}
-function kurbagaUyu(nefes = 0) {
-  return [
-    E(7, 7.6 - nefes * 0.3, 6.5, 2.5 + nefes * 0.4, 'orta'),
-    ...kurbagaGozu(9, 3, { uyku: true }),
-    E(3.6, 8, 2.6, 1.6, 'koyu'), E(3.6, 7.8, 1.8, 1, 'orta'),
-    N(6, 7, 'cizgi'), N(8, 7, 'cizgi'),
-    ...PARILTI.map((p) => ({ ...p, nokta: [p.nokta[0] + 4, p.nokta[1] + 2] })),
-    K(10, 7, 3, 1, 'koyu'),
-  ];
-}
+const kurbagaOtur = (bogaz = 0, o = {}) => kurbaga({ bogaz: Boolean(bogaz), ...o });
+const kurbagaHavada = () => kurbaga({ dy: -1, gergin: true });
+const kurbagaUyu = (nefes = 0) => kurbaga({ dy: 1, goz: 'uyku', bogaz: Boolean(nefes) });
 const kurbagaYe = (n) => (n ? kurbagaOtur(1) : kurbagaOtur(0, { dil: true }));
 
 /** Tür → hâl → kare şekil listeleri (palet anahtarlarıyla). */
