@@ -5,7 +5,8 @@ import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { silGuncelle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
-import { lanetHucreleri, silSur, silIlerleme, silBittiMi } from './silKurallari.js';
+import { lanetHucreleri, silSur, silIlerleme, silBittiMi, SIL } from './silKurallari.js';
+import { aletAyari } from '../../veri/yukseltmeler.js';
 import { silCiz, SIL_RENK } from './silCiz.js';
 import { YENI_CIZIMLER } from '../../yeniEsyalar/cizimler.js';
 
@@ -31,10 +32,14 @@ export class SilSahnesi extends AletEkrani {
     this.ileti = null;
     this.ovuyor = false;
     this.onceki = null;
-    this.cizim = silCiz(this, alan, this.durum.esya, this.hucreler, { ozel: YENI_CIZIMLER[this.durum.esya.cizim]?.sil }); // yeni eşyanın gövdesi
+    // Alet yükseltmesi (2026-12-09): büyük sünger takılıysa geniş ve çabuk siler, çizimi de büyük
+    this.sungerAyari = aletAyari(this.durum.dukkan, 'sil', SIL);
+    this.buyukSunger = this.sungerAyari !== SIL;
+    this.cizim = silCiz(this, alan, this.durum.esya, this.hucreler, { ozel: YENI_CIZIMLER[this.durum.esya.cizim]?.sil, olcek: this.sungerAyari.yaricap / SIL.yaricap }); // yeni eşyanın gövdesi
     this.cizim.lanetiCiz(this.asinma);
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, this.durum.esya.silIpucu ?? 'Süngeri al · Lanet rününün üstünde basılı tutup ov', {
+    const ipucu = this.durum.esya.silIpucu ?? 'Süngeri al · Lanet rününün üstünde basılı tutup ov';
+    this.aletYazisi = this.add.text(alan.x + 16, alan.y + alan.h - 16, this.buyukSunger ? `★ Büyük sünger · ${ipucu}` : ipucu, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -62,7 +67,7 @@ export class SilSahnesi extends AletEkrani {
     this.cizim.eldekiniGoster(this.eldeki, p);
     if (!this.ovuyor) return;
     const a = alanda(p);
-    const yeni = silSur(this.asinma, this.hucreler, this.onceki, a);
+    const yeni = silSur(this.asinma, this.hucreler, this.onceki, a, this.sungerAyari);
     this.onceki = a;
     if (yeni.every((v, i) => v === (this.asinma[i] ?? 0))) return;
     this.ileti = null;

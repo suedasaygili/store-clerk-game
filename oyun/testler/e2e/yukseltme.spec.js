@@ -86,3 +86,15 @@ test('?ekran=run: yükseltme yokken sıradan kalem', async ({ page }) => {
   const r = await page.evaluate(() => { const s = window.__oyun.scene.getScene('Run'); return [s.aletYazisi.text, s.kalemAyari.kalemYaricap]; });
   expect(r).toEqual(['Rün kalemi: basılı tut, parlayan noktadan başla', 22]);
 });
+
+test('?ekran=buyuk-sunger: Sil ekranında sünger 1,5 kat, yazıda büyük sünger', async ({ page }) => {
+  const hatalar = hataTopla(page);
+  await oyunuAc(page, '/?ekran=buyuk-sunger');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Sil')?.sys.isActive() && window.__oyun.scene.getScene('Sil').aletYazisi);
+  const r = await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Sil');
+    return { yazi: s.aletYazisi.text.startsWith('★ Büyük sünger · '), ayar: [s.sungerAyari.yaricap, s.sungerAyari.ovma], olcek: s.cizim.el.scaleX, kutu: s.sungerKutusu.w };
+  });
+  expect(r).toEqual({ yazi: true, ayar: [42, 100], olcek: 6, kutu: (24 + 4) * 4 });
+  expect(hatalar).toEqual([]);
+});
