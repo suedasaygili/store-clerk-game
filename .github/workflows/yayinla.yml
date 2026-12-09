@@ -38,6 +38,10 @@ jobs:
           mkdir -p _site
           cp docs/yayin/playtest-index.html _site/index.html
           cp -r oyun/src _site/src
+          # Deneme sürümü (Sueda 2026-12-09: "?ekran=oda'ya nasıl gireceğim"): playtest bayrağı yok, ?ekran= / ?dalga= kısayolları çalışır
+          mkdir -p _site/deneme
+          sed -e '/OYUN_PLAYTEST/d' -e 's|\./src/main\.js|../src/main.js|' docs/yayin/playtest-index.html > _site/deneme/index.html
+          grep -q '../src/main.js' _site/deneme/index.html && ! grep -q OYUN_PLAYTEST _site/deneme/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
