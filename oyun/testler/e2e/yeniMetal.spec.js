@@ -287,3 +287,23 @@ test('Büyülü kılıç: ?ekran=kilic-run Rün’ü bilenmiş açar; kalem kıl
   expect(await sahneden(page, 'Run', 'eldeki')).toBe('bos');
   expect(hatalar).toEqual([]);
 });
+
+test('Işınlanma kolyesi: ?ekran=isinlanma Halka (dış, sonra iç), İleri Rün’e, Raidho çizilir, Teslim kolyeyi çizer', async ({ page }) => {
+  const hatalar = await ac(page, 'isinlanma', 'Halka');
+  expect((await durum(page)).esya.id).toBe('isinlanma-kolyesi');
+  expect(await sahneden(page, 'Halka', 'panelSatirlari')).toEqual(['Dış halka 145°', 'İç halka 95°']);
+  const p = await halkaNoktasi(page, 1, 0); // iç halka sırası gelmeden
+  await page.mouse.click(p.x, p.y);
+  expect(await sahneden(page, 'Halka', 'ileti')).toBe('Önce dış halkayı hizala');
+  expect(await halkalariHizala(page)).toBe(2);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Halkalar oturdu: sıra Raidho rününde');
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Run');
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Run').panelYazilari())).toEqual(['RÜNLER', '… Raidho rünü', '%0']);
+  await runleriCiz(page, runEsyasi('isinlanma-kolyesi'));
+  const t = await hazirVeTeslim(page, 'Run', 'teslim-isinlanma-zemin');
+  expect(await t('balonYazisi')).toContain('Fıııt!');
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Dış ve iç halka hizalandı', '✓ Raidho rünü yandı', '✓ Yolculuk yarıda kalmaz', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
+  expect(hatalar).toEqual([]);
+});

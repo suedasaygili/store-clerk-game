@@ -465,7 +465,81 @@ function kilicKucuk(c) {
   nokta(c, K, 1, 9, 3, 3); nokta(c, DERI.orta, 2, 10, 1, 1); nokta(c, '#7ec8ec', 0, 12, 2, 2); // kabza, topuz
 }
 
+// ---------------------------------------------------------------- Işınlanma kolyesi (Halka › Rün)
+const KOLYE_M = { cx: 100, cy: 80 }; // madalyonun ortası (sanat pikseli)
+const TAS_MOR = { parlak: '#f4dcff', acik: '#e8beff', orta: '#aa6ee6', koyu: '#6438a0', sonuk: '#4a3060', sonukKoyu: '#2e1c40' };
+/** Zincir (iki çapraz, nokta nokta) ve madalyonun askı halkası. */
+function kolyeZinciri(c) {
+  for (let k = 0; k <= 30; k++) {
+    for (const [x0, x1] of [[34, 97], [166, 103]]) {
+      const x = Math.round(x0 + ((x1 - x0) * k) / 30);
+      const y = Math.round((34 * k) / 30);
+      nokta(c, K, x - 1, y - 1, 3, 3); nokta(c, k % 2 ? GUMUS.orta : GUMUS.acik, x, y, 1, 1);
+    }
+  }
+  for (let y = 30; y <= 42; y++) for (let x = 94; x <= 106; x++) {
+    const u = Math.hypot(x + 0.5 - 100, y + 0.5 - 37);
+    if (u <= 5 && u > 2.5) nokta(c, u > 4.2 || u < 3.2 ? K : GUMUS.orta, x, y);
+  }
+}
+/** Ortadaki mor taş: parlak (halkalar oturmuş) ya da sönük. */
+function kolyeTasi(c, parlak) {
+  const { cx, cy } = KOLYE_M;
+  for (let y = cy - 15; y <= cy + 15; y++) for (let x = cx - 15; x <= cx + 15; x++) {
+    const u = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+    if (u > 14.5) continue;
+    const isik = (-(x + 0.5 - cx) - (y + 0.5 - cy)) / 14;
+    let r;
+    if (u > 13.5) r = K;
+    else if (parlak) r = isik > 0.6 ? TAS_MOR.acik : isik < -0.4 ? TAS_MOR.koyu : TAS_MOR.orta;
+    else r = isik > 0.6 ? TAS_MOR.orta : isik < -0.2 ? TAS_MOR.sonukKoyu : TAS_MOR.sonuk;
+    nokta(c, r, x, y);
+  }
+  if (parlak) { nokta(c, TAS_MOR.parlak, cx - 7, cy - 7, 3, 2); nokta(c, '#ffffff', cx - 6, cy - 7, 1, 1); }
+}
+/** Halka ekranı: zincir, koyu madalyon zemini (halkalar üstüne çizilir), taş. */
+function isinlanmaZemin(c, w, h, { bitti }) {
+  keceBoya(c, w, h);
+  const { cx, cy } = KOLYE_M;
+  for (let y = cy - 44; y <= cy + 44; y++) for (let x = cx - 44; x <= cx + 44; x++) if (Math.hypot(x + 0.5 - cx - 3, y + 0.5 - cy - 3) <= 40) nokta(c, KECE.golge, x, y);
+  kolyeZinciri(c);
+  for (let y = cy - 40; y <= cy + 40; y++) for (let x = cx - 40; x <= cx + 40; x++) {
+    const u = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+    if (u <= 40) nokta(c, u > 39 ? K : '#1c1830', x, y);
+  }
+  kolyeTasi(c, bitti);
+  if (bitti) for (const [x, y] of [[100, 70], [111, 80], [89, 80], [100, 91]]) nokta(c, '#b4fff8', x, y);
+}
+/** Rün ekranı: halkalar oturmuş madalyon (bantlar düz), taşın üstünde Raidho oyuğu. */
+function isinlanmaRunZemin(c, w, h) {
+  keceBoya(c, w, h);
+  const { cx, cy } = KOLYE_M;
+  for (let y = cy - 44; y <= cy + 44; y++) for (let x = cx - 44; x <= cx + 44; x++) if (Math.hypot(x + 0.5 - cx - 3, y + 0.5 - cy - 3) <= 40) nokta(c, KECE.golge, x, y);
+  kolyeZinciri(c);
+  const bant = (u, ic, dis, t) => (u < ic + 0.6 || u > dis - 0.6 ? K : u > dis - 2 ? t.acik : u < ic + 2 ? t.koyu : t.orta);
+  for (let y = cy - 40; y <= cy + 40; y++) for (let x = cx - 40; x <= cx + 40; x++) {
+    const u = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+    if (u > 40) continue;
+    nokta(c, u > 39 ? K : u >= 28.5 ? bant(u, 28.5, 38.5, GUMUS) : u >= 14.5 && u <= 21.5 ? bant(u, 14.5, 21.5, { acik: '#b4fff8', orta: '#50dcdc', koyu: '#1e8ca0' }) : '#1c1830', x, y);
+  }
+  for (const [x, y] of [[139, 79], [100, 58]]) nokta(c, '#ffe066', x, y, 2, 2); // oturmuş çentikler
+  kolyeTasi(c, true);
+}
+function isinlanmaKucuk(c) {
+  for (let k = 0; k < 4; k++) { nokta(c, GUMUS.orta, 1 + k, k, 1, 1); nokta(c, GUMUS.orta, 10 - k, k, 1, 1); } // zincir
+  for (let y = 3; y < 14; y++) for (let x = 0; x < 12; x++) {
+    const u = Math.hypot(x + 0.5 - 6, y + 0.5 - 8.5);
+    if (u <= 5.5) nokta(c, u > 4.8 ? K : u > 3.6 ? GUMUS.orta : u > 2.4 ? '#50dcdc' : TAS_MOR.sonuk, x, y);
+  }
+}
+
 export const CIZIMLER = {
+  isinlanma: {
+    kucuk: isinlanmaKucuk,
+    halka: { zemin: isinlanmaZemin },
+    run: { zemin: isinlanmaRunZemin, esyada: (a) => Math.hypot(a.x / PIKSEL - KOLYE_M.cx, a.y / PIKSEL - KOLYE_M.cy) <= 44, renk: { oyuk: '#4e2470', oyukGolge: '#2a1040' } },
+    teslim(sahne, alan) { runTeslim(sahne, alan, 'isinlanma', CIZIMLER.isinlanma.run); },
+  },
   kilic: {
     kucuk: kilicKucuk,
     bile: { ...KILIC, boya: kiliciBoya },

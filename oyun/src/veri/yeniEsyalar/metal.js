@@ -214,4 +214,35 @@ export const BUYULU_KILIC = {
   ],
 };
 
-export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO, MUZIK_KUTUSU, BUYULU_ZIRH, BUYULU_KILIC];
+const GOK = { acik: '#b4fff8', orta: '#50dcdc', koyu: '#1e8ca0' };
+
+/** Işınlanma kolyesi (katalog 31): madalyonun iç içe iki halkası kaymış (önce dış gümüş, sonra iç camgöbeği);
+ *  halkalar oturunca ortadaki taşa yolculuk rünü Raidho (5) yeniden çizilir. */
+export const ISINLANMA_KOLYESI = {
+  id: 'isinlanma-kolyesi',
+  ad: 'Işınlanma kolyesi',
+  adDe: 'Işınlanma kolyesinde',
+  kose: 'mekanik',
+  cizim: 'isinlanma',
+  musteriSozu: '"Yarı yolda kaldım!"',
+  mutluSoz: 'Fıııt! Bir göz kırpışta evdeyim… yani, birazdan olacağım. Teşekkürler!',
+  teslimSatirlari: ['✓ Dış ve iç halka hizalandı', '✓ Raidho rünü yandı', '✓ Yolculuk yarıda kalmaz'],
+  gozlemler: { 'kasa-cizik': 'Madalyonun kenarı çizilmiş.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Halka', ad: 'Halka' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { isinlanma: 'Halka', 'isinlanma-run': 'Run' },
+  halka: {
+    halkalar: [
+      { ad: 'Dış halka', cx: 100, cy: 80, ic: 29, dis: 38, baslangic: 145, hedef: 90, renk: CELIK },
+      { ad: 'İç halka', cx: 100, cy: 80, ic: 15, dis: 21, baslangic: -95, hedef: 0, renk: GOK },
+    ],
+    metin: {
+      ipucu: 'Halkayı sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'Halkalar oturdu: sıra Raidho rününde',
+      ilk: 'Dış halkayı tut, işaretini sağdaki çentiğe çevir', sonra: 'Şimdi iç halkayı üstteki çentiğe çevir', sira: 'Önce dış halkayı hizala',
+    },
+  },
+  // Raidho (5, yolculuk): dikey, üstte kese, alttan çıkan bacak; taşın ortasında
+  runler: [{ ad: 'Raidho', orta: { x: 404, y: 320 }, olcek: 32, cizgiler: [[[-0.5, -1], [-0.5, 1]], [[-0.5, -1], [0.4, -0.5], [-0.5, 0]], [[-0.5, 0], [0.5, 1]]] }],
+};
+
+export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO, MUZIK_KUTUSU, BUYULU_ZIRH, BUYULU_KILIC, ISINLANMA_KOLYESI];

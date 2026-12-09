@@ -264,3 +264,40 @@ describe('Büyülü kılıç (Bile › Rün)', () => {
     expect(c.renkler().size).toBeGreaterThanOrEqual(3);
   });
 });
+
+/** Halka listesi iç içe mi: aynı merkez, her halkanın çentiği (dis + 6) bir dıştakinin iç kenarına değmez. */
+function icIce(halkalar) {
+  const s = [...halkalar].sort((a, b) => a.dis - b.dis);
+  return s.every((h, i) => h.cx === s[0].cx && h.cy === s[0].cy && (i === s.length - 1 || h.dis + (h.disli ? 2 : 0) + 6 < s[i + 1].ic - 1));
+}
+
+describe('Işınlanma kolyesi (Halka › Rün)', () => {
+  const e = esya('isinlanma-kolyesi');
+  it('veri: Gelen › Halka › Rün › Hazır, katalog sözü, iki kısayol; iç içe iki halka, rün Raidho', () => {
+    expect(e).toMatchObject({ ad: 'Işınlanma kolyesi', kose: 'mekanik', cizim: 'isinlanma', musteriSozu: '"Yarı yolda kaldım!"' });
+    expect(akis(e)).toEqual(['Tezgah', 'Halka', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ isinlanma: 'Halka', 'isinlanma-run': 'Run' });
+    expect(halkaSayisi(e)).toBe(2);
+    expect(icIce(e.halka.halkalar)).toBe(true);
+    expect(e.runler.map((r) => r.ad)).toEqual(['Raidho']);
+  });
+  it('halkalar oturunca taş parlar; rün taşın üstünde; Rün kısayolunda halkalar oturmuş', () => {
+    const [x, y] = [e.halka.halkalar[0].cx, e.halka.halkalar[0].cy];
+    const sonuk = sahteTuval();
+    CIZIMLER.isinlanma.halka.zemin(sonuk, 200, 140, { bitti: false, kilitli: [] });
+    const parlak = sahteTuval();
+    CIZIMLER.isinlanma.halka.zemin(parlak, 200, 140, { bitti: true, kilitli: [0, 1] });
+    expect(sonuk.piksel(x + 3, y + 3)).not.toBe(parlak.piksel(x + 3, y + 3));
+    for (const n of runParcalari(e.runler)) expect(Math.hypot(n.x / 4 - x, n.y / 4 - y)).toBeLessThan(e.halka.halkalar[1].ic);
+    for (const n of runParcalari(e.runler)) expect(CIZIMLER.isinlanma.run.esyada(n)).toBe(true);
+    expect(hazirDurum('isinlanma-run', e).halka.kilitli).toEqual([0, 1]);
+  });
+  it('rün zemini ve küçük resim çizer', () => {
+    const z = sahteTuval();
+    CIZIMLER.isinlanma.run.zemin(z, 200, 140);
+    expect(z.renkler().size).toBeGreaterThanOrEqual(8);
+    const c = sahteTuval();
+    CIZIMLER.isinlanma.kucuk(c);
+    expect(c.renkler().size).toBeGreaterThanOrEqual(3);
+  });
+});
