@@ -383,6 +383,64 @@ function ucayak(ctx, kure) {
   }
 }
 
+// 45 Şişelenmiş anı: saydam cam, pembe anı sıvısı; içinde anı topları (pembe, camgöbeği, sarı); kahve mantar, ahşap altlık.
+const ANI_SIVI = siviTanimi('ani', ['#ffc4d6', '#ec8cac', '#b4547e', '#7a3458'], '#ffe4ee');
+const ANI = paletKur({
+  cam: ['#3a3450', '#5a5274', '#82789c', '#aca2c4', '#dcd6ec'], kontur: '#1b1020', kenar: '#fff4fa',
+  ekler: { ...ANI_SIVI.ekler, topPembe: '#ff5c8c', topGok: '#50dcdc', topSari: '#ffd23c', topIsik: '#fffff0', soluk: '#c8a8b8' },
+});
+const ANI_TOPLARI = [{ dx: -9, dy: 12, r: 4.2, ad: 'topPembe' }, { dx: 8, dy: 16, r: 3.4, ad: 'topGok' }, { dx: 1, dy: 3, r: 2.8, ad: 'topSari' }];
+
+GOVDELER['ani-sise'] = {
+  palet: ANI.palet,
+  sivi: ANI_SIVI.sivi,
+  siviNo: siviNumaralari(ANI.no, 'ani'),
+  topNo: ['topPembe', 'topGok', 'topSari'].map((a) => ANI.no[a]),
+  ic(o, secenek) {
+    const s = siviIc(o, secenek, ANI.no, 'ani');
+    if (s === null || s === ANI.no.aniYuzey) return s;
+    const taze = (secenek.sise?.seviye ?? 0) >= 0.8 - 1e-9; // anı tazelenince toplar renklenir, yoksa soluk
+    for (const t of ANI_TOPLARI) {
+      const u = Math.hypot(o.dx - t.dx, o.dy - t.dy);
+      if (u > t.r) continue;
+      if (!taze) return (o.px + o.py) % 2 ? ANI.no.soluk : s;
+      return u < 1.2 && o.dx < t.dx && o.dy < t.dy ? ANI.no.topIsik : ANI.no[t.ad];
+    }
+    return s;
+  },
+  alan(ctx, kure, { ayak, sise }) {
+    if (ayak) altlik(ctx, kure); else masaGolgesi(ctx, kure);
+    boyun(ctx, kure, sise, SAYDAM_CAM, (c, cx, ust) => {
+      nokta(c, KONTUR, cx - 6, ust - 10, 12, 9); // mantar tıpa
+      nokta(c, M.kahve[1], cx - 5, ust - 9, 10, 7);
+      nokta(c, M.kahve[0], cx - 5, ust - 9, 10, 1);
+      nokta(c, M.kahve[2], cx + 2, ust - 8, 3, 6);
+      nokta(c, M.kahve[2], cx - 3, ust - 6);
+      nokta(c, M.pembe[1], cx - 7, ust - 4, 14, 1); // tıpaya bağlı pembe kurdele
+      nokta(c, M.pembe[1], cx + 6, ust - 4, 2, 5);
+      nokta(c, M.pembe[2], cx + 7, ust - 1, 1, 3);
+    });
+  },
+};
+/** Ahşap anı kutusu (dönmez): kapak, menteşe çizgisi, önünde pembe etiket ve küçük kalp. */
+function altlik(ctx, kure) {
+  const { cx, dip } = olcu(kure);
+  golge(ctx, cx, 117, 36);
+  const ust = dip - 3;
+  for (let y = ust; y < 117; y++) {
+    const yari = y < ust + 4 ? 35 : 33;
+    nokta(ctx, KONTUR, cx - yari - 1, y, 2 * yari + 2, 1);
+    const renk = y === ust ? M.ahsap[0] : y < ust + 4 ? M.ahsap[1] : y === ust + 4 ? KONTUR : y > 114 ? M.ahsap[2] : M.kahve[1];
+    nokta(ctx, renk, cx - yari, y, 2 * yari, 1);
+    if (y > ust + 4) { nokta(ctx, M.kahve[0], cx - yari, y, 2, 1); nokta(ctx, M.kahve[2], cx + yari - 2, y, 2, 1); }
+  }
+  const ey = ust + 7;
+  nokta(ctx, KONTUR, cx - 9, ey, 18, 8);
+  nokta(ctx, M.krem[0], cx - 8, ey + 1, 16, 6);
+  for (const [x, y] of [[-2, 2], [-1, 2], [1, 2], [2, 2], [-2, 3], [-1, 3], [0, 3], [1, 3], [2, 3], [-1, 4], [0, 4], [1, 4], [0, 5]]) nokta(ctx, M.pembe[1], cx + x, ey + y);
+  nokta(ctx, KONTUR, cx - 36, 117, 72, 1);
+}
+
 /** esyaSecenegi'nin cam grubu dalı: { govde } (+ sıvılılarda sise.seviye: Doldur'dan, yoksa eşyanın kendi seviyesi). */
 export function govdeSecenegi(govde, durum) {
   const { esya } = durum;
@@ -413,6 +471,13 @@ function benek(ctx, k, aci, kure, sp, { dx = 0, dy = 0, r }, renk) {
 }
 
 export const LEKELER = {
+  /** Pus: camın içinde beyazımsı pembe bulut, kıvrık kenarlı; silindikçe (mühür) seyrelir. */
+  pus(ctx, k, aci, kure, sp) {
+    const r = Math.max(3, Math.round(k.r / P / 1.8));
+    const renk = (u, x, y) => (bayer(x, y) < 0.75 - u * 0.4 ? (u < 0.45 ? '#f4e8f0' : '#c8b4c8') : null);
+    benek(ctx, k, aci, kure, sp, { dx: -10, r }, renk);
+    benek(ctx, k, aci, kure, sp, { dx: 14, dy: -6, r: r - 1 }, renk);
+  },
   /** Bulanık tortu: camın içine sıvanmış kirli yeşil-kahve lekeler; silindikçe (mühür) seyrelir. */
   bulanti(ctx, k, aci, kure, sp) {
     const r = Math.max(3, Math.round(k.r / P / 1.7));

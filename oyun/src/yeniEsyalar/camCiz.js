@@ -135,4 +135,16 @@ export const CIZIMLER = {
     },
     teslim: govdeTeslim,
   },
+  'ani-sise': {
+    kucuk(c) { // omuzlu şişe: kahve mantar, içinde pembe, camgöbeği ve sarı anı topları
+      const govde = (x, y) => (y >= 5 && y <= 13 && x >= 1 && x <= 10 && !(y === 5 && (x < 3 || x > 8)));
+      kucukBoya(c, birlestir(
+        (x, y) => ((x === 3 || x === 4) && (y === 9 || y === 10) ? M.pembe[1] : null),
+        (x, y) => (x === 7 && (y === 10 || y === 11) ? M.camgobegi[1] : (x === 6 || x === 7) && y === 7 ? M.sari[1] : null),
+        uctonlu((x, y) => x >= 4 && x <= 7 && y >= 0 && y <= 1, M.kahve),
+        uctonlu((x, y) => govde(x, y) || (x >= 5 && x <= 6 && y >= 2 && y <= 4), M.camSaydam),
+      ));
+    },
+    teslim: govdeTeslim,
+  },
 };

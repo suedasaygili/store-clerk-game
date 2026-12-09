@@ -138,4 +138,28 @@ export const SIMYA_SISESI = {
   },
 };
 
-export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI, SIMYA_SISESI];
+/** 45 Şişelenmiş anı: camı puslanmış, anı sıvısı azalmış; Parlat'ta pus silinir, Doldur'da anı tazelenir (toplar renklenir). */
+export const SISEDE_ANI = {
+  id: 'sisede-ani',
+  ad: 'Şişelenmiş anı',
+  adDe: 'Şişelenmiş anıda',
+  kose: 'cam',
+  cizim: 'ani-sise',
+  musteriSozu: '"Anı bulanıklaştı, hatırlayamıyorum."',
+  mutluSoz: 'Hatırladım! Denizde ilk yüzdüğüm gün… her rengiyle.',
+  teslimSatirlari: ['✓ Pus silindi', '✓ Anı tazelendi', '✓ Renkler geri geldi'],
+  akis: akis(['Parlat', 'Parlat'], ['Doldur', 'Doldur']),
+  kisayollar: { 'ani-parlat': 'Parlat', 'ani-doldur': 'Doldur' },
+  kure: { x: 420, y: 264, r: 132 },
+  seviye: 0.5,
+  kusurlar: [
+    { id: 'pus-on', ad: 'Pus (önde, solda)', boylam: -25, enlem: -10, r: 44, renk: 'sizinti', leke: 'pus' },
+    { id: 'pus-arka', ad: 'Pus (arkada, üstte)', boylam: 160, enlem: 30, r: 40, renk: 'sizinti', leke: 'pus' },
+  ],
+  parlatMetni: {
+    onceki: null, muhurlu: '✓ Pus silindi', muhurleniyor: '… Pus siliniyor',
+    acik: 'Cam hâlâ puslu: tozla ov', bitti: 'Cam berrak: sıra anıyı tazelemekte',
+  },
+};
+
+export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI, SIMYA_SISESI, SISEDE_ANI];

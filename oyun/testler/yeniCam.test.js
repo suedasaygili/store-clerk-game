@@ -240,3 +240,24 @@ describe('Simya şişesi', () => {
     expect(say(0.85)).toBeGreaterThan(500);
   });
 });
+
+describe('Şişelenmiş anı', () => {
+  const e = bul('sisede-ani');
+  const g = () => GOVDELER['ani-sise'];
+  test('veri: söz, akış Parlat › Doldur, kısayollar', () => {
+    expect(e).toMatchObject({ ad: 'Şişelenmiş anı', cizim: 'ani-sise', musteriSozu: '"Anı bulanıklaştı, hatırlayamıyorum."' });
+    expect(akisAdlari(e)).toEqual(['Gelen', 'Parlat', 'Doldur', 'Hazır']);
+    expect(e.kisayollar).toEqual({ 'ani-parlat': 'Parlat', 'ani-doldur': 'Doldur' });
+  });
+  test('kusur: camda iki pus bulutu (Parlat’ta silinir)', () => {
+    expect(e.kusurlar).toHaveLength(2);
+    for (const k of e.kusurlar) expect(k).toMatchObject({ renk: 'sizinti', leke: 'pus' });
+    expect(LEKELER.pus).toBeTypeOf('function');
+  });
+  test('sıvısı pembe anı; anı topları (pembe, camgöbeği, sarı) ancak dolunca renklenir', () => {
+    expect(g().sivi).toMatchObject({ renk: '#ec8cac' });
+    const toplar = (seviye) => new Set([...boya(e, 0, { doldur: { seviye } }).d].filter((v) => g().topNo.includes(v))).size;
+    expect(toplar(0.85)).toBe(3);
+    expect(toplar(e.seviye)).toBe(0);
+  });
+});
