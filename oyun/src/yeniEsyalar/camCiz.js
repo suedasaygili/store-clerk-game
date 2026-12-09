@@ -76,4 +76,15 @@ export const CIZIMLER = {
     },
     teslim: govdeTeslim,
   },
+  'deger-tas': {
+    kucuk(c) { // kırmızı kesme taş: üstte koyu tabla, iki parıltı
+      const ici = (x, y) => dortgenIcinde(x, y, [3, 2], [9, 2], [12, 6], [6, 13]) || ucgenIcinde(x, y, [[0, 6], [3, 2], [6, 13]]);
+      kucukBoya(c, birlestir(
+        (x, y) => ((x === 4 && y === 3) || (x === 5 && y === 4) ? '#fffff0' : null),
+        uctonlu((x, y) => ici(x, y) && y <= 5 && x >= 3 && x <= 8, M.kirmizi),
+        uctonlu(ici, M.camKirmizi),
+      ));
+    },
+    teslim: govdeTeslim,
+  },
 };

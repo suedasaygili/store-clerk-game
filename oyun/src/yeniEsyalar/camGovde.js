@@ -119,6 +119,25 @@ const KRISTAL = paletKur({
   ekler: { ...tonlar('mor', M.camMor), ...tonlar('gok', M.camgobegi) },
 });
 
+// 27 Büyülü değerli taş: kırmızı kesme taş, iri yüzler; mor kadife yastıkta.
+const TAS = paletKur({
+  cam: ['#3a0a18', '#560e22', '#8a1c34', '#de3c46', '#ffa096'], kontur: '#1b1020', kenar: '#ffd0c8',
+  ekler: { ...tonlar('kir', M.camKirmizi), oz: '#ffe0d0' },
+});
+/** Kadife yastık (dönmez): gövdenin altında, kenarları püsküllü. */
+function yastik(ctx, kure, mal) {
+  const { cx, dip } = olcu(kure);
+  golge(ctx, cx, 117, 40);
+  const ust = dip - 8;
+  for (let y = ust; y < 117; y++) {
+    const k = Math.min(1, (y - ust) / 4) * Math.min(1, (117 - y) / 3);
+    const yari = Math.round(26 + 12 * k);
+    nokta(ctx, KONTUR, cx - yari - 1, y, 2 * yari + 2, 1);
+    nokta(ctx, y < ust + 3 ? mal[0] : y > 113 ? mal[2] : mal[1], cx - yari, y, 2 * yari, 1);
+  }
+  for (const dx of [-40, 39]) { nokta(ctx, KONTUR, cx + dx - 1, 112, 3, 6); nokta(ctx, M.altin[1], cx + dx, 113, 1, 4); }
+}
+
 export const GOVDELER = {
   'kristal-parca': {
     palet: KRISTAL.palet,
@@ -134,6 +153,19 @@ export const GOVDELER = {
       kadehAyak(ctx, kure, M.bronz, { genis: 18 });
     },
   },
+};
+
+GOVDELER['deger-tas'] = {
+  palet: TAS.palet,
+  ic(o) {
+    const f = faset(o, 45, 36);
+    const ton = yuzTonu(f, 4);
+    if (f.kenar) return TAS.no[`kir${Math.min(3, ton + 1)}`];
+    // Taşın kalbi: ortada sönük bir öz (ışığı sönmüş)
+    if (o.nz > 0.93 && ((o.px + o.py) % 3 === 0)) return TAS.no.kir2;
+    return TAS.no[`kir${ton}`];
+  },
+  alan(ctx, kure, { ayak }) { if (ayak) yastik(ctx, kure, M.mor); },
 };
 
 /** esyaSecenegi'nin cam grubu dalı: { govde } (+ sıvılılarda sise.seviye: Doldur'dan, yoksa eşyanın kendi seviyesi). */
@@ -165,5 +197,18 @@ function benek(ctx, k, aci, kure, sp, { dx = 0, dy = 0, r }, renk) {
   }
 }
 
-export const LEKELER = {};
+export const LEKELER = {
+  /** Taş yüzündeki ince çizikler: kusurun çevresinde eğik kısa çizgiler; silindikçe (mühür) seyrelir. */
+  cizik(ctx, k, aci, kure, sp) {
+    const derecePiksel = 180 / (Math.PI * kure.r);
+    const yer = (dx, dy) => sp(kusurKonumu({ boylam: k.boylam + dx * derecePiksel, enlem: k.enlem - dy * derecePiksel }, aci, kure));
+    for (const [x0, y0, x1, y1] of [[-30, -14, 10, -30], [-22, 6, 26, -12], [-8, 22, 30, 6], [-34, 18, -14, 10]]) {
+      for (const n of pikselCizgisi(yer(x0, y0), yer(x1, y1))) {
+        if (k.muhur && bayer(n.x, n.y) < k.muhur) continue;
+        nokta(ctx, '#3a0a18', n.x, n.y + 1);
+        nokta(ctx, '#fff0e8', n.x, n.y);
+      }
+    }
+  },
+};
 export { benek, pikselCizgisi };

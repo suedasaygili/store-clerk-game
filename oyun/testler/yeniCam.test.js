@@ -2,7 +2,7 @@
 // Gövdeler küre gibi döner (aynı aletler); fark çizim (cizim → GOVDELER) ve kusurlardadır.
 import { describe, test, expect } from 'vitest';
 import { ESYALAR } from '../src/veri/yeniEsyalar/cam.js';
-import { GOVDELER } from '../src/yeniEsyalar/camGovde.js';
+import { GOVDELER, LEKELER } from '../src/yeniEsyalar/camGovde.js';
 import { CIZIMLER } from '../src/yeniEsyalar/camCiz.js';
 import { kureyiBoya, PALET } from '../src/aletler/incele/pikselSanat.js';
 import { esyaSecenegi } from '../src/aletler/incele/kureCiz.js';
@@ -96,5 +96,35 @@ describe('Kristal parçaları', () => {
     const a = boya(e, 0).d;
     const b = boya(e, 40).d;
     expect([...a].some((v, i) => v !== b[i])).toBe(true);
+  });
+});
+
+describe('Büyülü değerli taş', () => {
+  const e = bul('degerli-tas');
+  test('veri: söz, akış İncele › Parlat, kısayollar', () => {
+    expect(e).toMatchObject({ ad: 'Büyülü değerli taş', cizim: 'deger-tas', musteriSozu: '"Işığı söndü."' });
+    expect(akisAdlari(e)).toEqual(['Gelen', 'İncele', 'Parlat', 'Hazır']);
+    expect(e.kisayollar).toEqual({ 'tas-incele': 'Incele', 'tas-parlat': 'Parlat' });
+  });
+  test('kusur: yüzeyde çizikler; Parlat’ta tozla silinir (mühür), Onar’lık kırık yok', () => {
+    expect(onarilacaklar(e.kusurlar)).toEqual([]);
+    const c = e.kusurlar.find((k) => k.leke === 'cizik');
+    expect(c).toMatchObject({ renk: 'sizinti' });
+    expect(LEKELER.cizik).toBeTypeOf('function');
+  });
+  test('Parlat paneli taşın sözleriyle', () => {
+    expect(sonKontrolSatirlari(yeniParlat(), e.parlatMetni)).toEqual([
+      '✓ Çizikler bulundu (İncele)', '… Çizikler siliniyor', '○ Berraklık %90 olunca biter', '✓ Kürede toz yok',
+    ]);
+  });
+  test('çizik lekesi tuvale çizilir, silindikçe (mühür) seyrelir', () => {
+    const say = (muhur) => {
+      let n = 0;
+      const ctx = { fillRect: () => { n += 1; } };
+      LEKELER.cizik(ctx, { ...e.kusurlar[0], muhur }, 0, e.kure, (p) => ({ x: Math.floor(p.x / 4), y: Math.floor(p.y / 4) }));
+      return n;
+    };
+    expect(say(0)).toBeGreaterThan(20);
+    expect(say(0.75)).toBeLessThan(say(0) / 2);
   });
 });

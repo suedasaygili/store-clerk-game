@@ -31,4 +31,26 @@ export const KRISTAL_PARCALARI = {
   ],
 };
 
-export const ESYALAR = [KRISTAL_PARCALARI];
+/** 27 Büyülü değerli taş: yüzü çizik, ışığı sönük; İncele'de çizikler bulunur, Parlat'ta tozla silinir. */
+export const DEGERLI_TAS = {
+  id: 'degerli-tas',
+  ad: 'Büyülü değerli taş',
+  adDe: 'Büyülü değerli taşta',
+  kose: 'cam',
+  cizim: 'deger-tas',
+  musteriSozu: '"Işığı söndü."',
+  mutluSoz: 'İşte o kırmızı ışık! Yine kalbim gibi parlıyor.',
+  teslimSatirlari: ['✓ Çizikler bulundu', '✓ Çizikler silindi', '✓ Taş ışıl ışıl'],
+  akis: akis(INCELE, ['Parlat', 'Parlat']),
+  kisayollar: { 'tas-incele': 'Incele', 'tas-parlat': 'Parlat' },
+  kure: { x: 420, y: 252, r: 140 },
+  kusurlar: [
+    { id: 'cizikler', ad: 'Yüzeyde çizikler (sol altta)', boylam: -50, enlem: -28, r: 44, renk: 'sizinti', leke: 'cizik' },
+  ],
+  parlatMetni: {
+    onceki: '✓ Çizikler bulundu (İncele)', muhurlu: '✓ Çizikler silindi', muhurleniyor: '… Çizikler siliniyor',
+    acik: 'Çizikler hâlâ duruyor: tozla ov', bitti: 'Taş ışıl ışıl: hazır tepsisine koy',
+  },
+};
+
+export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS];
