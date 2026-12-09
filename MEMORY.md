@@ -64,6 +64,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Akışında olmayan alete tıklayınca o ekranı açmak — YANLIŞ | Şişede Parlat açılıyordu; artık "İksir şişesinde parlatma tablası kullanılmaz" |
 | Doldur'da bant üstü ile taşma arasında "ölü bölge" bırakmak — YANLIŞ | Sueda %91'de takıldı; bandın üstünde bırakınca fazlası taşar (kalıcı iz), İleri açılır |
 | Rünü harfe benzeyen uydurma şekille çizmek (kolyede "A") — KÖTÜ | "A harfi olması hoşuma gitmedi"; gerçek rün kullan (`docs/referanslar/runler/`) |
+| Evcil hayvanın eşya devirip iş çıkarması — KULLANILMAYACAK | Ceza ilkesine ters; önerilmedi, Sueda oyalama + sikke seçti |
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)
@@ -86,6 +87,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Kusur bayrakları**: `onarilir`, `eksikParca`, `sikincaBuyur`, `kisaAd`, `onarNotu` (kimliğe bağlı kod yok); İleri/Geri düğmeleri akıştan (`'akis'`), son iş adımı "Hazır tepsisine ›".
 - **Dekorasyon, süsler, müşteri tipleri, ton** (Oturum 8-20): ✅ ortak kurallar, Dükkânı düzenle, süs fiyatı 16/32/64/128 (❌ 20/45/90/160), raf+Kutu, 7 kategori, müşteri tipleri, 6 ton; tam satırlar `arsiv-11-oturum-23.md` sonunda.
 - **Titizlik** (2. mekanik): oyuncu sözden anlar (titiz "İz istemem, lütfen dikkatli ol!", rahat "Ufak bir iz dert değil."); Teslim eşikleri rahat 2/4, normal 0/2, titiz 0/1 ✅.
+- **Evcil hayvan** (Sueda 2026-12-09): çoğunlukla ortamı canlandırır + arada yardım (sabırsız müşteriyi oyalar, yatağa sikke bırakır); tür kedi/köpek/kurbağa sahiplenirken seçilir; örnekler `pet-ornekler/` yalnız ilham.
+- **Zemin süsleri 4 yönlü** (PR 36): yeni zemin eşyası ön/sağ/arka/sol çizimiyle gelir (`DONUS_CIZIM` ya da `HER_YANDAN_AYNI`).
 - **Altın sikke** (para 1. adım, Sueda kartta seçti 2026-12-07): ödeme ruh hâlinden mutlu 10 / memnun 6 / üzgün 3 (kayıp yok); Teslim panelinde "Ödeme: +N", Tezgâh'ta sağ üstte sayaç. Tasarım `docs/superpowers/specs/2026-12-07-altin-sikke-design.md`.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
@@ -101,7 +104,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **Kalan 39 eşya** (Oturum 23, Claude'un kararları): kısayollar `?ekran=kitap`, `kilic`, `asa`, `kum-incele`…; liste `arsiv-11-oturum-23.md`. Hikâyede dalga başına 2-4 yeni eşya.
 - 🧪 Raf dolu kilidi: 12 yuva dolunca pencereden alınmaz, ileti raftan seçtirir (`kontroller/hikaye-raf-dolu.png`).
 - 🧪 Süsler oyunda (Oturum 20): Katalog'da 7 sekme, 98 süs; alınan süs ilk boş yere konur; şeritte "Düzenle". `?ekran=duzenle`; deneme https://claude.ai/artifact/WDfoCVn5LxyTPaxpC7Jps9; görüntüler `kontroller/katalog-*.png`.
-- ⏸️ Sonra: alet yükseltmesi, yeni alet. Pet/companion: dükkân genişletmesinden sonra alınır; pet eşyaları ve hareketli çizim o zaman (Sueda 2026-12-08).
+- ⏸️ Sonra: alet yükseltmesi, yeni alet.
+- 🧪 Evcil hayvan (tasarım + plan onaylı, kod arka oda PR 36 birleşince): `docs/superpowers/specs/2026-12-09-evcil-hayvan-design.md`, plan `plans/2026-12-09-evcil-hayvan.md`.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
 ## 🌙 Sabah bakılacak
@@ -176,3 +180,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ### 2026-12-09 — Oturum 23 (gece modu): listeden kalan 39 eşya + hikâye (PR 30, 35, 32-34)
 - Ortak iskelet + 4 grup (dikiş 8, metal 10, rün 11, cam 10) alt ajanlarla aynı anda; PR'lar üst üste, sırayla birleşir; 39 eşya 12 dalgaya dağıtıldı. Ayrıntı `arsiv-11-oturum-23.md`.
 - Sıradaki adım: Sueda PR 35 (metal; 31 taban dalı silinince kapandı) → 32 → 33 → 34 sırasıyla birleştirir ve `?ekran=<anahtar>` / `?dalga=N` ile dener; beğenmediklerini ❌ işaretle.
+
+### 2026-12-09 — Oturum 24b: Evcil hayvan tasarımı (dal `claude/project-thread-tlbh99`, PR 37)
+- Sueda: ortadaki yol, yardım = oyalama + sikke, tür = kedi/köpek/kurbağa seçimi; tasarım ve 10 görevlik plan yazıldı (kod yok).
+- Sıradaki adım: PR 36 birleşince dalı main'e taşı, Görev 1'den (yatak süsü + hayvanın gelişi) önce testle başla.
