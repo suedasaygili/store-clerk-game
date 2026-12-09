@@ -13,7 +13,7 @@ export const MINI_OYUNLAR = [
   { id: 'yuksek-alcak', ad: 'Yüksek mi alçak mı', yapildi: true, sahne: 'YuksekAlcak', davet: 'fal kartlarımla bir tahmin oyunu oynayalım mı' },
   { id: 'iksir-karistir', ad: 'İksir karıştır', yapildi: true, sahne: 'IksirKaristir', davet: 'tarifimden bir iksir karıştırabilir misin' },
   { id: 'sikke-cevir', ad: 'Sikke çevir', yapildi: true, sahne: 'SikkeCevir', davet: 'kesemi ortaya koyuyorum, yazı mı tura mı oynayalım mı', odulSozu: 'Bilirsen kesem 24 sikkeye kadar büyür.' },
-  { id: 'run-carki', ad: 'Rün çarkı' },
+  { id: 'run-carki', ad: 'Rün çarkı', yapildi: true, sahne: 'RunCarki', davet: 'rün çarkımı bir kez çevirmek ister misin', odulSozu: 'Doğru anda durdurursan 24 sikkeye kadar.' },
   { id: 'kedi-kupasi', ad: 'Kedi kupası' },
   { id: 'takas-pazarligi', ad: 'Takas pazarlığı' },
   { id: 'yildiz-fali', ad: 'Yıldız falı' },

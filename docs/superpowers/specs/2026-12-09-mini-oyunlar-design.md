@@ -80,3 +80,8 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 - "Yazı" ya da "Tura" seç, sikke döner. Bilirsen kese ikiye katlanır (3 → 6 → 12 → 24); bilemezsen kese ziyaretçiye döner (0). İstediğin an "Keseyi al" ile bitir.
 - En çok 3 çevirme (kese 24'te kendiliğinden alınır). Ödül = alınan kese (ODUL tablosu yerine). Yazı: yıldız rünü; tura: hilal.
 - Kısayol `?ekran=sikke-cevir`.
+
+## 9. oyun: Rün çarkı (2026-12-09, Claude'un kararları)
+- 8 dilimli çark: 2, 12, 4, 24, 6, 16, 3 sikke ve "Tekrar". "Çevir ›" ile çark sabit hızla döner; "Durdur" basılınca çark tam **540°** daha dönüp yavaşlayarak durur. Böylece şans değil zamanlama: iyi gözle 24'e denk getirilebilir.
+- Ödül = üstteki okun gösterdiği dilim (ODUL tablosu yerine). "Tekrar" bir çevirme daha verir; en çok 3 çevirme, 3.'de "Tekrar" 0 sayılır.
+- Kısayol `?ekran=run-carki`.
