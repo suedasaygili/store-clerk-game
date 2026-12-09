@@ -63,6 +63,7 @@ export class TezgahSahnesi extends AletEkrani {
     const veri = this.sys.settings.data ?? {};
     this.sys.settings.data = {};
     this.ileti = veri.ileti ?? null; // yeniden çizimden önceki ileti
+    this.odaDugmesi = null; // önceki girişin yok edilmiş yazısına dokunmasın (seridiKur paneli odaDugmesiniKur'dan önce günceller)
     const { esya, dukkan } = this.durum;
     this.dunya = this.add.container(0, 0);
     // Arka oda (Oturum 24): süslerden önce eklenir ki arkada kalsın (tezgahCiz odadaki süsleri de yerleşimden çizer)

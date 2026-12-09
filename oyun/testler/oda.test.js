@@ -161,3 +161,26 @@ test('?ekran=oda: Tezgâh sahnesi, oda kapalı, 300 sikke, bakış odada', () =>
   expect(odaAcikMi(d.dukkan)).toBe(false);
   expect(d.esya).toBe(null);
 });
+
+// Süsü çevirme (Sueda 2026-12-09: "süsleri çevirebilme olsun"): yatay ayna, yerleşimde kalır
+import { susuCevir, yerlestir } from '../src/dekor/yerlesimKurallari.js';
+import { aynala } from '../src/tezgah/susCiz.js';
+
+test('süsü çevir: ayna açılır/kapanır, yer değişmez; taşıyınca çevrik kalır; yerleşimde olmayan süs değişmez', () => {
+  const d = { yerlesim: { koltuk: { x: 450, y: 56 } } };
+  const c = susuCevir(d, 'koltuk');
+  expect(c.yerlesim.koltuk).toEqual({ x: 450, y: 56, ayna: true });
+  expect(d.yerlesim.koltuk.ayna).toBeUndefined(); // eski durum değişmez
+  expect(susuCevir(c, 'koltuk').yerlesim.koltuk).toEqual({ x: 450, y: 56 });
+  expect(yerlestir(c, 'koltuk', { x: 500, y: 60 }).yerlesim.koltuk).toEqual({ x: 500, y: 60, ayna: true });
+  expect(susuCevir(d, 'yok')).toBe(d);
+});
+
+test('aynala: çizimi kutunun içinde yatayda çevirir (x → w - x - genişlik)', () => {
+  const cagri = [];
+  const px = (renk, x, y, w, h) => cagri.push([renk, x, y, w, h]);
+  aynala(px, 10, true)(1, 0, 2, 3, 1);
+  aynala(px, 10, false)(1, 0, 2, 3, 1);
+  aynala(px, 10, true)(1, 9, 0);
+  expect(cagri).toEqual([[1, 7, 2, 3, 1], [1, 0, 2, 3, 1], [1, 0, 0, 1, 1]]);
+});

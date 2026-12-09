@@ -101,7 +101,18 @@ export function yerlesebilirMi(sus, konum, { digerleri = [], engeller = [], ekAl
 export const yerleriniBul = (k) => Object.keys(ALANLAR).filter((a) => ALANLAR[a].some((r) => icinde(k, r)));
 
 /** Oyuncunun koyduğu yer dükkânda kalır (yeni nesne). */
-export const yerlestir = (dukkan, id, { x, y }) => ({ ...dukkan, yerlesim: { ...(dukkan.yerlesim ?? {}), [id]: { x, y } } });
+export const yerlestir = (dukkan, id, { x, y }) => {
+  const ayna = dukkan.yerlesim?.[id]?.ayna; // çevrilmiş süs taşınınca çevrik kalır
+  return { ...dukkan, yerlesim: { ...(dukkan.yerlesim ?? {}), [id]: { x, y, ...(ayna ? { ayna } : {}) } } };
+};
+
+/** Süsü yatayda çevir (Sueda 2026-12-09: "süsleri çevirebilme olsun"): ayna açılır/kapanır, yeri değişmez. */
+export function susuCevir(dukkan, id) {
+  const k = dukkan.yerlesim?.[id];
+  if (!k) return dukkan;
+  const { ayna, ...yer } = k;
+  return { ...dukkan, yerlesim: { ...dukkan.yerlesim, [id]: ayna ? yer : { ...yer, ayna: true } } };
+}
 
 /** Süsün şimdiki yeri: oyuncu koyduysa oradan, değilse varsayılan. */
 export const susKonumu = (dukkan, id, varsayilan) => {

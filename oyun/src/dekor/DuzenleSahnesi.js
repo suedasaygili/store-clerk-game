@@ -9,14 +9,14 @@ import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { tezgahCiz } from '../tezgah/tezgahCiz.js';
 import { KOSELER } from '../tezgah/tezgahKurallari.js';
 import { GORUS } from '../tezgah/bakis.js';
-import { SUS_YERLERI, susGolgesi } from '../tezgah/susCiz.js';
+import { SUS_YERLERI, susGolgesi, aynala, testX } from '../tezgah/susCiz.js';
 import { susBul } from '../veri/susler.js';
 import { kutuyaKaldir, kutudanCikar, kutudakiler, dukkanAlanlari } from '../tezgah/dukkan.js';
 import { odaCiz } from '../tezgah/odaCiz.js';
 import { odaAcikMi, odaAlanlari, alanlariBirlestir, cizimSirasi, ODA_ALANLARI } from './oda.js';
 import { BAKIS } from '../tezgah/bakis.js';
 import { ALANLAR } from './alanlar.js';
-import { konumOner, yerlesebilirMi, yerlestir, rafYuzeyleri, raftakiler } from './yerlesimKurallari.js';
+import { konumOner, yerlesebilirMi, yerlestir, rafYuzeyleri, raftakiler, susuCevir } from './yerlesimKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const ALAN_RENGI = { duvar: 0xf0c040, tavan: 0x50c8ff, yuzey: 0x70e070, zemin: 0xf08a40 };
@@ -58,6 +58,9 @@ export class DuzenleSahnesi extends Phaser.Scene {
     this.raflariCiz();
     this.golgeCizimi = this.add.graphics();
     this.dunya.add(this.golgeCizimi);
+    this.seciliCizimi = this.add.graphics();
+    this.dunya.add(this.seciliCizimi);
+    this.seciliId = null;
     this.siraya();
     this.surukle = null;
 
@@ -66,6 +69,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     this.odada = Boolean(veri.odada && this.odaAcik); // yeniden çizimde (kutuya koyunca) odada kalır
     ana.setScroll(this.odada ? BAKIS.oda.x : 0, 0);
     this.seridiKur();
+    this.cevirDugmesiniKur();
     if (veri.ileti) this.iletiYaz(veri.ileti);
     else if (!(dukkan.susler ?? []).length) this.iletiYaz(BOS_ILETI);
     else if (this.odada) this.iletiYaz(ODA_ILETISI); // şeritteki Düzenle düğmesiyle süssüz gelinebilir
@@ -100,21 +104,67 @@ export class DuzenleSahnesi extends Phaser.Scene {
   }
 
   susuKur(id) {
-    const c = SUS_YERLERI[id];
     const g = this.add.graphics();
-    susGolgesi(id, (renk, x, y, w, h, a) => g.fillStyle(renk, a).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, h * PIKSEL));
-    c.ciz((renk, x, y, w = 1, h = 1) => g.fillStyle(renk).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, h * PIKSEL));
+    this.susuBoya(id, g);
     const k = this.durum.dukkan.yerlesim[id];
     g.setPosition(k.x * PIKSEL, k.y * PIKSEL);
     this.dunya.add(g);
     this.susler[id] = { g, x: k.x, y: k.y };
   }
 
+  /** Süsü kendi kutusuna boyar (gölge + çizim); çevrilmişse aynada (Sueda 2026-12-09: "süsleri çevirebilme"). */
+  susuBoya(id, g) {
+    const c = SUS_YERLERI[id];
+    const ayna = Boolean(this.durum.dukkan.yerlesim?.[id]?.ayna);
+    g.clear();
+    susGolgesi(id, aynala((renk, x, y, w, h, a) => g.fillStyle(renk, a).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, h * PIKSEL), c.w, ayna));
+    c.ciz(aynala((renk, x, y, w = 1, h = 1) => g.fillStyle(renk).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, h * PIKSEL), c.w, ayna));
+  }
+
+  /** Üst çubukta "Çevir ⇄" (ve R tuşu): seçili süsü yatayda çevirir. Süse tıklayınca seçilir, boşluğa tıklayınca bırakılır. */
+  cevirDugmesiniKur() {
+    const k = { x: GENISLIK - 200, y: 14, w: 180, h: 36 };
+    this.cevirDugmesiVeri = { kutu: k, g: this.add.graphics() };
+    this.cevirDugmesiVeri.yazi = this.add.text(k.x + k.w / 2, k.y + k.h / 2, 'Çevir ⇄', { fontFamily: YAZI, fontSize: '17px', color: RENK.vurgu }).setOrigin(0.5);
+    this.add.zone(k.x, k.y, k.w, k.h).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => this.cevir());
+    this.input.keyboard?.on('keydown', (e) => { if (e.key === 'r' || e.key === 'R') this.cevir(); });
+    this.seciliGoster();
+  }
+
+  cevir() {
+    if (this.surukle) return;
+    const id = this.seciliId;
+    if (!id) { this.iletiYaz('Önce çevireceğin süse tıkla'); return; }
+    this.registry.set('durum', { ...this.durum, dukkan: susuCevir(this.durum.dukkan, id) });
+    this.susuBoya(id, this.susler[id].g);
+    this.iletiYaz(`${susBul(id).ad} çevrildi`);
+  }
+
+  /** Seçili süsün çevresinde ince çerçeve; Çevir düğmesi seçim yokken soluk. */
+  seciliGoster() {
+    const g = this.seciliCizimi.clear();
+    const id = this.seciliId;
+    if (id && this.susler[id]) {
+      const s = this.susler[id]; const c = SUS_YERLERI[id];
+      g.lineStyle(2, 0xf6ead2, 0.9).strokeRect(s.x * PIKSEL - 3, s.y * PIKSEL - 3, c.w * PIKSEL + 6, c.h * PIKSEL + 6);
+    }
+    const d = this.cevirDugmesiVeri;
+    if (!d) return;
+    const renk = id ? RENK.vurgu : RENK.bekleyenYazi;
+    d.g.clear().lineStyle(2, sayiRenk(renk)).strokeRoundedRect(d.kutu.x, d.kutu.y, d.kutu.w, d.kutu.h, 4);
+    d.yazi.setColor(renk);
+  }
+
+  get cevirDugmesi() { return this.cevirDugmesiVeri ? { kutu: this.cevirDugmesiVeri.kutu } : null; }
+
+  get seciliSus() { return this.seciliId ?? null; }
+
   /** Süsleri çizim sırasına diz (arka odanın zemininde öndeki arkadakini örter); raf şeritleri ve gölge en üstte. */
   siraya() {
     for (const id of cizimSirasi(this.kutular(), ODA_ALANLARI)) this.dunya.bringToTop(this.susler[id].g);
     this.dunya.bringToTop(this.rafCizimi);
     this.dunya.bringToTop(this.golgeCizimi);
+    if (this.seciliCizimi) this.dunya.bringToTop(this.seciliCizimi);
   }
 
   /** Dükkândaki süslerin kutuları { id, x, y, w, h, yuzeyAcar? } (sanat pikseli). */
@@ -139,6 +189,8 @@ export class DuzenleSahnesi extends Phaser.Scene {
       const s = this.susler[i]; const c = SUS_YERLERI[i];
       return n.x >= s.x && n.x <= s.x + c.w && n.y >= s.y && n.y <= s.y + c.h;
     });
+    this.seciliId = id ?? null; // tıklanan süs seçilir (Çevir için); boşluğa tıklamak seçimi bırakır
+    this.seciliGoster();
     if (!id) return;
     const s = this.susler[id];
     // Raf tutulunca üstündekiler de onunla gider
@@ -220,6 +272,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     if (!konum || !sonuc?.tamam) { // eski yerine döner
       for (const i of [id, ...cocuklar]) this.susler[i].g.setPosition(this.susler[i].x * PIKSEL, this.susler[i].y * PIKSEL);
       this.siraya();
+      this.seciliGoster();
       this.iletiYaz(sonuc?.neden ?? ILK_ILETI);
       return;
     }
@@ -234,6 +287,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     this.registry.set('durum', { ...this.durum, dukkan });
     this.raflariCiz();
     this.siraya();
+    this.seciliGoster();
     this.iletiYaz('Konuldu');
   }
 
@@ -303,7 +357,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
       const c = SUS_YERLERI[id];
       const sx = this.cameras.main.scrollX; // arka odadayken kamera kaymış
       return [id, { x: s.x * PIKSEL - sx, y: GORUS.y + s.y * PIKSEL, w: c.w * PIKSEL, h: c.h * PIKSEL,
-        test: { x: (s.x + c.test[0] + 0.5) * PIKSEL - sx, y: GORUS.y + (s.y + c.test[1] + 0.5) * PIKSEL } }];
+        test: { x: (s.x + testX(id, this.durum.dukkan.yerlesim?.[id]?.ayna) + 0.5) * PIKSEL - sx, y: GORUS.y + (s.y + c.test[1] + 0.5) * PIKSEL } }];
     }));
   }
 

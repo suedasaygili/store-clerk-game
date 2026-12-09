@@ -119,6 +119,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - e2e süre/sürükleme, Pixelify "fl", Teslim paneli, yeni eşya listesi dersleri: `arsiv-10-oturum-21.md`.
 - Sürükleme mekaniğinde baştan sor: "fare alandan çıkınca ne olur?", "iki hücre arasındaki boşluğa denk gelirse?", "yol başlangıca değerse?".
 - Başlangıç durumu değişince testleri hazır durumla aç (`oyunuAc(page, '/?ekran=…')`); ekrana kilit eklerken ondan geçen tüm test kurulumlarını ara.
+- Tezgâh'ta `seridiKur` paneli günceller: sonradan kurulan düğmeyi (`odaDugmesi`) `calismaAlaniniKur` başında `null` yap (Düzenle › Bitti'de drawImage null).
 - Yeni alan türünde alanı okuyan her yeri ara (`ALANLAR.duvar` sabitti); `filter(satilirMi)` 2. argümana sıra geçirir.
 - Sil › Rün › Teslim zincirli yeni eşya e2e'leri (asa, ayna, maske, cep) 30 sn sınırında: main'de de düşüyor; `test.setTimeout` ile süre ver ya da zinciri kısalt.
 - Döngü sınırını döngüde küçülen diziden okuma (`i < d.pencere.length`): "yeni dalgada korunur" testi yeni dalgaya hiç varmadan yeşil yandı; `while (pencere.length)` + önce `toEqual([])`.
@@ -137,9 +138,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 
 - Playwright `page.evaluate`'e verilen kod metni tarayıcıda çalışır: testteki sabiti `${JSON.stringify(…)}` ile içine göm (ReferenceError kırmızısı sahte kırmızıdır, gerçek kırmızıyı "bilerek boz" ile gör).
 - Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
-- Balonla çakışan çizimin yerini sabit sayıyla değil balonun gerçek kutusundan hesapla (söz uzunluğu değişir); görünürlüğü `snapshotPixel` ile sına.
 - Dosya dosya ya da paralel e2e'de her worktree'ye ayrı port (`pw-yerel.config.js`); Playwright çalışırken `src` düzenleme (sayfa yeniden yüklenir, zaman aşımı). Tam e2e ~28 dk: arka planda `--reporter=line` ile dosyaya yaz.
-- Sınırsız `while (pencere.length) penceredenAl` / özyinelemeli "hepsini al": raf sınırı (12) gelince sonsuz döngü; alınamayınca dur (`s === d`).
+- Balon yeri ve sınırsız `penceredenAl` döngüsü dersleri: `arsiv-12-oturum-22.md` sonunda.
 - `cd X; komut` yerine `cd X && komut` yaz: `cd` başarısız olunca komut depoda çalıştı, başka dalın dosyaları commit'e girdi (hançer, PR 12 dosyaları).
 
 ## Kod haritası (mekanikler nerede)
@@ -176,4 +176,4 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ### 2026-12-09 — Oturum 24: dükkân genişletme 1, arka oda (dal `claude/project-thread-he2peo`)
 - Sueda "sen başla": tasarım → plan → 3 görev Claude'un kararlarıyla; arka oda üçüncü bakış, 60 sikke, ilk zemin alanı, Düzenle'de oda.
 - Sıradaki adım: Sueda `?ekran=oda` ile dener (fiyat 60, oda çizimi); beğenmediğini ❌ işaretle; sonra pet (odada) ya da 2. genişletme.
-- Derinlik ve perspektif (Sueda 15:21, 15:35): derin zemin, önlü arkalı dizme, gölge; tek kaçış noktalı oda, iki yan duvar (`ARKA_DUVAR`, `KACIS_NOKTASI`).
+- Derinlik ve perspektif (Sueda 15:21, 15:35): derin zemin, önlü arkalı dizme, gölge; tek kaçış noktalı oda, iki yan duvar (`ARKA_DUVAR`, `KACIS_NOKTASI`); süs çevirme: Düzenle'de tıkla seç, "Çevir ⇄"/R (`susuCevir`, `yerlesim[id].ayna`, `aynala`).

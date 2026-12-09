@@ -41,3 +41,8 @@ Oda çiziminin ayrıntısı (tuğla, tahta, lamba), düğme ölçüleri, test ad
 - Kayıklığın nedeni: tahtaların kaçış noktası tavanın üstündeydi (y −60) ve duvar tam genişlikte düzdü; zemin bir odaya, duvar başka bir resme aitti.
 - Tek kaçış noktası: arka duvar `ARKA_DUVAR` {x 40, y 5, w 250, h 75} (odanın kendi koordinatı), kaçış noktası onun ortasında göz hizasında (165, 40). Yan duvarlar, tavan ve zemin kenarları bu noktaya gider; yan duvarlarda tuğla sıraları ve lambri perspektifle çizilir.
 - Süs alanları arka duvarın genişliğine daraldı (x 442…688): yan duvarlara süs konmaz (şimdilik).
+
+## Ekleme — süsleri çevirme (Sueda: "süsleri çevirebilme olsun odada bir de")
+- Çevirmek = yatay ayna (süs sola/sağa bakar); piksel sanatta 90° döndürmek eşyayı yan yatırır, o yüzden seçilmedi (Claude'un kararı).
+- Düzenle'de süse tıklayınca seçilir (ince çerçeve); üst çubukta "Çevir ⇄" ya da R tuşu. Çevrik hâl `yerlesim[id].ayna` olarak kalır, taşınınca korunur; kutuya kalkınca sıfırlanır.
+- Her süste çalışır (pencere duvarındakiler dahil); Tezgâh ve Düzenle çevrik çizer.

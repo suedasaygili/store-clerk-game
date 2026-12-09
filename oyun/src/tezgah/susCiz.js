@@ -33,3 +33,11 @@ export function susGolgesi(id, px) {
   px(0x120a06, 2, h - 1, w - 4, 2, 0.35);
   px(0x120a06, 4, h + 1, w - 8, 1, 0.2);
 }
+
+/** Çizim işlevini (px) w genişliğindeki kutuda yatayda çevirir (ayna = true ise); gölgenin saydamlık gibi ek argümanları geçer. */
+export const aynala = (px, w, ayna) => (ayna
+  ? (renk, x, y, pw = 1, ph = 1, ...ek) => px(renk, w - x - pw, y, pw, ph, ...ek)
+  : (renk, x, y, pw = 1, ph = 1, ...ek) => px(renk, x, y, pw, ph, ...ek));
+
+/** Süsün test pikselinin x'i (çevrilmişse aynadaki yeri). */
+export const testX = (id, ayna) => (ayna ? SUS_YERLERI[id].w - 1 - SUS_YERLERI[id].test[0] : SUS_YERLERI[id].test[0]);

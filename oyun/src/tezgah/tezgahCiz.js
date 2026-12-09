@@ -18,7 +18,7 @@ export const TEZGAH_RENK = {
 import { SUS_YERLERI } from './susCiz.js';
 import { susKonumu } from '../dekor/yerlesimKurallari.js';
 import { cizimSirasi, ODA_ALANLARI } from '../dekor/oda.js';
-import { susGolgesi } from './susCiz.js';
+import { susGolgesi, aynala, testX } from './susCiz.js';
 import { YENI_CIZIMLER } from '../yeniEsyalar/cizimler.js';
 const R = TEZGAH_RENK;
 
@@ -202,11 +202,12 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     .map((id) => ({ id, ...susKonumu({ yerlesim }, id, SUS_YERLERI[id]), w: SUS_YERLERI[id].w, h: SUS_YERLERI[id].h }));
   for (const id of cizimSirasi(konanlar, ODA_ALANLARI)) {
     const y = { ...SUS_YERLERI[id], ...susKonumu({ yerlesim }, id, SUS_YERLERI[id]) }; // oyuncunun koyduğu yer
+    const ayna = Boolean(yerlesim[id].ayna); // Sueda 2026-12-09: süs çevrilebilir
     const g = sahne.add.graphics();
-    susGolgesi(id, (renk, x, yy, w, yk, a) => g.fillStyle(renk, a).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
-    y.ciz((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
+    susGolgesi(id, aynala((renk, x, yy, w, yk, a) => g.fillStyle(renk, a).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL), y.w, ayna));
+    y.ciz(aynala((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL), y.w, ayna));
     dunya.add(g);
-    susKutulari[id] = { ...oyun(y), test: { x: (y.x + y.test[0] + 0.5) * PIKSEL, y: (y.y + y.test[1] + 0.5) * PIKSEL } };
+    susKutulari[id] = { ...oyun(y), ayna, test: { x: (y.x + testX(id, ayna) + 0.5) * PIKSEL, y: (y.y + y.test[1] + 0.5) * PIKSEL } };
   }
 
   const dokuAnahtari = (e) => {

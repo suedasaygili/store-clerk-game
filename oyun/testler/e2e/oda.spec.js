@@ -199,3 +199,38 @@ test('Düzenle: "Arka oda ▸" kamerayı odaya kaydırır; koltuk zeminde öne �
   await page.mouse.up();
   expect(hatalar).toEqual([]);
 });
+
+test('Düzenle: süse tıkla, "Çevir ⇄" ile aynada döner; R tuşu geri çevirir; Tezgâh\'ta da çevrik çizilir', async ({ page }) => {
+  const hatalar = await duzenleAc(page, { acik: true });
+  await tikla(page, (await dk(page, 'odaDugmesi')).kutu);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Duzenle').cameras.main.scrollX === 1600);
+  // Seçim yokken Çevir yönlendirir
+  await tikla(page, await dk(page, 'cevirDugmesi').then((c) => c.kutu));
+  expect(await dk(page, 'iletiYazisi')).toBe('Önce çevireceğin süse tıkla');
+  const k = (await dk(page, 'susKutulari'))['kabak-koltuk'];
+  await tikla(page, k); // seç (sürüklemeden)
+  expect(await dk(page, 'seciliSus')).toBe('kabak-koltuk');
+  const yer = (await durum(page)).dukkan.yerlesim['kabak-koltuk'];
+  await tikla(page, (await dk(page, 'cevirDugmesi')).kutu);
+  const c = (await durum(page)).dukkan.yerlesim['kabak-koltuk'];
+  expect(c).toEqual({ x: yer.x, y: yer.y, ayna: true });
+  expect(await dk(page, 'iletiYazisi')).toBe('Kabak koltuk çevrildi');
+  const kc = (await dk(page, 'susKutulari'))['kabak-koltuk'];
+  expect(kc.test.x).not.toBe(k.test.x); // test pikseli aynadaki yerinde
+  expect(await gorunenRenk(page, kc.test)).toEqual(rgb(testRengi('kabak-koltuk')));
+  await page.keyboard.press('r');
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'].ayna).toBeUndefined();
+  await page.keyboard.press('R');
+  // Bitti › Tezgâh: odaya dön, çevrik çizilir
+  await tikla(page, await dk(page, 'bittiDugmesi'));
+  await sahneyeGec(page, 'Tezgah');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.odaDugmesi);
+  await tikla(page, (await dugme(page, 'odaDugmesi')).kutu);
+  await kaymaBitsin(page);
+  const t = (await s(page, 'susKutulari'))['kabak-koltuk'];
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'].ayna).toBe(true);
+  const kk = SUS_YERLERI['kabak-koltuk'];
+  expect(t.test.x).toBe(t.x + (kk.w - 1 - kk.test[0] + 0.5) * 4); // aynadaki test pikseli
+  expect(await gorunenRenk(page, t.test)).toEqual(rgb(testRengi('kabak-koltuk')));
+  expect(hatalar).toEqual([]);
+});
