@@ -14,6 +14,7 @@ export const PARLAT = {
   soguma: 0.6, // saniyede sürtünme düşüşü (0,5 idi)
   uyari: 0.6, // bu sürtünmede bölge sarı parlar
   hedef: 0.9, // bitiş için ortalama berraklık
+  kalanToz: 0.25, // bölgede bunun altında kalan hafif toz sayılmaz ve çizilmez (Sueda: "bulamıyorum, geçilebilsin")
 };
 
 const A = PARLAT.bolgeAdimi;
@@ -133,8 +134,9 @@ export function ortalamaBerraklik(parlat) {
   return degerler.reduce((t, v) => t + v, 0) / degerler.length;
 }
 
-/** Kürede silinmemiş toz var mı? (Sueda: silmeden teslim edilemesin) */
-export const tozKaldiMi = (parlat) => Object.values(parlat.toz).some((v) => v > 1e-9);
+/** Kürede silinmemiş toz var mı? (Sueda: silmeden teslim edilemesin; eşiğin altındaki hafif toz sayılmaz) */
+export const gorunurToz = (v) => v >= PARLAT.kalanToz;
+export const tozKaldiMi = (parlat) => Object.values(parlat.toz).some(gorunurToz);
 
 export function parlatBittiMi(parlat) {
   return parlat.muhur >= 1 && ortalamaBerraklik(parlat) >= PARLAT.hedef - 1e-9 && !tozKaldiMi(parlat);
