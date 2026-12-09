@@ -36,3 +36,8 @@ Oda çiziminin ayrıntısı (tuğla, tahta, lamba), düğme ölçüleri, test ad
 - Altları en az 8 piksel farklı iki zemin süsü üst üste binebilir; öndeki arkadakini örter (`cizimSirasi`: arkadan öne). Duvar süsüyle derinlik yok.
 - Oda çizimi: duvar süpürgeliğe (y 80) kadar, perspektifli tahta zemin (kaçış noktasına daralan tahtalar). Zemine konabilen süsün altında yumuşak gölge.
 - Düzenle'de üst üste binen yerden tutunca öndeki süs gelir.
+
+## Düzeltme 2 — perspektif ve yan duvarlar (Sueda: "perspektif biraz kayık olmuş, yanlara da duvar ekler misin?")
+- Kayıklığın nedeni: tahtaların kaçış noktası tavanın üstündeydi (y −60) ve duvar tam genişlikte düzdü; zemin bir odaya, duvar başka bir resme aitti.
+- Tek kaçış noktası: arka duvar `ARKA_DUVAR` {x 40, y 5, w 250, h 75} (odanın kendi koordinatı), kaçış noktası onun ortasında göz hizasında (165, 40). Yan duvarlar, tavan ve zemin kenarları bu noktaya gider; yan duvarlarda tuğla sıraları ve lambri perspektifle çizilir.
+- Süs alanları arka duvarın genişliğine daraldı (x 442…688): yan duvarlara süs konmaz (şimdilik).

@@ -64,6 +64,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Akışında olmayan alete tıklayınca o ekranı açmak — YANLIŞ | Şişede Parlat açılıyordu; artık "İksir şişesinde parlatma tablası kullanılmaz" |
 | Doldur'da bant üstü ile taşma arasında "ölü bölge" bırakmak — YANLIŞ | Sueda %91'de takıldı; bandın üstünde bırakınca fazlası taşar (kalıcı iz), İleri açılır |
 | Rünü harfe benzeyen uydurma şekille çizmek (kolyede "A") — KÖTÜ | "A harfi olması hoşuma gitmedi"; gerçek rün kullan (`docs/referanslar/runler/`) |
+| Arka odayı yan duvarsız, kaçış noktası tavanın üstünde çizmek — KÖTÜ | "Perspektif kayık"; tek kaçış noktası arka duvarın içinde, iki yan duvar ✅ |
 | Arka odada süsleri tek zemin çizgisinde yan yana dizmek — KÖTÜ | "Dümdüz yan yana dizince çirkin"; derin zemin, önlü arkalı ✅ |
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 
@@ -173,6 +174,6 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Sıradaki adım: Sueda PR 35 (metal; 31 taban dalı silinince kapandı) → 32 → 33 → 34 sırasıyla birleştirir ve `?ekran=<anahtar>` / `?dalga=N` ile dener; beğenmediklerini ❌ işaretle.
 
 ### 2026-12-09 — Oturum 24: dükkân genişletme 1, arka oda (dal `claude/project-thread-he2peo`)
-- Sueda "sen başla, testleri akşam yapacağım": tasarım → plan → 3 görev Claude'un kararlarıyla; arka oda üçüncü bakış, 60 sikkeyle açılır, zemin alanı ilk kez açıldı, Düzenle odada da çalışır.
+- Sueda "sen başla": tasarım → plan → 3 görev Claude'un kararlarıyla; arka oda üçüncü bakış, 60 sikke, ilk zemin alanı, Düzenle'de oda.
 - Sıradaki adım: Sueda `?ekran=oda` ile dener (fiyat 60 uygun mu, oda çizimi, düğmenin yeri); beğenmediğini ❌ işaretle; sonra pet (odada) ya da 2. genişletme.
-- Derinlik (Sueda 15:21 "dümdüz çirkin"): derin tahta zemin, önlü arkalı dizme, süs gölgesi; Düzenle'de öndeki tutulur.
+- Derinlik ve perspektif (Sueda 15:21, 15:35): derin zemin, önlü arkalı dizme, gölge; tek kaçış noktalı oda, iki yan duvar (`ARKA_DUVAR`, `KACIS_NOKTASI`).

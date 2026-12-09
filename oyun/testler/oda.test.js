@@ -1,7 +1,7 @@
 // Arka oda (dükkân genişletme 1, Oturum 24): sikkeyle açılır, duvar/tavan/zemin alanı ekler.
 // Tasarım: docs/superpowers/specs/2026-12-09-arka-oda-design.md
 import { test, expect } from 'vitest';
-import { ODA, ODA_ALANLARI, ODA_FIYATI, ZEMIN_ARKA, ZEMIN_ON, DERINLIK_ARASI, odaAcikMi, odaAlanlari, odayiAc, cizimSirasi } from '../src/dekor/oda.js';
+import { ODA, ODA_ALANLARI, ODA_FIYATI, ZEMIN_ARKA, ZEMIN_ON, DERINLIK_ARASI, ARKA_DUVAR, KACIS_NOKTASI, odaAcikMi, odaAlanlari, odayiAc, cizimSirasi } from '../src/dekor/oda.js';
 import { baslangicDurumu, yeniDukkan, satinAl, susDurumu, teslimEt, kutudanCikar, kutuyaKaldir } from '../src/tezgah/dukkan.js';
 import { konumOner, yerlesebilirMi } from '../src/dekor/yerlesimKurallari.js';
 import { susBul, SUSLER, satilirMi } from '../src/veri/susler.js';
@@ -13,11 +13,24 @@ test('oda alanları yalnız oda açıkken; sabitler tasarımdaki gibi', () => {
   expect(ODA_FIYATI).toBe(60);
   expect(ODA).toEqual({ x: 400, y: 0, w: 330, h: 130 });
   expect([ZEMIN_ARKA, ZEMIN_ON, DERINLIK_ARASI]).toEqual([84, 124, 8]);
-  expect(ODA_ALANLARI.zemin).toEqual([{ x: 404, y: 1, w: 322, h: 123, taban: 84 }]);
+  expect(ODA_ALANLARI.zemin).toEqual([{ x: 442, y: 1, w: 246, h: 123, taban: 84 }]);
   expect(odaAcikMi(dukkanli().dukkan)).toBe(false);
   expect(odaAlanlari(dukkanli().dukkan)).toEqual({});
   expect(odaAcikMi(acik().dukkan)).toBe(true);
   expect(Object.keys(odaAlanlari(acik().dukkan)).sort()).toEqual(['duvar', 'tavan', 'zemin']);
+});
+
+test('tek kaçış noktalı oda (Sueda: "perspektif kayık, yanlara duvar"): arka duvar ortada, kaçış noktası onun içinde göz hizasında; süs alanları arka duvarın genişliğinde', () => {
+  expect(ARKA_DUVAR).toEqual({ x: 40, y: 5, w: 250, h: 75 });
+  expect(KACIS_NOKTASI.x).toBe(ARKA_DUVAR.x + ARKA_DUVAR.w / 2); // ortada: iki yan duvar eş
+  expect(KACIS_NOKTASI.y).toBeGreaterThan(ARKA_DUVAR.y);
+  expect(KACIS_NOKTASI.y).toBeLessThan(ARKA_DUVAR.y + ARKA_DUVAR.h);
+  for (const alan of ['tavan', 'duvar', 'zemin']) {
+    for (const r of ODA_ALANLARI[alan]) {
+      expect(r.x, alan).toBeGreaterThanOrEqual(ODA.x + ARKA_DUVAR.x);
+      expect(r.x + r.w, alan).toBeLessThanOrEqual(ODA.x + ARKA_DUVAR.x + ARKA_DUVAR.w);
+    }
+  }
 });
 
 test('odayı aç: 60 sikke düşer; yetmezse durum aynı, ileti ne kadar lazım olduğunu söyler; açıksa zaten açık', () => {
@@ -66,7 +79,7 @@ test('zeminde önde/arkada: altları en az 8 piksel farklıysa üst üste binebi
 test('çizim sırası: önce zemin dışı süsler, sonra zemindekiler arkadan öne', () => {
   const kutular = [
     { id: 'on', x: 500, y: 124 - 20, w: 20, h: 20 },
-    { id: 'duvar', x: 420, y: 30, w: 20, h: 20 },
+    { id: 'duvar', x: 450, y: 30, w: 20, h: 20 },
     { id: 'arka', x: 505, y: 84 - 28, w: 29, h: 28 },
     { id: 'pencere', x: 80, y: 40, w: 12, h: 12 },
   ];
@@ -113,7 +126,7 @@ test('pencere duvarı dolunca duvar süsü odaya; kapalı odaya hiç süs konmaz
 test('duvar rafı oda duvarına konabilir ve üstüne süs alır', () => {
   const raf = susBul('duvar-rafi');
   const ek = odaAlanlari(acik().dukkan);
-  expect(yerlesebilirMi(raf, { x: 420, y: 50 }, { ekAlanlar: ek }).tamam).toBe(true);
+  expect(yerlesebilirMi(raf, { x: 450, y: 50 }, { ekAlanlar: ek }).tamam).toBe(true);
 });
 
 test('kutudan çıkan zemin süsü, oda açıksa odaya konur', () => {

@@ -13,10 +13,19 @@ export { DERINLIK_ARASI };
 export const ZEMIN_ARKA = 84;
 export const ZEMIN_ON = 124;
 
+/**
+ * Tek kaçış noktalı oda (Sueda 2026-12-09: "perspektif biraz kayık, yanlara da duvar"): arka duvar ortada (odanın kendi
+ * koordinatında), iki yanda yan duvarlar; zeminin ve tavanın kenarları göz hizasındaki kaçış noktasına gider.
+ */
+export const ARKA_DUVAR = { x: 40, y: 5, w: 250, h: 75 };
+export const KACIS_NOKTASI = { x: ARKA_DUVAR.x + ARKA_DUVAR.w / 2, y: 40 };
+const AX = ODA.x + ARKA_DUVAR.x + 2; // süs alanları arka duvarın içinde (iki köşeden 2 piksel pay)
+const AW = ARKA_DUVAR.w - 4;
+
 export const ODA_ALANLARI = {
-  tavan: [{ x: 404, y: 1, w: 322, h: 40 }],
-  duvar: [{ x: 404, y: 10, w: 322, h: ZEMIN_ARKA - 14 }], // duvar süpürgeliğe kadar
-  zemin: [{ x: 404, y: 1, w: 322, h: ZEMIN_ON - 1, taban: ZEMIN_ARKA }],
+  tavan: [{ x: AX, y: 1, w: AW, h: 40 }],
+  duvar: [{ x: AX, y: 10, w: AW, h: ZEMIN_ARKA - 14 }], // duvar süpürgeliğe kadar
+  zemin: [{ x: AX, y: 1, w: AW, h: ZEMIN_ON - 1, taban: ZEMIN_ARKA }],
 };
 
 export const ODA_FIYATI = 60;
