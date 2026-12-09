@@ -60,14 +60,20 @@ function telefonuBoya(c, w, h) {
   nokta(c, R.kontur, T.x + 18, T.y + T.h - 9, 8, 6); nokta(c, '#4a4a56', T.x + 19, T.y + T.h - 8, 6, 4); // düğme
 }
 
-/** Çalışma alanını kurar. alet false: Teslim için sünger yok. Dönüş: { sungerKutusu, eldekiniGoster(tur, n), aletiKoy(n), lanetiCiz(asinma), esyada(a) }. */
-export function silCiz(sahne, alan, esya, hucreler, { anahtar = 'sil', alet = true } = {}) {
+const TELEFON_SEKLI = {
+  zemin: telefonuBoya,
+  esyada: (a) => a.x >= TELEFON.x * PIKSEL && a.x <= (TELEFON.x + TELEFON.w) * PIKSEL && a.y >= TELEFON.y * PIKSEL && a.y <= (TELEFON.y + TELEFON.h) * PIKSEL,
+};
+
+/** Çalışma alanını kurar. alet false: Teslim için sünger yok. ozel: yeni eşyanın { zemin(c, w, h), esyada(a) } şekli
+ *  (src/yeniEsyalar/; yoksa telefon ya da tılsım). Dönüş: { sungerKutusu, eldekiniGoster(tur, n), aletiKoy(n), lanetiCiz(asinma), esyada(a) }. */
+export function silCiz(sahne, alan, esya, hucreler, { anahtar = 'sil', alet = true, ozel = null } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
-  const telefon = esya.cizim === 'telefon';
-  if (telefon) {
+  const sekil = ozel ?? (esya.cizim === 'telefon' ? TELEFON_SEKLI : null);
+  if (sekil) {
     const zt = tuval(sahne, `${anahtar}-telefon`, w, h);
-    telefonuBoya(zt.context, w, h);
+    sekil.zemin(zt.context, w, h);
     zt.refresh();
     sahne.add.image(alan.x, alan.y, `${anahtar}-telefon`).setOrigin(0).setScale(PIKSEL);
   } else runCiz(sahne, alan, { kalem: false, anahtar: `${anahtar}-zemin-run`, esya, oyuklar: false });
@@ -76,9 +82,7 @@ export function silCiz(sahne, alan, esya, hucreler, { anahtar = 'sil', alet = tr
   sahne.add.image(alan.x, alan.y, `${anahtar}-lanet`).setOrigin(0).setScale(PIKSEL).setDepth(1);
   const pikseller = lanetPikselleri(esya, hucreler);
   /** a (çalışma alanı koordinatı) eşyanın üstünde mi (değilse keçede: sünger bırakılır). */
-  const esyada = (a) => (telefon
-    ? a.x >= TELEFON.x * PIKSEL && a.x <= (TELEFON.x + TELEFON.w) * PIKSEL && a.y >= TELEFON.y * PIKSEL && a.y <= (TELEFON.y + TELEFON.h) * PIKSEL
-    : Math.hypot(a.x - TILSIM_MERKEZ.x, a.y - TILSIM_MERKEZ.y) <= TILSIM_YARICAP + 20);
+  const esyada = (a) => (sekil ? sekil.esyada(a) : Math.hypot(a.x - TILSIM_MERKEZ.x, a.y - TILSIM_MERKEZ.y) <= TILSIM_YARICAP + 20);
   const lanetiCiz = (asinma) => {
     const c = ust.context;
     c.clearRect(0, 0, w, h);

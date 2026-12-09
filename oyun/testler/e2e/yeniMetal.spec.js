@@ -1,6 +1,9 @@
 // Metal grubu (kalan eşyalar): her eşya kendi kısayoluyla açılır, iş bitirilir, Hazır tepsisine gider, Teslim çizimi görünür.
 import { test, expect } from './temel.js';
-import { oyunuAc, oyunNoktasi, durum, sahneyeGec, dugmeyeTikla } from './yardimci.js';
+import { oyunuAc, oyunNoktasi, durum, sahneyeGec, dugmeyeTikla, gorunenRenk } from './yardimci.js';
+import { ALAN } from '../../src/ayarlar.js';
+import { cizgiNoktalari } from '../../src/aletler/run/runKurallari.js';
+import { ESYALAR } from '../../src/veri/yeniEsyalar/metal.js';
 
 const sahneden = (page, key, a) => page.evaluate(([k, x]) => window.__oyun.scene.getScene(k)[x], [key, a]);
 async function tikla(page, nokta) {
@@ -184,5 +187,51 @@ test('Müzik kutusu: ?ekran=muzik Halka açar, üç dişli sırayla oturur, Tesl
   const t = await hazirVeTeslim(page, 'Halka', 'teslim-muzik-zemin');
   expect(await t('balonYazisi')).toContain('ninnisi!');
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Silindir dişlisi oturdu', '✓ Ara dişli ve yay çarkı oturdu', '✓ Melodi doğru çalıyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
+  expect(hatalar).toEqual([]);
+});
+
+// ---------------------------------------------------------------- Çekiç › Sil
+/** Süngeri al, lekenin (lanet alanı) her çizgisini `tur` kez ileri geri ov. */
+async function lekeyiOv(page, esya, tur = 3) {
+  await tikla(page, orta(await sahneden(page, 'Sil', 'sungerKutusu')));
+  for (const c of esya.lanet.cizgiler) {
+    const yol = cizgiNoktalari(esya.lanet, c).map((n) => ({ x: ALAN.x + n.x, y: ALAN.y + n.y }));
+    const p0 = await oyunNoktasi(page, yol[0]);
+    await page.mouse.move(p0.x, p0.y);
+    await page.mouse.down();
+    for (let t = 0; t < tur; t++) for (const n of [...yol.slice(1), ...yol.slice(0, -1).reverse()]) { const p = await oyunNoktasi(page, n); await page.mouse.move(p.x, p.y, { steps: 4 }); }
+    await page.mouse.up();
+  }
+  await page.waitForTimeout(40);
+}
+
+test('Büyülü zırh: ?ekran=zirh Çekiç (5 + 3 nokta), İleri Sil’e, pas silinir, Hazır, Teslim zırhı çizer', async ({ page }) => {
+  const zirh = ESYALAR.find((e) => e.id === 'buyulu-zirh');
+  const hatalar = await ac(page, 'zirh', 'Cekic');
+  expect((await durum(page)).esya.id).toBe('buyulu-zirh');
+  expect(await hepsineVur(page)).toBe(8);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').iletiYazisi.text)).toBe('Göçükler düzeldi: sıra pas lekesinde');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').dugmeler.ileri.yazi.text)).not.toBe('Hazır tepsisine ›');
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Sil');
+  await page.waitForTimeout(100);
+  expect(await sahneden(page, 'Sil', 'adimDurumlari')).toEqual(['bitti', 'bitti', 'etkin', 'bekliyor']);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Sil').baslik.text)).toBe('PAS LEKESİ');
+  expect(String(await gorunenRenk(page, await sahneden(page, 'Sil', 'lanetPikseli')))).toBe('160,82,42'); // #a0522a
+  await lekeyiOv(page, zirh);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Sil').iletiYazisi.text)).toBe('Pas silindi: hazır tepsisine koy');
+  const t = await hazirVeTeslim(page, 'Sil', 'teslim-zirh-ust');
+  expect(await t('balonYazisi')).toContain('Pırıl pırıl, dimdik!');
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Göğüs göçüğü düzeldi', '✓ Omuz göçüğü düzeldi', '✓ Pas silindi', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
+  expect(hatalar).toEqual([]);
+});
+
+test('Büyülü zırh: ?ekran=zirh-pas Sil’i göçükler düzelmiş açar; sünger zırhın dışına tıklanınca bırakılır', async ({ page }) => {
+  const hatalar = await ac(page, 'zirh-pas', 'Sil');
+  expect((await durum(page)).cekic.duzelenler).toHaveLength(8);
+  await tikla(page, orta(await sahneden(page, 'Sil', 'sungerKutusu')));
+  expect(await sahneden(page, 'Sil', 'eldeki')).toBe('sunger');
+  await tikla(page, { x: ALAN.x + 40, y: ALAN.y + 40 });
+  expect(await sahneden(page, 'Sil', 'eldeki')).toBe('bos');
   expect(hatalar).toEqual([]);
 });

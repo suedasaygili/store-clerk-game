@@ -341,7 +341,64 @@ function muzikKucuk(c) {
   nokta(c, ALTIN.orta, 11, 6, 1, 4); nokta(c, K, 1, 13, 2, 1); nokta(c, K, 9, 13, 2, 1); // kurma kolu, ayaklar
 }
 
+// ---------------------------------------------------------------- Büyülü zırh (Çekiç › Sil)
+// Göğüs zırhı (önden): esya_cizim.py'deki çokgen × 5; omuzluklar, ortada altın şerit ve mavi taş.
+const ZIRH_COKGEN = [[4, 6], [11, 4], [16, 7], [21, 4], [28, 6], [28, 13], [24, 14], [24, 28], [8, 28], [8, 14], [4, 13]]
+  .map(([x, y]) => [100 + (x - 16) * 5, 6 + (y - 4) * 5]);
+function cokgenIcinde(x, y, cg) {
+  let ic = false;
+  for (let i = 0, j = cg.length - 1; i < cg.length; j = i++) {
+    const [xi, yi] = cg[i];
+    const [xj, yj] = cg[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) ic = !ic;
+  }
+  return ic;
+}
+function zirhGovde(c) {
+  for (let y = 0; y < 132; y++) for (let x = 30; x < 170; x++) {
+    if (!cokgenIcinde(x + 0.5, y + 0.5, ZIRH_COKGEN)) continue;
+    const kenar = [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => !cokgenIcinde(x + 0.5 + dx * 0.6, y + 0.5 + dy * 0.6, ZIRH_COKGEN));
+    const omuz = y < 52 && (x < 72 || x > 128);
+    const dx = x - 100;
+    let r;
+    if (kenar) r = K;
+    else if (y === 51 && omuz) r = K; // omuzluk alt kenarı
+    else if (omuz) r = (x < 100 ? x < 50 : x < 150) ? GUMUS.acik : GUMUS.orta;
+    else r = dx < -38 ? GUMUS.acik : dx > 26 ? GUMUS.koyu : GUMUS.orta;
+    if (!kenar && !omuz && (y === 92 || y === 108) && Math.abs(dx) > 9) r = GUMUS.koyu; // plaka çizgileri
+    nokta(c, r, x, y);
+  }
+  plaka(c, 91, 32, 18, 84, ALTIN); // altın şerit
+  for (let y = 58; y <= 76; y++) for (let x = 90; x <= 110; x++) { // mavi taş
+    const u = Math.hypot(x + 0.5 - 100, y + 0.5 - 67);
+    if (u <= 9) nokta(c, u > 8 ? K : x + y < 163 ? '#d6f4ff' : u < 4 ? '#7ec8ec' : '#3c7cb4', x, y);
+  }
+  for (const [x, y] of [[48, 30], [152, 30], [66, 118], [134, 118]]) { nokta(c, K, x - 1, y - 1, 4, 4); nokta(c, GUMUS.acik, x, y, 2, 2); } // perçinler
+  nokta(c, '#ffffff', 66, 58, 2, 6); nokta(c, '#ffffff', 68, 55, 2, 2); // parıltı
+}
+const ZIRH_SIL = {
+  zemin(c, w, h) {
+    keceBoya(c, w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (cokgenIcinde(x - 3.5, y - 3.5, ZIRH_COKGEN)) nokta(c, KECE.golge, x, y); // gölge
+    zirhGovde(c);
+  },
+  esyada: (a) => cokgenIcinde(a.x / PIKSEL, a.y / PIKSEL, ZIRH_COKGEN),
+};
+function zirhKucuk(c) {
+  nokta(c, K, 0, 1, 12, 4); nokta(c, GUMUS.orta, 1, 2, 10, 2); nokta(c, GUMUS.acik, 1, 2, 3, 1); // omuzluklar
+  nokta(c, '#1b1020', 4, 0, 4, 2); // boyun oyuğu
+  nokta(c, K, 2, 5, 8, 9); nokta(c, GUMUS.orta, 3, 5, 6, 8); nokta(c, GUMUS.acik, 3, 5, 1, 8); nokta(c, GUMUS.koyu, 8, 5, 1, 8);
+  nokta(c, ALTIN.orta, 5, 4, 2, 9); nokta(c, '#7ec8ec', 5, 7, 2, 2); // şerit, taş
+  nokta(c, '#3a3c4e', 3, 7, 1, 1); nokta(c, '#a0522a', 7, 10, 1, 2); // göçük, pas
+}
+
 export const CIZIMLER = {
+  zirh: {
+    kucuk: zirhKucuk,
+    cekic: { govde: zirhGovde, renk: { gocuk: '#5a6276', gocukKoyu: '#3a3c4e', gocukIsik: '#d0d8e6' } },
+    sil: ZIRH_SIL,
+    teslim(sahne, alan) { cekicTeslim(sahne, alan, 'zirh', CIZIMLER.zirh.cekic); },
+  },
   muzik: {
     kucuk: muzikKucuk,
     nota: MUZIK_NOTA,

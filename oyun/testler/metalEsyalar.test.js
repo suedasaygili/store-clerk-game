@@ -9,6 +9,7 @@ import { cekicNoktaSayisi, cekicBittiMi } from '../src/aletler/cekic/cekicKurall
 import { BUYULU_KALKAN, BUYULU_PUSULA } from '../src/veri/esyalar.js';
 import { halkaSayisi, halkaBittiMi } from '../src/aletler/halka/halkaKurallari.js';
 import { yeniOyunDurumu } from '../src/durum/oyunDurumu.js';
+import { lanetHucreleri } from '../src/aletler/sil/silKurallari.js';
 
 const esya = (id) => ESYALAR.find((e) => e.id === id);
 const akis = (e) => e.akis.map((a) => a.sahne);
@@ -190,6 +191,38 @@ describe('Büyülü müzik kutusu (Halka)', () => {
   it('küçük resim çizer', () => {
     const c = sahteTuval();
     CIZIMLER.muzik.kucuk(c);
+    expect(c.renkler().size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('Büyülü zırh (Çekiç › Sil)', () => {
+  const e = esya('buyulu-zirh');
+  it('veri: Gelen › Çekiç › Sil › Hazır, katalog sözü, iki kısayol; göğüste ve omuzda göçük', () => {
+    expect(e).toMatchObject({ ad: 'Büyülü zırh', kose: 'mekanik', cizim: 'zirh', musteriSozu: '"Göğsünde göçük var."' });
+    expect(akis(e)).toEqual(['Tezgah', 'Cekic', 'Sil', 'Teslim']);
+    expect(e.kisayollar).toEqual({ zirh: 'Cekic', 'zirh-pas': 'Sil' });
+    expect(e.cekic.gocukler.map((g) => g.tur)).toEqual(['gocuk', 'gocuk']);
+    expect(cekicNoktalari(e.cekic.gocukler)).not.toEqual(cekicNoktalari(esya('iksir-kazani').cekic.gocukler));
+  });
+  it('Sil kısayolunda göçükler düzelmiş, pas parçaları silinmemiş; pas zırhın üstünde', () => {
+    const d = hazirDurum('zirh-pas', e);
+    expect(d.cekic.duzelenler).toEqual([...Array(cekicNoktaSayisi(e)).keys()]);
+    const hucreler = lanetHucreleri(e);
+    expect(hucreler.length).toBeGreaterThan(5);
+    expect(d.sil.asinma.every((a) => !a)).toBe(true);
+    for (const h of hucreler) expect(CIZIMLER.zirh.sil.esyada(h)).toBe(true);
+    expect(CIZIMLER.zirh.sil.esyada({ x: 20, y: 20 })).toBe(false);
+    expect(hazirDurum('teslim', e).sil.asinma).toEqual(hucreler.map(() => 1));
+  });
+  it('Sil zemini zırhı çizer (göçüksüz: göçük rengi yok)', () => {
+    const c = sahteTuval();
+    CIZIMLER.zirh.sil.zemin(c, 200, 140);
+    expect(c.renkler().has(CIZIMLER.zirh.cekic.renk.gocuk)).toBe(false);
+    expect(c.renkler().size).toBeGreaterThanOrEqual(6);
+  });
+  it('küçük resim çizer', () => {
+    const c = sahteTuval();
+    CIZIMLER.zirh.kucuk(c);
     expect(c.renkler().size).toBeGreaterThanOrEqual(3);
   });
 });

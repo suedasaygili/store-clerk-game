@@ -157,4 +157,34 @@ export const MUZIK_KUTUSU = {
   },
 };
 
-export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO, MUZIK_KUTUSU];
+/** Büyülü zırh (katalog 17): göğüs zırhının sol göğsünde büyük, sağ omzunda küçük göçük (Çekiç); göçükler düzelince
+ *  sağ alttaki pas lekesi süngerle silinir (Sil; lanet alanı = leke, çalışma alanı px). */
+export const BUYULU_ZIRH = {
+  id: 'buyulu-zirh',
+  ad: 'Büyülü zırh',
+  adDe: 'Büyülü zırhta',
+  kose: 'mekanik',
+  cizim: 'zirh',
+  musteriSozu: '"Göğsünde göçük var."',
+  mutluSoz: 'Pırıl pırıl, dimdik! Ejderha bile bu göğse çarpınca geri sekecek.',
+  teslimSatirlari: ['✓ Göğüs göçüğü düzeldi', '✓ Omuz göçüğü düzeldi', '✓ Pas silindi'],
+  gozlemler: { 'cekic-izi': 'Zırhta çekiç izleri var.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Cekic', ad: 'Çekiç' }, { sahne: 'Sil', ad: 'Sil' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { zirh: 'Cekic', 'zirh-pas': 'Sil' },
+  cekic: {
+    gocukler: [
+      { tur: 'gocuk', cx: 72, cy: 66, r: 10, nokta: 5, aci0: 30 }, // sol göğüs: büyük göçük
+      { tur: 'gocuk', cx: 142, cy: 30, r: 6, nokta: 3, aci0: 90 }, // sağ omuz: küçük göçük
+    ],
+    metin: { ipucu: 'Çekici al · Göçüklerin kenarına basılı tut, yeşil bantta bırak', bitti: 'Göçükler düzeldi: sıra pas lekesinde' },
+  },
+  bittiSozu: 'Pas silindi: hazır tepsisine koy',
+  silBaslik: 'PAS LEKESİ',
+  silIpucu: 'Süngeri al · Pasın üstünde basılı tutup ov',
+  lekeRenk: { lanet: '#a0522a', lanetGolge: '#5a2a14', soluk: '#c88a5a', izi: '#d8c0a8' },
+  // Pas: zırhın sağ alt yanında iki kollu leke (Sil kuralları aynı; lanet alanını kullanır)
+  lanet: { orta: { x: 500, y: 380 }, olcek: 44, cizgiler: [[[-0.8, -1.4], [0.9, -1.1]], [[-0.6, -0.2], [1, 0.2], [0.1, 1.3], [-0.8, 1.6]]] },
+};
+
+export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO, MUZIK_KUTUSU, BUYULU_ZIRH];

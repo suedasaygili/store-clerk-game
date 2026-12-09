@@ -7,6 +7,7 @@ import { silGuncelle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { lanetHucreleri, silSur, silIlerleme, silBittiMi } from './silKurallari.js';
 import { silCiz, SIL_RENK } from './silCiz.js';
+import { YENI_CIZIMLER } from '../../yeniEsyalar/cizimler.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { zemin: '#2a2440', h: 28 };
@@ -30,7 +31,7 @@ export class SilSahnesi extends AletEkrani {
     this.ileti = null;
     this.ovuyor = false;
     this.onceki = null;
-    this.cizim = silCiz(this, alan, this.durum.esya, this.hucreler);
+    this.cizim = silCiz(this, alan, this.durum.esya, this.hucreler, { ozel: YENI_CIZIMLER[this.durum.esya.cizim]?.sil }); // yeni eşyanın gövdesi
     this.cizim.lanetiCiz(this.asinma);
 
     this.add.text(alan.x + 16, alan.y + alan.h - 16, this.durum.esya.silIpucu ?? 'Süngeri al · Lanet rününün üstünde basılı tutup ov', {
@@ -106,8 +107,8 @@ export class SilSahnesi extends AletEkrani {
     this.yuzdeYazisi.setText(yuzde(oran));
     this.dolgu.width = this.cubuk.w * oran;
     const varsayilan = this.bittiMi() ? (this.durum.esya.bittiSozu ?? 'Lanet silindi: sıra Huzur rününde')
-      : this.eldeki === 'sunger' ? 'Basılı tut ve ov: rün soldukça siliniyor · Keçeye tıkla: süngeri bırak'
-      : `Süngere tıkla, sonra ${this.durum.esya.cizim === 'telefon' ? 'lekeyi' : 'lanet rününü'} ov`;
+      : this.eldeki === 'sunger' ? `Basılı tut ve ov: ${this.durum.esya.lekeRenk ? 'leke' : 'rün'} soldukça siliniyor · Keçeye tıkla: süngeri bırak`
+      : `Süngere tıkla, sonra ${this.durum.esya.lekeRenk ? 'lekeyi' : 'lanet rününü'} ov`;
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan));
   }
 
