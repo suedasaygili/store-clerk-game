@@ -11,6 +11,7 @@ import { KAFE_SUSLER, KAFE_CIZIMLER } from './susler/kafe.js';
 import { SUSLER_F, CIZIM_F } from './susler/buyucu.js';
 import { G_SUSLER, G_SUS_CIZIMLERI } from './susler/sevimli.js';
 import { PET_SUSLERI, PET_CIZIMLERI } from './susler/pet.js';
+import { GITAR_SUSLERI, GITAR_CIZIMLERI } from './susler/gitarlar.js';
 import { ALANLAR } from '../dekor/alanlar.js';
 
 export const YERLER = ['duvar', 'tavan', 'yuzey', 'zemin'];
@@ -26,6 +27,7 @@ export const BOY_FIYATI = { kucuk: 16, orta: 32, buyuk: 64, mobilya: 128 };
 
 const KAYNAKLAR = [
   ['A', SUSLER_A, SUS_CIZIM_A], ['B', ISIK_SUSLERI, ISIK_CIZIMLERI], ['C', SUSLER_C, SUS_YERLERI_C], ['D', MOBILYA, MOBILYA_CIZIM],
+  ['C', GITAR_SUSLERI, GITAR_CIZIMLERI], // gitarlar duvara asılır (2026-12-09)
   ['E', KAFE_SUSLER, KAFE_CIZIMLER], ['F', SUSLER_F, CIZIM_F], ['G', G_SUSLER, G_SUS_CIZIMLERI],
   ['G', PET_SUSLERI, PET_CIZIMLERI], // evcil hayvan eşyaları (2026-12-09)
 ];

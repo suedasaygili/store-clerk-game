@@ -109,6 +109,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ⏸️ Sonra: alet yükseltmesi, yeni alet, odanın 2. genişletme seviyesi.
 - 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa önden 18×13 zıplar, yatağı nilüfer; kartta isteğe bağlı isim (klavyeyle, 12 harf). `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
+- 🧪 **TEST EDİLMEDİ** Gitar + Cadılar koltukları (Claude'un kararları, gece): gitarlar duvara (arka oda gerekmez, 4 yön gerekmez); `?ekran=gitar-koltuk`; `kontroller/gitar-*.png`, `koltuk-odada*.png`; tasarım `2026-12-09-gitar-koltuk-design.md`.
 
 ## 🌙 Sabah bakılacak
 
@@ -141,11 +142,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 
 - Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
 - Dosya dosya ya da paralel e2e'de her worktree'ye ayrı port (`pw-yerel.config.js`); Playwright çalışırken `src` düzenleme (sayfa yeniden yüklenir, zaman aşımı). Tam e2e ~28 dk: arka planda `--reporter=line` ile dosyaya yaz.
-- Derin zeminde süsün altı arka çizgideyse (84) hayvan onun "arkasına" giremez (y sınırı); yatakta uyuma için sıra özel kuralla + ön kenar ayrı katman.
-- `?ekran=pet` müşteriyi sabırsız açar: 1 sn sonra kedi pencereye gider, odadaki hâl durur; oyalamayla ilgisiz testte `pet.oyalama = 2` yap.
-- `kareBoya` '|' katman ayırıcısını düzleştiriyor (pet karelerinde katman yok); onaylı kedi/köpek görünüşü buna göre, düzeltme görünüşü bozar. Kurbağa katmansız çizildi.
-- Phaser klavye kuyruğu aynı anda gönderilen sahte keydown'ları yineleyebiliyor: e2e'de harfleri 60 ms arayla gönder; Playwright `press('ı')` tanımıyor, `KeyboardEvent` gönder.
-- 14×10 gibi küçük karede 1 px dış çizgi ince şekli yutar: gösterilecek parça en az 3 px olsun; `nokta` koordinatı tam sayı olmalı (kesirli nokta boyanmaz).
+- Evcil hayvan dersleri (derin zemin y sınırı, `?ekran=pet` sabırsız, `kareBoya` "|", klavye kuyruğu, küçük karede dış çizgi): `arsiv-14-oturum-24b.md` sonunda.
 - 100+ dosyalı deneme bağlantısı: yayınlanan her dosya önce okunmalı; yerine GIF/ekran görüntüsü ya da Pages kullan.
 
 ## Kod haritası (mekanikler nerede)
@@ -165,7 +162,8 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Sil, Işık, Halka, dalga kısayolu, özel eşya/müşteri ekleme, süs taslakları satırları: `docs/hafiza/arsiv-12-oturum-22.md` sonunda.
 - Arka oda (`dekor/oda.js`, `odaCiz.js`, dönüş `donusCiz.js`) satırı: `arsiv-13-oturum-24.md`.
 - Evcil hayvan: `src/pet/` → `petKurallari.js` (PET, TURLER, `yeniPet`, `petAdimi` hâl makinesi), `petCiz.js` (kareler palet anahtarlı, `petDokusu`), `petSahnede.js` (`petiKur`, derinlik, uyurken yatağın ön kenarı üstte), `pikselSekil.js` (elips/kutu + otomatik dış çizgi); yatak türe göre `susGorunumu(id, yon, { petTur })` (kurbağada nilüfer); eşyalar `veri/susler/pet.js`; testler `pet.test.js`, `petCiz.test.js`, `e2e/pet.spec.js`.
-- Son test sayıları (Oturum 24b, evcil hayvan): Vitest 794/794, Playwright 438/444 (yeniRun Asa/ayna/maske ve yeniMetal Cep boyutu main'de de 30 sn sınırında düşüyor; kılıç/ışınlanma sınırda; hayvanla ilgisiz).
+- Gitarlar `docs/dekorasyon/gitar_cizim.py` → `src/veri/susler/gitarlar.js` (C); yeni koltuklar `mobilya_cizim.py` + `donus_cizim.py` içinde (yeniden üret, elle düzenleme).
+- Son test sayıları (Oturum 25): Vitest 804/804; Oturum 24b'de Playwright 438/444 (yeniRun Asa/ayna/maske ve yeniMetal Cep boyutu main'de de 30 sn sınırında düşüyor; kılıç/ışınlanma sınırda; hayvanla ilgisiz).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
@@ -173,8 +171,9 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
 - **Oturum 1-23 (2026-12-05/09)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon (PR 24, 27), Pages (PR 28), Parlat toz eşiği 0,25 (Oturum 22), 39 eşya + hikâye (Oturum 23, PR 30, 32-35), arka oda (Oturum 24, PR 36). Özetler: `arsiv-7…` … `arsiv-12-oturum-22.md`.
 
-### 2026-12-09 — Oturum 24b: Evcil hayvan tasarımı (dal `claude/project-thread-tlbh99`, PR 37)
-- Sueda: ortadaki yol, yardım = oyalama + sikke, tür = kedi/köpek/kurbağa seçimi; tasarım ve 10 görevlik plan yazıldı (kod yok).
-- Görev 1-7 bitti: yatak/kap 4 yönlü, hâl makinesi, kedi kareleri, sevme (kalp), yeme, oyalama (pervazda 1,5 kat — Sueda "biraz küçük", dalgada 2), yatağa sikke (3 teslimde 1-3); Vitest 780/780, pet e2e 12/12 (tam e2e koşulmadı); görüntüler `kontroller/pet-*`.
-- Görev 8-10: sahiplenme kartı (yatak alınınca, tür sekmeleri + renkler), köpek (sarkık kulak, dil), kurbağa (zıplama `PET.ZIPLA`, nilüfer yatak, büyülü parıltı); Vitest 798/798, pet e2e 18/18. Sueda: kurbağa benzemedi → önden yeniden çizildi; isim koyma eklendi.
-- Sıradaki adım: Sueda `?ekran=sahiplen` ile köpek ve kurbağayı dener (kurbağa oturuşu küçük/kutumsu olabilir); beğenmediğini ❌ işaretle; sonra PR 37 birleşir.
+- **Oturum 24b (2026-12-09)**: evcil hayvan, 10 görev (PR 37); Sueda köpek ve kurbağayı `?ekran=sahiplen` ile deneyecek. Günlük: `arsiv-14-oturum-24b.md`.
+
+### 2026-12-09 — Oturum 25: Gitar ve Cadılar koltukları (dal `claude/project-thread-0t1myk`, gece modu)
+- Sueda'nın referansları (`dekorasyon/yeni-referanslar/`) ilham alınarak 6 gitar (duvar, C, 64) + 4 koltuk (şeytan, hayalet, Frankenstein, göz; D, 128, 4 yönlü) çizildi; balkabağı/kedi koltuk zaten vardı, eklenmedi. Gezegenlere dokunulmadı.
+- Önce test: Vitest 804/804 (yeni `gitarKoltuk.test.js`), e2e `gitarKoltuk.spec.js` 3/3 (tam e2e koşulmadı); eski koltuk çizimleri değişmedi (diff).
+- Sıradaki adım: Sueda `?ekran=gitar-koltuk` ile dener; strat gövdeli iki gitar (buz, gün batımı) en zayıf çizim, beğenilmezse ❌ işaretle ve yeniden çiz.

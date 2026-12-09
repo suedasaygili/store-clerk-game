@@ -22,7 +22,7 @@ export const DUZENLE_SUSLERI = ['saksi_cicek', 'tek-mum', 'asma-fener', 'duvar-r
 
 export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
-  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah',
+  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah', 'gitar-koltuk': 'Tezgah',
 };
 
 /** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, Halka → pusula, Bile → hançer, diğerleri → kristal küre. */
@@ -72,6 +72,12 @@ export function hazirDurum(ekran, esya) {
   }
   // Arka oda (Oturum 24): oda kapalı, açmaya ve bir zemin süsü almaya yetecek sikke, bakış odada
   if (ekran === 'oda') return { ...baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 300 }), bakis: 'oda' };
+  // Gitar ve Cadılar koltukları (2026-12-09): oda açık, 4 yeni koltuk odada, 2 gitar duvarda; kalan 4 gitara yetecek sikke
+  if (ekran === 'gitar-koltuk') {
+    let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 9999, genisleme: 1 });
+    for (const id of ['seytan-koltuk', 'hayalet-koltuk', 'frankenstein-koltuk', 'goz-koltuk', 'gitar-simsek', 'gitar-akustik']) d = satinAl(d, id).durum;
+    return { ...baslangicDurumu({ ...d.dukkan, sikke: 4 * 64 }), bakis: 'oda' };
+  }
   // Evcil hayvan (2026-12-09): oda açık, yatak ve kap odada, kedi gelmiş; pencerede sabırsız müşteri (oyalama denemesi)
   if (ekran === 'pet' || ekran === 'sahiplen') {
     let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 48, genisleme: 1 });
