@@ -43,7 +43,11 @@ export const SUSLER = KAYNAKLAR.flatMap(([kategori, liste]) => liste.map((s) => 
 export const susBul = (id) => SUSLER.find((s) => s.id === id);
 
 /** Bugünkü dükkânda konabileceği bir alan var mı? (Zemin dükkân büyüyünce açılır: yalnız zemine konan süs "yakında".) */
-export const satilirMi = (sus) => sus.yer.some((a) => (ALANLAR[a] ?? []).length > 0);
+// ekAlanlar: dükkânın açtığı alanlar (ör. arka oda, dekor/oda.js). filter(satilirMi) sırayı da verir: nesne değilse yok say.
+export const satilirMi = (sus, ekAlanlar = {}) => {
+  const ek = ekAlanlar && typeof ekAlanlar === 'object' ? ekAlanlar : {};
+  return sus.yer.some((a) => (ALANLAR[a] ?? []).length + (ek[a] ?? []).length > 0);
+};
 
 export const KATALOG_SAYFA = 4;
 

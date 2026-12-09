@@ -29,6 +29,9 @@ export const raftakiler = (kutular, raf) => {
 /** Alanın dikdörtgenleri: sabit alanlar + ek alanlar (ör. raf yüzeyleri). */
 const alanKutulari = (alan, ekAlanlar = {}) => [...(ALANLAR[alan] ?? []), ...(ekAlanlar[alan] ?? [])];
 
+/** Yüzey ve zemin süsünün altı alanın altına oturur (havada durmaz). */
+const altaOturur = (alan) => alan === 'yuzey' || alan === 'zemin';
+
 /** İstenen yere (x, y) en yakın geçerli alan konumu; süsün hiçbir alanı yoksa null. Çakışmaya bakmaz. */
 export function konumOner(sus, x, y, ekAlanlar = {}) {
   let en = null;
@@ -36,7 +39,7 @@ export function konumOner(sus, x, y, ekAlanlar = {}) {
     for (const r of alanKutulari(alan, ekAlanlar)) {
       if (sus.w > r.w || sus.h > r.h) continue;
       const kx = oturt(x, r.x, r.w, sus.w);
-      const ky = alan === 'tavan' ? r.y : alan === 'yuzey' ? r.y + r.h - sus.h : oturt(y, r.y, r.h, sus.h);
+      const ky = alan === 'tavan' ? r.y : altaOturur(alan) ? r.y + r.h - sus.h : oturt(y, r.y, r.h, sus.h);
       const uzaklik = (kx - x) ** 2 + (ky - y) ** 2;
       if (!en || uzaklik < en.uzaklik) en = { x: kx, y: ky, uzaklik };
     }
@@ -53,13 +56,14 @@ const ENGEL_SOZU = { pencere: 'Pencerenin önünü kapatır', hatıra: 'Hatıran
 export function yerlesebilirMi(sus, konum, { digerleri = [], engeller = [], ekAlanlar = {} } = {}) {
   const k = { x: konum.x, y: konum.y, w: sus.w, h: sus.h };
   const yerler = sus.yer ?? [];
-  if (!yerler.some((a) => alanKutulari(a, ekAlanlar).some((r) => icinde(k, r)))) {
+  const uygun = (a, r) => icinde(k, r) && (a !== 'zemin' || k.y + k.h === r.y + r.h); // zemin süsü havada durmaz
+  if (!yerler.some((a) => alanKutulari(a, ekAlanlar).some((r) => uygun(a, r)))) {
     return { tamam: false, neden: `Buraya konmaz: ${yerler.map((a) => ALAN_SOZU[a]).join(' ya da ')}` };
   }
   // Raf: üstündeki yüzey de duvarın içinde kalmalı (en üste konan rafın üstüne hiçbir şey sığmaz)
   if (sus.yuzeyAcar) {
     const [y] = rafYuzeyleri([{ ...sus, ...konum }]);
-    if (!ALANLAR.duvar.some((r) => icinde(y, r))) return { tamam: false, neden: 'Rafın üstünde yer kalmaz' };
+    if (!alanKutulari('duvar', ekAlanlar).some((r) => icinde(y, r))) return { tamam: false, neden: 'Rafın üstünde yer kalmaz' };
   }
   for (const e of [PENCERE_ICI, ...engeller]) {
     if (kesisir(k, e)) return { tamam: false, neden: ENGEL_SOZU[e.ad] ?? 'Buraya konmaz' };
@@ -90,7 +94,7 @@ export function bosYerBul(sus, { digerleri = [], engeller = [], ekAlanlar = {} }
       if (sus.w > r.w || sus.h > r.h) continue;
       const ys = [];
       if (alan === 'tavan') ys.push(r.y);
-      else if (alan === 'yuzey') ys.push(r.y + r.h - sus.h);
+      else if (altaOturur(alan)) ys.push(r.y + r.h - sus.h);
       else for (let y = r.y; y + sus.h <= r.y + r.h; y += IZGARA) ys.push(y);
       for (const y of ys) {
         for (let x = r.x; x + sus.w <= r.x + r.w; x += IZGARA) {
