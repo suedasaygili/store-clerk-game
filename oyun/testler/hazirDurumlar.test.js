@@ -11,7 +11,7 @@ import { ayakParcalari, ayakBittiMi } from '../src/aletler/ayak/ayakKurallari.js
 const TUM = KRISTAL_KURE.kusurlar.map((k) => k.id);
 
 test('ekran kısayolu (müşteri galerisi ve Dükkânı düzenle ve arka oda ve evcil hayvan dahil), sahne anahtarlarıyla', () => {
-  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah', 'alet-katalog': 'Tezgah', 'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket', run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar' });
+  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah', 'alet-katalog': 'Tezgah', 'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket', run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak' });
 });
 
 test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {

@@ -25,7 +25,7 @@ export const EKRANLAR = {
   doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah',
   'alet-katalog': 'Tezgah',
   'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket',
-  run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar',
+  run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak',
 };
 
 /** Alet yükseltmesi kısayolları: yükseltme takılı, aletin kendi kısayoluyla aynı ekran ve eşya. */
@@ -85,11 +85,11 @@ export function hazirDurum(ekran, esya) {
     return baslangicDurumu({ ...d.dukkan, sikke: 0 });
   }
   // Mini oyunlar (2026-12-09): ilk dalganın eşyaları rafta, pencere boş; ziyaretçi bekliyor (run21'de oynuyor)
-  if (ekran === 'run21' || ekran === 'ziyaretci' || ekran === 'kazi-kazan' || ekran === 'kristal-hafiza' || ekran === 'uc-sise' || ekran === 'buyulu-zar') {
+  if (ekran === 'run21' || ekran === 'ziyaretci' || ekran === 'kazi-kazan' || ekran === 'kristal-hafiza' || ekran === 'uc-sise' || ekran === 'buyulu-zar' || ekran === 'yuksek-alcak') {
     let d = baslangicDurumu({ ...yeniDukkan(() => 0, 0, yeniHikaye()), sikke: 20 });
     while (d.dukkan.pencere.length) d = penceredenAl(d);
     const ziyaretci = { ...d.dukkan.ziyaretci, hal: ekran === 'ziyaretci' ? 'bekliyor' : 'oynandi' };
-    ziyaretci.oyun = ['kazi-kazan', 'kristal-hafiza', 'uc-sise', 'buyulu-zar'].includes(ekran) ? ekran : 'run21'; // kısayolda oyun sabit
+    ziyaretci.oyun = ['kazi-kazan', 'kristal-hafiza', 'uc-sise', 'buyulu-zar', 'yuksek-alcak'].includes(ekran) ? ekran : 'run21'; // kısayolda oyun sabit
     return { ...d, bakis: 'pencere', dukkan: { ...d.dukkan, ziyaretci } };
   }
   // Hediye paketi (yeni alet): kristal küre bitmiş ve hazır tepsisinde, paket alınmış

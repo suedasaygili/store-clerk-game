@@ -63,3 +63,9 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 - El sırası (yüksekten): beşli, dörtlü, full (3+2), seri (1-5 ya da 2-6), üçlü, iki çift, çift, boş.
 - Oyuncu durunca ya da 3. atıştan sonra ziyaretçi oynar: 3 atış, her seferinde en çok çıkan değeri (eşitse büyüğü) tutar.
 - Daha yüksek el kazanır (+12), aynı el berabere (+4), düşük el 0. Kısayol `?ekran=buyulu-zar`.
+
+## 6. oyun: Yüksek mi alçak mı (2026-12-09, Claude'un kararları)
+- 0-21 numaralı 22 fal kartı karışık bir destede (her sayı bir kez, eşitlik yok). Açık kartın sayısına bakıp sıradakinin **yüksek mi alçak mı** olduğunu tahmin et.
+- 6 tahmin. Kart üstünde sayı ve sayıya göre bir sembol (rün, kristal, sikke, iksir, yıldız, ay; Kazı kazanın çizimleri).
+- 5 ya da 6 doğru **kazandın** (+12), 4 doğru berabere (+4), daha azı 0. Üstte açılmış kartların sırası ve her tahminin ✓/✗ işareti.
+- Kısayol `?ekran=yuksek-alcak`.

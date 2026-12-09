@@ -19,6 +19,7 @@ import { KaziKazanSahnesi } from './miniOyun/kaziKazan/KaziKazanSahnesi.js';
 import { KristalHafizaSahnesi } from './miniOyun/kristalHafiza/KristalHafizaSahnesi.js';
 import { UcSiseSahnesi } from './miniOyun/ucSise/UcSiseSahnesi.js';
 import { BuyuluZarSahnesi } from './miniOyun/buyuluZar/BuyuluZarSahnesi.js';
+import { YuksekAlcakSahnesi } from './miniOyun/yuksekAlcak/YuksekAlcakSahnesi.js';
 import { IsikSahnesi } from './aletler/isik/IsikSahnesi.js';
 import { HalkaSahnesi } from './aletler/halka/HalkaSahnesi.js';
 import { BileSahnesi } from './aletler/bile/BileSahnesi.js';
@@ -55,6 +56,7 @@ const sahneler = [
   new KristalHafizaSahnesi(),
   new UcSiseSahnesi(),
   new BuyuluZarSahnesi(),
+  new YuksekAlcakSahnesi(),
   new IsikSahnesi(),
   new HalkaSahnesi(),
   new BileSahnesi(),
