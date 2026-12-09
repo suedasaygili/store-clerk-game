@@ -3,6 +3,9 @@
 
 export const IZGARA = 4;
 
+/** Zeminde (derin taban, Sueda 2026-12-09: "odaya biraz depth"): altları en az bu kadar farklı iki süs önlü arkalı durur. */
+export const DERINLIK_ARASI = 8;
+
 export const BOYLAR = { kucuk: { w: 12, h: 12 }, orta: { w: 16, h: 24 }, buyuk: { w: 24, h: 32 }, mobilya: { w: 40, h: 48 } };
 
 /** Süsün sığdığı en küçük boy sınıfı (ör. 8 × 22 → orta). */
