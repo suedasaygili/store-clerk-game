@@ -115,3 +115,27 @@ test('tekerBakisi: aşağı çevirmek (deltaY > 0) tezgâha, yukarı (deltaY < 0
   expect(tekerBakisi(-100)).toBe('pencere');
   expect(tekerBakisi(0)).toBe(null);
 });
+
+// Arka oda (Oturum 24): üçüncü bakış, yana dönülür
+import { BAKIS, BAKMA, odaDugmesiHedefi, bakisDugmesiHedefi, odaDugmesiYazisi, bakisDugmesiYazisi } from '../src/tezgah/bakis.js';
+import { ODA } from '../src/dekor/oda.js';
+
+test('arka oda bakışı: pencere görünümünün yanında, fareyle bakma payının ötesinde', () => {
+  expect(BAKIS).toEqual({ pencere: { x: 0, y: 0 }, tezgah: { x: 0, y: 520 }, oda: { x: 1600, y: 0 } });
+  expect(BAKIS.oda.x).toBe(ODA.x * 4);
+  expect(BAKIS.oda.x).toBeGreaterThan(GORUS.w + BAKMA.en);
+});
+
+test('düğmeler: üstteki oda düğmesi oda ↔ pencere; alttaki bakış düğmesi odadan tezgâha iner', () => {
+  expect(odaDugmesiHedefi('pencere')).toBe('oda');
+  expect(odaDugmesiHedefi('tezgah')).toBe('oda');
+  expect(odaDugmesiHedefi('oda')).toBe('pencere');
+  expect(odaDugmesiYazisi('pencere')).toBe('Arka oda ↻');
+  expect(odaDugmesiYazisi('oda')).toBe('Pencere ↻');
+  expect(bakisDugmesiHedefi('pencere')).toBe('tezgah');
+  expect(bakisDugmesiHedefi('tezgah')).toBe('pencere');
+  expect(bakisDugmesiHedefi('oda')).toBe('tezgah');
+  expect(bakisDugmesiYazisi('pencere')).toBe('Tezgâha bak ▼');
+  expect(bakisDugmesiYazisi('tezgah')).toBe('Pencereye bak ▲');
+  expect(bakisDugmesiYazisi('oda')).toBe('Tezgâha bak ▼');
+});

@@ -17,6 +17,8 @@ export const TEZGAH_RENK = {
 };
 import { SUS_YERLERI } from './susCiz.js';
 import { susKonumu } from '../dekor/yerlesimKurallari.js';
+import { cizimSirasi, ODA_ALANLARI } from '../dekor/oda.js';
+import { susGolgesi, susGorunumu } from './susCiz.js';
 import { YENI_CIZIMLER } from '../yeniEsyalar/cizimler.js';
 const R = TEZGAH_RENK;
 
@@ -195,14 +197,18 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
 
   // Sikkeyle alınan süsler (Sueda, 2026-12-07): oyuncunun koyduğu yerde (dukkan.yerlesim), yoksa varsayılan yerinde
   const susKutulari = {};
-  for (const id of susler) {
-    if (!SUS_YERLERI[id]) continue;
-    if (!yerlesim?.[id]) continue; // kutudaki süs (Sueda 2026-12-08) dükkânda görünmez
-    const y = { ...SUS_YERLERI[id], ...susKonumu({ yerlesim }, id, SUS_YERLERI[id]) }; // oyuncunun koyduğu yer
+  // Arka odanın zemininde arkadakiler önce çizilir, öndeki onu örter (Sueda 2026-12-09: "biraz depth")
+  const konanlar = susler.filter((id) => SUS_YERLERI[id] && yerlesim?.[id]) // kutudaki süs (Sueda 2026-12-08) dükkânda görünmez
+    .map((id) => { const c = susGorunumu(id, yerlesim[id].yon); return { id, ...susKonumu({ yerlesim }, id, c), w: c.w, h: c.h }; });
+  for (const id of cizimSirasi(konanlar, ODA_ALANLARI)) {
+    const yon = yerlesim[id].yon ?? 0; // Sueda 2026-12-09: süs 90° döner (yandan/arkadan çizim)
+    const c = susGorunumu(id, yon);
+    const y = { ...c, ...susKonumu({ yerlesim }, id, c) }; // oyuncunun koyduğu yer
     const g = sahne.add.graphics();
-    y.ciz((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
+    susGolgesi(id, (renk, x, yy, w, yk, a) => g.fillStyle(renk, a).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL), c);
+    c.ciz((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
     dunya.add(g);
-    susKutulari[id] = { ...oyun(y), test: { x: (y.x + y.test[0] + 0.5) * PIKSEL, y: (y.y + y.test[1] + 0.5) * PIKSEL } };
+    susKutulari[id] = { ...oyun(y), yon, test: { x: (y.x + c.test[0] + 0.5) * PIKSEL, y: (y.y + c.test[1] + 0.5) * PIKSEL } };
   }
 
   const dokuAnahtari = (e) => {

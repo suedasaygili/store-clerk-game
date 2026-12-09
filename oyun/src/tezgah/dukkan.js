@@ -7,7 +7,9 @@ import { musteriSec, tipBul, TURLER, meslekBul, VARSAYILAN_MUSTERI, titizlik, ti
 
 import { musteriTepkisi, odeme } from '../aletler/teslim/teslimKurallari.js';
 import { susBul, satilirMi } from '../veri/susler.js';
+import { susGorunumu } from './susCiz.js';
 import { bosYerBul, yerlesikKutular, rafYuzeyleri, raftakiler } from '../dekor/yerlesimKurallari.js';
+import { odaAlanlari, alanlariBirlestir } from '../dekor/oda.js';
 import { dalganinYeniEsyalari } from '../veri/yeniEsyalar.js';
 import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 
@@ -115,7 +117,7 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   }
   const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum);
   if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke });
-  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yerlesim: durum.dukkan.yerlesim ?? {} });
+  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0 });
 }
 
 /** Süs kataloğunda bir süsün hâli: 'alindi' | 'yakinda' (konacağı alan henüz yok) | 'alinabilir' | 'pahali'. */
@@ -123,7 +125,7 @@ export function susDurumu(durum, id) {
   const { sikke = 0, susler = [] } = durum.dukkan;
   if (susler.includes(id)) return 'alindi';
   const sus = susBul(id);
-  if (!satilirMi(sus)) return 'yakinda';
+  if (!satilirMi(sus, odaAlanlari(durum.dukkan))) return 'yakinda';
   return sikke >= sus.fiyat ? 'alinabilir' : 'pahali';
 }
 
@@ -136,7 +138,7 @@ export function satinAl(durum, id, { engeller = [] } = {}) {
   const sus = susBul(id);
   const hal = susDurumu(durum, id);
   if (hal === 'alindi') return { durum, ileti: `${sus.ad} zaten dükkânda` };
-  if (hal === 'yakinda') return { durum, ileti: `${sus.ad} yere konur; dükkânda zemin henüz yok` };
+  if (hal === 'yakinda') return { durum, ileti: `${sus.ad} yere konur; önce arka odayı aç` };
   if (hal === 'pahali') return { durum, ileti: `${sus.ad} için ${sus.fiyat - (durum.dukkan.sikke ?? 0)} sikke daha lazım` };
   const konum = bosYer(durum.dukkan, sus, engeller);
   const yerlesim = { ...(durum.dukkan.yerlesim ?? {}), ...(konum ? { [id]: konum } : {}) }; // yer yoksa kutuya girer
@@ -144,10 +146,13 @@ export function satinAl(durum, id, { engeller = [] } = {}) {
   return { durum: { ...durum, dukkan }, ileti: konum ? null : `${sus.ad} kutuya kondu: dükkânda yer yok, Düzenle'de yer aç` };
 }
 
-/** Dükkânda süse ilk boş uygun yer (raf yüzeyleri dahil) ya da null. */
+/** Dükkânın ek alanları: açık arka oda + rafların yüzeyleri. digerleri: yerleşik süs kutuları. */
+export const dukkanAlanlari = (dukkan, digerleri) => alanlariBirlestir(odaAlanlari(dukkan), { yuzey: rafYuzeyleri(digerleri) });
+
+/** Dükkânda süse ilk boş uygun yer (raf yüzeyleri ve açık arka oda dahil) ya da null. */
 function bosYer(dukkan, sus, engeller = []) {
   const digerleri = yerlesikKutular(dukkan, susOlcusu);
-  return bosYerBul(sus, { digerleri, engeller, ekAlanlar: { yuzey: rafYuzeyleri(digerleri) } });
+  return bosYerBul(sus, { digerleri, engeller, ekAlanlar: dukkanAlanlari(dukkan, digerleri) });
 }
 
 /** Kutudaki süsler (Sueda 2026-12-08): alınmış ama dükkâna konmamış olanlar. */
@@ -172,8 +177,11 @@ export function kutudanCikar(durum, id, { engeller = [] } = {}) {
   return { durum: { ...durum, dukkan: { ...durum.dukkan, yerlesim: { ...(durum.dukkan.yerlesim ?? {}), [id]: konum } } }, ileti: null };
 }
 
-/** Süsün ölçüsü (sanat pikseli). */
-export const susOlcusu = (id) => { const s = susBul(id); return { w: s.w, h: s.h, ...(s.yuzeyAcar ? { yuzeyAcar: s.yuzeyAcar } : {}) }; };
+/** Süsün ölçüsü (sanat pikseli); yon verilirse döndürülmüş görünümünkü. */
+export const susOlcusu = (id, yon = 0) => {
+  const s = susBul(id); const g = yon ? susGorunumu(id, yon) : s;
+  return { w: g.w, h: g.h, ...(s.yuzeyAcar ? { yuzeyAcar: s.yuzeyAcar } : {}) };
+};
 
 /** Teslimde müşterinin ödediği altın sikke: kalıcı izlere ve titizliğe göre ruh hâli → ODEME. Eşya yoksa 0. */
 export function teslimOdemesi(durum) {

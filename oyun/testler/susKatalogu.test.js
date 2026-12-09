@@ -44,14 +44,14 @@ test('her süsün çizimi var, renkler sayı (bitkilerin "#rrggbb" yazısı çev
   }
 });
 
-test('yalnız yere konan süsler (koltuk, dolap, sandık, büyük bitki) şimdilik "yakında": alınamaz, ileti söyler', () => {
+test('yalnız yere konan süsler (koltuk, dolap, sandık, büyük bitki) arka oda kapalıyken "yakında": alınamaz, ileti odaya yönlendirir', () => {
   const yakinda = SUSLER.filter((s) => !satilirMi(s)).map((s) => s.id).sort();
   expect(yakinda).toEqual(['buyuk_saksi', 'hazine-sandigi', 'hediye-koltuk', 'iksir-dolabi', 'kabak-koltuk', 'kedi-koltuk', 'tasinma-kutusu']);
   const d = zengin();
   expect(susDurumu(d, 'kedi-koltuk')).toBe('yakinda');
   const { durum, ileti } = satinAl(d, 'kedi-koltuk');
   expect(durum).toBe(d);
-  expect(ileti).toBe('Kara kedi koltuk yere konur; dükkânda zemin henüz yok');
+  expect(ileti).toBe('Kara kedi koltuk yere konur; önce arka odayı aç');
 });
 
 test('satılan her süs boş dükkânda bir yere sığar', () => {

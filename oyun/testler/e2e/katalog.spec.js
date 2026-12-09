@@ -87,7 +87,7 @@ test('sikke yetince alınır: sayaç düşer, kart "Dükkânda", süs ilk boş y
   expect(hatalar).toEqual([]);
 });
 
-test('yere konan süs "Yakında": alınmaz, ileti nedenini söyler', async ({ page }) => {
+test('yere konan süs arka oda kapalıyken "Yakında": alınmaz, ileti odaya yönlendirir', async ({ page }) => {
   await ac(page, 500);
   await tikla(page, await s(page, 'katalogDugmesi'));
   await tikla(page, (await s(page, 'katalog')).sekmeler[3].kutu);
@@ -96,7 +96,7 @@ test('yere konan süs "Yakında": alınmaz, ileti nedenini söyler', async ({ pa
   expect(koltuk.dugmeYazisi).toBe('Yakında');
   await tikla(page, koltuk.dugme);
   expect((await durum(page)).dukkan).toMatchObject({ sikke: 500, susler: [] });
-  expect(await s(page, 'ileti')).toBe('Kabak koltuk yere konur; dükkânda zemin henüz yok');
+  expect(await s(page, 'ileti')).toBe('Kabak koltuk yere konur; önce arka odayı aç');
 });
 
 test('katalog açıkken dünyaya tıklama boşa gider (müşterinin eşyası rafa gitmez)', async ({ page }) => {

@@ -15,7 +15,9 @@ import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz, musteriDokusu } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
 import { satinAl, susDurumu, musteriOf, sabirsizMi, fisSozu, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
-import { GORUS, BAKIS_Y, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas } from './bakis.js';
+import { GORUS, BAKIS, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas, odaDugmesiHedefi, odaDugmesiYazisi, bakisDugmesiHedefi, bakisDugmesiYazisi } from './bakis.js';
+import { odaCiz } from './odaCiz.js';
+import { odaAcikMi, odayiAc, odaIletisi } from '../dekor/oda.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
@@ -48,6 +50,8 @@ export class TezgahSahnesi extends AletEkrani {
 
   get koseKutulari() { return (this.dk?.koseKutulari ?? []).map((r) => ({ id: r.id, kutu: this.ek(r.kutu) })); }
 
+  get odaAcKutusu() { return this.ek(this.oda?.acKutusu); }
+
   get runAletIsareti() {
     const n = this.dk?.runAletIsareti;
     return n ? { x: n.x - this.cameras.main.scrollX, y: GORUS.y + n.y - this.cameras.main.scrollY } : null;
@@ -59,8 +63,11 @@ export class TezgahSahnesi extends AletEkrani {
     const veri = this.sys.settings.data ?? {};
     this.sys.settings.data = {};
     this.ileti = veri.ileti ?? null; // yeniden çizimden önceki ileti
+    this.odaDugmesi = null; // önceki girişin yok edilmiş yazısına dokunmasın (seridiKur paneli odaDugmesiniKur'dan önce günceller)
     const { esya, dukkan } = this.durum;
     this.dunya = this.add.container(0, 0);
+    // Arka oda (Oturum 24): süslerden önce eklenir ki arkada kalsın (tezgahCiz odadaki süsleri de yerleşimden çizer)
+    this.oda = odaCiz(this, this.dunya, { acik: odaAcikMi(dukkan) });
     // Pencerede hep tek müşteri (Sueda): eşya hazırsa onun sahibi, değilse sıradaki; diğerleri "+N" rozetinde
     const sahibiBekliyor = this.alindi && this.hazir;
     const penceredeki = sahibiBekliyor ? esya.id : dukkan.pencere[0];
@@ -90,6 +97,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.eldeki = null; // elde taşınan hazır eşyanın kimliği
     this.seridiKur();
     this.sikkeSayaciniKur();
+    this.odaDugmesiniKur();
     this.katalogKur(Boolean(veri.katalogAcik), veri.katalogSayfa ?? 0, veri.katalogKategori ?? 'A');
     // Fareyle etrafa bakma (Sueda): yeniden çizimde yan bakış korunur; başka ekrandan gelince ortadan başlar
     this.fareX = veri.oncekiFareX ?? null;
@@ -103,7 +111,7 @@ export class TezgahSahnesi extends AletEkrani {
       const d = this.dunyaNoktasi(p);
       const k = this.dk;
       const tiklanir = d && (icinde(d, k.hazirKutusu) || icinde(d, k.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(d, k.pencereKutusu))
-        || k.aletKutulari.some((a) => icinde(d, a.kutu)) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
+        || icinde(d, this.oda.acKutusu) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
     this.input.keyboard?.on('keydown', (e) => { const b = tusBakisi(e.key); if (b) this.bak(b); });
@@ -146,6 +154,16 @@ export class TezgahSahnesi extends AletEkrani {
     const boy = SIKKE.boy * SIKKE.olcek;
     const sikke = sikkeKoy(this, sayi.x - sayi.width - 10 - boy, 32 - boy / 2);
     this.sikkeTestNoktasi = sikke.nokta;
+  }
+
+  /** Üst çubukta, sikke sayacının solunda: "Arka oda ↻" (odadayken "Pencere ↻"). Yana dönüp arka odaya bakar. */
+  odaDugmesiniKur() {
+    const k = { x: GENISLIK - 330, y: 14, w: 150, h: 36 };
+    const g = this.add.graphics().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(k.x, k.y, k.w, k.h, 4);
+    const yazi = this.add.text(k.x + k.w / 2, k.y + k.h / 2, odaDugmesiYazisi(this.bakis), { fontFamily: YAZI, fontSize: '16px', color: RENK.vurgu }).setOrigin(0.5);
+    this.add.zone(k.x, k.y, k.w, k.h).setOrigin(0).setInteractive({ useHandCursor: true })
+      .on('pointerup', () => { if (!this.katalogAcik) this.bak(odaDugmesiHedefi(this.bakis)); });
+    this.odaDugmesi = { kutu: k, g, yazi };
   }
 
   /**
@@ -315,7 +333,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.bakisDugmesi = { kutu, g: this.add.graphics() };
     this.bakisDugmesi.yazi = this.add.text(kutu.x + kutu.w / 2, kutu.y + kutu.h / 2, '', { fontFamily: YAZI, fontSize: '17px', color: RENK.vurgu }).setOrigin(0.5);
     this.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true })
-      .on('pointerup', () => this.bak(this.bakis === 'pencere' ? 'tezgah' : 'pencere'));
+      .on('pointerup', () => this.bak(bakisDugmesiHedefi(this.bakis)));
 
     if (playtestMi()) { // playtest: deneme kısayolları yok; Katalog bakış düğmesinin hemen solunda
       this.kisayolDugmesi = { x: kutu.x, y: kutu.y, w: 0, h: kutu.h };
@@ -331,7 +349,7 @@ export class TezgahSahnesi extends AletEkrani {
   kameralariKur(baslangic, x = 0) {
     const ana = this.cameras.main;
     ana.setViewport(GORUS.x, GORUS.y, GORUS.w, GORUS.h);
-    ana.setScroll(x, BAKIS_Y[baslangic]);
+    ana.setScroll(baslangic === 'pencere' ? x : BAKIS[baslangic].x, BAKIS[baslangic].y); // yana bakış yalnız pencerede korunur
     this.ui = this.cameras.add(0, 0, GENISLIK, YUKSEKLIK);
     this.ui.ignore(this.dunya);
     ana.ignore(this.children.list.filter((o) => o !== this.dunya));
@@ -360,9 +378,11 @@ export class TezgahSahnesi extends AletEkrani {
         this.dk.musteriResmi.setTexture(musteriDokusu(this, this.musteriTipi, ifade));
       }
     }
-    // Sueda: tezgâhta yana kayma yok (fare sola gidince aletler kayıyordu); yalnız pencere görünümünde bakılır
-    const kapali = window.__fareBakisiKapali || this.bakis === 'tezgah';
-    this.bakmaHedefi = kapali ? 0 : bakmaHedefi(this.fareX, GENISLIK);
+    // Sueda: tezgâhta yana kayma yok (fare sola gidince aletler kayıyordu); yalnız pencere görünümünde bakılır.
+    // Arka odaya dönerken kamerayı tween kaydırır; o sırada karışma.
+    if (this.kayiyor) return;
+    const kapali = window.__fareBakisiKapali || this.bakis !== 'pencere';
+    this.bakmaHedefi = BAKIS[this.bakis].x + (kapali ? 0 : bakmaHedefi(this.fareX, GENISLIK));
     const ana = this.cameras.main;
     if (ana.scrollX !== this.bakmaHedefi) ana.scrollX = yaklas(ana.scrollX, this.bakmaHedefi, dt);
   }
@@ -386,7 +406,8 @@ export class TezgahSahnesi extends AletEkrani {
     this.paneliGuncelle();
     this.tweens.add({
       targets: this.cameras.main,
-      scrollY: BAKIS_Y[bakis],
+      scrollX: BAKIS[bakis].x,
+      scrollY: BAKIS[bakis].y,
       duration: GECIS_MS,
       ease: 'Sine.easeInOut',
       onComplete: () => { this.kayiyor = false; },
@@ -406,6 +427,12 @@ export class TezgahSahnesi extends AletEkrani {
     const d = this.dunyaNoktasi(p);
     if (!d) return; // şerit ya da adım çubuğu: dünyaya tıklama değil
     const k = this.dk;
+    if (icinde(d, this.oda.acKutusu)) { // arka odayı sikkeyle aç (ceza yok: yetmezse ileti)
+      const { durum, ileti } = odayiAc(this.durum);
+      if (durum === this.durum) { this.ileti = ileti; this.paneliGuncelle(); return; }
+      this.yenidenCiz(durum, ileti);
+      return;
+    }
     if (this.alindi && this.hazir && icinde(d, k.hazirKutusu)) { // hazır eşyayı ele al ya da geri koy
       this.eldekiDegistir(this.eldeki ? null : this.durum.esya.id, p);
       return;
@@ -454,10 +481,12 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   paneliGuncelle() {
-    this.iletiYazisi.setText(this.ileti ?? tezgahIletisi(this.durum, Boolean(this.eldeki)));
+    const varsayilan = this.bakis === 'oda' ? odaIletisi(this.durum.dukkan) : tezgahIletisi(this.durum, Boolean(this.eldeki));
+    this.iletiYazisi.setText(this.ileti ?? varsayilan);
     const { kutu, g, yazi } = this.bakisDugmesi;
     g.clear().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);
-    yazi.setText(this.bakis === 'pencere' ? 'Tezgâha bak ▼' : 'Pencereye bak ▲');
+    yazi.setText(bakisDugmesiYazisi(this.bakis));
+    this.odaDugmesi?.yazi.setText(odaDugmesiYazisi(this.bakis));
   }
 
   bittiMi() { return false; }
