@@ -31,3 +31,58 @@ test('paketsiz teslim: yalnız ödeme', () => {
   const d = tepside();
   expect(teslimEt(d).dukkan.sikke).toBe(teslimOdemesi(d));
 });
+
+// --- Görev 2: kurdele ve fiyonk ---
+import { yeniPaket, kurdeleCek, fiyonkBagla, paketBittiMi, kutuOrtasi } from '../src/aletler/paket/paketKurallari.js';
+const K = PAKET.kutu;
+const o = kutuOrtasi();
+const yatayYol = (x0, x1, y = o.y) => Array.from({ length: 11 }, (_, i) => ({ x: x0 + ((x1 - x0) * i) / 10, y: y + (i % 2) * 6 }));
+const dikeyYol = (y0, y1, x = o.x) => Array.from({ length: 11 }, (_, i) => ({ x: x + (i % 2) * 6, y: y0 + ((y1 - y0) * i) / 10 }));
+
+test('kutu çalışma alanının içinde, ortası tam sayı', () => {
+  expect(K.x).toBeGreaterThan(0);
+  expect(K.x + K.w).toBeLessThan(800);
+  expect(K.y + K.h).toBeLessThan(560);
+  expect(Number.isInteger(o.x) && Number.isInteger(o.y)).toBe(true);
+});
+
+test('iki kenarı da geçen yatay sürüş yatay kurdele; iki yönden de olur', () => {
+  expect(kurdeleCek(yeniPaket(), yatayYol(K.x - 10, K.x + K.w + 10)).paket.yatay).toBe(true);
+  expect(kurdeleCek(yeniPaket(), yatayYol(K.x + K.w + 10, K.x - 10)).paket.yatay).toBe(true);
+});
+
+test('yalnız bir kenarı geçen kısa sürüş sayılmaz, ileti yönlendirir', () => {
+  const r = kurdeleCek(yeniPaket(), yatayYol(K.x - 10, o.x));
+  expect(r.paket).toEqual(yeniPaket());
+  expect(r.ileti).toBe('Kurdeleyi kutunun bir kenarından öbür kenarına çek');
+});
+
+test('kutunun dışından (üstünden) geçen yatay sürüş sayılmaz', () => {
+  expect(kurdeleCek(yeniPaket(), yatayYol(K.x - 10, K.x + K.w + 10, K.y - 40)).paket.yatay).toBe(false);
+});
+
+test('dikey önce de çekilebilir; ikisi bitince ileti fiyonku söyler', () => {
+  let r = kurdeleCek(yeniPaket(), dikeyYol(K.y - 10, K.y + K.h + 10));
+  expect(r.paket).toEqual({ yatay: false, dikey: true, fiyonk: false });
+  expect(r.ileti).toBe('Dikey kurdele tamam: şimdi soldan sağa çek');
+  r = kurdeleCek(r.paket, yatayYol(K.x - 10, K.x + K.w + 10));
+  expect(r.paket).toEqual({ yatay: true, dikey: true, fiyonk: false });
+  expect(r.ileti).toBe('Kurdeleler tamam: ortaya tıkla, fiyonk bağla');
+});
+
+test('aynı yönü ikinci kez çekmek bir şey değiştirmez', () => {
+  const p = { yatay: true, dikey: false, fiyonk: false };
+  const r = kurdeleCek(p, yatayYol(K.x - 10, K.x + K.w + 10));
+  expect(r.paket).toBe(p);
+  expect(r.ileti).toBe('Yatay kurdele bağlı: şimdi yukarıdan aşağı çek');
+});
+
+test('fiyonk: kurdeleler bitmeden olmaz; ortaya yakın tıklayınca bağlanır, uzak tıklama ileti', () => {
+  expect(fiyonkBagla(yeniPaket(), o)).toEqual({ paket: yeniPaket(), ileti: 'Önce kurdeleyi iki yönde çek' });
+  const iki = { yatay: true, dikey: true, fiyonk: false };
+  expect(fiyonkBagla(iki, { x: o.x + 80, y: o.y })).toEqual({ paket: iki, ileti: 'Fiyonk kurdelelerin kesiştiği yere bağlanır' });
+  const r = fiyonkBagla(iki, { x: o.x + 20, y: o.y - 20 });
+  expect(r.paket.fiyonk).toBe(true);
+  expect(paketBittiMi(r.paket)).toBe(true);
+  expect(paketBittiMi(iki)).toBe(false);
+});
