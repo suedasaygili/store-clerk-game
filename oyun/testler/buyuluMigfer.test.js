@@ -1,6 +1,7 @@
 // Büyülü miğfer: Kemikçi Bay Tak'ın kendi eşyası (Sueda: "önce eşyaları ekleyelim"; yalnız sahibiyle gelir).
 import { it, expect } from 'vitest';
 import { BUYULU_MIGFER, BUYULU_KALKAN, MUSTERILER, esyaBul } from '../src/veri/esyalar.js';
+import { dalganinYeniEsyalari } from '../src/veri/yeniEsyalar.js';
 import { BAY_TAK, ozelMusterisi } from '../src/veri/ozelMusteriler.js';
 import { EKRANLAR, ekranEsyasi, hazirDurum, adrestenEkran } from '../src/durum/hazirDurumlar.js';
 import { yeniDukkan, yeniHikaye, koseHedefi, aletHedefi, baslangicDurumu, penceredenAl, raftanSec, teslimEt } from '../src/tezgah/dukkan.js';
@@ -30,8 +31,10 @@ it('Bay Tak miğferini getirir; miğfer yalnız onun dalgalarında, sıradakiler
 
 it('miğfer teslim edilmeden dalga bitmez', () => {
   let d = baslangicDurumu(yeniDukkan(() => 0, 0, hikaye(4)));
+  // Raf 12 yuva: önce sığanlar alınır, sıradakiler ve yeni eşyalar teslim edilince fener ve miğfer de rafa gelir
+  for (let i = 0; i < 20; i++) d = penceredenAl(d);
+  for (const id of [...MUSTERILER.map((e) => e.id), ...dalganinYeniEsyalari(4)]) d = teslimEt(raftanSec(d, id).durum, () => 0, 0);
   while (d.dukkan.pencere.length) d = penceredenAl(d);
-  for (const id of MUSTERILER.map((e) => e.id)) d = teslimEt(raftanSec(d, id).durum, () => 0, 0);
   expect(d.dukkan.hikaye.dalga).toBe(4);
   expect(d.dukkan.raf).toEqual(['buyulu-fener', 'buyulu-migfer']); // 4. dalgada Mırnav'ın feneri de gelir
   d = teslimEt(raftanSec(d, 'buyulu-fener').durum, () => 0, 0);

@@ -1,6 +1,11 @@
 import { test, expect } from './temel.js';
-import { oyunuAc, oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, penceredenAl, raftanSec, musteriyeTikla, koseyeGir, bakisaGec, kaymaBitti } from './yardimci.js';
+import { oyunuAc, oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla, esyayiAl, penceredenAl, tezgahKutusunaTikla, raftanSec, musteriyeTikla, koseyeGir, bakisaGec, kaymaBitti } from './yardimci.js';
 import { ALAN, GENISLIK } from '../../src/ayarlar.js';
+import { MUSTERILER } from '../../src/veri/esyalar.js';
+import { dalganinYeniEsyalari } from '../../src/veri/yeniEsyalar.js';
+
+// 1. dalga: sıradakiler + listeden bu dalgada gelen eşyalar (hikâye); liste koddan kurulur (test dersi)
+const DALGA1 = [...MUSTERILER.map((e) => e.id), ...dalganinYeniEsyalari(1)];
 import { GORUS } from '../../src/tezgah/bakis.js';
 
 const sahne = (page, a) => page.evaluate((x) => window.__oyun.scene.getScene('Tezgah')[x], a);
@@ -15,7 +20,7 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
   await oyunuAc(page);
   const d = await durum(page);
   expect(d.esya).toBe(null);
-  expect(d.dukkan).toMatchObject({ pencere: ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula', 'buyulu-hancer'], raf: [] });
+  expect(d.dukkan).toMatchObject({ pencere: DALGA1, raf: [] });
   expect(await ileti(page)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
   expect(await sahne(page, 'fisYazilari')).toBe(null); // tepsi boş: fiş kâğıdı yok
   const e = await sahne(page, 'pencereEsyaKutusu');
@@ -29,9 +34,9 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
 test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; hepsi alınınca pencere boş', async ({ page }) => {
   await oyunuAc(page);
   await penceredenAl(page);
-  expect((await durum(page)).dukkan).toMatchObject({ pencere: ['koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula', 'buyulu-hancer'], raf: ['kristal-kure'] });
-  for (let k = 0; k < 7; k++) await penceredenAl(page);
-  const hepsi = ['kristal-kure', 'koruyucu-tilsim', 'iksir-sisesi', 'buyulu-yuzuk', 'buyulu-pelerin', 'buyulu-kalkan', 'buyulu-pusula', 'buyulu-hancer'];
+  expect((await durum(page)).dukkan).toMatchObject({ pencere: DALGA1.slice(1), raf: ['kristal-kure'] });
+  for (let k = 1; k < DALGA1.length; k++) await penceredenAl(page);
+  const hepsi = DALGA1;
   expect((await durum(page)).dukkan).toMatchObject({ pencere: [], raf: hepsi });
   expect(await sahne(page, 'pencereEsyaKutusu')).toBe(null);
   expect((await sahne(page, 'rafKutulari')).map((r) => r.id)).toEqual(hepsi);
@@ -459,4 +464,18 @@ test('metal köşesinde bileği taşı: hançerde Bile’yi açar; hançerde hal
   expect(await ileti(page)).toBe('Büyülü hançerde halka anahtarı kullanılmaz');
   await aleteTikla(page, 'Bile');
   await sahneyeGec(page, 'Bile');
+});
+
+test('hikâye: 4. dalgada raf dolunca (12 yuva) pencere kilitli, ileti raftan seçtirir; yeni eşyalar rafta kendi resmiyle', async ({ page }) => {
+  await oyunuAc(page, '/?dalga=4');
+  for (let k = 0; k < 12; k++) await penceredenAl(page);
+  const d = await durum(page);
+  expect(d.dukkan.raf.length).toBe(12);
+  expect(d.dukkan.raf).toContain('gorunmezlik-pecesi'); // 4. dalganın yeni eşyası
+  await tezgahKutusunaTikla(page, 'pencereEsyaKutusu');
+  await page.waitForTimeout(200);
+  expect((await durum(page)).dukkan.raf.length).toBe(12);
+  expect(await ileti(page)).toBe('Raf dolu: önce raftan bir eşya seç, sonra pencereden yenisini al');
+  expect((await sahne(page, 'rafKutulari')).map((r) => r.id)).toEqual(d.dukkan.raf);
+  await page.screenshot({ path: '/home/user/ciktilar/hikaye-raf-dolu.png' });
 });
