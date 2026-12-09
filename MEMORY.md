@@ -145,6 +145,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
 - Dosya dosya ya da paralel e2e'de her worktree'ye ayrı port (`pw-yerel.config.js`); Playwright çalışırken `src` düzenleme (sayfa yeniden yüklenir, zaman aşımı). Tam e2e ~28 dk: arka planda `--reporter=line` ile dosyaya yaz.
 - Balon yeri ve sınırsız `penceredenAl` döngüsü dersleri: `arsiv-12-oturum-22.md` sonunda.
+- Derin zeminde süsün altı arka çizgideyse (84) hayvan onun "arkasına" giremez (y sınırı); yatakta uyuma için sıra özel kuralla + ön kenar ayrı katman.
+- 100+ dosyalı deneme bağlantısı: yayınlanan her dosya önce okunmalı; yerine GIF/ekran görüntüsü ya da Pages kullan.
 - `cd X; komut` yerine `cd X && komut` yaz: `cd` başarısız olunca komut depoda çalıştı, başka dalın dosyaları commit'e girdi (hançer, PR 12 dosyaları).
 
 ## Kod haritası (mekanikler nerede)
@@ -163,6 +165,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Sikke, Süsler/Katalog, Dekor yerleşimi, yeni eşyalar satırları: `docs/hafiza/arsiv-13-oturum-24.md`.
 - Sil, Işık, Halka, dalga kısayolu, özel eşya/müşteri ekleme, süs taslakları satırları: `docs/hafiza/arsiv-12-oturum-22.md` sonunda.
 - Arka oda: `src/dekor/oda.js` (`ODA`, `ODA_ALANLARI`, `ZEMIN_ARKA` 84 / `ZEMIN_ON` 124 (alanın `taban`ı), `DERINLIK_ARASI` 8, `cizimSirasi`, `ODA_FIYATI` 60, `odaAlanlari(dukkan)`, `odayiAc`, `alanlariBirlestir`), `dukkan.genisleme`, `dukkanAlanlari` (oda + raf yüzeyi = `ekAlanlar`); çizim `tezgah/odaCiz.js`; bakışlar `bakis.BAKIS {x,y}` (oda x 1600); 90° dönüş `yerlesim[id].yon` 0-3, `susGorunumu`, `donerMi`, `sonrakiYon`, çizim `donusCiz.js` ← `donus_cizim.py`; testler `oda.test.js`, `e2e/oda.spec.js`.
+- Evcil hayvan: `src/pet/` → `petKurallari.js` (PET, TURLER, `yeniPet`, `petAdimi` hâl makinesi), `petCiz.js` (kareler palet anahtarlı, `petDokusu`), `petSahnede.js` (`petiKur`, derinlik, uyurken yatağın ön kenarı üstte), `pikselSekil.js` (elips/kutu + otomatik dış çizgi, '|' katman); eşyalar `veri/susler/pet.js`; testler `pet.test.js`, `petCiz.test.js`, `e2e/pet.spec.js`.
 - Son test sayıları (Oturum 24, arka oda): Vitest 742/742, Playwright 421/425 (4 yeni eşya testi main'de de ~30 sn sınırında takılıyor; arka odayla ilgisiz).
 
 ## Verimlilik önerileri (Sueda için)
@@ -178,4 +181,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-09 — Oturum 24b: Evcil hayvan tasarımı (dal `claude/project-thread-tlbh99`, PR 37)
 - Sueda: ortadaki yol, yardım = oyalama + sikke, tür = kedi/köpek/kurbağa seçimi; tasarım ve 10 görevlik plan yazıldı (kod yok).
-- Sıradaki adım: Görev 1'den (yatak süsü + hayvanın gelişi) önce testle başla.
+- Görev 1-3 bitti (yatak/kap 4 yönlü, hâl makinesi, kedi kareleri, `?ekran=pet`); Vitest 770/770, pet e2e 5/5 (tam e2e koşulmadı); görüntüler `kontroller/pet-*`.
+- Sıradaki adım: Sueda kediyi dener (görünüş, hız); sonra Görev 4 (sevme).
