@@ -144,7 +144,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   if (metalAcik) cekicAletleriniCiz(c);
   if (metalAcik) halkaAnahtariniCiz(c);
   if (metalAcik) bilegiTasiniCiz(c);
-  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [], yerlesim = {} } = esyalar;
+  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [], yerlesim = {}, petTur } = esyalar;
   const fisEsyasi = tepsi ?? hazir;
   if (fisEsyasi) { // fiş kâğıdı (yazıları sahne ekler)
     nokta(c, R.golge, FIS.x + 1, FIS.y + 1, FIS.w, FIS.h);
@@ -200,10 +200,10 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   const susNesneleri = {}; // id → çizim nesnesi (evcil hayvan derinlikte bunların arasına girer)
   // Arka odanın zemininde arkadakiler önce çizilir, öndeki onu örter (Sueda 2026-12-09: "biraz depth")
   const konanlar = susler.filter((id) => SUS_YERLERI[id] && yerlesim?.[id]) // kutudaki süs (Sueda 2026-12-08) dükkânda görünmez
-    .map((id) => { const c = susGorunumu(id, yerlesim[id].yon); return { id, ...susKonumu({ yerlesim }, id, c), w: c.w, h: c.h }; });
+    .map((id) => { const c = susGorunumu(id, yerlesim[id].yon, { petTur }); return { id, ...susKonumu({ yerlesim }, id, c), w: c.w, h: c.h }; });
   for (const id of cizimSirasi(konanlar, ODA_ALANLARI)) {
     const yon = yerlesim[id].yon ?? 0; // Sueda 2026-12-09: süs 90° döner (yandan/arkadan çizim)
-    const c = susGorunumu(id, yon);
+    const c = susGorunumu(id, yon, { petTur });
     const y = { ...c, ...susKonumu({ yerlesim }, id, c) }; // oyuncunun koyduğu yer
     const g = sahne.add.graphics();
     susGolgesi(id, (renk, x, yy, w, yk, a) => g.fillStyle(renk, a).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL), c);

@@ -98,3 +98,39 @@ test('köpeğin 4 rengi farklı, kareler aynı biçimde; köpek kediden farklı 
   for (const r of renkler) expect(bicim(r), r).toBe(bicim('sari'));
   expect(bicim('sari')).not.toBe([...boyama('kedi', 'tekir', 'otur', 0).keys()].sort().join(' '));
 });
+
+// Görev 10: kurbağa (zıplar; dolaş = çömel + havada)
+const KURBAGA_HALLER = { dolas: 2, otur: 2, uyu: 2, ye: 2, sevil: 2, oyala: 2 };
+
+test('kurbağa sahiplenilebilir; 14×10 kutuda, ayak alt satırda, her hâlin kareleri farklı', () => {
+  expect(HAZIR_TURLER).toEqual(['kedi', 'kopek', 'kurbaga']);
+  const { w, h } = PET_BOY.kurbaga;
+  expect({ w, h }).toEqual({ w: 14, h: 10 });
+  for (const [hal, n] of Object.entries(KURBAGA_HALLER)) {
+    expect(PET_KARELERI.kurbaga[hal].length, hal).toBe(n);
+    for (let i = 0; i < n; i += 1) {
+      const b = boyama('kurbaga', 'yesil', hal, i);
+      for (const k of b.keys()) { const [x, y] = k.split(',').map(Number); expect(x >= 0 && x < w && y >= 0 && y < h, `${hal}/${i} ${k}`).toBe(true); }
+      expect([...b.keys()].some((k) => k.endsWith(`,${h - 1}`)), `${hal}/${i} alt satır`).toBe(true);
+    }
+    expect(JSON.stringify([...boyama('kurbaga', 'yesil', hal, 1)]), hal).not.toBe(JSON.stringify([...boyama('kurbaga', 'yesil', hal, 0)]));
+  }
+});
+
+test('kurbağa dolaşırken kare yüksekliğe göre: yerde çömel (0), havada sıçrayış (1)', () => {
+  expect(kareSec('kurbaga', 'dolas', 3, { yuk: 0 })).toBe(0);
+  expect(kareSec('kurbaga', 'dolas', 0, { yuk: 2 })).toBe(1);
+  expect(kareSec('kedi', 'dolas', 2, { yuk: 0 })).toBe(2); // kedi etkilenmez
+});
+
+test('kurbağanın 4 rengi farklı; kristal ve ateşte parıltı pikseli var, yeşil ve mavide yok', () => {
+  const renkler = ['yesil', 'mavi', 'kristal', 'ates'];
+  expect(Object.keys(PALETLER.kurbaga)).toEqual(renkler);
+  expect(new Set(renkler.map((r) => JSON.stringify(PALETLER.kurbaga[r]))).size).toBe(4);
+  const renkleri = (r) => new Set(boyama('kurbaga', r, 'otur', 0).values());
+  for (const r of ['kristal', 'ates']) {
+    expect(PALETLER.kurbaga[r].parilti, r).toBeDefined();
+    expect(renkleri(r).has(PALETLER.kurbaga[r].parilti), r).toBe(true);
+  }
+  for (const r of ['yesil', 'mavi']) expect(PALETLER.kurbaga[r].parilti, r).toBeUndefined();
+});

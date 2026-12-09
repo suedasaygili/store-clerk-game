@@ -277,3 +277,42 @@ test('?ekran=sahiplen: yatak alınmış, sahiplenme bekliyor, bakış oda', () =
   expect(d.dukkan.petBekliyor).toBe(true);
   expect(d.dukkan.pet).toBeUndefined();
 });
+
+// Görev 10: kurbağa yürümez, zıplar; yatağı nilüfer
+test('kurbağa yürümez, zıplar: havada yükselir, arada yerde durur; indiği yer zemin içinde', () => {
+  let a = { ...ilkHal(ZEMIN, YATAK, 'kurbaga'), hal: 'dolas', hedef: { x: 640, y: 120 }, sonra: 'otur' };
+  let havada = 0; let durdu = 0; let enYuk = 0;
+  for (let i = 0; i < 2000 && a.hal === 'dolas'; i += 1) {
+    const b = petAdimi(a, 50, { rastgele: () => 0.5, zemin: ZEMIN, yatak: YATAK, kap: null });
+    if (b.yuk > 0) havada += 1;
+    if (b.hal === 'dolas' && b.x === a.x && b.y === a.y) durdu += 1;
+    enYuk = Math.max(enYuk, b.yuk ?? 0);
+    a = b;
+  }
+  expect(a.hal).toBe('otur');
+  expect(havada).toBeGreaterThan(0);
+  expect(durdu).toBeGreaterThan(0);
+  expect(enYuk).toBeLessThanOrEqual(PET.ZIPLA.YUK);
+  expect(a.yuk ?? 0).toBe(0);
+  expect(a.x).toBe(640); expect(a.y).toBe(120);
+});
+
+test('kedi zıplamaz (yükseklik hep 0)', () => {
+  let a = { ...ilkHal(ZEMIN, YATAK, 'kedi'), hal: 'dolas', hedef: { x: 640, y: 120 }, sonra: 'otur' };
+  for (let i = 0; i < 400 && a.hal === 'dolas'; i += 1) { a = petAdimi(a, 50, { rastgele: () => 0.5, zemin: ZEMIN, yatak: YATAK, kap: null }); expect(a.yuk ?? 0).toBe(0); }
+});
+
+test('kurbağanın yatağı nilüfer: yatakla aynı boy, test pikseli yeşil, her yandan aynı; kedi ve köpekte minder', () => {
+  const minder = SUS_YERLERI['pet-yatagi'];
+  const n = susGorunumu('pet-yatagi', 0, { petTur: 'kurbaga' });
+  expect(n).not.toBe(minder);
+  expect([n.w, n.h]).toEqual([minder.w, minder.h]);
+  const r = boyama(n).get(`${n.test[0]},${n.test[1]}`);
+  expect(r).toBeDefined();
+  const [kr, ky, km] = [(r >> 16) & 255, (r >> 8) & 255, r & 255];
+  expect(ky).toBeGreaterThan(kr); expect(ky).toBeGreaterThan(km);
+  expect([...boyama(n).keys()].some((k) => k.endsWith(`,${n.h - 1}`))).toBe(true);
+  for (const yon of [1, 2, 3]) expect(susGorunumu('pet-yatagi', yon, { petTur: 'kurbaga' }), String(yon)).toBe(n);
+  expect(susGorunumu('pet-yatagi', 0, { petTur: 'kedi' })).toBe(minder);
+  expect(susGorunumu('pet-yatagi', 2, { petTur: 'kopek' })).toBe(susGorunumu('pet-yatagi', 2));
+});

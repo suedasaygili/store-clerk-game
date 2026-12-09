@@ -3,7 +3,7 @@
 // px(renk, x, y, w, h) kutunun içine boyar. test: rengi kesin süsün olan bir piksel (testler için).
 import { SUS_CIZIMLERI, susBul } from '../veri/susler.js';
 import { DONUS_CIZIM as URETILEN_DONUS } from '../veri/dekorasyon/donusCiz.js';
-import { PET_DONUS } from '../veri/susler/pet.js';
+import { PET_DONUS, PET_TURE_GORE } from '../veri/susler/pet.js';
 
 /** Dönen süslerin yan/arka çizimleri: donus_cizim.py'nin ürettikleri + evcil hayvan yatağı. */
 const DONUS_CIZIM = { ...URETILEN_DONUS, ...PET_DONUS };
@@ -60,8 +60,13 @@ function solYan(id) {
   return solYanlar[id];
 }
 
-/** Süsün yöne göre görünümü { w, h, test, ciz }: 0 ön, 1 sağ yan, 2 arka, 3 sol yan. */
-export function susGorunumu(id, yon = 0) {
+/**
+ * Süsün yöne göre görünümü { w, h, test, ciz }: 0 ön, 1 sağ yan, 2 arka, 3 sol yan.
+ * petTur: hayvan yatağı türe göre çizilir (kurbağada nilüfer, her yandan aynı).
+ */
+export function susGorunumu(id, yon = 0, { petTur } = {}) {
+  const tureGore = PET_TURE_GORE[id]?.[petTur];
+  if (tureGore) return tureGore;
   const d = DONUS_CIZIM[id];
   if (!d || !yon) return SUS_YERLERI[id];
   if (yon === 1) return d.yan;

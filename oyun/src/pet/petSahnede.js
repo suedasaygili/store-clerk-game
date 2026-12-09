@@ -15,10 +15,10 @@ const ON_KENAR = 3; // yatağın kediyi örten ön kenarı (alt satır sayısı)
 const UYKU_PAYI = 1; // uyuyan kedinin altı yatağın altından bu kadar yukarıda
 
 /** Yerleşmiş süsün sanat pikseli kutusu { x, y, w, h } ya da null (kutudaysa). */
-function susKutusu(yerlesim, id) {
+function susKutusu(yerlesim, id, petTur) {
   const k = yerlesim?.[id];
   if (!k) return null;
-  const c = susGorunumu(id, k.yon ?? 0);
+  const c = susGorunumu(id, k.yon ?? 0, { petTur });
   return { x: k.x, y: k.y, w: c.w, h: c.h };
 }
 
@@ -28,7 +28,7 @@ function susKutusu(yerlesim, id) {
  */
 export function petiKur(sahne, dunya, dukkan, susNesneleri = {}, pencereKutusu = null) {
   const pet = dukkan?.pet;
-  const yatak = susKutusu(dukkan?.yerlesim, 'pet-yatagi');
+  const yatak = susKutusu(dukkan?.yerlesim, 'pet-yatagi', pet?.tur);
   if (!pet || !yatak || !odaAcikMi(dukkan)) return null;
   const z = ODA_ALANLARI.zemin[0];
   const zemin = { x: z.x, w: z.w, ust: ZEMIN_ARKA, alt: ZEMIN_ON };
@@ -38,7 +38,7 @@ export function petiKur(sahne, dunya, dukkan, susNesneleri = {}, pencereKutusu =
     .map(([id, nesne]) => ({ nesne, kutu: susKutusu(dukkan.yerlesim, id) }))
     .filter((s) => s.kutu && s.kutu.x >= z.x - 1 && s.kutu.y + s.kutu.h >= ZEMIN_ARKA);
   const rastgele = () => (window.__petRastgele ?? Math.random)();
-  const doku = (a) => petDokusu(sahne, pet.tur, pet.renk, a.hal, kareSec(pet.tur, a.hal, a.kare));
+  const doku = (a) => petDokusu(sahne, pet.tur, pet.renk, a.hal, kareSec(pet.tur, a.hal, a.kare, { yuk: a.yuk ?? 0 }));
 
   const api = { anlik: ilkHal(zemin, yatak, pet.tur), yatak, kap };
   const boy = PET_BOY[pet.tur];
@@ -50,7 +50,8 @@ export function petiKur(sahne, dunya, dukkan, susNesneleri = {}, pencereKutusu =
   // Uyurken kedi minderin üstünde, yatağın önünde çizilir; yatağın ön kenarı (alt 3 satır) kedinin üstüne yeniden boyanır
   const yatakYonu = dukkan.yerlesim['pet-yatagi'].yon ?? 0;
   const onKenar = sahne.add.graphics();
-  const yg = susGorunumu('pet-yatagi', yatakYonu);
+  const yg = susGorunumu('pet-yatagi', yatakYonu, { petTur: pet.tur });
+  const onKenarVar = pet.tur !== 'kurbaga'; // nilüfer yassı: kurbağa yaprağın üstüne oturur, ön kenar örtmez
   yg.ciz((renk, x, y, w = 1, h = 1) => {
     const y0 = Math.max(y, yg.h - ON_KENAR); const y1 = y + h;
     if (y1 > y0) onKenar.fillStyle(renk).fillRect((yatak.x + x) * PIKSEL, (yatak.y + y0) * PIKSEL, w * PIKSEL, (y1 - y0) * PIKSEL);
@@ -61,7 +62,7 @@ export function petiKur(sahne, dunya, dukkan, susNesneleri = {}, pencereKutusu =
   const uyuyor = () => api.anlik.hal === 'uyu' && Math.abs(api.anlik.x - (yatak.x + yatak.w / 2)) < 1;
   const siraya = () => {
     const simdi = dunya.getIndex(s);
-    onKenar.setVisible(uyuyor());
+    onKenar.setVisible(onKenarVar && uyuyor());
     if (uyuyor() && yatakNesnesi) { // yatağın hemen önünde, ön kenarın arkasında
       const i = dunya.getIndex(yatakNesnesi);
       if (simdi !== i + 1) dunya.moveTo(s, simdi < i ? i : i + 1);
@@ -76,8 +77,8 @@ export function petiKur(sahne, dunya, dukkan, susNesneleri = {}, pencereKutusu =
   };
   const ciz = () => {
     const a = api.anlik;
-    const y = uyuyor() ? yatak.y + yatak.h - UYKU_PAYI : a.y; // minderin üstünde
-    s.setPosition(a.x * PIKSEL, y * PIKSEL);
+    const y = uyuyor() ? yatak.y + yatak.h - (pet.tur === 'kurbaga' ? 3 : UYKU_PAYI) : a.y; // minderin üstünde
+    s.setPosition(a.x * PIKSEL, (y - (a.yuk ?? 0)) * PIKSEL); // kurbağa zıplarken yükselir
     s.setFlipX(a.yon < 0);
     const k = doku(a);
     if (s.texture.key !== k) s.setTexture(k);

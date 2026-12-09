@@ -40,7 +40,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
   yonu(id) { return this.surukle?.id === id && this.surukle.yon !== undefined ? this.surukle.yon : (this.durum.dukkan.yerlesim?.[id]?.yon ?? 0); }
 
   /** Süsün şimdiki görünümü { w, h, test, ciz }. */
-  gorunum(id) { return susGorunumu(id, this.yonu(id)); }
+  gorunum(id) { return susGorunumu(id, this.yonu(id), { petTur: this.durum.dukkan.pet?.tur }); }
 
   create(veri = {}) {
     const { dukkan } = this.durum;
@@ -147,7 +147,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     if (!id) { this.iletiYaz('Önce döndüreceğin süse tıkla'); return; }
     const ad = susBul(id).ad;
     if (!donerMi(id)) { this.iletiYaz(`${ad} dönmez: yalnızca yere konan mobilya ve büyük bitki döner`); return; }
-    const gor = (yon) => susGorunumu(id, yon);
+    const gor = (yon) => susGorunumu(id, yon, { petTur: this.durum.dukkan.pet?.tur });
     if (this.surukle?.id === id) {
       const eski = this.gorunum(id);
       const yon = (this.yonu(id) + 1) % 4;

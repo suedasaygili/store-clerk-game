@@ -21,6 +21,13 @@ export const PALETLER = {
     benekli: { kenar: KENAR, orta: 0xf4f0e8, koyu: 0x3a3438, acik: 0xffffff, cizgi: 0x2e2a30, goz: 0x2a1c14, burun: 0xe86a80 },
     gri: { kenar: KENAR, orta: 0x8c8c98, koyu: 0x5c5c6a, acik: 0xc8c8d0, cizgi: 0x7a7a86, goz: 0x2a1c14, burun: 0xe86a80 },
   },
+  // Kurbağa (Görev 10): burun = dil; kristal ve ateş büyülü, parıltı pikseli var (yeşil/mavide parıltı yok, boyanmaz)
+  kurbaga: {
+    yesil: { kenar: KENAR, orta: 0x5cb048, koyu: 0x3a7a30, acik: 0xdceca0, cizgi: 0x3a7a30, goz: 0xe8c040, burun: 0xe8607c },
+    mavi: { kenar: KENAR, orta: 0x4a8ad0, koyu: 0x2c5a98, acik: 0xc8e0f4, cizgi: 0x1e3e78, goz: 0xf0d050, burun: 0xe8607c },
+    kristal: { kenar: KENAR, orta: 0x9ed4f0, koyu: 0x6a9ccc, acik: 0xf0faff, cizgi: 0xb89ae8, goz: 0x8a4ad0, burun: 0xf08cb8, parilti: 0xffffff },
+    ates: { kenar: KENAR, orta: 0xe0582c, koyu: 0x9a2a1c, acik: 0xf8c850, cizgi: 0xf89a30, goz: 0xfff0a0, burun: 0xf06080, parilti: 0xfff8c0 },
+  },
 };
 
 // Şekil yardımcıları: renk palet anahtarı ('orta' …), boyarken çözülür
@@ -198,6 +205,56 @@ function kopekOyala(pati) {
   ];
 }
 
+/** Kurbağa (14×10, yana bakar, katmansız): göz başın üstünde tümsek. bogaz: boğaz şişer; dil: dilini çıkarır. */
+function kurbagaGozu(x, y, { uyku = false, mutlu = false } = {}) { // x, y: gözün sol üst iç pikseli
+  return [
+    E(x + 1.5, y + 1.5, 2.6, 2.6, 'orta'),
+    ...(uyku ? [K(x, y + 1, 3, 1, KENAR)]
+      : mutlu ? [N(x, y + 1, KENAR), N(x + 1, y, KENAR), N(x + 2, y + 1, KENAR)]
+        : [K(x, y, 3, 2, 'goz'), N(x + 1, y + 1, KENAR), N(x + 2, y + 1, KENAR)]),
+  ];
+}
+const PARILTI = [N(3, 6, 'parilti'), N(6, 5, 'parilti')]; // yalnız büyülü renklerde boyanır
+function kurbagaOtur(bogaz = 0, { uyku = false, mutlu = false, dil = false } = {}) {
+  return [
+    E(6.5, 6.8, 6, 3.2, 'orta'), // gövde ve baş
+    ...kurbagaGozu(9, 1, { uyku, mutlu }),
+    E(3.6, 7.2, 3, 2.3, 'koyu'), E(3.6, 7, 2.2, 1.6, 'orta'), // arka bacağın kalçası
+    K(1, 9, 5, 1, 'koyu'),
+    E(8, 8.5, 2.5, 1, 'acik'), // karın
+    K(9, 7, 3, 3, 'orta'), K(8, 7, 1, 2, 'koyu'), // ön ayak
+    N(5, 5, 'cizgi'), N(7, 5, 'cizgi'),
+    ...PARILTI,
+    K(11, 5, 2, 1, 'koyu'), // ağız
+    ...(bogaz ? [K(11, 6, 2, 1, 'acik')] : []),
+    ...(dil ? [K(12, 6, 2, 1, 'burun'), N(13, 7, 'burun')] : []),
+  ];
+}
+/** Havada: gövde uzar, arka bacaklar geride gerilir, ön ayaklar öne uzanır. */
+function kurbagaHavada() {
+  return [
+    E(7, 5, 6, 2.8, 'orta'),
+    K(0, 5, 4, 3, 'koyu'), K(0, 7, 3, 3, 'orta'), // arka bacak gerili
+    K(10, 7, 4, 3, 'orta'), // ön ayaklar öne
+    ...kurbagaGozu(9, 1),
+    E(7.5, 6.8, 3, 0.9, 'acik'),
+    N(5, 4, 'cizgi'), N(3, 5, 'cizgi'),
+    ...PARILTI.map((p) => ({ ...p, nokta: [p.nokta[0] + 1, p.nokta[1] - 1] })),
+    K(11, 5, 2, 1, 'koyu'),
+  ];
+}
+function kurbagaUyu(nefes = 0) {
+  return [
+    E(7, 7.6 - nefes * 0.3, 6.5, 2.5 + nefes * 0.4, 'orta'),
+    ...kurbagaGozu(9, 3, { uyku: true }),
+    E(3.6, 8, 2.6, 1.6, 'koyu'), E(3.6, 7.8, 1.8, 1, 'orta'),
+    N(6, 7, 'cizgi'), N(8, 7, 'cizgi'),
+    ...PARILTI.map((p) => ({ ...p, nokta: [p.nokta[0] + 4, p.nokta[1] + 2] })),
+    K(10, 7, 3, 1, 'koyu'),
+  ];
+}
+const kurbagaYe = (n) => (n ? kurbagaOtur(1) : kurbagaOtur(0, { dil: true }));
+
 /** Tür → hâl → kare şekil listeleri (palet anahtarlarıyla). */
 export const PET_KARELERI = {
   kedi: {
@@ -216,13 +273,22 @@ export const PET_KARELERI = {
     sevil: [kopekOtur(1, { mutlu: true, dil: true }), kopekOtur(0, { mutlu: true, dil: true }, 1)],
     oyala: [kopekOyala(0), kopekOyala(1)],
   },
+  kurbaga: { // dolaş = zıplama: 0 yerde çömel, 1 havada (kareSec yüksekliğe göre seçer)
+    dolas: [kurbagaOtur(0), kurbagaHavada()],
+    otur: [kurbagaOtur(0), kurbagaOtur(1)],
+    uyu: [kurbagaUyu(0), kurbagaUyu(1)],
+    ye: [kurbagaYe(0), kurbagaYe(1)],
+    sevil: [kurbagaOtur(1, { mutlu: true }), kurbagaOtur(0, { mutlu: true })],
+    oyala: [kurbagaOtur(0, { dil: true }), kurbagaOtur(1)],
+  },
 };
 
 /** Kaç adımda bir kare değişir (PET.KARE_MS birimi): yürüyüş her adım, oturma/uyku yavaş. */
 const BOLEN = { dolas: 1, otur: 6, uyu: 5, ye: 2, sevil: 2, oyala: 3 };
 
 /** Anlık hâlin kare sayacından çizilecek karenin sırası. */
-export function kareSec(tur, hal, kare) {
+export function kareSec(tur, hal, kare, { yuk = 0 } = {}) {
+  if (tur === 'kurbaga' && hal === 'dolas') return yuk > 0 ? 1 : 0;
   const n = PET_KARELERI[tur][hal].length;
   return Math.floor(kare / (BOLEN[hal] ?? 1)) % n;
 }
@@ -233,7 +299,8 @@ export function kareBoya(tur, renk, hal, i, px) {
   const anahtar = `${tur}-${renk}-${hal}-${i}`;
   if (!onbellek.has(anahtar)) {
     const p = PALETLER[tur][renk];
-    const sekiller = PET_KARELERI[tur][hal][i].map((s) => ({ ...s, renk: typeof s.renk === 'string' ? p[s.renk] : s.renk }));
+    // Not: '|' katman ayırıcısı burada düz nesneye döner (katman yok); Sueda bu görünümü onayladı, düzeltmek kedi/köpeği bozar
+    const sekiller = PET_KARELERI[tur][hal][i].map((s) => ({ ...s, renk: typeof s.renk === 'string' ? p[s.renk] : s.renk })).filter((s) => s.renk !== undefined); // paletinde olmayan renk (ör. parıltı) boyanmaz
     onbellek.set(anahtar, izgara(PET_BOY[tur].w, PET_BOY[tur].h, sekiller));
   }
   izgaraCiz(onbellek.get(anahtar), px);

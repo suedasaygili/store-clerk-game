@@ -16,7 +16,9 @@ export const yeniPet = (tur = 'kedi', renk = 'tekir') => ({ tur, renk, oyalama: 
 export const yeniDalgaPeti = (pet) => (pet ? { ...pet, oyalama: 0 } : undefined);
 
 /** Zamanlama ve yardım sabitleri (tasarım; hızlar Claude'un önerisi). HIZ sanat pikseli/sn. */
-export const PET = { HIZ: 10, KARE_MS: 220, HAL_MS: [3000, 7000], SEVIL_MS: 1500, OYALAMA_MS: 3000, OYALAMA_SINIRI: 2, BULUNTU_ARALIGI: 3, BULUNTU: [1, 3] };
+export const PET = { HIZ: 10, KARE_MS: 220, HAL_MS: [3000, 7000], SEVIL_MS: 1500, OYALAMA_MS: 3000, OYALAMA_SINIRI: 2, BULUNTU_ARALIGI: 3, BULUNTU: [1, 3],
+  // Kurbağa zıplar (Görev 10, Claude'un önerisi): HAVA_MS havada (HIZ_KAT kat hızlı), DUR_MS yerde; en çok YUK sanat pikseli yükselir
+  ZIPLA: { HAVA_MS: 440, DUR_MS: 260, YUK: 4, HIZ_KAT: 1.6 } };
 
 /** Türün çizim boyu (sanat pikseli). */
 export const PET_BOY = { kedi: { w: 20, h: 16 }, kopek: { w: 20, h: 16 }, kurbaga: { w: 14, h: 10 } };
@@ -56,7 +58,7 @@ export function ilkHal(zemin, yatak, tur = 'kedi') {
 function yeniHal(a, { rastgele, zemin, yatak, kap }) {
   const s = sinirlar(zemin, a.tur);
   const h = halSec(rastgele, { kap });
-  const taze = { ...a, kare: 0, kareSure: 0, hedef: null, sonra: null };
+  const taze = { ...a, kare: 0, kareSure: 0, hedef: null, sonra: null, yuk: 0, faz: 0 };
   const yuru = (p, sonra) => ({ ...taze, hal: 'dolas', hedef: iceri(s, p.x, p.y), sonra, yon: p.x < a.x ? -1 : 1 });
   if (h === 'dolas') return yuru({ x: s.x0 + rastgele() * (s.x1 - s.x0), y: s.y0 + rastgele() * (s.y1 - s.y0) }, 'otur');
   if (h === 'uyu' && yatak) return yuru(yatakNoktasi(yatak), 'uyu');
@@ -74,12 +76,20 @@ export function petAdimi(a, dt, o) {
   while (kareSure >= PET.KARE_MS) { kareSure -= PET.KARE_MS; kare += 1; }
   const b = { ...a, kare, kareSure };
   if (b.hal === 'dolas' && b.hedef) {
-    const adim = (PET.HIZ * dt) / 1000;
+    let hiz = PET.HIZ;
+    if (b.tur === 'kurbaga') { // yürümez, zıplar: sıçrayış (havada ilerler) + yerde kısa duruş
+      const { HAVA_MS, DUR_MS, YUK, HIZ_KAT } = PET.ZIPLA;
+      b.faz = ((a.faz ?? 0) + dt) % (HAVA_MS + DUR_MS);
+      if (b.faz >= HAVA_MS) return { ...b, yuk: 0 };
+      b.yuk = Math.round(YUK * Math.sin((Math.PI * b.faz) / HAVA_MS));
+      hiz *= HIZ_KAT;
+    }
+    const adim = (hiz * dt) / 1000;
     const dx = b.hedef.x - b.x; const dy = b.hedef.y - b.y;
     const uzak = Math.hypot(dx, dy);
     if (uzak <= adim) {
       const sonra = b.sonra ?? 'otur';
-      return { ...b, x: b.hedef.x, y: b.hedef.y, hal: sonra, hedef: null, sonra: null, kare: 0, kareSure: 0, kalan: sure(o.rastgele, sonra === 'uyu' ? 2 : 1) };
+      return { ...b, x: b.hedef.x, y: b.hedef.y, hal: sonra, hedef: null, sonra: null, yuk: 0, faz: 0, kare: 0, kareSure: 0, kalan: sure(o.rastgele, sonra === 'uyu' ? 2 : 1) };
     }
     return { ...b, x: b.x + (dx / uzak) * adim, y: b.y + (dy / uzak) * adim, yon: dx < 0 ? -1 : dx > 0 ? 1 : b.yon };
   }
@@ -90,7 +100,7 @@ export function petAdimi(a, dt, o) {
 }
 
 /** Oyuncu hayvana tıkladı: olduğu yerde durur, SEVIL_MS boyunca mutlu (uyuyorsa uyanır). */
-export const sev = (a) => ({ ...a, hal: 'sevil', kalan: PET.SEVIL_MS, hedef: null, sonra: null, kare: 0, kareSure: 0 });
+export const sev = (a) => ({ ...a, hal: 'sevil', kalan: PET.SEVIL_MS, hedef: null, sonra: null, yuk: 0, faz: 0, kare: 0, kareSure: 0 });
 
 /** Türün oyundaki adı (iletilerde). */
 export const TUR_ADI = { kedi: 'Kedi', kopek: 'Köpek', kurbaga: 'Kurbağa' };
@@ -144,7 +154,7 @@ export const RENK_ADI = {
 };
 
 /** Çizimi hazır, sahiplenilebilen türler (köpek Görev 9, kurbağa Görev 10'da eklenir). */
-export const HAZIR_TURLER = ['kedi', 'kopek'];
+export const HAZIR_TURLER = ['kedi', 'kopek', 'kurbaga'];
 
 /**
  * Sahiplenme kartında seçilen türü ve rengi yatağa yerleştir (Görev 8). Yalnız yatak alınmış ve hayvan bekleniyorken;
