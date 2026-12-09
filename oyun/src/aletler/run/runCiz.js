@@ -3,7 +3,8 @@
 // Yarı saydam renk yok (pikselleme dersi).
 import { PIKSEL } from '../incele/kureCiz.js';
 import { bayer, pikselCizgisi } from '../incele/pikselSanat.js';
-import { RUNLER, TILSIM_MERKEZ, TILSIM_YARICAP, cizgiNoktalari, esyaRunleri } from './runKurallari.js';
+import { RUNLER, TILSIM_MERKEZ, TILSIM_YARICAP, cizgiNoktalari, esyaRunleri, esyadaMi } from './runKurallari.js';
+import { RUN_ZEMINLERI } from '../../yeniEsyalar/runZeminleri.js';
 
 export const RUN_RENK = {
   kece: '#2e5238', keceKoyu: '#294a32', keceAcik: '#34593f',
@@ -19,7 +20,8 @@ const KOLYE_RENK = {
   oyuk: '#5a6478', oyukGolge: '#3a4050', kordon: '#9aa4b8',
 };
 let R = RUN_RENK;
-const renklerAyarla = (esya, ozel) => { R = { ...(esya?.cizim === 'kolye' ? KOLYE_RENK : RUN_RENK), ...ozel?.renk }; };
+// Eşya kendi rün oyuğu rengini verebilir (esya.runRenk, ör. parşömende solmuş mürekkep) ya da gövde kancası (ozel.renk)
+const renklerAyarla = (esya, ozel) => { R = { ...(esya?.cizim === 'kolye' ? KOLYE_RENK : RUN_RENK), ...(esya?.runRenk ?? {}), ...ozel?.renk }; };
 const KALEM = { x: 176, y: 104, w: 5, h: 28 }; // sanat pikseli, keçenin sağ altı
 
 function tuval(sahne, anahtar, w, h) {
@@ -90,6 +92,7 @@ function oyuklariBoya(c, runler = RUNLER) {
  * @returns {{ tilsimKutusu, kalemKutusu, el, eldekiniGoster(tur, n), aletiKoy(n), runleriCiz(parcalar, dolanlar, ipuclari), esyada(a) }}
  */
 export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null, oyuklar = true, ozel = null } = {}) {
+  ozel ??= runZeminiKancasi(esya);
   renklerAyarla(esya, ozel);
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
@@ -104,11 +107,22 @@ export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null
   nokta(c, R.cerceve, 14, 12, 10, 12); nokta(c, R.isikKoyu, 15, 15, 8, 8); nokta(c, R.isik, 16, 16, 3, 3); nokta(c, '#7a4e2c', 17, 9, 4, 3);
   z.refresh();
   sahne.add.image(alan.x, alan.y, `${anahtar}-zemin`).setOrigin(0).setScale(PIKSEL);
-  return runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada: ozel?.esyada ?? tilsimda });
+  return runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada: ozel?.esyada ?? tilsimda, bitince: ozel?.bitince });
 }
 
 /** Rün kalemiyle tılsımın üstüne (ya da hemen dışına) basılıyor mu (çalışma alanı px). */
 const tilsimda = (a) => Math.hypot(a.x - TILSIM_MERKEZ.x, a.y - TILSIM_MERKEZ.y) <= TILSIM_YARICAP + 20;
+
+/** Rün grubu eşyası (src/yeniEsyalar/runZeminleri.js): keçe + kendi çizimi, kalem eşyanın alanlarında. */
+function runZeminiKancasi(esya) {
+  const rz = RUN_ZEMINLERI[esya?.cizim];
+  if (!rz) return null;
+  return {
+    zemin: (c, w, h) => { keceBoya(c, w, h); rz.boya(c, esya, { golge: R.keceKoyu, tasli: true }); },
+    esyada: (a) => esyadaMi(esya, a, 20),
+    bitince: rz.bitince ? (ctx) => rz.bitince(ctx, esya) : null, // ör. mumun alevi
+  };
+}
 
 /** Rün ekranının keçe zemini (yeni eşyalar da kendi gövdelerinin altına çizer). */
 export function keceBoya(c, w, h) {
@@ -138,7 +152,7 @@ function tilsimZemini(c, w, h) {
 }
 
 /** Yanan parçalar, ipucu ve rün kalemi katmanları. */
-function runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada }) {
+function runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada, bitince }) {
 
   // --- Yanan parçalar ve ipucu: değiştikçe yeniden ---
   const y_ = tuval(sahne, `${anahtar}-isik`, w, h);
@@ -163,6 +177,7 @@ function runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada }) {
       nokta(ctx, R.ipucuKenar, p.x - o - 1, p.y - o - 1, boy + 2, boy + 2);
       nokta(ctx, R.ipucu, p.x - o, p.y - o, boy, boy);
     }
+    if (bitince && parcalar.length && dolanlar.length >= parcalar.length) bitince(ctx); // ör. mumun alevi
     y_.refresh();
   }
 

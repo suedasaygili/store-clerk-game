@@ -108,7 +108,7 @@ export class SilSahnesi extends AletEkrani {
     this.dolgu.width = this.cubuk.w * oran;
     const varsayilan = this.bittiMi() ? (this.durum.esya.bittiSozu ?? 'Lanet silindi: sıra Huzur rününde')
       : this.eldeki === 'sunger' ? `Basılı tut ve ov: ${this.durum.esya.lekeRenk ? 'leke' : 'rün'} soldukça siliniyor · Keçeye tıkla: süngeri bırak`
-      : `Süngere tıkla, sonra ${this.durum.esya.lekeRenk ? 'lekeyi' : 'lanet rününü'} ov`;
+      : `Süngere tıkla, sonra ${this.durum.esya.silNe ?? (this.durum.esya.lekeRenk ? 'lekeyi' : 'lanet rününü')} ov`;
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan));
   }
 
