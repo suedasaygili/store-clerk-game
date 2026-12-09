@@ -36,3 +36,8 @@ export function odayiAc(durum) {
   if (sikke < ODA_FIYATI) return { durum, ileti: `Arka oda için ${ODA_FIYATI - sikke} sikke daha lazım` };
   return { durum: { ...durum, dukkan: { ...dukkan, sikke: sikke - ODA_FIYATI, genisleme: 1 } }, ileti: 'Arka oda açıldı: zemine koltuk, dolap, sandık konabilir' };
 }
+
+/** Odaya bakarken alt şeritteki ileti (oyuncunun ne yapabileceği). */
+export const odaIletisi = (dukkan) => (odaAcikMi(dukkan)
+  ? 'Arka oda: Katalog\'dan koltuk, dolap, sandık al; Düzenle ile diz'
+  : `Arka oda kapalı: tabelaya tıkla, ${ODA_FIYATI} sikkeyle aç`);

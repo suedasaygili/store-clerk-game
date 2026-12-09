@@ -7,6 +7,15 @@ export const GORUS = { x: 0, y: 72, w: 1320, h: 520 };
 export const DUNYA = { w: 1320, h: 1040 };
 export const BAKIS_Y = { pencere: 0, tezgah: 520 };
 export const GECIS_MS = 400;
+/** Kameranın her bakıştaki yeri (Oturum 24: arka oda yana dönülerek görülür, dünyada pencere görünümünün sağında). */
+export const BAKIS = { pencere: { x: 0, y: 0 }, tezgah: { x: 0, y: 520 }, oda: { x: 1600, y: 0 } };
+
+/** Üst çubuktaki oda düğmesi: odadayken pencereye, değilse odaya döner. */
+export const odaDugmesiHedefi = (bakis) => (bakis === 'oda' ? 'pencere' : 'oda');
+export const odaDugmesiYazisi = (bakis) => (bakis === 'oda' ? 'Pencere ↻' : 'Arka oda ↻');
+/** Alt şeritteki bakış düğmesi: tezgâhtan pencereye, başka her yerden tezgâha. */
+export const bakisDugmesiHedefi = (bakis) => (bakis === 'tezgah' ? 'pencere' : 'tezgah');
+export const bakisDugmesiYazisi = (bakis) => (bakis === 'tezgah' ? 'Pencereye bak ▲' : 'Tezgâha bak ▼');
 
 export function tusBakisi(tus) {
   if (['ArrowUp', 'w', 'W'].includes(tus)) return 'pencere';

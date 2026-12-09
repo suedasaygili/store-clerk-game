@@ -103,3 +103,20 @@ test('yeni dalgaya geçince oda açık kalır, odadaki süs yerinde durur', () =
   expect(yeni.dukkan.genisleme).toBe(1);
   expect(yeni.dukkan.yerlesim['kabak-koltuk']).toEqual(d.dukkan.yerlesim['kabak-koltuk']);
 });
+
+import { odaIletisi } from '../src/dekor/oda.js';
+import { hazirDurum, EKRANLAR } from '../src/durum/hazirDurumlar.js';
+
+test('odadaki ileti: kapalıyken tabelaya yönlendirir, açıkken Katalog ve Düzenle\'ye', () => {
+  expect(odaIletisi(dukkanli().dukkan)).toContain('tabelaya tıkla');
+  expect(odaIletisi(acik().dukkan)).toContain('Düzenle');
+});
+
+test('?ekran=oda: Tezgâh sahnesi, oda kapalı, 300 sikke, bakış odada', () => {
+  expect(EKRANLAR.oda).toBe('Tezgah');
+  const d = hazirDurum('oda');
+  expect(d.bakis).toBe('oda');
+  expect(d.dukkan.sikke).toBe(300);
+  expect(odaAcikMi(d.dukkan)).toBe(false);
+  expect(d.esya).toBe(null);
+});
