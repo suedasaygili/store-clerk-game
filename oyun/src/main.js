@@ -24,6 +24,7 @@ import { IksirKaristirSahnesi } from './miniOyun/iksirKaristir/IksirKaristirSahn
 import { SikkeCevirSahnesi } from './miniOyun/sikkeCevir/SikkeCevirSahnesi.js';
 import { RunCarkiSahnesi } from './miniOyun/runCarki/RunCarkiSahnesi.js';
 import { KediKupasiSahnesi } from './miniOyun/kediKupasi/KediKupasiSahnesi.js';
+import { TakasPazarligiSahnesi } from './miniOyun/takasPazarligi/TakasPazarligiSahnesi.js';
 import { IsikSahnesi } from './aletler/isik/IsikSahnesi.js';
 import { HalkaSahnesi } from './aletler/halka/HalkaSahnesi.js';
 import { BileSahnesi } from './aletler/bile/BileSahnesi.js';
@@ -65,6 +66,7 @@ const sahneler = [
   new SikkeCevirSahnesi(),
   new RunCarkiSahnesi(),
   new KediKupasiSahnesi(),
+  new TakasPazarligiSahnesi(),
   new IsikSahnesi(),
   new HalkaSahnesi(),
   new BileSahnesi(),

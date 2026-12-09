@@ -91,3 +91,9 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 - Boş kupa kaldırınca ipucu: hayvanın kuyruğu sağdan ya da soldan görünür ("Kuyruk sağda!"); o yönde olmayan kupalar soluklaşır ve tıklanmaz.
 - İlk iki kaldırışta bulursan **kazandın** (+12), üçüncüde berabere (+4), bulamazsan 0. Akıllı oyuncu (ortadan başlayan) her zaman en geç üçüncüde bulur.
 - Kısayol `?ekran=kedi-kupasi`.
+
+## 11. oyun: Takas pazarlığı (2026-12-09, Claude'un kararları)
+- Ziyaretçi tezgâhtaki küçük bir kristal bibloyu almak istiyor (oyuncu bir şey kaybetmez, biblo süs). Aklında gizli bir **üst sınır** var (6-24, çift sayı).
+- "−" / "+" ile fiyatı 2'şer ayarla (2-30), "Teklif et ›". Fiyat sınırı aşmıyorsa anlaşma: fiyat kadar sikke. Aşıyorsa ziyaretçinin yüzü ipucu verir: 4 ya da daha az fazlaysa "Hmm… neredeyse" (memnun yüz), çok fazlaysa "Olmaz!" (sabırsız yüz).
+- 3 teklif hakkı; üçü de reddedilirse ziyaretçi üzgün gider (0). Blöf: yüksek başla, yüzü oku.
+- Kısayol `?ekran=takas-pazarligi`.

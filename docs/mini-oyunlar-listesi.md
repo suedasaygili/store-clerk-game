@@ -22,10 +22,10 @@
 8. **Sikke çevir:** Yazı-tura, kazandıkça risk artıyor. ✅ yapıldı (2026-12-09, `?ekran=sikke-cevir`; riske yalnız ziyaretçinin kesesi girer).
 9. **Rün çarkı:** Çarkı çevirip ödülü alıyorsun. ✅ yapıldı (2026-12-09, `?ekran=run-carki`).
 10. **Kedi kupası:** Evcil hayvanın hangi kutunun altına saklandığını tahmin et. ✅ yapıldı (2026-12-09, `?ekran=kedi-kupasi`).
-11. **Takas pazarlığı:** Müşteriyle sikke üzerine blöf yapıyorsun.
+11. **Takas pazarlığı:** Müşteriyle sikke üzerine blöf yapıyorsun. ✅ yapıldı (2026-12-09, `?ekran=takas-pazarligi`).
 12. **Yıldız falı:** Yıldızları birleştirip takımyıldız çiziyorsun.
 
 ## Sonraki adımlar
 - ✅ Ziyaretçinin gelişi + teklif kartı (ortak kalıp) ve Rün 21 yapıldı; tasarım `docs/superpowers/specs/2026-12-09-mini-oyunlar-design.md`.
-- Sıradaki: Takas pazarlığı.
+- Sıradaki: Yıldız falı.
 - Not: "Sikke çevir"de risk artarken kayıp da olur; ceza yok ilkesiyle uyumu tasarımda konuşulacak (ör. yalnız o oyunda kazanılan sikke riske girer).
