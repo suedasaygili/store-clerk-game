@@ -110,8 +110,8 @@ export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null
 /** Rün kalemiyle tılsımın üstüne (ya da hemen dışına) basılıyor mu (çalışma alanı px). */
 const tilsimda = (a) => Math.hypot(a.x - TILSIM_MERKEZ.x, a.y - TILSIM_MERKEZ.y) <= TILSIM_YARICAP + 20;
 
-/** Keçe, tılsımın gölgesi ve tılsım. */
-function tilsimZemini(c, w, h) {
+/** Rün ekranının keçe zemini (yeni eşyalar da kendi gövdelerinin altına çizer). */
+export function keceBoya(c, w, h) {
   nokta(c, R.kece, 0, 0, w, h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -120,6 +120,11 @@ function tilsimZemini(c, w, h) {
       else if (t > 0.96) nokta(c, R.keceAcik, x, y);
     }
   }
+}
+
+/** Keçe, tılsımın gölgesi ve tılsım. */
+function tilsimZemini(c, w, h) {
+  keceBoya(c, w, h);
   // Tılsımın gölgesi (keçede, sağ alt)
   const cx = TILSIM_MERKEZ.x / PIKSEL;
   const cy = TILSIM_MERKEZ.y / PIKSEL;

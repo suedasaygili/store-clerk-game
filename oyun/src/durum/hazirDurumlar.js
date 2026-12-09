@@ -5,6 +5,7 @@ import { lanetHucreleri } from '../aletler/sil/silKurallari.js';
 import { cekicNoktaSayisi } from '../aletler/cekic/cekicKurallari.js';
 import { halkaSayisi } from '../aletler/halka/halkaKurallari.js';
 import { esyaRunleri, runParcalari } from '../aletler/run/runKurallari.js';
+import { esyaDikisi } from '../aletler/dikis/dikisKurallari.js';
 import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
@@ -56,7 +57,7 @@ const BITMIS = {
     return halkaGuncelle(d, { acilar: Array(n).fill(0), kilitli: [...Array(n).keys()] });
   },
   Bile: (d) => bileGuncelle(d, { yol: 0, bilenen: 6, cizildi: false }),
-  Dikis: (d) => dikisGuncelle(d, { iplik: true, dikilenler: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
+  Dikis: (d, esya) => dikisGuncelle(d, { iplik: true, dikilenler: esyaDikisi(esya).delikler.map((_, i) => i) }), // eşyanın kendi delik sayısı
 };
 
 /** ekran: EKRANLAR'daki bir anahtar. Eşyanın akışında o ekrandan önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
