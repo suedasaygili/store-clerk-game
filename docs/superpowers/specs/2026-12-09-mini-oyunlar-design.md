@@ -1,0 +1,40 @@
+# Mini oyunlar — tasarım (1. adım: ziyaretçi + Rün 21) (2026-12-09)
+
+> Sueda (2026-12-09): her dalgada biri eşya getirmeden oyun teklif etsin; 12 oyun, her oynayışta rastgele sıra; yavaş yavaş eklenir; blackjack ve kazı kazan tarzı. Liste `docs/mini-oyunlar-listesi.md` ("bayıldım").
+> Gece modu (Kural 10): ayrıntılar **Claude'un kararları**, beğenilmeyen ❌ işaretlenir.
+> Görsel referanslar: proje klasörü `minioyun-referanslar/` (22 görsel): altın çerçeveli tarot kartları, parlayan rün taşları (mor, kırmızı, altın), değerli taşlar, zarlar, fişler, yeşil keçeli blackjack masası (HIT / STAND).
+
+## Amaç
+Dükkânın temposunu kırmadan her dalgada küçük bir sürpriz: ziyaretçi gelir, oyun teklif eder, oynarsan sikke kazanabilirsin. Kaybetmenin bedeli yok (ceza yok ilkesi).
+
+## Kapsam (bu adım)
+1. **Ziyaretçi çerçevesi** (bütün oyunlar için ortak): sıra, geliş, teklif kartı, ödül.
+2. **İlk oyun: Rün 21** (Sueda'nın "blackjack" isteği + referans 22 masa, 2/18/21 rün taşları).
+Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
+
+## Yaklaşımlar (ziyaretçi nerede durur)
+1. **Pencere boşken pencerede** (seçilen): dalganın son müşterisi eşyasını verip pencere boşalınca ziyaretçi gelir; pencereye tıklayınca teklif kartı. Var olan pencere/müşteri çizimini kullanır, sıradaki müşteriyi bekletmez.
+2. Müşteri kuyruğuna eklemek (`pencere` listesine özel kimlik): pencereyi okuyan her yer (`esyaBul(pencere[0])`) değişirdi, risk büyük.
+3. Pencerenin yanında ayrı figür: duvarda yer yok (raflar), çizim işi büyük.
+
+## Kurallar
+- **Sıra:** yeni oyunda 12 oyun kimliği karıştırılır (`dukkan.oyunSirasi`), dalga N'de sıradaki **yapılmış** oyun gelir (yapılmamışlar atlanır; şimdilik hep Rün 21). Sıra yeni dalgaya taşınır.
+- **Geliş:** her dalgada bir ziyaretçi (`dukkan.ziyaretci = { oyun, tip, hal: 'bekliyor' }`), müşteri tipi `musteriSec` ile. Pencere boşken ve hazır eşyanın sahibi beklemiyorken pencerede görünür, başının yanında "♦" balonu.
+- **Teklif kartı:** pencereye tıklayınca: "Gezgin: 'Bir el Rün 21 oynayalım mı? Kazanırsan 12 sikke.'" [Oyna ›] [Şimdi değil]. "Şimdi değil" → ziyaretçi gider (`hal: 'gitti'`), ileti "Ziyaretçi başka zaman uğrayacak". Oynayınca `hal: 'oynandi'`, oyun bitince gider.
+- Dalga biterken ziyaretçi hâlâ bekliyorsa gider (yeni dalgada yenisi gelir). Kaçırmanın bedeli yok.
+- **Ödül:** kazan 12 sikke, berabere 4, kaybet 0. Sikke sayacına eklenir.
+
+## Rün 21
+- Torba: 1'den 11'e kadar değerli rün taşları, her değerden iki taş (22 taş), karıştırılır.
+- Başta oyuncuya iki, ziyaretçiye iki taş (ziyaretçinin ikincisi kapalı).
+- **Taş çek**: torbadan bir taş; toplam 21'i geçerse "Taş taştı" → kaybettin (ziyaretçi açmaz).
+- **Dur**: ziyaretçi kapalı taşını açar, toplamı 17 olana dek çeker. Kim 21'e daha yakınsa kazanır; ziyaretçi taşarsa oyuncu kazanır; eşitse berabere.
+- İlk iki taşta tam 21 ("Rün 21!") → hemen kazanır.
+- Görünüm: yeşil keçe masa, üstte ziyaretçinin büstü ve taşları, altta oyuncunun taşları; taşlar parlayan altın/mor rün taşları (referans 18/2), üstünde değer (Press Start 2P). Sağda panel: toplamlar, "Taş çek", "Dur", sonuç ve "Tezgâha dön ›".
+- Kısayollar: `?ekran=run21` (oyun açık), `?ekran=ziyaretci` (Tezgâh, pencere boş, ziyaretçi bekliyor).
+
+## Hedef olmayan (şimdilik)
+- Bahis miktarı seçmek, sikke kaybetmek, süs ödülü (ileride), diğer 11 oyun.
+
+## Builder'a kalanlar
+- Taş çizimi, balon, kart düzeni; rastgelelik testte sabit tohumla.
