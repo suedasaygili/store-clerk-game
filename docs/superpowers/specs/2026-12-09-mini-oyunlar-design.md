@@ -85,3 +85,9 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 - 8 dilimli çark: 2, 12, 4, 24, 6, 16, 3 sikke ve "Tekrar". "Çevir ›" ile çark sabit hızla döner; "Durdur" basılınca çark tam **540°** daha dönüp yavaşlayarak durur. Böylece şans değil zamanlama: iyi gözle 24'e denk getirilebilir.
 - Ödül = üstteki okun gösterdiği dilim (ODUL tablosu yerine). "Tekrar" bir çevirme daha verir; en çok 3 çevirme, 3.'de "Tekrar" 0 sayılır.
 - Kısayol `?ekran=run-carki`.
+
+## 10. oyun: Kedi kupası (2026-12-09, Claude'un kararları)
+- Masada 7 kupa; evcil hayvan (sahiplenildiyse kendi türü ve rengi, yoksa tekir kedi) birinin altına saklanır. 3 kupa kaldırma hakkı.
+- Boş kupa kaldırınca ipucu: hayvanın kuyruğu sağdan ya da soldan görünür ("Kuyruk sağda!"); o yönde olmayan kupalar soluklaşır ve tıklanmaz.
+- İlk iki kaldırışta bulursan **kazandın** (+12), üçüncüde berabere (+4), bulamazsan 0. Akıllı oyuncu (ortadan başlayan) her zaman en geç üçüncüde bulur.
+- Kısayol `?ekran=kedi-kupasi`.

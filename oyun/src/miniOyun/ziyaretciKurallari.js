@@ -14,7 +14,7 @@ export const MINI_OYUNLAR = [
   { id: 'iksir-karistir', ad: 'İksir karıştır', yapildi: true, sahne: 'IksirKaristir', davet: 'tarifimden bir iksir karıştırabilir misin' },
   { id: 'sikke-cevir', ad: 'Sikke çevir', yapildi: true, sahne: 'SikkeCevir', davet: 'kesemi ortaya koyuyorum, yazı mı tura mı oynayalım mı', odulSozu: 'Bilirsen kesem 24 sikkeye kadar büyür.' },
   { id: 'run-carki', ad: 'Rün çarkı', yapildi: true, sahne: 'RunCarki', davet: 'rün çarkımı bir kez çevirmek ister misin', odulSozu: 'Doğru anda durdurursan 24 sikkeye kadar.' },
-  { id: 'kedi-kupasi', ad: 'Kedi kupası' },
+  { id: 'kedi-kupasi', ad: 'Kedi kupası', yapildi: true, sahne: 'KediKupasi', davet: 'dostunla bir kupa oyunu oynayalım mı' },
   { id: 'takas-pazarligi', ad: 'Takas pazarlığı' },
   { id: 'yildiz-fali', ad: 'Yıldız falı' },
 ].map((o) => ({ yapildi: false, ...o }));
