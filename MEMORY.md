@@ -104,7 +104,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **Kalan 39 eşya** (Oturum 23, Claude'un kararları): kısayollar `?ekran=kitap`, `kilic`, `asa`, `kum-incele`…; liste `arsiv-11-oturum-23.md`. Hikâyede dalga başına 2-4 yeni eşya.
 - 🧪 **TEST EDİLMEDİ** Arka oda (Oturum 24, Claude'un kararları): "Arka oda ↻" ile yana dön; tabela 60 sikke; duvar/tavan/derin zemin (önlü arkalı, gölgeli); Düzenle'de "Arka oda ▸"; süs 90° döner (Çevir ⇄/R/sağ tık). `?ekran=oda`, `kontroller/oda-*.png`, `2026-12-09-arka-oda-design.md`.
 - 🧪 **TEST EDİLMEDİ** Alet yükseltmesi (Oturum 25, Claude'un kararları): Katalog › Alet; altın kalem / büyük sünger / ipek bez. `?ekran=alet-katalog`, `altin-kalem`, `buyuk-sunger`, `ipek-bez`; `kontroller/yukseltme-*.png`, `2026-12-09-alet-yukseltmesi-design.md`.
-- ⏸️ Sonra (sırayla): yeni alet → **mini oyunlar** (Sueda onayladı: her dalgada oyun teklif eden ziyaretçi, 12 oyun rastgele sıra; `docs/mini-oyunlar-listesi.md`; görsel için Sueda'nın referanslarını bekle) → odanın 2. genişletme seviyesi.
+- 🧪 **TEST EDİLMEDİ** Hediye paketi (yeni alet; Sueda kartta seçti, ayrıntı Claude'un): Katalog › Alet 128; tezgâhta Hazır'ın sağında kutu+makara; kurdele yatay+dikey çek, ortaya fiyonk; paketliye +4 bahşiş. `?ekran=paket`, `kontroller/paket-*.png`, `2026-12-09-hediye-paketi-design.md`.
+- ⏸️ Sonra (sırayla): **mini oyunlar** (Sueda onayladı: her dalgada oyun teklif eden ziyaretçi, 12 oyun rastgele sıra; `docs/mini-oyunlar-listesi.md`; referanslar `minioyun-referanslar/` geldi) → odanın 2. genişletme seviyesi.
 - 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa önden 18×13 zıplar, yatağı nilüfer; kartta isteğe bağlı isim (klavyeyle, 12 harf). `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
@@ -159,7 +160,8 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Arka oda (`dekor/oda.js`, `odaCiz.js`, dönüş `donusCiz.js`) satırı: `arsiv-13-oturum-24.md`.
 - Evcil hayvan: `src/pet/` → `petKurallari.js` (PET, TURLER, `yeniPet`, `petAdimi` hâl makinesi), `petCiz.js` (kareler palet anahtarlı, `petDokusu`), `petSahnede.js` (`petiKur`, derinlik, uyurken yatağın ön kenarı üstte), `pikselSekil.js` (elips/kutu + otomatik dış çizgi); yatak türe göre `susGorunumu(id, yon, { petTur })` (kurbağada nilüfer); eşyalar `veri/susler/pet.js`; testler `pet.test.js`, `petCiz.test.js`, `e2e/pet.spec.js`.
 - Alet yükseltmesi: `veri/yukseltmeler.js` (`YUKSELTMELER`, `aletAyari(dukkan, alet, temel)`), kart çizimi `veri/yukseltmeCiz.js`, `dukkan.js` `yukseltmeAl`; kurallar isteğe bağlı `ayar` alır (`runSur`, `silSur`, `ov`); kısayol açılış verisi `ekranVerisi`.
-- Son test sayıları (Oturum 25): Vitest 813/813; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
+- Hediye paketi: `aletler/paket/` (`paketKurallari.js` PAKET, `kurdeleCek`, `fiyonkBagla`, `teslimBahsisi`, `paketIletisi`; `PaketSahnesi.js` akışta yok, `gelen.paketIs`/`gelen.paket`); tezgâh `paketKutusu`, `hediyeKutusuDokusu`.
+- Son test sayıları (Oturum 25): Vitest 825/825; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
@@ -172,4 +174,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ### 2026-12-09 — Oturum 25: Alet yükseltmesi (dal `claude/project-thread-puxnal`)
 - Kural 10 eklendi (sormadan plandan devam). Tasarım + plan Claude'un kararlarıyla: Katalog'da "Alet" sekmesi; altın rün kalemi 64 (uç 22→30), büyük sünger 32 (42 px, 100 px ovma), ipek bez 64 (sürtünme 0,0015); `dukkan.yukseltmeler` taşınır.
 - 6 görev bitti (önce test): Vitest 813/813; e2e yukseltme 7/7, katalog, run, sil, telefon, parlat, kisayol, sikke, duzenle, yeniRun geçti. Mini oyunlar listesi `docs/mini-oyunlar-listesi.md` (plan, kod yok).
-- Sıradaki adım: Sueda `?ekran=alet-katalog`, `altin-kalem`, `buyuk-sunger`, `ipek-bez` ile dener; sonra **yeni alet** (sormadan başla); sonra mini oyunlar (Sueda'nın referanslarını bekle).
+- Yeni alet = hediye paketi (Sueda kartta seçti): 4 görev; Vitest 825/825, e2e paket 6/6 + tezgah/teslim/sikke/katalog/kisayol/yukseltme/tezgahaDon 86/86. Aynı dal/PR 39.
+- Sıradaki adım: Sueda yükseltmeleri ve `?ekran=paket`'i dener; sonra **mini oyunlar** (tasarım `minioyun-referanslar/` ile, sormadan başla).

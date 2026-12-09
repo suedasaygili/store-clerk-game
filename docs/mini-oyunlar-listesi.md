@@ -1,7 +1,7 @@
 # Mini oyunlar — liste ve plan notu (2026-12-09)
 
 > Sueda'nın fikri (2026-12-09): oyuna ilgiyi artırmak için her dalgada bir ziyaretçi eşya getirmeden oyun teklif eder. Sueda listeye "bayıldım" dedi ve plana eklenmesini istedi.
-> **Durum:** ⏸️ Plan sırası: alet yükseltmesi → yeni alet → **mini oyunlar**. Görsel tasarıma başlamadan Sueda'nın baktığı referansları bekle.
+> **Durum:** ⏸️ Plan sırası: alet yükseltmesi ✅ → yeni alet (hediye paketi) ✅ → **mini oyunlar**. Sueda'nın görsel referansları: proje klasörü `store-clerk-game/minioyun-referanslar/` (22 dosya).
 
 ## Kurallar (Sueda'nın onayladığı çerçeve)
 - Her dalgada bir ziyaretçi gelir; elinde eşya yok, oyun oynamayı teklif eder.
