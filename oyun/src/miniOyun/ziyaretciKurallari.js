@@ -9,7 +9,7 @@ export const MINI_OYUNLAR = [
   { id: 'kazi-kazan', ad: 'Kazı kazan parşömen', yapildi: true, sahne: 'KaziKazan', davet: 'bir parşömen kazıyalım mı' },
   { id: 'kristal-hafiza', ad: 'Kristal hafıza', yapildi: true, sahne: 'KristalHafiza', davet: 'kristallerin eşlerini bulabilir misin' },
   { id: 'uc-sise', ad: 'Üç şişe', yapildi: true, sahne: 'UcSise', davet: 'iksirin hangi şişede olduğunu bulabilir misin' },
-  { id: 'buyulu-zar', ad: 'Büyülü zar' },
+  { id: 'buyulu-zar', ad: 'Büyülü zar', yapildi: true, sahne: 'BuyuluZar', davet: 'bir el Büyülü zar atalım mı' },
   { id: 'yuksek-alcak', ad: 'Yüksek mi alçak mı' },
   { id: 'iksir-karistir', ad: 'İksir karıştır' },
   { id: 'sikke-cevir', ad: 'Sikke çevir' },

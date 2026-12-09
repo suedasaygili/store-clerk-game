@@ -57,3 +57,9 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 - 3 tur, her turda daha çok ve daha hızlı takas: 4 takas (0,42 sn), 6 (0,34 sn), 8 (0,26 sn). Karışma bitince bir şişe seçilir; hepsi açılır.
 - İksir bir sonraki turda bulunduğu yerden başlar. 3 turda en az 2 doğru **kazandın** (+12), 1 doğru **berabere** (+4), hiç yoksa 0.
 - Panelde tur ve doğru sayısı. Kısayol `?ekran=uc-sise`.
+
+## 5. oyun: Büyülü zar (2026-12-09, Claude'un kararları)
+- Yahtzee'den sadeleştirilmiş, ziyaretçiye karşı. 5 zar; ilk atış kendiliğinden. Zara tıklayınca tutulur (altın çerçeve); "At ›" tutulmayanları yeniden atar. En çok 3 atış; "Dur" ile erken bitirilebilir.
+- El sırası (yüksekten): beşli, dörtlü, full (3+2), seri (1-5 ya da 2-6), üçlü, iki çift, çift, boş.
+- Oyuncu durunca ya da 3. atıştan sonra ziyaretçi oynar: 3 atış, her seferinde en çok çıkan değeri (eşitse büyüğü) tutar.
+- Daha yüksek el kazanır (+12), aynı el berabere (+4), düşük el 0. Kısayol `?ekran=buyulu-zar`.
