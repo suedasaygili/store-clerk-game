@@ -323,3 +323,24 @@ describe('Kavanozda peri kanadı', () => {
     expect(kapIsigi('peri-kavanoz', 5).isik).not.toBe(kapIsigi('peri-kavanoz', 0).isik);
   });
 });
+
+describe('Yakalanmış yıldız', () => {
+  const e = bul('yakalanmis-yildiz');
+  test('veri: söz, akış Sabitle › Onar › Işık, kısayollar', () => {
+    expect(e).toMatchObject({ ad: 'Yakalanmış yıldız', cizim: 'yildiz-kure', musteriSozu: '"Yıldız sönüyor."' });
+    expect(akisAdlari(e)).toEqual(['Gelen', 'Sabitle', 'Onar', 'Işık', 'Hazır']);
+    expect(e.kisayollar).toEqual({ 'yildiz-sabitle': 'Sabitle', 'yildiz-onar': 'Onar', 'yildiz-isik': 'Isik' });
+  });
+  test('kusurlar: ışık kaçıran çatlak (sağda) ve sıkınca büyüyen kılcal (arkada)', () => {
+    expect(onarilacaklar(e.kusurlar)).toHaveLength(2);
+    expect(e.kusurlar.filter((k) => k.sikincaBuyur)).toHaveLength(1);
+  });
+  test('yıldız ışık topladıkça parlar (gövde)', () => {
+    expect(parlakSayisi(e, 0, ['yildiz2', 'yildizOz'])).toBe(0);
+    expect(parlakSayisi(e, 5, ['yildiz2', 'yildizOz'])).toBeGreaterThan(20);
+  });
+  test('Işık ekranında kendi küresi: ışık pikseli doldukça değişir', () => {
+    expect(kapIsigi('yildiz-kure', 0).isik).toBeTruthy();
+    expect(kapIsigi('yildiz-kure', 5).isik).not.toBe(kapIsigi('yildiz-kure', 0).isik);
+  });
+});

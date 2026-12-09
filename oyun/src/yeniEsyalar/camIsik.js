@@ -45,5 +45,38 @@ function periKavanozu(c, dolu) {
   if (t > 0) for (const [x, y] of [[92, 84], [104, 90], [108, 80], [89, 93]].slice(0, dolu)) nokta(c, '#fff4fa', x, y);
 }
 
-export const ISIK_KAPLARI = { 'peri-kavanoz': periKavanozu };
+/** Yıldız küresi: gümüş kapaklı yuvarlak cam; gece mavisi iç ışıkla aydınlanır, yıldız dolunca sarıdan beyaza parlar. */
+function yildizKuresi(c, dolu) {
+  const t = Math.min(5, dolu) / 5;
+  const m = { x: 100, y: 70 }; const r = 15;
+  nokta(c, KONTUR, m.x - 7, 38, 14, 8); // kapak
+  nokta(c, M.gumus[1], m.x - 6, 39, 12, 6);
+  nokta(c, M.gumus[0], m.x - 6, 39, 12, 1);
+  nokta(c, KONTUR, m.x - 8, 46, 16, 9); // boyun
+  nokta(c, M.gumus[2], m.x - 7, 47, 14, 7);
+  for (let y = -r - 1; y <= r + 1; y++) { // cam küre
+    for (let x = -r - 1; x <= r + 1; x++) {
+      const u = Math.hypot(x + 0.5, y + 0.5);
+      if (u > r + 0.5) continue;
+      nokta(c, u > r - 0.7 ? KONTUR : karisim('#201c46', '#8a88d0', t * (1 - u / (r + 4))), m.x + x, m.y + y);
+    }
+  }
+  nokta(c, karisim('#36326e', '#e0e0ff', t), m.x - 9, m.y - 9, 2, 2); // camda parıltı
+  const yildiz = karisim('#7a6a3a', '#ffd23c', t);
+  const oz = karisim('#7a6a3a', '#fffbe0', t);
+  for (let y = -7; y <= 7; y++) {
+    for (let x = -7; x <= 7; x++) {
+      const a = Math.atan2(x, -y);
+      const dilim = (2 * Math.PI) / 5;
+      const k = Math.abs((((a % dilim) + dilim) % dilim) / dilim - 0.5) * 2;
+      const u = Math.hypot(x, y);
+      if (u <= 7 * (0.42 + 0.58 * k ** 2)) nokta(c, u < 1.5 ? oz : yildiz, m.x + x, m.y - 3 + y);
+    }
+  }
+  nokta(c, KONTUR, m.x - 12, 87, 24, 13); // gümüş taban
+  nokta(c, M.gumus[1], m.x - 11, 88, 22, 11);
+  nokta(c, M.gumus[0], m.x - 11, 88, 22, 1);
+}
+
+export const ISIK_KAPLARI = { 'peri-kavanoz': periKavanozu, 'yildiz-kure': yildizKuresi };
 export { ISIK_NOKTASI };

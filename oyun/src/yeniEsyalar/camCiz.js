@@ -171,4 +171,17 @@ export const CIZIMLER = {
     },
     teslim: govdeTeslim,
   },
+  'yildiz-kure': {
+    kucuk(c) { // gümüş kapaklı cam küre, içinde sarı yıldız
+      const kure = (x, y) => ((x + 0.5 - 6) / 5.6) ** 2 + ((y + 0.5 - 8) / 5.6) ** 2 <= 1;
+      const yildiz = (x, y) => (x === 5 || x === 6) ? y >= 5 && y <= 10 : (y === 7 && x >= 3 && x <= 8) || (y === 9 && (x === 4 || x === 7)) || (y === 10 && (x === 3 || x === 8));
+      kucukBoya(c, birlestir(
+        (x, y) => (x === 3 && y === 4 ? '#fffff0' : null),
+        (x, y) => (kure(x, y) && yildiz(x, y) ? M.sari[1] : null),
+        uctonlu((x, y) => x >= 3 && x <= 8 && y >= 0 && y <= 1, M.gumus),
+        uctonlu(kure, M.lacivert),
+      ));
+    },
+    teslim: govdeTeslim,
+  },
 };

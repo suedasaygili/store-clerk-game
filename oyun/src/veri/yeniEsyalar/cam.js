@@ -204,4 +204,24 @@ export const PERI_KANADI = {
   ],
 };
 
-export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI, SIMYA_SISESI, SISEDE_ANI, KUM_SAATI, PERI_KANADI];
+/** 46 Yakalanmış yıldız: gece mavisi cam kürede sönmekte olan yıldız; ışık kaçıran çatlaklar kaynar, Işık'ta yıldız beslenir. */
+export const YAKALANMIS_YILDIZ = {
+  id: 'yakalanmis-yildiz',
+  ad: 'Yakalanmış yıldız',
+  adDe: 'Yakalanmış yıldızda',
+  kose: 'cam',
+  cizim: 'yildiz-kure',
+  musteriSozu: '"Yıldız sönüyor."',
+  mutluSoz: 'Gözümü kamaştırıyor! Geceleri lamba bile yakmam.',
+  teslimSatirlari: ['✓ Işık kaçıran çatlaklar kaynadı', '✓ Yıldız ışıkla beslendi', '✓ Yıldız parlıyor'],
+  bittiSozu: 'Yıldız parlıyor: hazır tepsisine koy',
+  akis: akis(SABITLE, ONAR, ISIK),
+  kisayollar: { 'yildiz-sabitle': 'Sabitle', 'yildiz-onar': 'Onar', 'yildiz-isik': 'Isik' },
+  kure: { x: 420, y: 252, r: 136 },
+  kusurlar: [
+    { id: 'isik-catlagi', ad: 'Işık kaçıran çatlak (sağda)', kisaAd: 'Işık çatlağı', boylam: 65, enlem: 12, r: 36, onarilir: true },
+    { id: 'kilcal-arka', ad: 'Kılcal çatlak (arkada, altta)', kisaAd: 'Kılcal çatlak', boylam: -105, enlem: -25, r: 22, onarilir: true, sikincaBuyur: true },
+  ],
+};
+
+export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI, SIMYA_SISESI, SISEDE_ANI, KUM_SAATI, PERI_KANADI, YAKALANMIS_YILDIZ];

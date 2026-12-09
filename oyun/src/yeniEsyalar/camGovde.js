@@ -539,6 +539,51 @@ GOVDELER['peri-kavanoz'] = {
   },
 };
 
+// 46 Yakalanmış yıldız: gece mavisi cam küre, ortada beş köşeli yıldız (ışık topladıkça parlar); gümüş kapak ve ayak.
+const YILDIZ = paletKur({
+  cam: ['#141030', '#201c46', '#36326e', '#54529a', '#8a88d0'], kontur: '#0c0a1c', kenar: '#c8c8f0',
+  ekler: { yildiz0: '#7a6a3a', yildiz1: M.sari[2], yildiz2: M.sari[1], yildizOz: '#fffbe0', hale: '#6a64b0' },
+});
+/** Beş köşeli yıldızın içinde mi (merkeze göre, dış yarıçap r, iç r*0.42; tepe yukarıda). */
+function yildizda(x, y, r) {
+  const a = Math.atan2(x, -y);
+  const u = Math.hypot(x, y);
+  const dilim = (2 * Math.PI) / 5;
+  const t = Math.abs((((a % dilim) + dilim) % dilim) / dilim - 0.5) * 2; // köşede 1, arada 0
+  return u <= r * (0.42 + 0.58 * t ** 2);
+}
+
+GOVDELER['yildiz-kure'] = {
+  palet: YILDIZ.palet,
+  no: YILDIZ.no,
+  ic: () => null, // gece mavisi cam (palet)
+  /** Yıldız ortada, dönmez; ışık yoksa sönük, ışık arttıkça parlar ve çevresine hâle yayılır. */
+  son(d, boyut, c, R, aci, secenek) {
+    const isik = secenek.isik ?? 0;
+    const r = 12;
+    for (let y = -r - 5; y <= r + 5; y++) {
+      for (let x = -r - 5; x <= r + 5; x++) {
+        const i = (c + y) * boyut + c + x;
+        if (yildizda(x, y, r)) {
+          const u = Math.hypot(x, y);
+          d[i] = YILDIZ.no[isik === 0 ? 'yildiz0' : u < 2.5 ? 'yildizOz' : isik >= 3 || u < 5 ? 'yildiz2' : 'yildiz1'];
+        } else if (isik >= 4 && Math.hypot(x, y) < r + 4 && bayer(x + c, y + c) < 0.35) d[i] = YILDIZ.no.hale;
+      }
+    }
+  },
+  alan(ctx, kure, { ayak }) {
+    const { cx, tepe } = olcu(kure);
+    if (ayak) kadehAyak(ctx, kure, M.gumus, { genis: 16 });
+    // Gümüş kapak: kürenin tepesinde küçük taç
+    nokta(ctx, KONTUR, cx - 9, tepe - 5, 18, 7);
+    nokta(ctx, M.gumus[1], cx - 8, tepe - 4, 16, 5);
+    nokta(ctx, M.gumus[0], cx - 8, tepe - 4, 16, 1);
+    nokta(ctx, M.gumus[2], cx - 8, tepe, 16, 1);
+    nokta(ctx, KONTUR, cx - 3, tepe - 9, 6, 5);
+    nokta(ctx, M.gumus[0], cx - 2, tepe - 8, 4, 3);
+  },
+};
+
 /** esyaSecenegi'nin cam grubu dalı: { govde } (+ sıvılılarda sise.seviye: Doldur'dan, yoksa eşyanın kendi seviyesi). */
 export function govdeSecenegi(govde, durum) {
   const { esya } = durum;
