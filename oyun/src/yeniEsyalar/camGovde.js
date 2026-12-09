@@ -168,6 +168,55 @@ GOVDELER['deger-tas'] = {
   alan(ctx, kure, { ayak }) { if (ayak) yastik(ctx, kure, M.mor); },
 };
 
+// 41 Ejderha yumurtası: yeşil pullu kabuk, koyu yeşil benekler; saman yuvada.
+const YUMURTA = paletKur({
+  cam: M.ejderha.slice().reverse().concat([M.ejderha[0]]), kontur: '#1b1020', kenar: '#c8f0b4',
+  ekler: { ...tonlar('ej', M.ejderha), ...tonlar('ky', M.koyuYesil) },
+});
+const YUMURTA_BENEKLERI = [[-40, 30], [25, 10], [-20, -30], [40, -40], [110, 20], [170, -15], [-120, 0], [-160, 40]];
+/** Saman yuva (dönmez): gövdenin dibini saran kâse; eğik saman çöpleri, dışa taşan birkaç çöp. */
+function yuva(ctx, kure) {
+  const { cx, dip } = olcu(kure);
+  const ust = dip - 12;
+  const alt = dip + 4;
+  golge(ctx, cx, alt + 1, 30);
+  for (let y = ust; y <= alt; y++) {
+    const k = (y - ust) / (alt - ust);
+    const yari = Math.round(38 - 14 * k * k);
+    nokta(ctx, KONTUR, cx - yari - 1, y, 2 * yari + 2, 1);
+    for (let x = cx - yari; x < cx + yari; x++) {
+      const c = (((x + 2 * y) % 5) + 5) % 5; // eğik çöpler
+      const renk = c === 0 ? M.kahve[2] : c === 1 ? M.ahsap[1] : k < 0.25 && c === 3 ? M.sari[1] : M.ahsap[0];
+      nokta(ctx, renk, x, y);
+    }
+  }
+  nokta(ctx, KONTUR, cx - 24, alt + 1, 48, 1);
+  for (const [dx, dy, yon] of [[-40, 2, -1], [37, 4, 1], [-30, 9, -1], [28, 11, 1]]) { // dışa taşan çöpler
+    for (let i = 0; i < 5; i++) nokta(ctx, i % 2 ? M.sari[2] : M.ahsap[0], cx + dx + yon * i, ust + dy - (i >> 1));
+  }
+}
+
+GOVDELER['ejder-yumurta'] = {
+  palet: YUMURTA.palet,
+  ic(o) {
+    const B = o.boylam * DERECE + 720;
+    const E = o.enlem * DERECE + 90;
+    const bant = Math.floor(E / 16);
+    const u = (((B + (bant % 2) * 11) % 22) / 22) * 2 - 1; // pulun içinde -1…1
+    const v = (E % 16) / 16;
+    const egri = 0.12 + 0.45 * u * u;
+    const pulKenari = v < egri && v > egri - 0.16;
+    const ton = tonaIndir(o.t, 4);
+    const benek = YUMURTA_BENEKLERI.some(([b, e]) => {
+      const db = ((B - 720 - b + 540) % 360) - 180;
+      return (db / 16) ** 2 + ((E - 90 - e) / 10) ** 2 < 1;
+    });
+    if (benek) return YUMURTA.no[`ky${Math.max(0, tonaIndir(o.t, 3) - (pulKenari ? 1 : 0))}`];
+    return YUMURTA.no[`ej${Math.max(0, ton - (pulKenari ? 1 : 0))}`];
+  },
+  alan(ctx, kure, { ayak }) { if (ayak) yuva(ctx, kure); },
+};
+
 /** esyaSecenegi'nin cam grubu dalı: { govde } (+ sıvılılarda sise.seviye: Doldur'dan, yoksa eşyanın kendi seviyesi). */
 export function govdeSecenegi(govde, durum) {
   const { esya } = durum;

@@ -87,4 +87,16 @@ export const CIZIMLER = {
     },
     teslim: govdeTeslim,
   },
+  'ejder-yumurta': {
+    kucuk(c) { // yeşil yumurta, koyu benekler, parıltı
+      const ici = (x, y) => ((x + 0.5 - 6) / 5.6) ** 2 + ((y + 0.5 - 7.6) / 6.6) ** 2 <= 1 - (y < 7 ? ((7 - y) / 7) ** 2 * 0.25 * ((x + 0.5 - 6) / 5.6) ** 2 * 4 : 0);
+      const benek = (x, y) => [[4, 4], [7, 6], [4, 9], [8, 10]].some(([bx, by]) => (x === bx || x === bx + 1) && y === by);
+      kucukBoya(c, birlestir(
+        (x, y) => (x === 3 && y === 3 ? '#fffff0' : null),
+        (x, y) => (ici(x, y) && benek(x, y) ? M.koyuYesil[1] : null),
+        uctonlu(ici, M.ejderha),
+      ));
+    },
+    teslim: govdeTeslim,
+  },
 };

@@ -53,4 +53,23 @@ export const DEGERLI_TAS = {
   },
 };
 
-export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS];
+/** 41 Ejderha yumurtası: pullu kabukta iki çatlak; kıskaçta tutulur, alevle kaynatılır (yumurta ısınır). */
+export const EJDERHA_YUMURTASI = {
+  id: 'ejderha-yumurtasi',
+  ad: 'Ejderha yumurtası',
+  adDe: 'Ejderha yumurtasında',
+  kose: 'cam',
+  cizim: 'ejder-yumurta',
+  musteriSozu: '"Kabuğunda çatlak var, üşüyor."',
+  mutluSoz: 'Sıcacık oldu! İçinden mırıltı geliyor.',
+  teslimSatirlari: ['✓ Çatlaklar bulundu', '✓ Kabuk kaynadı', '✓ Yumurta ısındı'],
+  akis: akis(INCELE, SABITLE, ONAR),
+  kisayollar: { 'yumurta-incele': 'Incele', 'yumurta-sabitle': 'Sabitle', 'yumurta-onar': 'Onar' },
+  kure: { x: 420, y: 248, r: 144 },
+  kusurlar: [
+    { id: 'uzun-catlak', ad: 'Uzun çatlak (solda, aşağı iner)', kisaAd: 'Uzun çatlak', boylam: -35, enlem: -10, r: 40, onarilir: true, sikincaBuyur: true },
+    { id: 'kucuk-catlak', ad: 'Küçük çatlak (arkada, üstte)', kisaAd: 'Küçük çatlak', boylam: 150, enlem: 35, r: 26, onarilir: true },
+  ],
+};
+
+export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI];

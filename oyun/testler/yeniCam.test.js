@@ -128,3 +128,26 @@ describe('Büyülü değerli taş', () => {
     expect(say(0.75)).toBeLessThan(say(0) / 2);
   });
 });
+
+describe('Ejderha yumurtası', () => {
+  const e = bul('ejderha-yumurtasi');
+  test('veri: söz, akış İncele › Sabitle › Onar, kısayollar', () => {
+    expect(e).toMatchObject({ ad: 'Ejderha yumurtası', cizim: 'ejder-yumurta', musteriSozu: '"Kabuğunda çatlak var, üşüyor."' });
+    expect(akisAdlari(e)).toEqual(['Gelen', 'İncele', 'Sabitle', 'Onar', 'Hazır']);
+    expect(e.kisayollar).toEqual({ 'yumurta-incele': 'Incele', 'yumurta-sabitle': 'Sabitle', 'yumurta-onar': 'Onar' });
+  });
+  test('kusurlar: kabukta iki çatlak (biri uzun, sıkınca büyür); eksik parça yok', () => {
+    expect(onarilacaklar(e.kusurlar)).toHaveLength(2);
+    expect(e.kusurlar.some((k) => k.eksikParca)).toBe(false);
+    expect(e.kusurlar.filter((k) => k.sikincaBuyur)).toHaveLength(1);
+  });
+  test('Onar kısayolu: kusurlar bulunmuş, kıskaç sıkılı, iş bitmemiş', () => {
+    const d = hazirDurum('yumurta-onar', e);
+    expect(d.bulunanlar).toEqual(e.kusurlar.map((k) => k.id));
+    expect(d.sabitle.sikildi).toBe(true);
+    expect(onarBittiMi({ kusurlar: e.kusurlar, eriyenler: d.onar.eriyenler, kure: e.kure })).toBe(false);
+  });
+  test('kabukta pullar küreyle döner', () => {
+    expect([...boya(e, 0).d].some((v, i) => v !== boya(e, 50).d[i])).toBe(true);
+  });
+});
