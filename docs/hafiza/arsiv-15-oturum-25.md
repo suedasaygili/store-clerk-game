@@ -6,3 +6,9 @@ MEMORY.md'den taşındı (dosya 25 KB'ı geçti).
 - 6 görev bitti (önce test): Vitest 813/813; e2e yukseltme 7/7, katalog, run, sil, telefon, parlat, kisayol, sikke, duzenle, yeniRun geçti. Mini oyunlar listesi `docs/mini-oyunlar-listesi.md` (plan, kod yok).
 - Yeni alet = hediye paketi (Sueda kartta seçti): 4 görev; Vitest 825/825, e2e paket 6/6 + tezgah/teslim/sikke/katalog/kisayol/yukseltme/tezgahaDon 86/86. Aynı dal/PR 39.
 - Mini oyunlar 1. adım (gece modu): ziyaretçi + teklif kartı + Rün 21; Vitest 839/839, e2e ziyaretci 4/4, run21 3/3, ilgili 144 test geçti (2 eski "pencere boş" testi ziyaretçiye göre güncellendi).
+
+## Test dersleri (MEMORY.md'den taşındı)
+- Deneme bağlantısı: paketli Phaser'ı yayınlama, /tmp'den yükleme; yalnız patch ile kendi dosyalarını yayınla, önce `list_files` sha'larını dalınla karşılaştır (diğer dallar aynı bağlantıyı kullanır). Ayrıntı arşivde.
+- Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
+- Yeni alan türünde alanı okuyan her yeri ara (`ALANLAR.duvar` sabitti); `filter(satilirMi)` 2. argümana sıra geçirir.
+- Tezgâh'ta `seridiKur` paneli günceller: sonradan kurulan düğmeyi (`odaDugmesi`) `calismaAlaniniKur` başında `null` yap (Düzenle › Bitti'de drawImage null).

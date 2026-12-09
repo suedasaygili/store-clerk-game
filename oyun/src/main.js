@@ -16,6 +16,7 @@ import { SilSahnesi } from './aletler/sil/SilSahnesi.js';
 import { PaketSahnesi } from './aletler/paket/PaketSahnesi.js';
 import { Run21Sahnesi } from './miniOyun/run21/Run21Sahnesi.js';
 import { KaziKazanSahnesi } from './miniOyun/kaziKazan/KaziKazanSahnesi.js';
+import { KristalHafizaSahnesi } from './miniOyun/kristalHafiza/KristalHafizaSahnesi.js';
 import { IsikSahnesi } from './aletler/isik/IsikSahnesi.js';
 import { HalkaSahnesi } from './aletler/halka/HalkaSahnesi.js';
 import { BileSahnesi } from './aletler/bile/BileSahnesi.js';
@@ -49,6 +50,7 @@ const sahneler = [
   new PaketSahnesi(),
   new Run21Sahnesi(),
   new KaziKazanSahnesi(),
+  new KristalHafizaSahnesi(),
   new IsikSahnesi(),
   new HalkaSahnesi(),
   new BileSahnesi(),

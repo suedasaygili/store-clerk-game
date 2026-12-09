@@ -45,3 +45,9 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 - **Üç aynı sembol** varsa kazandın (+12); yoksa bu parşömen boş çıktı (0). Berabere yok. Parşömenlerin üçte biri kazandırır (tek üçlü), diğerlerinde her sembol en çok iki kez.
 - "Hepsini aç" düğmesi kalan tozu bir kerede siler (sabırsız oyuncu için). Bütün kutular açılınca sonuç ve ödül.
 - Kısayol `?ekran=kazi-kazan`.
+
+## 3. oyun: Kristal hafıza (2026-12-09, Claude'un kararları)
+- Masada 4 × 3 = 12 ters kart; altlarında 6 renk kristal (mor, mavi, yeşil, kırmızı, altın, pembe), her renkten iki.
+- Bir karta tıklayınca döner. İki kart açıkken renkleri aynıysa açık kalır (çift bulundu); değilse yaklaşık 0,8 sn sonra geri kapanır ve bir **çatlak** (hata) sayılır. Bekleme sırasında üçüncü karta tıklamak ikisini hemen kapatır.
+- 6 çatlak hakkı var ("kristal masası çatlamadan"). Bütün çiftler bulunursa **kazandın** (+12). Haklar biterken en az 3 çift bulunduysa **berabere** (+4), daha azsa kaybettin (0).
+- Panelde bulunan çiftler ve kalan hak. Kısayol `?ekran=kristal-hafiza`.

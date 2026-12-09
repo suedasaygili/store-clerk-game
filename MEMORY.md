@@ -102,7 +102,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **TEST EDİLMEDİ** Hediye paketi (yeni alet; Sueda kartta seçti, ayrıntı Claude'un): Katalog › Alet 128; tezgâhta Hazır'ın sağında kutu+makara; kurdele yatay+dikey çek, ortaya fiyonk; paketliye +4 bahşiş. `?ekran=paket`, `kontroller/paket-*.png`, `2026-12-09-hediye-paketi-design.md`.
 - 🧪 **TEST EDİLMEDİ** Mini oyunlar 1. adım (Claude'un kararları): pencere boşalınca dalganın ziyaretçisi "♦ Oyun?"; kart: Oyna / Şimdi değil; Rün 21 (taşlar 1-11 ×2, ziyaretçi 17'de durur; kazan 12, berabere 4, kaybet 0). `?ekran=ziyaretci`, `run21`; `kontroller/ziyaretci-*.png`, `run21-*.png`; `2026-12-09-mini-oyunlar-design.md`.
 - 🧪 **TEST EDİLMEDİ** Kazı kazan parşömen (2. mini oyun, Claude'un kararları): 3×3 tozlu kutu, sürükleyerek kazı, %70'te açılır, üç aynı sembol +12 (kartların ~1/3'ü), "Hepsini aç". `?ekran=kazi-kazan`; `kontroller/kazi-kazan-*.png`.
-- ⏸️ Sonra (sırayla): kalan 10 mini oyun tek tek (sıradaki Kristal hafıza; liste `docs/mini-oyunlar-listesi.md`, referanslar `minioyun-referanslar/`) → odanın 2. genişletme seviyesi.
+- 🧪 **TEST EDİLMEDİ** Kristal hafıza (3. oyun, Claude'un kararları): 12 kart 6 renk çifti, yanlış çift = çatlak (6 hak); hepsi +12, ≥3 çift +4. `?ekran=kristal-hafiza`; `kontroller/kristal-hafiza-*.png`.
+- ⏸️ Sonra (sırayla): kalan 9 mini oyun tek tek (sıradaki Üç şişe; liste `docs/mini-oyunlar-listesi.md`, referanslar `minioyun-referanslar/`) → odanın 2. genişletme seviyesi.
 - 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa önden 18×13 zıplar, yatağı nilüfer; kartta isteğe bağlı isim (klavyeyle, 12 harf). `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
@@ -118,8 +119,6 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - e2e süre/sürükleme, Pixelify "fl", Teslim paneli, yeni eşya listesi dersleri: `arsiv-10-oturum-21.md`.
 - Sürükleme mekaniğinde baştan sor: "fare alandan çıkınca ne olur?", "iki hücre arasındaki boşluğa denk gelirse?", "yol başlangıca değerse?".
 - Başlangıç durumu değişince testleri hazır durumla aç (`oyunuAc(page, '/?ekran=…')`); ekrana kilit eklerken ondan geçen tüm test kurulumlarını ara.
-- Tezgâh'ta `seridiKur` paneli günceller: sonradan kurulan düğmeyi (`odaDugmesi`) `calismaAlaniniKur` başında `null` yap (Düzenle › Bitti'de drawImage null).
-- Yeni alan türünde alanı okuyan her yeri ara (`ALANLAR.duvar` sabitti); `filter(satilirMi)` 2. argümana sıra geçirir.
 - Sil › Rün › Teslim zincirli yeni eşya e2e'leri (asa, ayna, maske, cep) 30 sn sınırında: main'de de düşüyor; `test.setTimeout` ile süre ver ya da zinciri kısalt.
 - Döngü sınırını döngüde küçülen diziden okuma (`i < d.pencere.length`): "yeni dalgada korunur" testi yeni dalgaya hiç varmadan yeşil yandı; `while (pencere.length)` + önce `toEqual([])`.
 
@@ -130,13 +129,13 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 **Ortam** (Superdesign CLI ve GitHub App notları arşivde)
 - Playwright bulutta: `PW_CHROMIUM=/opt/pw-browsers/chromium npm run e2e`; kendi betikte `chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })`. Sueda kendi bilgisayarında bir kez `npx playwright install chromium`.
 - "Found another Vite dev process" → kendi Vite'ını kapat / `pkill -f vite`. Uzun e2e komutlarını böl ya da `timeout` ver. Arka planda `git stash` ile test çalıştırma.
-- Deneme bağlantısı: paketli Phaser'ı yayınlama, /tmp'den yükleme; yalnız patch ile kendi dosyalarını yayınla, önce `list_files` sha'larını dalınla karşılaştır (diğer dallar aynı bağlantıyı kullanır). Ayrıntı arşivde.
 - **MEMORY.md'ye birden çok oturum yazıyor:** yazmadan önce `git pull`/main ile birleştir, yazdıktan sonra `git diff` ile satırların gerçekten eklendiğini kontrol et. Çakışmada iki tarafın girdilerini birlikte tut.
 - Vitest `console.log`'u göstermiyor: saf modüle hızlı bakış için `node --input-type=module -e "import …"`.
 - Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et; yanlış soruya verilen cevap yanlış işe götürür.
 
-- Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
 - Dosya dosya ya da paralel e2e'de her worktree'ye ayrı port (`pw-yerel.config.js`); Playwright çalışırken `src` düzenleme (sayfa yeniden yüklenir, zaman aşımı). Tam e2e ~28 dk: arka planda `--reporter=line` ile dosyaya yaz.
+- Panel/alan dersleri (`seridiKur`, `calismaAlaniniKur` yeniden giriş, yeni alan türü) ve deneme bağlantısı: `arsiv-15-oturum-25.md`.
+- Mini oyun tıklama kuralında bekleyen durumdaki öğeye tıklamayı da test et (Kristal hafıza: bekleyen yanlış çiftin kartı yok sayılıyordu; e2e yakaladı, önce kapat sonra denetle).
 - Evcil hayvan dersleri (derin zemin, `?ekran=pet` sabırsız müşteri, `kareBoya` '|', klavye kuyruğu, küçük kare dış çizgi, 100+ dosyalı bağlantı): `arsiv-14-oturum-24b.md`.
 
 ## Kod haritası (mekanikler nerede)
@@ -158,8 +157,8 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Evcil hayvan: `src/pet/` → `petKurallari.js` (PET, TURLER, `yeniPet`, `petAdimi` hâl makinesi), `petCiz.js` (kareler palet anahtarlı, `petDokusu`), `petSahnede.js` (`petiKur`, derinlik, uyurken yatağın ön kenarı üstte), `pikselSekil.js` (elips/kutu + otomatik dış çizgi); yatak türe göre `susGorunumu(id, yon, { petTur })` (kurbağada nilüfer); eşyalar `veri/susler/pet.js`; testler `pet.test.js`, `petCiz.test.js`, `e2e/pet.spec.js`.
 - Alet yükseltmesi: `veri/yukseltmeler.js` (`YUKSELTMELER`, `aletAyari(dukkan, alet, temel)`), kart çizimi `veri/yukseltmeCiz.js`, `dukkan.js` `yukseltmeAl`; kurallar isteğe bağlı `ayar` alır (`runSur`, `silSur`, `ov`); kısayol açılış verisi `ekranVerisi`.
 - Hediye paketi: `aletler/paket/` (`paketKurallari.js` PAKET, `kurdeleCek`, `fiyonkBagla`, `teslimBahsisi`, `paketIletisi`; `PaketSahnesi.js` akışta yok, `gelen.paketIs`/`gelen.paket`); tezgâh `paketKutusu`, `hediyeKutusuDokusu`.
-- Mini oyunlar: `src/miniOyun/` → `ziyaretciKurallari.js` (MINI_OYUNLAR `yapildi`/`sahne`, `oyunSirasi`, `dalganinOyunu`, `ziyaretciGorunurMu`, ODUL), `teklifKarti.js`, `run21/` (kurallar, çizim, `Run21Sahnesi`), `kaziKazan/` (kurallar, çizim, `KaziKazanSahnesi`; `kartiKur`, `kutuEkranda` testler için); `dukkan.oyunSirasi` + `dukkan.ziyaretci` (yeni dalgada yenilenir). Yeni oyun: kurallar + sahne + `yapildi: true, sahne, davet` + kısayol (`hazirDurum` oyunu sabitler).
-- Son test sayıları (Oturum 25): Vitest 843/843; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
+- Mini oyunlar: `src/miniOyun/` → `ziyaretciKurallari.js` (MINI_OYUNLAR `yapildi`/`sahne`, `oyunSirasi`, `dalganinOyunu`, `ziyaretciGorunurMu`, ODUL), `teklifKarti.js`, `run21/` (kurallar, çizim, `Run21Sahnesi`), `kaziKazan/`, `kristalHafiza/` (her biri kurallar + çizim + sahne; `kartiKur`/`masayiKur` testler için); `dukkan.oyunSirasi` + `dukkan.ziyaretci` (yeni dalgada yenilenir). Yeni oyun: kurallar + sahne + `yapildi: true, sahne, davet` + kısayol (`hazirDurum` oyunu sabitler).
+- Son test sayıları (Oturum 25): Vitest 847/847; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
@@ -171,5 +170,6 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-09 — Oturum 25: Alet yükseltmesi (dal `claude/project-thread-puxnal`)
 - Kural 10 (sormadan plandan devam); alet yükseltmesi, hediye paketi (PR 39), mini oyunlar 1. adım (ziyaretçi + Rün 21). Ayrıntı `arsiv-15-oturum-25.md`.
-- Kazı kazan parşömen (2. mini oyun): Vitest 843/843; e2e kaziKazan 4/4 + kisayol/ziyaretci/run21 16/16.
-- Sıradaki adım: Sueda yükseltmeleri, `?ekran=paket`, `ziyaretci`, `kazi-kazan` dener; Claude sırayla 3. mini oyun Kristal hafızaya geçer.
+- Kazı kazan parşömen (2. mini oyun): Vitest 847/847; e2e kaziKazan 4/4 + kisayol/ziyaretci/run21 16/16.
+- Kristal hafıza (3. mini oyun): Vitest 847/847; e2e kristalHafiza 4/4 + kisayol/ziyaretci/kaziKazan 17/17.
+- Sıradaki adım: Sueda `?ekran=paket`, `ziyaretci`, `kazi-kazan`, `kristal-hafiza` dener; Claude sırayla 4. mini oyun Üç şişeye geçer.

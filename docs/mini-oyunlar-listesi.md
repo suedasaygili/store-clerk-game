@@ -14,7 +14,7 @@
 ## 12 oyun
 1. **Rün 21:** Blackjack, kartların yerinde rün taşları var. ✅ yapıldı (2026-12-09, `?ekran=run21`).
 2. **Kazı kazan parşömen:** Tozu silerek altındaki sembolleri açıyorsun, 3 eşleşme kazandırıyor. ✅ yapıldı (2026-12-09, `?ekran=kazi-kazan`).
-3. **Kristal hafıza:** Ters çevrilmiş kristallerden eşleri buluyorsun.
+3. **Kristal hafıza:** Ters çevrilmiş kristallerden eşleri buluyorsun. ✅ yapıldı (2026-12-09, `?ekran=kristal-hafiza`).
 4. **Üç şişe:** Bardak oyunu gibi, iksir hangi şişede?
 5. **Büyülü zar:** Zar at, kombinasyon topla (Yahtzee benzeri).
 6. **Yüksek mi alçak mı:** Sıradaki tarot kartı büyük mü küçük mü?
@@ -27,5 +27,5 @@
 
 ## Sonraki adımlar
 - ✅ Ziyaretçinin gelişi + teklif kartı (ortak kalıp) ve Rün 21 yapıldı; tasarım `docs/superpowers/specs/2026-12-09-mini-oyunlar-design.md`.
-- Sıradaki: Kristal hafıza.
+- Sıradaki: Üç şişe.
 - Not: "Sikke çevir"de risk artarken kayıp da olur; ceza yok ilkesiyle uyumu tasarımda konuşulacak (ör. yalnız o oyunda kazanılan sikke riske girer).
