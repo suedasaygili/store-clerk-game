@@ -112,3 +112,27 @@ test('kap varken kedi kaba gidip yer', async ({ page }) => {
   expect(Math.abs(p.x - kap.x)).toBeLessThan(12); // kabın hemen solunda
   expect((await pet(page)).doku).toMatch(/-ye-/);
 });
+
+// Görev 6: sabırsız müşteriyi oyalama (?ekran=pet: pencerede sabırsız müşteri)
+test('kedi sabırsız müşteriyi oyalar: pervazda görünür, müşteri sakinleşir, ileti söyler; sonra pervaz boşalır', async ({ page }) => {
+  const hatalar = await ac(page, 0.3); // oturur/dolaşır, uyumaz
+  await page.evaluate(() => { const a = window.__oyun.scene.getScene('Tezgah').pet.anlik; a.hal = 'otur'; a.kalan = 60000; });
+  await page.waitForFunction(() => window.__oyun.registry.get('durum').dukkan.pet.oyalama === 1, null, { timeout: 3000 });
+  const t = () => page.evaluate(() => { const s = window.__oyun.scene.getScene('Tezgah'); return { ifade: s.musteriIfadesi, pervaz: s.pet.pervaz.visible, oda: s.pet.sprite.visible, ileti: s.iletiYazisi.text, doku: s.pet.pervaz.texture.key }; });
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah').musteriIfadesi === 'normal', null, { timeout: 2000 });
+  const r = await t();
+  expect(r.pervaz).toBe(true);
+  expect(r.oda).toBe(false);
+  expect(r.doku).toMatch(/-oyala-/);
+  expect(r.ileti).toBe('Kedi müşteriyi oyaladı');
+  await page.waitForFunction(() => !window.__oyun.scene.getScene('Tezgah').pet.pervaz.visible, null, { timeout: 5000 });
+  expect((await t()).oda).toBe(true);
+  expect(hatalar).toEqual([]);
+});
+
+test('uyuyan kedi oyalamaz', async ({ page }) => {
+  await ac(page, 0.99);
+  await page.evaluate(() => { const a = window.__oyun.scene.getScene('Tezgah').pet.anlik; a.hal = 'uyu'; a.kalan = 60000; });
+  await page.waitForTimeout(2500);
+  expect((await page.evaluate(() => window.__oyun.registry.get('durum').dukkan.pet.oyalama))).toBe(0);
+});

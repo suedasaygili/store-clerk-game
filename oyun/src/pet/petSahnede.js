@@ -23,7 +23,7 @@ function susKutusu(yerlesim, id) {
  * Hayvan yoksa, oda kapalıysa ya da yatak kutudaysa null. Değilse { sprite, anlik, guncelle(dt) }.
  * susNesneleri: tezgahCiz'in süs çizimleri (id → nesne); hayvan zeminde onların arasında derinliğe göre sıralanır.
  */
-export function petiKur(sahne, dunya, dukkan, susNesneleri = {}) {
+export function petiKur(sahne, dunya, dukkan, susNesneleri = {}, pencereKutusu = null) {
   const pet = dukkan?.pet;
   const yatak = susKutusu(dukkan?.yerlesim, 'pet-yatagi');
   if (!pet || !yatak || !odaAcikMi(dukkan)) return null;
@@ -38,6 +38,7 @@ export function petiKur(sahne, dunya, dukkan, susNesneleri = {}) {
   const doku = (a) => petDokusu(sahne, pet.tur, pet.renk, a.hal, kareSec(pet.tur, a.hal, a.kare));
 
   const api = { anlik: ilkHal(zemin, yatak, pet.tur), yatak, kap };
+  const boy = PET_BOY[pet.tur];
   const s = sahne.add.image(0, 0, doku(api.anlik)).setOrigin(0.5, 1).setScale(PIKSEL);
   dunya.add(s);
   api.sprite = s;
@@ -86,14 +87,28 @@ export function petiKur(sahne, dunya, dukkan, susNesneleri = {}) {
   kalp.setVisible(false);
   dunya.add(kalp);
   api.kalp = kalp;
-  const boy = PET_BOY[pet.tur];
   /** Hayvanın dünya kutusu (ekran ölçeğinde, tıklama için). */
   api.kutu = () => {
     const a = api.anlik;
     return { x: (a.x - boy.w / 2) * PIKSEL, y: (s.y / PIKSEL - boy.h) * PIKSEL, w: boy.w * PIKSEL, h: boy.h * PIKSEL };
   };
   api.sev = () => { api.anlik = sev(api.anlik); ciz(); };
+
+  // Oyalama (Görev 6): hayvan pencere pervazına atlar, OYALAMA_MS boyunca müşteriye patiyle uzanır; odada görünmez
+  const pv = pencereKutusu ?? { x: 121 * PIKSEL, y: 6 * PIKSEL, w: 88 * PIKSEL, h: 106 * PIKSEL };
+  const pervaz = sahne.add.image(pv.x + (boy.w / 2 + 4) * PIKSEL, pv.y + pv.h, petDokusu(sahne, pet.tur, pet.renk, 'oyala', 0))
+    .setOrigin(0.5, 1).setScale(PIKSEL).setVisible(false);
+  dunya.add(pervaz);
+  api.pervaz = pervaz;
+  let oyalaKalan = 0; let oyalaKare = 0;
+  api.oyala = () => { oyalaKalan = PET.OYALAMA_MS; oyalaKare = 0; pervaz.setVisible(true); s.setVisible(false); kalp.setVisible(false); dunya.bringToTop(pervaz); };
   api.guncelle = (dt) => {
+    if (oyalaKalan > 0) {
+      oyalaKalan -= dt; oyalaKare += dt;
+      pervaz.setTexture(petDokusu(sahne, pet.tur, pet.renk, 'oyala', kareSec(pet.tur, 'oyala', Math.floor(oyalaKare / PET.KARE_MS))));
+      if (oyalaKalan <= 0) { pervaz.setVisible(false); s.setVisible(true); }
+      return; // pencerede: odadaki hâl bekler
+    }
     api.anlik = petAdimi(api.anlik, dt, { rastgele, zemin, yatak, kap });
     ciz();
     const a = api.anlik;

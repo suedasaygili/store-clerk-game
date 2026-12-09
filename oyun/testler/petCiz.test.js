@@ -52,3 +52,7 @@ test('tekir paleti: koyu dış çizgi ve tekir çizgileri var', () => {
 test('sevil: 2 kare (mutlu gözler)', () => {
   expect(PET_KARELERI.kedi.sevil.length).toBe(2);
 });
+
+test('oyala: 2 kare (pervazda patiyle uzanır)', () => {
+  expect(PET_KARELERI.kedi.oyala.length).toBe(2);
+});

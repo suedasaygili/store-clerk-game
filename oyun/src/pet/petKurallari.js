@@ -1,5 +1,6 @@
 // Evcil hayvan kuralları (Sueda 2026-12-09): saf JS, Phaser içe aktarmaz (Vitest).
 // Tasarım: docs/superpowers/specs/2026-12-09-evcil-hayvan-design.md · Plan: docs/superpowers/plans/2026-12-09-evcil-hayvan.md
+import { sabirsizMi } from '../tezgah/dukkan.js'; // döngüsel içe aktarma: yalnız çağrı anında kullanılır
 
 /** Sahiplenilebilecek türler ve renkleri (tasarım, Claude'un önerisi). */
 export const TURLER = {
@@ -90,3 +91,24 @@ export function petAdimi(a, dt, o) {
 
 /** Oyuncu hayvana tıkladı: olduğu yerde durur, SEVIL_MS boyunca mutlu (uyuyorsa uyanır). */
 export const sev = (a) => ({ ...a, hal: 'sevil', kalan: PET.SEVIL_MS, hedef: null, sonra: null, kare: 0, kareSure: 0 });
+
+/** Türün oyundaki adı (iletilerde). */
+export const TUR_ADI = { kedi: 'Kedi', kopek: 'Köpek', kurbaga: 'Kurbağa' };
+
+/**
+ * Hayvan penceredeki sabırsız müşteriyi oyalayabilir mi? (Görev 6) Hayvan var, uyumuyor, bu dalgada OYALAMA_SINIRI'na
+ * varmamış ve müşteri gerçekten sabırsız.
+ */
+export function oyalayabilirMi(durum, esyaId, simdi = Date.now(), { uyuyor = false } = {}) {
+  const pet = durum.dukkan?.pet;
+  if (!pet || !esyaId || uyuyor || pet.oyalama >= PET.OYALAMA_SINIRI) return false;
+  return sabirsizMi(durum, esyaId, simdi);
+}
+
+/** Oyala: müşterinin sabrı baştan başlar (geliş anı şimdi), hayvanın bu dalgadaki oyalama sayısı artar. -> yeni durum */
+export function oyala(durum, esyaId, simdi = Date.now()) {
+  const { dukkan } = durum;
+  return { ...durum, dukkan: { ...dukkan, gelis: { ...dukkan.gelis, [esyaId]: simdi }, pet: { ...dukkan.pet, oyalama: dukkan.pet.oyalama + 1 } } };
+}
+
+export const oyalamaIletisi = (pet) => `${TUR_ADI[pet.tur]} müşteriyi oyaladı`;

@@ -65,6 +65,15 @@ function kediOtur(kuyruk, { mutlu = false, egik = 0 } = {}) {
   ];
 }
 
+/** Pencere pervazında müşteriye patiyle uzanan kedi; pati 0 aşağıda, 1 havada. */
+function kediOyala(pati) {
+  return [
+    ...kediOtur(pati, { mutlu: Boolean(pati) }),
+    '|',
+    ...(pati ? [K(15, 6, 2, 5, 'orta'), K(15, 5, 3, 2, 'acik')] : [K(14, 9, 3, 3, 'orta')]), // uzanan ön pati
+  ];
+}
+
 /** Top gibi kıvrılıp uyuyan kedi; nefes: 0 verir, 1 alır (sırt bir piksel kalkar). */
 function kediUyu(nefes) {
   return [
@@ -101,11 +110,12 @@ export const PET_KARELERI = {
     uyu: [kediUyu(0), kediUyu(1)],
     ye: [kediYe(0), kediYe(1)],
     sevil: [kediOtur(1, { mutlu: true }), kediOtur(0, { mutlu: true, egik: 1 })],
+    oyala: [kediOyala(0), kediOyala(1)],
   },
 };
 
 /** Kaç adımda bir kare değişir (PET.KARE_MS birimi): yürüyüş her adım, oturma/uyku yavaş. */
-const BOLEN = { dolas: 1, otur: 6, uyu: 5, ye: 2, sevil: 2 };
+const BOLEN = { dolas: 1, otur: 6, uyu: 5, ye: 2, sevil: 2, oyala: 3 };
 
 /** Anlık hâlin kare sayacından çizilecek karenin sırası. */
 export function kareSec(tur, hal, kare) {

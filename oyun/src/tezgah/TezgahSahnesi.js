@@ -18,6 +18,7 @@ import { satinAl, susDurumu, musteriOf, sabirsizMi, fisSozu, penceredenAl, rafta
 import { GORUS, BAKIS, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas, odaDugmesiHedefi, odaDugmesiYazisi, bakisDugmesiHedefi, bakisDugmesiYazisi } from './bakis.js';
 import { odaCiz } from './odaCiz.js';
 import { petiKur } from '../pet/petSahnede.js';
+import { oyalayabilirMi, oyala, oyalamaIletisi } from '../pet/petKurallari.js';
 import { odaAcikMi, odayiAc, odaIletisi } from '../dekor/oda.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -92,7 +93,7 @@ export class TezgahSahnesi extends AletEkrani {
       hazir: this.alindi && this.hazir ? esya : null,
     });
     // Evcil hayvan (2026-12-09): arka odanın zemininde, süslerin arasında derinliğe göre
-    this.pet = petiKur(this, this.dunya, dukkan, this.dk.susNesneleri);
+    this.pet = petiKur(this, this.dunya, dukkan, this.dk.susNesneleri, this.dk.pencereKutusu);
     for (const a of DUNYA_KUTULARI) Object.defineProperty(this, a, { get: () => this.ek(this.dk[a]), configurable: true });
     this.hazirResmi = this.dk.hazirResmi;
     this.siraYazisi = this.dk.siraYazisi;
@@ -378,6 +379,14 @@ export class TezgahSahnesi extends AletEkrani {
     this.sabirSayaci += dt;
     if (this.sabirSayaci >= 1000) {
       this.sabirSayaci = 0;
+      // Evcil hayvan sabırsız müşteriyi oyalar (Görev 6): sabrı baştan başlar, dalgada en çok 2 kez
+      if (this.pet && oyalayabilirMi(this.durum, this.penceredeki, Date.now(), { uyuyor: this.pet.anlik.hal === 'uyu' })) {
+        const d = oyala(this.durum, this.penceredeki, Date.now());
+        this.registry.set('durum', d);
+        this.pet.oyala();
+        this.ileti = oyalamaIletisi(d.dukkan.pet);
+        this.paneliGuncelle();
+      }
       const ifade = this.penceredekiIfade();
       if (ifade !== this.musteriIfadesi && this.dk.musteriResmi) {
         this.musteriIfadesi = ifade;

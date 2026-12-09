@@ -178,3 +178,33 @@ test('uyurken sevilen kedi uyanır (sevil, sonra oturur)', () => {
   const a = sev({ ...ilkHal(ZEMIN, YATAK, 'kedi'), hal: 'uyu', kalan: 9000 });
   expect(a.hal).toBe('sevil');
 });
+
+// Görev 6: sabırsız müşteriyi oyalama
+import { oyalayabilirMi, oyala, oyalamaIletisi } from '../src/pet/petKurallari.js';
+
+const sabirsizDukkan = (pet = yeniPet()) => { const d = acik({ pet }); return { ...d, dukkan: { ...d.dukkan, gelis: { ...d.dukkan.gelis, [d.dukkan.pencere[0]]: 0 } } }; };
+
+test('sabırsız müşteri oyalanınca sabrı baştan başlar, oyalama sayılır', () => {
+  const d = sabirsizDukkan();
+  const id = d.dukkan.pencere[0];
+  const simdi = 10 * 60 * 1000;
+  expect(sabirsizMi(d, id, simdi)).toBe(true);
+  expect(oyalayabilirMi(d, id, simdi)).toBe(true);
+  const y = oyala(d, id, simdi);
+  expect(sabirsizMi(y, id, simdi)).toBe(false);
+  expect(y.dukkan.gelis[id]).toBe(simdi);
+  expect(y.dukkan.pet.oyalama).toBe(1);
+  expect(oyalamaIletisi(y.dukkan.pet)).toBe('Kedi müşteriyi oyaladı');
+});
+
+test('dalgada en fazla 2 kez; uyurken, hayvan yokken ya da müşteri sabırlıyken oyalamaz', () => {
+  const simdi = 10 * 60 * 1000;
+  const d = sabirsizDukkan({ ...yeniPet(), oyalama: PET.OYALAMA_SINIRI });
+  const id = d.dukkan.pencere[0];
+  expect(oyalayabilirMi(d, id, simdi)).toBe(false);
+  const d1 = sabirsizDukkan();
+  expect(oyalayabilirMi(d1, id, simdi, { uyuyor: true })).toBe(false);
+  expect(oyalayabilirMi({ ...d1, dukkan: { ...d1.dukkan, pet: undefined } }, id, simdi)).toBe(false);
+  expect(oyalayabilirMi(d1, id, 1000)).toBe(false); // henüz sabırlı
+  expect(oyalayabilirMi(d1, null, simdi)).toBe(false); // pencerede kimse yok
+});
