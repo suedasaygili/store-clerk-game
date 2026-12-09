@@ -1,0 +1,29 @@
+// Alet yükseltmesi (2026-12-09): veri ve birleştirilmiş alet ayarı.
+import { test, expect } from 'vitest';
+import { YUKSELTMELER, yukseltmeBul, aletAyari } from '../src/veri/yukseltmeler.js';
+import { RUN } from '../src/aletler/run/runKurallari.js';
+import { SIL } from '../src/aletler/sil/silKurallari.js';
+import { PARLAT } from '../src/aletler/parlat/parlatKurallari.js';
+
+test('üç yükseltme: altın kalem, büyük sünger, ipek bez; fiyatlar ikinin kuvveti', () => {
+  expect(YUKSELTMELER.map((y) => y.id)).toEqual(['altin-kalem', 'buyuk-sunger', 'ipek-bez']);
+  expect(YUKSELTMELER.map((y) => y.fiyat)).toEqual([64, 32, 64]);
+  expect(YUKSELTMELER.map((y) => y.alet)).toEqual(['run', 'sil', 'parlat']);
+  for (const y of YUKSELTMELER) { expect(y.ad.length).toBeGreaterThan(0); expect(y.aciklama.length).toBeGreaterThan(0); }
+  expect(yukseltmeBul('ipek-bez').ad).toBe('İpek bez');
+  expect(yukseltmeBul('yok')).toBeNull();
+});
+
+test('aletAyari: yükseltme yoksa temel sabit aynen döner (alansız eski dükkân da)', () => {
+  expect(aletAyari({}, 'run', RUN)).toEqual(RUN);
+  expect(aletAyari(undefined, 'sil', SIL)).toEqual(SIL);
+  expect(aletAyari({ yukseltmeler: ['buyuk-sunger'] }, 'run', RUN)).toEqual(RUN); // başka aletin yükseltmesi etkilemez
+});
+
+test('aletAyari: alınan yükseltme yalnız kendi değerlerini değiştirir', () => {
+  const run = aletAyari({ yukseltmeler: ['altin-kalem'] }, 'run', RUN);
+  expect(run.kalemYaricap).toBe(30);
+  expect(run.parcaAraligi).toBe(RUN.parcaAraligi);
+  expect(aletAyari({ yukseltmeler: ['buyuk-sunger'] }, 'sil', SIL)).toEqual({ ...SIL, yaricap: 42, ovma: 100 });
+  expect(aletAyari({ yukseltmeler: ['ipek-bez'] }, 'parlat', PARLAT).surtunmeArtis).toBe(0.0015);
+});
