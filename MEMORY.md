@@ -111,9 +111,9 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
 ## 🌙 Sabah bakılacak
-- Sueda yokken verilen kararlar ve hançer/özel müşteri sayıları: `docs/hafiza/arsiv-9-oturum-20.md`.
 
 ## Test dersleri (aynı hatayı tekrarlama)
+- Eski dersler (cd X && komut, evaluate'e sabit gömme, balon yeri): `arsiv-13-oturum-24.md` sonunda.
 **Yöntem** (konum, zaman, kilit, görünürlük, sahne geçişi dersleri: `arsiv-6-sabah-kararlari.md` sonunda)
 - Önce test, kırmızısını gör, sonra kod. Hata bildirimini önce **kırmızı yanan** testle yeniden üret; yeşil başlayan test hatayı kanıtlamaz.
 - Sürekli bir değerde "bitti" bandı varsa bandın iki yanındaki her aralığın bir çıkışı olmalı; sınır değerlerini (ör. %91) tek tek test et.
@@ -139,17 +139,14 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Vitest `console.log`'u göstermiyor: saf modüle hızlı bakış için `node --input-type=module -e "import …"`.
 - Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et; yanlış soruya verilen cevap yanlış işe götürür.
 
-- Playwright `page.evaluate`'e verilen kod metni tarayıcıda çalışır: testteki sabiti `${JSON.stringify(…)}` ile içine göm (ReferenceError kırmızısı sahte kırmızıdır, gerçek kırmızıyı "bilerek boz" ile gör).
 - Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
 - Dosya dosya ya da paralel e2e'de her worktree'ye ayrı port (`pw-yerel.config.js`); Playwright çalışırken `src` düzenleme (sayfa yeniden yüklenir, zaman aşımı). Tam e2e ~28 dk: arka planda `--reporter=line` ile dosyaya yaz.
-- Balon yeri ve sınırsız `penceredenAl` döngüsü dersleri: `arsiv-12-oturum-22.md` sonunda.
 - Derin zeminde süsün altı arka çizgideyse (84) hayvan onun "arkasına" giremez (y sınırı); yatakta uyuma için sıra özel kuralla + ön kenar ayrı katman.
 - `?ekran=pet` müşteriyi sabırsız açar: 1 sn sonra kedi pencereye gider, odadaki hâl durur; oyalamayla ilgisiz testte `pet.oyalama = 2` yap.
 - `kareBoya` '|' katman ayırıcısını düzleştiriyor (pet karelerinde katman yok); onaylı kedi/köpek görünüşü buna göre, düzeltme görünüşü bozar. Kurbağa katmansız çizildi.
 - Phaser klavye kuyruğu aynı anda gönderilen sahte keydown'ları yineleyebiliyor: e2e'de harfleri 60 ms arayla gönder; Playwright `press('ı')` tanımıyor, `KeyboardEvent` gönder.
 - 14×10 gibi küçük karede 1 px dış çizgi ince şekli yutar: gösterilecek parça en az 3 px olsun; `nokta` koordinatı tam sayı olmalı (kesirli nokta boyanmaz).
 - 100+ dosyalı deneme bağlantısı: yayınlanan her dosya önce okunmalı; yerine GIF/ekran görüntüsü ya da Pages kullan.
-- `cd X; komut` yerine `cd X && komut` yaz: `cd` başarısız olunca komut depoda çalıştı, başka dalın dosyaları commit'e girdi (hançer, PR 12 dosyaları).
 
 ## Kod haritası (mekanikler nerede)
 Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `npm run e2e` (Playwright). Oyun `window.__oyun` olarak testlere açık. Ekran 1320×640, sanat pikseli 4×.
