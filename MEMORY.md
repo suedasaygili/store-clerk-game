@@ -100,7 +100,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
 - 🧪 **Kalan 39 eşya** (Oturum 23, Claude'un kararları): kısayollar `?ekran=kitap`, `kilic`, `asa`, `kum-incele`…; liste `arsiv-11-oturum-23.md`. Hikâyede dalga başına 2-4 yeni eşya.
-- 🧪 **TEST EDİLMEDİ** Arka oda (dükkân genişletme 1, Oturum 24, Claude'un kararları): üstte "Arka oda ↻" ile yana dönülür; kapalı oda tabelası 60 sikke; açılınca duvar/tavan/zemin; zemin süsleri satılır; Sueda "odaya biraz depth" → derin zemin: altı arka 84 / ön 124 arası, önde olan arkadakini örter, gölgeli; Düzenle'de "Arka oda ▸". `?ekran=oda`; `kontroller/oda-*.png`; tasarım `2026-12-09-arka-oda-design.md`.
+- 🧪 **TEST EDİLMEDİ** Arka oda (Oturum 24, Claude'un kararları): "Arka oda ↻" ile yana dön; tabela 60 sikke; duvar/tavan/derin zemin (önlü arkalı, gölgeli); Düzenle'de "Arka oda ▸". `?ekran=oda`, `kontroller/oda-*.png`, `2026-12-09-arka-oda-design.md`.
 - 🧪 Raf dolu kilidi: 12 yuva dolunca pencereden alınmaz, ileti raftan seçtirir (`kontroller/hikaye-raf-dolu.png`).
 - 🧪 Süsler oyunda (Oturum 20): Katalog'da 7 sekme, 98 süs; alınan süs ilk boş yere konur; şeritte "Düzenle". `?ekran=duzenle`; deneme https://claude.ai/artifact/WDfoCVn5LxyTPaxpC7Jps9; görüntüler `kontroller/katalog-*.png`.
 - ⏸️ Sonra: alet yükseltmesi, yeni alet, odanın 2. genişletme seviyesi. Pet/companion: arka oda denendikten sonra alınır (odada yaşar); pet eşyaları ve hareketli çizim o zaman (Sueda 2026-12-08).
