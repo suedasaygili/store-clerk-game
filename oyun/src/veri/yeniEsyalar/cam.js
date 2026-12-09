@@ -72,4 +72,27 @@ export const EJDERHA_YUMURTASI = {
   ],
 };
 
-export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI];
+/** 50 Tanıdık bağlama kristali: kediyle bağı kopmuş; bağ çatlağı alevle kaynar, sönük yüzü tozla silinir. */
+export const BAGLAMA_KRISTALI = {
+  id: 'baglama-kristali',
+  ad: 'Tanıdık bağlama kristali',
+  adDe: 'Tanıdık bağlama kristalinde',
+  kose: 'cam',
+  cizim: 'bag-kristal',
+  musteriSozu: '"Kedim kaçtı, kristal sönük."',
+  mutluSoz: 'Bak, ışıdı! Kedim pencerede miyavlıyor bile.',
+  teslimSatirlari: ['✓ Bağ çatlağı kaynadı', '✓ Sönük yüz silindi', '✓ Bağ yeniden kuruldu'],
+  akis: akis(SABITLE, ONAR, ['Parlat', 'Parlat']),
+  kisayollar: { 'bag-sabitle': 'Sabitle', 'bag-onar': 'Onar', 'bag-parlat': 'Parlat' },
+  kure: { x: 420, y: 244, r: 136 },
+  kusurlar: [
+    { id: 'bag-catlagi', ad: 'Bağ çatlağı (sağda)', kisaAd: 'Bağ çatlağı', boylam: 30, enlem: 5, r: 32, onarilir: true },
+    { id: 'sonuk-yuz', ad: 'Sönük yüz (sol üstte)', boylam: -60, enlem: 40, r: 40, renk: 'sizinti', leke: 'sis' },
+  ],
+  parlatMetni: {
+    onceki: '✓ Bağ çatlağı kaynadı (Onar)', muhurlu: '✓ Sönük yüz silindi', muhurleniyor: '… Sönük yüz siliniyor',
+    acik: 'Sönük yüz hâlâ duruyor: tozla ov', bitti: 'Kristal ışıl ışıl: hazır tepsisine koy',
+  },
+};
+
+export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI];

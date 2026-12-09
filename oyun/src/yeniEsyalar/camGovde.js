@@ -217,6 +217,53 @@ GOVDELER['ejder-yumurta'] = {
   alan(ctx, kure, { ayak }) { if (ayak) yuva(ctx, kure); },
 };
 
+// 50 Tanıdık bağlama kristali: camgöbeği yüzlü kristal, üst yüzler açık mavi; ortada sarı bağ özü; bronz kaide.
+const BAG = paletKur({
+  cam: ['#145868', '#1e8ca0', '#50dcdc', '#7ec8ec', '#b4fff8'], kontur: '#1b1020', kenar: '#e0fffc',
+  ekler: { ...tonlar('gok', M.camgobegi), mavi0: '#3c7cb4', mavi1: '#7ec8ec', mavi2: '#d6f4ff', oz0: M.sari[2], oz1: M.sari[1], oz2: M.sari[0], beyaz: '#fffff0' },
+});
+
+GOVDELER['bag-kristal'] = {
+  palet: BAG.palet,
+  ic(o) {
+    const f = faset(o, 40, 30);
+    const ust = o.enlem * DERECE > 25; // üst yüzler açık mavi (taslaktaki gibi)
+    const ton = yuzTonu(f, ust ? 3 : 4);
+    if (ust) return BAG.no[`mavi${Math.min(2, ton + (f.kenar ? 1 : 0))}`];
+    return BAG.no[`gok${Math.min(3, ton + (f.kenar ? 1 : 0))}`];
+  },
+  /** Bağ özü: ortada, dönmeyen sarı ışık (kedinin bağı). */
+  son(d, boyut, c) {
+    for (let y = -4; y <= 4; y++) {
+      for (let x = -4; x <= 4; x++) {
+        const u = Math.hypot(x, y);
+        if (u > 4.3) continue;
+        d[(c + y) * boyut + c + x] = u < 0.5 ? BAG.no.oz1 : u < 1.5 ? BAG.no.beyaz : u < 2.6 ? BAG.no.oz2 : u < 3.5 ? BAG.no.oz1 : BAG.no.oz0;
+      }
+    }
+  },
+  alan(ctx, kure, { ayak }) { if (ayak) kaide(ctx, kure, M.bronz); },
+};
+
+/** Alçak, basamaklı kaide (dönmez): üstte dar beşik, ortada sarı bağ şeridi, altta geniş taban. */
+function kaide(ctx, kure, mal) {
+  const { cx, dip } = olcu(kure);
+  golge(ctx, cx, 117, 40);
+  const ust = dip - 4;
+  for (let y = ust; y < 117; y++) {
+    const yari = y < ust + 4 ? 20 : y > 111 ? 32 : 26;
+    const sinir = y === ust || y === ust + 4 || y === 112;
+    nokta(ctx, KONTUR, cx - yari - 1, y, 2 * yari + 2, 1);
+    nokta(ctx, sinir ? mal[0] : y > 113 ? mal[2] : mal[1], cx - yari, y, 2 * yari, 1);
+    if (!sinir) { nokta(ctx, mal[0], cx - yari, y, 2, 1); nokta(ctx, mal[2], cx + yari - 3, y, 3, 1); }
+  }
+  const bant = ust + 9;
+  nokta(ctx, M.sari[2], cx - 24, bant, 48, 2);
+  nokta(ctx, M.sari[0], cx - 24, bant, 48, 1);
+  for (const dx of [-16, 0, 16]) { nokta(ctx, KONTUR, cx + dx - 2, bant - 1, 5, 4); nokta(ctx, M.camgobegi[1], cx + dx - 1, bant, 3, 2); nokta(ctx, M.camgobegi[0], cx + dx - 1, bant, 1, 1); }
+  nokta(ctx, KONTUR, cx - 33, 117, 66, 1);
+}
+
 /** esyaSecenegi'nin cam grubu dalı: { govde } (+ sıvılılarda sise.seviye: Doldur'dan, yoksa eşyanın kendi seviyesi). */
 export function govdeSecenegi(govde, durum) {
   const { esya } = durum;
@@ -247,6 +294,12 @@ function benek(ctx, k, aci, kure, sp, { dx = 0, dy = 0, r }, renk) {
 }
 
 export const LEKELER = {
+  /** Sönük yüz: kusurun çevresinde gri-mavi, titremeli sis; silindikçe (mühür) seyrelir. */
+  sis(ctx, k, aci, kure, sp) {
+    const r = Math.max(3, Math.round(k.r / P / 1.6));
+    benek(ctx, k, aci, kure, sp, { r }, (u, x, y) => (bayer(x, y) < 0.55 - u * 0.3 ? (u < 0.4 ? '#8a9aa8' : '#5e6c7c') : null));
+    benek(ctx, k, aci, kure, sp, { dx: 22, dy: 18, r: r - 2 }, (u, x, y) => (bayer(x, y) < 0.45 - u * 0.3 ? '#6e7c8c' : null));
+  },
   /** Taş yüzündeki ince çizikler: kusurun çevresinde eğik kısa çizgiler; silindikçe (mühür) seyrelir. */
   cizik(ctx, k, aci, kure, sp) {
     const derecePiksel = 180 / (Math.PI * kure.r);

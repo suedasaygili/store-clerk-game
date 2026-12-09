@@ -99,4 +99,16 @@ export const CIZIMLER = {
     },
     teslim: govdeTeslim,
   },
+  'bag-kristal': {
+    kucuk(c) { // camgöbeği baklava kristal, üstü açık mavi, sarı öz, bronz kaide
+      const ici = (x, y) => dortgenIcinde(x, y, [6, 0], [10, 5], [6, 12], [2, 5]);
+      kucukBoya(c, birlestir(
+        (x, y) => (x === 6 && y === 6 ? '#fffff0' : (x === 5 || x === 6) && (y === 6 || y === 7) ? M.sari[1] : null),
+        uctonlu((x, y) => y >= 12 && x >= 2 && x <= 9, M.bronz),
+        uctonlu((x, y) => ici(x, y) && y <= 5, ['#d6f4ff', '#7ec8ec', '#3c7cb4']),
+        uctonlu(ici, M.camgobegi),
+      ));
+    },
+    teslim: govdeTeslim,
+  },
 };

@@ -151,3 +151,39 @@ describe('Ejderha yumurtası', () => {
     expect([...boya(e, 0).d].some((v, i) => v !== boya(e, 50).d[i])).toBe(true);
   });
 });
+
+describe('Tanıdık bağlama kristali', () => {
+  const e = bul('baglama-kristali');
+  test('veri: söz, akış Sabitle › Onar › Parlat, kısayollar', () => {
+    expect(e).toMatchObject({ ad: 'Tanıdık bağlama kristali', cizim: 'bag-kristal', musteriSozu: '"Kedim kaçtı, kristal sönük."' });
+    expect(akisAdlari(e)).toEqual(['Gelen', 'Sabitle', 'Onar', 'Parlat', 'Hazır']);
+    expect(e.kisayollar).toEqual({ 'bag-sabitle': 'Sabitle', 'bag-onar': 'Onar', 'bag-parlat': 'Parlat' });
+  });
+  test('kusurlar: bağ çatlağı (Onar) ve sönük yüz (Parlat’ta silinir)', () => {
+    expect(onarilacaklar(e.kusurlar).map((k) => k.id)).toEqual(['bag-catlagi']);
+    expect(e.kusurlar.find((k) => k.leke)).toMatchObject({ id: 'sonuk-yuz', renk: 'sizinti', leke: 'sis' });
+    expect(LEKELER.sis).toBeTypeOf('function');
+  });
+  test('İncele yok: kusurlar baştan bulunmuş; Parlat paneli önceki satırı Onar’dan', () => {
+    expect(yeniOyunDurumu(e).bulunanlar).toEqual(e.kusurlar.map((k) => k.id));
+    expect(sonKontrolSatirlari(yeniParlat(), e.parlatMetni)[0]).toBe('✓ Bağ çatlağı kaynadı (Onar)');
+  });
+  test('sis lekesi silindikçe (mühür) seyrelir', () => {
+    const say = (muhur) => {
+      let n = 0;
+      const ctx = { fillRect: () => { n += 1; } };
+      const k = e.kusurlar.find((x) => x.leke);
+      LEKELER.sis(ctx, { ...k, boylam: 0, enlem: 0, muhur }, 0, e.kure, (p) => ({ x: Math.floor(p.x / 4), y: Math.floor(p.y / 4) }));
+      return n;
+    };
+    expect(say(0)).toBeGreaterThan(30);
+    expect(say(0.75)).toBeLessThan(say(0) / 2);
+  });
+  test('içte, dönmeyen sarı bağ özü var', () => {
+    const { d } = boya(e, 0);
+    const R = e.kure.r / 4;
+    const b = 2 * R + 3;
+    const orta = d[(R + 1) * b + (R + 1)];
+    expect(GOVDELER['bag-kristal'].palet[orta]).toEqual([0xff, 0xd2, 0x3c]);
+  });
+});
