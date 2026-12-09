@@ -404,7 +404,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.add.text(k.x + k.w / 2, k.y + k.h / 2, 'Düzenle', { fontFamily: YAZI, fontSize: '16px', color: RENK.vurgu }).setOrigin(0.5);
     this.add.zone(k.x, k.y, k.w, k.h).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => {
       if (this.katalogAcik || this.kayiyor) return;
-      this.scene.start('Duzenle');
+      this.scene.start('Duzenle', { bolge: ['oda', 'cati'].includes(this.bakis) ? this.bakis : 'pencere' }); // baktığın yerde açılır
     });
   }
 

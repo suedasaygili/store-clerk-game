@@ -27,5 +27,5 @@
 
 ## Sonraki adımlar
 - ✅ Ziyaretçinin gelişi + teklif kartı (ortak kalıp) ve Rün 21 yapıldı; tasarım `docs/superpowers/specs/2026-12-09-mini-oyunlar-design.md`.
-- 12 oyunun hepsi yapıldı; sıradaki iş odanın 2. genişletme seviyesi.
+- 12 oyunun hepsi yapıldı; ardından odanın 2. genişletme seviyesi (çatı katı) da yapıldı.
 - Not: "Sikke çevir"de risk artarken kayıp da olur; ceza yok ilkesiyle uyumu tasarımda konuşulacak (ör. yalnız o oyunda kazanılan sikke riske girer).

@@ -102,7 +102,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **TEST EDİLMEDİ** Hediye paketi (yeni alet; Sueda kartta seçti, ayrıntı Claude'un): Katalog › Alet 128; tezgâhta Hazır'ın sağında kutu+makara; kurdele yatay+dikey çek, ortaya fiyonk; paketliye +4 bahşiş. `?ekran=paket`, `kontroller/paket-*.png`, `2026-12-09-hediye-paketi-design.md`.
 - 🧪 **TEST EDİLMEDİ** Mini oyunlar 1. adım (Claude'un kararları): pencere boşalınca dalganın ziyaretçisi "♦ Oyun?"; kart: Oyna / Şimdi değil; Rün 21 (taşlar 1-11 ×2, ziyaretçi 17'de durur; kazan 12, berabere 4, kaybet 0). `?ekran=ziyaretci`, `run21`; `kontroller/ziyaretci-*.png`, `run21-*.png`; `2026-12-09-mini-oyunlar-design.md`.
 - 🧪 **TEST EDİLMEDİ** Mini oyun 2-12 (Claude'un kararları; kurallar ve `?ekran=` adları `docs/mini-oyunlar-listesi.md` + `2026-12-09-mini-oyunlar-design.md`); görüntüler `kontroller/`.
-- ⏸️ Sonra: 12 mini oyun bitti → odanın 2. genişletme seviyesi.
+- 🧪 **TEST EDİLMEDİ** Çatı katı (genişletme 2, Claude'un kararları): odadaki merdiven tabelası 120 sikke; odadan ↑/"Çatı katı ▲" ile çık; duvar/kiriş/derin zemin; Düzenle'de görünüm düğmesi pencere › oda › çatı. `?ekran=cati`, `kontroller/cati-*.png`, `2026-12-09-cati-kati-design.md`.
+- ⏸️ Sonra: plan listesi bitti; yeni iş Sueda'nın denemesinden sonra seçilir.
 - 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa önden 18×13 zıplar, yatağı nilüfer; kartta isteğe bağlı isim (klavyeyle, 12 harf). `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
@@ -153,22 +154,20 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Özel müşteriler: `veri/ozelMusteriler.js` (OZEL_MUSTERILER), `dukkan.hikaye`, `ozelSoz(durum)`; ayrıntı arşivde.
 - Sikke, Süsler/Katalog, Dekor yerleşimi, yeni eşyalar satırları: `docs/hafiza/arsiv-13-oturum-24.md`.
 - Sil, Işık, Halka, dalga kısayolu, özel eşya/müşteri ekleme, süs taslakları satırları: `docs/hafiza/arsiv-12-oturum-22.md` sonunda.
-- Arka oda (`dekor/oda.js`, `odaCiz.js`, dönüş `donusCiz.js`) satırı: `arsiv-13-oturum-24.md`.
+- Arka oda (`dekor/oda.js`, `odaCiz.js`, dönüş `donusCiz.js`) satırı: `arsiv-13-oturum-24.md`. Çatı katı: `oda.js` (CATI, `catiyiAc`, `TUM_ODA_ALANLARI`), `tezgah/catiCiz.js`, `BAKIS.cati` (y −520); Düzenle `bolge`.
 - Evcil hayvan: `src/pet/` → `petKurallari.js` (PET, TURLER, `yeniPet`, `petAdimi` hâl makinesi), `petCiz.js` (kareler palet anahtarlı, `petDokusu`), `petSahnede.js` (`petiKur`, derinlik, uyurken yatağın ön kenarı üstte), `pikselSekil.js` (elips/kutu + otomatik dış çizgi); yatak türe göre `susGorunumu(id, yon, { petTur })` (kurbağada nilüfer); eşyalar `veri/susler/pet.js`; testler `pet.test.js`, `petCiz.test.js`, `e2e/pet.spec.js`.
 - Alet yükseltmesi: `veri/yukseltmeler.js` (`YUKSELTMELER`, `aletAyari(dukkan, alet, temel)`), kart çizimi `veri/yukseltmeCiz.js`, `dukkan.js` `yukseltmeAl`; kurallar isteğe bağlı `ayar` alır (`runSur`, `silSur`, `ov`); kısayol açılış verisi `ekranVerisi`.
 - Hediye paketi: `aletler/paket/` (`paketKurallari.js` PAKET, `kurdeleCek`, `fiyonkBagla`, `teslimBahsisi`, `paketIletisi`; `PaketSahnesi.js` akışta yok, `gelen.paketIs`/`gelen.paket`); tezgâh `paketKutusu`, `hediyeKutusuDokusu`.
 - Mini oyunlar: `src/miniOyun/` → `ziyaretciKurallari.js` (MINI_OYUNLAR `yapildi`/`sahne`, `oyunSirasi`, `dalganinOyunu`, `ziyaretciGorunurMu`, ODUL), `teklifKarti.js`, `run21/` (kurallar, çizim, `Run21Sahnesi`), `kaziKazan/`, `kristalHafiza/`, `ucSise/`, `buyuluZar/`, `yuksekAlcak/`, `iksirKaristir/`, `sikkeCevir/`, `runCarki/`, `kediKupasi/`, `takasPazarligi/`, `yildizFali/` (her biri kurallar + çizim + sahne; `kartiKur`/`masayiKur` testler için); `dukkan.oyunSirasi` + `dukkan.ziyaretci` (yeni dalgada yenilenir). Yeni oyun: kurallar + sahne + `yapildi: true, sahne, davet` + kısayol (`hazirDurum` oyunu sabitler).
-- Son test sayıları (Oturum 25): Vitest 878/878; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
+- Son test sayıları (Oturum 25): Vitest 890/890; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- **Oturum 1-23 (2026-12-05/09)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon (PR 24, 27), Pages (PR 28), Parlat toz eşiği 0,25 (Oturum 22), 39 eşya + hikâye (Oturum 23, PR 30, 32-35), arka oda (Oturum 24, PR 36). Özetler: `arsiv-7…` … `arsiv-12-oturum-22.md`.
-
-- **Oturum 24b (2026-12-09)**: evcil hayvan (PR 37, birleşti): tasarım + 10 görev, kurbağa önden yeniden, isim koyma. Ayrıntı `arsiv-14-oturum-24b.md`.
+- **Oturum 1-23 (2026-12-05/09)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon (PR 24, 27), Pages (PR 28), Parlat toz eşiği 0,25 (Oturum 22), 39 eşya + hikâye (Oturum 23, PR 30, 32-35), arka oda (Oturum 24, PR 36), evcil hayvan (24b, PR 37). Özetler: `arsiv-7…` … `arsiv-12-oturum-22.md`.
 
 ### 2026-12-09 — Oturum 25: Alet yükseltmesi (dal `claude/project-thread-puxnal`)
 - Kural 10 (sormadan plandan devam); alet yükseltmesi, hediye paketi (PR 39), mini oyunlar 1. adım (ziyaretçi + Rün 21). Ayrıntı `arsiv-15-oturum-25.md`.
-- Gece modu: mini oyun 2-12 bitti (Kazı kazan … Takas pazarlığı, Yıldız falı); Vitest 878/878. Kısayol paneli "undefined"/taşma hatası düzeldi (6 sütun, ad testi).
-- Sıradaki adım: Sueda `?ekran=paket`, `ziyaretci`, `kazi-kazan`, `kristal-hafiza`, `uc-sise`, `buyulu-zar`, `yuksek-alcak`, `iksir-karistir`, `sikke-cevir`, `run-carki`, `kedi-kupasi`, `takas-pazarligi`, `yildiz-fali` dener; Claude odanın 2. genişletme seviyesine geçer.
+- Gece modu: mini oyun 2-12 bitti (Kazı kazan … Takas pazarlığı, Yıldız falı); Vitest 878/878. Kısayol paneli "undefined"/taşma hatası düzeldi. Çatı katı (genişletme 2) yapıldı; Vitest 890/890.
+- Sıradaki adım: Sueda `?ekran=cati`, `paket`, `ziyaretci`, `kazi-kazan`, `kristal-hafiza`, `uc-sise`, `buyulu-zar`, `yuksek-alcak`, `iksir-karistir`, `sikke-cevir`, `run-carki`, `kedi-kupasi`, `takas-pazarligi`, `yildiz-fali` dener; plan bitti, sıradaki işi Sueda seçer.
