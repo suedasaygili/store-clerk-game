@@ -1,0 +1,50 @@
+// Evcil hayvan kareleri (Görev 3): kodla piksel boyama, palet değişince kareler aynı kalır.
+import { test, expect } from 'vitest';
+import { PET_KARELERI, PALETLER, kareSec, kareBoya } from '../src/pet/petCiz.js';
+import { PET_BOY } from '../src/pet/petKurallari.js';
+
+const boyama = (tur, renk, hal, i) => {
+  const m = new Map();
+  kareBoya(tur, renk, hal, i, (r, x, y, w = 1, h = 1) => { for (let a = 0; a < w; a += 1) for (let b = 0; b < h; b += 1) m.set(`${x + a},${y + b}`, r); });
+  return m;
+};
+
+test('kedinin hâllerinin kare sayısı tasarımdaki gibi: dolaş 4, otur 2, uyu 2, ye 2', () => {
+  const k = PET_KARELERI.kedi;
+  expect({ dolas: k.dolas.length, otur: k.otur.length, uyu: k.uyu.length, ye: k.ye.length }).toEqual({ dolas: 4, otur: 2, uyu: 2, ye: 2 });
+});
+
+test('kareler türün boyunda, kutu dışına boyamaz, ayakları alt satırda', () => {
+  const { w, h } = PET_BOY.kedi;
+  for (const hal of Object.keys(PET_KARELERI.kedi)) {
+    PET_KARELERI.kedi[hal].forEach((_, i) => {
+      const b = boyama('kedi', 'tekir', hal, i);
+      for (const k of b.keys()) {
+        const [x, y] = k.split(',').map(Number);
+        expect(x >= 0 && x < w && y >= 0 && y < h, `${hal}/${i} ${k}`).toBe(true);
+      }
+      expect([...b.keys()].some((k) => k.endsWith(`,${h - 1}`)), `${hal}/${i} alt satır`).toBe(true);
+    });
+  }
+});
+
+test('bir hâlin kareleri birbirinden farklı (hareket görünür)', () => {
+  for (const hal of Object.keys(PET_KARELERI.kedi)) {
+    const ilk = JSON.stringify([...boyama('kedi', 'tekir', hal, 0)]);
+    expect(JSON.stringify([...boyama('kedi', 'tekir', hal, 1)]), hal).not.toBe(ilk);
+  }
+});
+
+test('kare seçimi: yürürken her karede, otururken ve uyurken yavaş değişir', () => {
+  expect([0, 1, 2, 3, 4].map((k) => kareSec('kedi', 'dolas', k))).toEqual([0, 1, 2, 3, 0]);
+  expect(kareSec('kedi', 'otur', 1)).toBe(0);
+  expect(kareSec('kedi', 'uyu', 1)).toBe(0);
+  expect(new Set([...Array(20).keys()].map((k) => kareSec('kedi', 'uyu', k))).size).toBe(2);
+});
+
+test('tekir paleti: koyu dış çizgi ve tekir çizgileri var', () => {
+  expect(PALETLER.kedi.tekir).toMatchObject({ kenar: 0x1b1020 });
+  const renkler = new Set(boyama('kedi', 'tekir', 'dolas', 0).values());
+  expect(renkler.has(0x1b1020)).toBe(true);
+  expect(renkler.has(PALETLER.kedi.tekir.cizgi)).toBe(true);
+});

@@ -1,0 +1,76 @@
+// Evcil hayvan (Görev 3, 2026-12-09): arka odada yatak alınınca gelen kedi; hareketli çizim, derinlik.
+import { test, expect } from './temel.js';
+import { oyunuAc, sahneyeGec } from './yardimci.js';
+
+async function ac(page, rastgele = null) {
+  const hatalar = [];
+  page.on('pageerror', (e) => hatalar.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') hatalar.push(m.text()); });
+  if (rastgele !== null) await page.addInitScript((r) => { window.__petRastgele = () => r; }, rastgele);
+  await oyunuAc(page, '/?ekran=pet');
+  await sahneyeGec(page, 'Tezgah');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.pet?.sprite);
+  return hatalar;
+}
+const pet = (page) => page.evaluate(() => {
+  const t = window.__oyun.scene.getScene('Tezgah');
+  const { sprite: s, anlik: a } = t.pet;
+  const k = t.cameras.main;
+  return { hal: a.hal, x: a.x, y: a.y, doku: s.texture.key, gorunur: s.visible && s.active, ekranX: s.x - k.scrollX, ekranY: s.y - k.scrollY, flip: s.flipX };
+});
+
+test('?ekran=pet: kedi odada, ekranda görünür, ayakları zemin içinde; konsol temiz', async ({ page }) => {
+  const hatalar = await ac(page);
+  const p = await pet(page);
+  expect(p.gorunur).toBe(true);
+  expect(p.doku).toMatch(/^pet-kedi-tekir-/);
+  expect(p.ekranX).toBeGreaterThan(0);
+  expect(p.ekranX).toBeLessThan(1320);
+  expect(p.y).toBeGreaterThanOrEqual(84);
+  expect(p.y).toBeLessThanOrEqual(124);
+  expect(hatalar).toEqual([]);
+});
+
+test('kedi dolaşır: yer ve kare değişir, yürüdüğü yöne bakar', async ({ page }) => {
+  await ac(page, 0); // rastgele 0: hep "dolaş", hedef zeminin sol arka köşesi
+  await page.evaluate(() => { const a = window.__oyun.scene.getScene('Tezgah').pet.anlik; a.x = 640; a.y = 120; a.kalan = 0; });
+  const once = await pet(page);
+  const dokular = new Set();
+  for (let i = 0; i < 8; i += 1) { await page.waitForTimeout(150); dokular.add((await pet(page)).doku); }
+  const sonra = await pet(page);
+  expect(sonra.hal).toBe('dolas');
+  expect(sonra.x).toBeLessThan(once.x); // sola gidiyor
+  expect(sonra.flip).toBe(true); // sola bakıyor
+  expect(dokular.size).toBeGreaterThan(1); // kareler değişiyor
+});
+
+test('uyurken yatağa girer: yatağın önünde, ön kenarın arkasında çizilir', async ({ page }) => {
+  test.setTimeout(30000);
+  await ac(page, 0.99); // rastgele 0,99: hep "uyu"
+  await page.evaluate(() => { const a = window.__oyun.scene.getScene('Tezgah').pet.anlik; a.x = 520; a.y = 120; a.kalan = 0; });
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah').pet.anlik.hal === 'uyu', null, { timeout: 20000 });
+  const sira = await page.evaluate(() => {
+    const t = window.__oyun.scene.getScene('Tezgah');
+    return { pet: t.dunya.getIndex(t.pet.sprite), yatak: t.dunya.getIndex(t.dk.susNesneleri['pet-yatagi']), onKenar: t.dunya.getIndex(t.pet.onKenar), gorunur: t.pet.onKenar.visible };
+  });
+  expect(sira.pet).toBe(sira.yatak + 1);
+  expect(sira.onKenar).toBe(sira.pet + 1);
+  expect(sira.gorunur).toBe(true);
+  expect((await pet(page)).doku).toMatch(/-uyu-/);
+});
+
+test('sahne yeniden kurulunca (istasyondan dönüş gibi) kedi yine gelir, konsol temiz', async ({ page }) => {
+  const hatalar = await ac(page);
+  await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').scene.restart());
+  await page.waitForTimeout(300);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.pet?.sprite?.active);
+  await page.waitForTimeout(500);
+  expect(hatalar).toEqual([]);
+});
+
+test('yatak yokken hayvan çizilmez (oda kısayolu)', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=oda');
+  await sahneyeGec(page, 'Tezgah');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.odaDugmesi);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet)).toBe(null);
+});

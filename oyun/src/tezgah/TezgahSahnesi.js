@@ -17,6 +17,7 @@ import { KOSELER, koseIletisi } from './tezgahKurallari.js';
 import { satinAl, susDurumu, musteriOf, sabirsizMi, fisSozu, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
 import { GORUS, BAKIS, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas, odaDugmesiHedefi, odaDugmesiYazisi, bakisDugmesiHedefi, bakisDugmesiYazisi } from './bakis.js';
 import { odaCiz } from './odaCiz.js';
+import { petiKur } from '../pet/petSahnede.js';
 import { odaAcikMi, odayiAc, odaIletisi } from '../dekor/oda.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -88,6 +89,8 @@ export class TezgahSahnesi extends AletEkrani {
       tepsi: this.alindi && !this.hazir ? esya : null,
       hazir: this.alindi && this.hazir ? esya : null,
     });
+    // Evcil hayvan (2026-12-09): arka odanın zemininde, süslerin arasında derinliğe göre
+    this.pet = petiKur(this, this.dunya, dukkan, this.dk.susNesneleri);
     for (const a of DUNYA_KUTULARI) Object.defineProperty(this, a, { get: () => this.ek(this.dk[a]), configurable: true });
     this.hazirResmi = this.dk.hazirResmi;
     this.siraYazisi = this.dk.siraYazisi;
@@ -368,6 +371,7 @@ export class TezgahSahnesi extends AletEkrani {
 
   update(_zaman, dt) {
     if (!this.dk) return;
+    this.pet?.guncelle(dt);
     // Sabır: saniyede bir bakılır; yüz değiştiyse yalnız müşteri dokusu değişir
     this.sabirSayaci += dt;
     if (this.sabirSayaci >= 1000) {

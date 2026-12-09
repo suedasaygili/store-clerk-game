@@ -1,0 +1,137 @@
+// Evcil hayvan kareleri (Görev 3, 2026-12-09): kodla piksel boyama (sprite sheet değil), 1 px koyu dış çizgi.
+// Örnek görseller (proje klasörü pet-ornekler/) yalnız ilham; hiçbir piksel alınmadı. Kareler yana bakar (sağa);
+// sola yürürken sahne aynalar. Kareler palet anahtarlarıyla yazılır, renk değişince çizim aynı kalır.
+// Phaser içe aktarmaz (petDokusu sahneyi parametre alır).
+import { izgara, izgaraCiz, KENAR } from './pikselSekil.js';
+import { PET_BOY } from './petKurallari.js';
+
+/** Renk paletleri: orta (kürk), koyu (gölge), acik (göğüs/ışık), cizgi (desen), goz, burun (+ iç kulak). */
+export const PALETLER = {
+  kedi: {
+    tekir: { kenar: KENAR, orta: 0xa87c4c, koyu: 0x7a5432, acik: 0xd8b484, cizgi: 0x5a3a20, goz: 0x5c8c2c, burun: 0xe0909c },
+  },
+};
+
+// Şekil yardımcıları: renk palet anahtarı ('orta' …), boyarken çözülür
+const E = (cx, cy, rx, ry, renk) => ({ elips: [cx, cy, rx, ry], renk });
+const K = (x, y, w, h, renk) => ({ kutu: [x, y, w, h], renk });
+const N = (x, y, renk) => ({ nokta: [x, y], renk });
+
+/** Kedi başı (yana bakar): cx, cy merkez; uyku: gözler kapalı. Ayrı katman, gövdeden çizgiyle ayrılır. */
+function kediBasi(cx, cy, { uyku = false } = {}) {
+  return [
+    K(cx - 3, cy - 4, 2, 2, 'orta'), K(cx - 2, cy - 5, 1, 1, 'orta'), // arka kulak
+    K(cx + 1, cy - 4, 2, 2, 'orta'), K(cx + 2, cy - 5, 1, 1, 'orta'), // ön kulak
+    E(cx + 0.5, cy + 0.5, 4, 3.5, 'orta'),
+    E(cx + 2.2, cy + 1.6, 1.8, 1.4, 'acik'), // ağız çevresi
+    N(cx - 2, cy - 3, 'burun'), N(cx + 2, cy - 3, 'burun'), // iç kulak
+    ...(uyku ? [N(cx, cy, KENAR), N(cx + 1, cy, KENAR)] : [N(cx + 1, cy - 1, 'goz'), N(cx + 1, cy, 'goz')]),
+    N(cx + 3, cy + 1, 'burun'),
+    N(cx - 1, cy - 2, 'cizgi'), N(cx, cy - 2, 'cizgi'),
+  ];
+}
+
+/** Yana bakan, yürüyen kedi; bacak: [arka uzak, arka yakın, ön uzak, ön yakın] kalkıklık (0 yerde, 1 kalkık). kuyruk 0/1. */
+function kediYuru(bacak, kuyruk = 0) {
+  return [
+    ...(kuyruk ? [K(1, 3, 2, 5, 'orta'), K(2, 7, 2, 2, 'orta')] : [K(0, 6, 2, 3, 'orta'), K(1, 8, 2, 2, 'orta')]),
+    K(4, 11, 3, 5 - bacak[0], 'koyu'), K(12, 11, 3, 5 - bacak[2], 'koyu'), // uzak bacaklar
+    '|',
+    E(9.5, 9.5, 7, 3.5, 'orta'), // gövde
+    E(10, 11, 5, 1.5, 'acik'), // karın
+    N(7, 7, 'cizgi'), N(9, 7, 'cizgi'), N(11, 7, 'cizgi'), N(8, 8, 'cizgi'), N(12, 8, 'cizgi'),
+    '|',
+    K(6, 11, 3, 5 - bacak[1], 'orta'), K(14, 11, 3, 5 - bacak[3], 'orta'), // yakın bacaklar
+    '|',
+    ...kediBasi(15, 6),
+  ];
+}
+
+/** Oturan kedi (yandan); kuyruk 0 yerde, 1 ucu kalkık. */
+function kediOtur(kuyruk) {
+  return [
+    ...(kuyruk ? [K(2, 13, 6, 2, 'orta'), K(1, 10, 2, 4, 'orta')] : [K(1, 13, 8, 3, 'orta')]),
+    '|',
+    E(9, 12.5, 5, 3.5, 'orta'), // kalça
+    E(11, 10, 3.8, 5, 'orta'), // gövde dik
+    E(12.5, 10.5, 1.8, 3, 'acik'), // göğüs
+    N(8, 11, 'cizgi'), N(7, 13, 'cizgi'), N(9, 9, 'cizgi'),
+    '|',
+    K(12, 12, 3, 4, 'orta'), // ön bacak
+    '|',
+    ...kediBasi(13, 5),
+  ];
+}
+
+/** Top gibi kıvrılıp uyuyan kedi; nefes: 0 verir, 1 alır (sırt bir piksel kalkar). */
+function kediUyu(nefes) {
+  return [
+    E(9, 12.2 - nefes * 0.5, 8, 3.8 + nefes * 0.5, 'orta'), // kıvrık gövde
+    N(5, 10 - nefes, 'cizgi'), N(7, 9 - nefes, 'cizgi'), N(9, 9 - nefes, 'cizgi'), N(6, 12, 'cizgi'), N(8, 12, 'cizgi'),
+    '|',
+    K(3, 14, 12, 2, 'koyu'), // önüne sarılmış kuyruk
+    '|',
+    ...kediBasi(15, 12, { uyku: true }),
+  ];
+}
+
+/** Kaba eğilmiş yiyen kedi; cene 0/1 (baş bir piksel iner). */
+function kediYe(cene) {
+  return [
+    K(0, 5, 2, 4, 'orta'), K(1, 8, 2, 2, 'orta'),
+    K(4, 11, 3, 5, 'koyu'), K(12, 11, 3, 5, 'koyu'),
+    '|',
+    E(9.5, 9, 7, 3.5, 'orta'),
+    E(10, 10.5, 5, 1.5, 'acik'),
+    N(7, 7, 'cizgi'), N(9, 6, 'cizgi'), N(11, 7, 'cizgi'),
+    '|',
+    K(6, 11, 3, 5, 'orta'), K(13, 12, 3, 4, 'orta'),
+    '|',
+    ...kediBasi(15, 10 + cene),
+  ];
+}
+
+/** Tür → hâl → kare şekil listeleri (palet anahtarlarıyla). */
+export const PET_KARELERI = {
+  kedi: {
+    dolas: [kediYuru([0, 1, 1, 0], 0), kediYuru([0, 0, 0, 0], 1), kediYuru([1, 0, 0, 1], 0), kediYuru([0, 0, 0, 0], 1)],
+    otur: [kediOtur(0), kediOtur(1)],
+    uyu: [kediUyu(0), kediUyu(1)],
+    ye: [kediYe(0), kediYe(1)],
+  },
+};
+
+/** Kaç adımda bir kare değişir (PET.KARE_MS birimi): yürüyüş her adım, oturma/uyku yavaş. */
+const BOLEN = { dolas: 1, otur: 6, uyu: 5, ye: 2 };
+
+/** Anlık hâlin kare sayacından çizilecek karenin sırası. */
+export function kareSec(tur, hal, kare) {
+  const n = PET_KARELERI[tur][hal].length;
+  return Math.floor(kare / (BOLEN[hal] ?? 1)) % n;
+}
+
+const onbellek = new Map();
+/** Kareyi px(renk, x, y, w, h) ile boyar (türün kutusunda). */
+export function kareBoya(tur, renk, hal, i, px) {
+  const anahtar = `${tur}-${renk}-${hal}-${i}`;
+  if (!onbellek.has(anahtar)) {
+    const p = PALETLER[tur][renk];
+    const sekiller = PET_KARELERI[tur][hal][i].map((s) => ({ ...s, renk: typeof s.renk === 'string' ? p[s.renk] : s.renk }));
+    onbellek.set(anahtar, izgara(PET_BOY[tur].w, PET_BOY[tur].h, sekiller));
+  }
+  izgaraCiz(onbellek.get(anahtar), px);
+}
+
+const hex = (r) => `#${r.toString(16).padStart(6, '0')}`;
+/** Phaser dokusu (bir kez oluşturulur): 1 sanat pikseli = 1 doku pikseli; sprite PIKSEL kadar büyütülür. -> anahtar */
+export function petDokusu(sahne, tur, renk, hal, i) {
+  const anahtar = `pet-${tur}-${renk}-${hal}-${i}`;
+  if (!sahne.textures.exists(anahtar)) {
+    const { w, h } = PET_BOY[tur];
+    const t = sahne.textures.createCanvas(anahtar, w, h);
+    const c = t.context;
+    kareBoya(tur, renk, hal, i, (r, x, y, pw = 1, ph = 1) => { c.fillStyle = hex(r); c.fillRect(x, y, pw, ph); });
+    t.refresh();
+  }
+  return anahtar;
+}

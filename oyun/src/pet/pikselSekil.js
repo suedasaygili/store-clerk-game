@@ -9,6 +9,17 @@ export const KENAR = 0x1b1020;
  * kenar: false ise dış çizgi eklenmez. -> ızgara (satır dizisi; boş = null)
  */
 export function izgara(w, h, sekiller, { kenar = true } = {}) {
+  // Katman: '|' ayırıcısıyla bölünmüş şekiller ayrı ayrı çizgilenip üst üste konur (baş gövdeden çizgiyle ayrılsın)
+  if (sekiller.includes('|')) {
+    const parcalar = [[]];
+    for (const s of sekiller) { if (s === '|') parcalar.push([]); else parcalar[parcalar.length - 1].push(s); }
+    const g = Array.from({ length: h }, () => Array(w).fill(null));
+    for (const p of parcalar) {
+      const k = izgara(w, h, p, { kenar });
+      for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (k[y][x] !== null) g[y][x] = k[y][x];
+    }
+    return g;
+  }
   const g = Array.from({ length: h }, () => Array(w).fill(null));
   const sonra = [];
   for (const s of sekiller) {

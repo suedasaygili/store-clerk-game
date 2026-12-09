@@ -141,3 +141,19 @@ test('kare KARE_MS\'de bir ilerler, hâl değişince sıfırlanır', () => {
   a = petAdimi(a, 1, o); expect(a.kare).toBe(1);
   a = petAdimi(a, 440, o); expect(a.kare).toBe(3);
 });
+
+// Görev 3: deneme kısayolu
+import { hazirDurum, EKRANLAR } from '../src/durum/hazirDurumlar.js';
+import { MUSTERILER } from '../src/veri/esyalar.js';
+import { sabirsizMi } from '../src/tezgah/dukkan.js';
+
+test('?ekran=pet: oda açık, yatak ve kap odada, kedi var, bakış oda, pencerede sabırsız müşteri', () => {
+  expect(EKRANLAR.pet).toBe('Tezgah');
+  const d = hazirDurum('pet', MUSTERILER[0]);
+  expect(d.bakis).toBe('oda');
+  expect(d.dukkan.genisleme).toBe(1);
+  expect(d.dukkan.pet).toEqual(yeniPet());
+  expect(d.dukkan.yerlesim['pet-yatagi']).toBeTruthy();
+  expect(d.dukkan.yerlesim['mama-kabi']).toBeTruthy();
+  expect(sabirsizMi(d, d.dukkan.pencere[0], Date.now())).toBe(true);
+});

@@ -197,6 +197,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
 
   // Sikkeyle alınan süsler (Sueda, 2026-12-07): oyuncunun koyduğu yerde (dukkan.yerlesim), yoksa varsayılan yerinde
   const susKutulari = {};
+  const susNesneleri = {}; // id → çizim nesnesi (evcil hayvan derinlikte bunların arasına girer)
   // Arka odanın zemininde arkadakiler önce çizilir, öndeki onu örter (Sueda 2026-12-09: "biraz depth")
   const konanlar = susler.filter((id) => SUS_YERLERI[id] && yerlesim?.[id]) // kutudaki süs (Sueda 2026-12-08) dükkânda görünmez
     .map((id) => { const c = susGorunumu(id, yerlesim[id].yon); return { id, ...susKonumu({ yerlesim }, id, c), w: c.w, h: c.h }; });
@@ -208,6 +209,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     susGolgesi(id, (renk, x, yy, w, yk, a) => g.fillStyle(renk, a).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL), c);
     c.ciz((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
     dunya.add(g);
+    susNesneleri[id] = g;
     susKutulari[id] = { ...oyun(y), yon, test: { x: (y.x + c.test[0] + 0.5) * PIKSEL, y: (y.y + c.test[1] + 0.5) * PIKSEL } };
   }
 
@@ -227,7 +229,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     if (ad) resimler[ad] = r;
     return oyun({ x: sx, y: sy, w: ESYA.w, h: ESYA.h }, 1);
   };
-  const api = { musteriKutusu, musteriResmi, siraYazisi, rozetKutusu, hatiraKutulari, susKutulari, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
+  const api = { musteriKutusu, musteriResmi, siraYazisi, rozetKutusu, hatiraKutulari, susKutulari, susNesneleri, pencereKutusu: oyun(PENCERE), gelenTepsisi: oyun(GELEN), hazirTepsisi: oyun(HAZIR), koseKutulari };
   // Her alet kendi ekranını açar (Sueda: tıkladığım istasyona gireyim); sanat pikseli kutuları, 2 px pay
   const aletler = [
     ['cam', 'Incele', { x: 8, y: 178, w: 20, h: 20 }], ['cam', 'Sabitle', { x: 50, y: 180, w: 23, h: 19 }],
