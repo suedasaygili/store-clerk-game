@@ -187,3 +187,30 @@ describe('Tanıdık bağlama kristali', () => {
     expect(GOVDELER['bag-kristal'].palet[orta]).toEqual([0xff, 0xd2, 0x3c]);
   });
 });
+
+describe('Büyülü mürekkep şişesi', () => {
+  const e = bul('murekkep-sisesi');
+  const g = () => GOVDELER['murekkep-sise'];
+  test('veri: söz, akış İncele › Doldur, kısayollar, neredeyse boş', () => {
+    expect(e).toMatchObject({ ad: 'Büyülü mürekkep şişesi', cizim: 'murekkep-sise', musteriSozu: '"Mürekkep kurudu, kalem yazmıyor."' });
+    expect(akisAdlari(e)).toEqual(['Gelen', 'İncele', 'Doldur', 'Hazır']);
+    expect(e.kisayollar).toEqual({ 'murekkep-incele': 'Incele', 'murekkep-doldur': 'Doldur' });
+    expect(e.seviye).toBeLessThan(0.2);
+  });
+  test('kusurlar: dipte kuru tortu ve boyunda kuru kabuk (İncele’de bulunur, onarılmaz)', () => {
+    expect(onarilacaklar(e.kusurlar)).toEqual([]);
+    expect(e.kusurlar.map((k) => k.leke)).toEqual(['tortu', 'kabuk']);
+    for (const k of e.kusurlar) expect(LEKELER[k.leke]).toBeTypeOf('function');
+  });
+  test('sıvısı lacivert mürekkep: Doldur’un kabı, akışı ve lekesi bu renkte', () => {
+    expect(g().sivi).toMatchObject({ renk: '#36326e' });
+  });
+  test('seviye arttıkça gövdede daha çok mürekkep pikseli', () => {
+    const say = (seviye) => {
+      const { d } = boya(e, 0, { doldur: { seviye } });
+      return [...d].filter((v) => g().siviNo.includes(v)).length;
+    };
+    expect(boya(e, 0, { doldur: { seviye: 0.5 } }).secenek.sise).toEqual({ seviye: 0.5 });
+    expect(say(0.85)).toBeGreaterThan(say(0.1) * 3);
+  });
+});

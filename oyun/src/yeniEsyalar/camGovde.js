@@ -111,6 +111,48 @@ function kadehAyak(ctx, kure, mal, { genis = 20 } = {}) {
   nokta(ctx, mal[0], cx - genis - 4, 115, 2 * genis + 8, 1);
 }
 
+// ------------------------------------------------------------------ sıvılı şişeler (Doldur)
+
+/**
+ * Sıvı: seviye çizgisinin altı (yatay, gövde dönünce yerinde kalır); yüzey satırı açık. ad: palet adı öneki
+ * (ad0…ad3 koyudan açığa, adYuzey). Sıvı yoksa null (cam görünür).
+ */
+function siviIc(o, secenek, no, ad) {
+  const seviye = secenek.sise?.seviye ?? 0;
+  const yuzey = Math.round(o.c + o.R - 2 * o.R * seviye);
+  if (o.py === yuzey && o.uzaklik < o.R - 1) return no[`${ad}Yuzey`];
+  if (o.py > yuzey && o.uzaklik < o.R - 0.5) return no[`${ad}${tonaIndir(o.t, 4)}`];
+  return null;
+}
+/** Bir sıvının palet ekleri ve Doldur renkleri: renkler [açık, ana, koyu, çok koyu], yuzey: yüzey satırı. */
+function siviTanimi(ad, renkler, yuzey) {
+  return {
+    ekler: { ...tonlar(ad, renkler), [`${ad}Yuzey`]: yuzey },
+    sivi: { renk: renkler[1], acik: renkler[0], koyu: renkler[3] ?? renkler[2] },
+  };
+}
+const siviNumaralari = (no, ad) => [0, 1, 2, 3].map((i) => no[`${ad}${i}`]);
+
+/**
+ * Şişe boynu (dönmez): kureCiz.boynuCiz ile aynı ölçüler (Doldur'un huni yeri buna göre), eşyanın camı ve kapağıyla.
+ * cam: [açık, ana, koyu, kontur]; kapak(ctx, cx, boyunUst): sise.tipa === false ise (Doldur) çizilmez.
+ */
+function boyun(ctx, kure, sise, cam, kapak) {
+  const { cx, tepe } = olcu(kure);
+  const yari = 6;
+  const boyunUst = tepe - 12;
+  nokta(ctx, cam[3], cx - yari - 1, boyunUst, 2 * yari + 2, tepe - boyunUst + 2);
+  nokta(ctx, cam[1], cx - yari, boyunUst, 2 * yari, tepe - boyunUst + 2);
+  nokta(ctx, cam[0], cx - yari, boyunUst, 2, tepe - boyunUst + 2);
+  nokta(ctx, cam[2], cx + yari - 2, boyunUst, 2, tepe - boyunUst + 2);
+  nokta(ctx, cam[3], cx - yari - 2, boyunUst - 3, 2 * yari + 4, 4);
+  nokta(ctx, cam[1], cx - yari - 1, boyunUst - 2, 2 * yari + 2, 2);
+  nokta(ctx, cam[0], cx - yari - 1, boyunUst - 2, 2 * yari + 2, 1);
+  if (sise?.tipa !== false && kapak) kapak(ctx, cx, boyunUst);
+}
+/** Masada duran şişenin altındaki gölge (dönmez; ayak yok). */
+const masaGolgesi = (ctx, kure) => { const { cx, dip } = olcu(kure); golge(ctx, cx, Math.min(117, dip), Math.round(kure.r / P * 0.7)); };
+
 // ------------------------------------------------------------------ eşyalar
 
 // 26 Kristal parçaları: mor ve camgöbeği yüzlü kristal; bronz pençeli tutacak (İncele'de ayakta).
@@ -264,6 +306,37 @@ function kaide(ctx, kure, mal) {
   nokta(ctx, KONTUR, cx - 33, 117, 66, 1);
 }
 
+// 23 Büyülü mürekkep şişesi: saydam cam, lacivert mürekkep; siyah kapak ve kemik tüy kalem (Doldur'da çıkarılır).
+const MUREKKEP_SIVI = siviTanimi('mur', ['#54529a', '#36326e', '#201c46', '#141030'], '#8a88d0');
+const MUREKKEP = paletKur({
+  cam: ['#2a3450', '#46587a', '#6a80a4', '#94aac8', '#c4d6e8'], kontur: '#1b1020', kenar: '#f0f8ff',
+  ekler: { ...MUREKKEP_SIVI.ekler },
+});
+const SAYDAM_CAM = ['#f0f8ff', '#c4d6e8', '#8096b4', KONTUR];
+
+GOVDELER['murekkep-sise'] = {
+  palet: MUREKKEP.palet,
+  sivi: MUREKKEP_SIVI.sivi,
+  siviNo: siviNumaralari(MUREKKEP.no, 'mur'),
+  ic(o, secenek) {
+    return siviIc(o, secenek, MUREKKEP.no, 'mur');
+  },
+  alan(ctx, kure, { sise }) {
+    masaGolgesi(ctx, kure);
+    boyun(ctx, kure, sise, SAYDAM_CAM, (c, cx, ust) => {
+      // Siyah vidalı kapak
+      nokta(c, KONTUR, cx - 8, ust - 9, 16, 8);
+      nokta(c, M.siyah[1], cx - 7, ust - 8, 14, 6);
+      nokta(c, M.siyah[0], cx - 7, ust - 8, 14, 1);
+      for (let x = cx - 5; x < cx + 6; x += 3) nokta(c, M.siyah[2], x, ust - 7, 1, 5);
+      // Kapaktan çıkan tüy kalem (kemik), sağa yatık: iki sağa, bir yukarı
+      const kalem = Array.from({ length: 16 }, (_, i) => ({ x: cx + 3 + i, y: ust - 9 - (i >> 1) }));
+      for (const n of kalem) nokta(c, KONTUR, n.x - 1, n.y - 1, 3, 3);
+      kalem.forEach((n, i) => { nokta(c, i > 3 ? M.kemik[1] : M.kemik[2], n.x, n.y); if (i > 5 && i % 2) nokta(c, M.kemik[0], n.x, n.y - 1); });
+    });
+  },
+};
+
 /** esyaSecenegi'nin cam grubu dalı: { govde } (+ sıvılılarda sise.seviye: Doldur'dan, yoksa eşyanın kendi seviyesi). */
 export function govdeSecenegi(govde, durum) {
   const { esya } = durum;
@@ -294,6 +367,16 @@ function benek(ctx, k, aci, kure, sp, { dx = 0, dy = 0, r }, renk) {
 }
 
 export const LEKELER = {
+  /** Kuru mürekkep tortusu: koyu lacivert, kenarı çatlak çatlak pul. */
+  tortu(ctx, k, aci, kure, sp) {
+    const r = Math.max(3, Math.round(k.r / P / 1.5));
+    benek(ctx, k, aci, kure, sp, { r }, (u, x, y) => (u > 0.8 ? ((x + y) % 2 ? '#141030' : null) : (x * 3 + y) % 5 === 0 ? '#54529a' : '#201c46'));
+  },
+  /** Kuru kabuk: camın içine yapışmış ince, kırık lacivert halka. */
+  kabuk(ctx, k, aci, kure, sp) {
+    const r = Math.max(3, Math.round(k.r / P / 1.6));
+    benek(ctx, k, aci, kure, sp, { r }, (u, x, y) => (u > 0.55 && (x + 2 * y) % 4 !== 0 ? '#201c46' : null));
+  },
   /** Sönük yüz: kusurun çevresinde gri-mavi, titremeli sis; silindikçe (mühür) seyrelir. */
   sis(ctx, k, aci, kure, sp) {
     const r = Math.max(3, Math.round(k.r / P / 1.6));

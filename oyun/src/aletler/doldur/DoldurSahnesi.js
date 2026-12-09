@@ -6,7 +6,7 @@ import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { doldurGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 import { alanIcindeMi } from '../incele/inceleKurallari.js';
-import { alaniCiz, kureSanati, PIKSEL } from '../incele/kureCiz.js';
+import { alaniCiz, kureSanati, esyaSecenegi, PIKSEL } from '../incele/kureCiz.js';
 import { DOLDUR, dok, doldurBittiMi, birakinca } from './doldurKurallari.js';
 import { doldurAletleri, lekeCiz, HUNI, KAP, IKSIR_RENGI } from './doldurCiz.js';
 
@@ -29,7 +29,10 @@ export class DoldurSahnesi extends AletEkrani {
     const esya = this.durum.esya;
     // Şişe huni ve kap için biraz aşağıda durur (üstte döküm payı); masada, dönmez
     this.kure = { ...esya.kure, y: esya.kure.y + 40 };
-    this.secenek = { sise: { seviye: this.doldur.seviye, tipa: false } };
+    const { govde } = esyaSecenegi(this.durum); // cam grubu: eşyanın kendi şişesi ve sıvısı (src/yeniEsyalar/camGovde.js)
+    this.secenek = { ...(govde ? { govde } : {}), sise: { seviye: this.doldur.seviye, tipa: false } };
+    this.sivi = govde?.sivi ?? null;
+    this.siviRengi = this.sivi?.renk ?? IKSIR_RENGI;
     alaniCiz(this, alan, this.kure, { ayak: false, ...this.secenek });
     this.kureResmi = kureSanati(this, alan, this.kure, this.secenek);
     this.kureResmi.ciz(0);
@@ -42,7 +45,7 @@ export class DoldurSahnesi extends AletEkrani {
     this.huniYeri = { takili: { x: agizX, y: agizY - 16 }, boru: { x: agizX, y: agizY + 8 }, masada: { x: alan.x + 110, y: alan.y + 380 } };
     this.kapYeri = { masada: { x: alan.x + 660, y: alan.y + 400 }, dokum: { x: agizX + 92, y: agizY - 64 } };
 
-    this.aletler = doldurAletleri(this);
+    this.aletler = doldurAletleri(this, this.sivi);
     this.eldeki = 'bos';
     this.dokuyor = false;
     this.basili = false;
@@ -168,7 +171,7 @@ export class DoldurSahnesi extends AletEkrani {
 
   lekeyiCiz() {
     if (this.leke) return;
-    this.leke = lekeCiz(this, { x: ALAN.x + this.kure.x, y: ALAN.y + this.kure.y }, this.kure.r);
+    this.leke = lekeCiz(this, { x: ALAN.x + this.kure.x, y: ALAN.y + this.kure.y }, this.kure.r, this.sivi);
   }
 
   yenile() {
@@ -179,7 +182,7 @@ export class DoldurSahnesi extends AletEkrani {
   bilgiPaneliniKur(bolge) {
     let y = bolge.y;
     this.add.text(bolge.x, y, 'DOLDURMA', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
-    this.yuzdeYazisi = this.add.text(bolge.x + bolge.w, y + 1, '', { fontFamily: SAYI, fontSize: '14px', color: IKSIR_RENGI })
+    this.yuzdeYazisi = this.add.text(bolge.x + bolge.w, y + 1, '', { fontFamily: SAYI, fontSize: '14px', color: this.siviRengi })
       .setLetterSpacing(1).setOrigin(1, 0);
     y += 26;
     const cubuk = { x: bolge.x, y, w: bolge.w, h: CUBUK.h };
@@ -189,7 +192,7 @@ export class DoldurSahnesi extends AletEkrani {
     const { alt, ust } = DOLDUR.bant;
     g.fillStyle(sayiRenk(CUBUK.bant)).fillRect(cubuk.x + cubuk.w * alt, cubuk.y, cubuk.w * (ust - alt), cubuk.h);
     this.cubuk = cubuk;
-    this.dolgu = this.add.rectangle(cubuk.x, cubuk.y + 8, 0, cubuk.h - 16, sayiRenk(IKSIR_RENGI)).setOrigin(0);
+    this.dolgu = this.add.rectangle(cubuk.x, cubuk.y + 8, 0, cubuk.h - 16, sayiRenk(this.siviRengi)).setOrigin(0);
     this.isaretci = this.add.rectangle(cubuk.x, cubuk.y - 4, 4, cubuk.h + 8, sayiRenk('#f6ead2')).setOrigin(0.5, 0);
     y += cubuk.h + 6;
     const etiket = (x, yazi, orijin) => this.add.text(x, y, yazi, { fontFamily: YAZI, fontSize: '13px', color: RENK.bekleyenYazi }).setOrigin(orijin, 0);

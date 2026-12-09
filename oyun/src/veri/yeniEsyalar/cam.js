@@ -95,4 +95,24 @@ export const BAGLAMA_KRISTALI = {
   },
 };
 
-export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI];
+/** 23 Büyülü mürekkep şişesi: mürekkebi kurumuş; İncele'de tortu ve kabuk bulunur, Doldur'da lacivert mürekkeple dolar. */
+export const MUREKKEP_SISESI = {
+  id: 'murekkep-sisesi',
+  ad: 'Büyülü mürekkep şişesi',
+  adDe: 'Büyülü mürekkep şişesinde',
+  kose: 'cam',
+  cizim: 'murekkep-sise',
+  musteriSozu: '"Mürekkep kurudu, kalem yazmıyor."',
+  mutluSoz: 'Kalem yine kendi kendine yazıyor! Teşekkürler.',
+  teslimSatirlari: ['✓ Kuru tortu bulundu', '✓ Kuru kabuk bulundu', '✓ Mürekkep tazelendi'],
+  akis: akis(INCELE, ['Doldur', 'Doldur']),
+  kisayollar: { 'murekkep-incele': 'Incele', 'murekkep-doldur': 'Doldur' },
+  kure: { x: 420, y: 272, r: 128 },
+  seviye: 0.1, // kurumuş: dipte bir parmak
+  kusurlar: [
+    { id: 'kuru-tortu', ad: 'Kuru tortu (dipte, önde)', boylam: 10, enlem: -55, r: 36, leke: 'tortu' },
+    { id: 'kuru-kabuk', ad: 'Kuru kabuk (üstte, arkada)', boylam: -140, enlem: 60, r: 30, leke: 'kabuk' },
+  ],
+};
+
+export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI];

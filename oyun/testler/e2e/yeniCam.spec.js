@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { test, expect } from './temel.js';
 import { oyunuAc, durum, sahneyeGec, gorunenRenk, oyunNoktasi, dugmeyeTikla, bakisaGec } from './yardimci.js';
 import { ESYALAR } from '../../src/veri/yeniEsyalar/cam.js';
+import { GOVDELER } from '../../src/yeniEsyalar/camGovde.js';
 import { hazirDurum } from '../../src/durum/hazirDurumlar.js';
 import { ALAN } from '../../src/ayarlar.js';
 
@@ -102,3 +103,32 @@ test('Kristal parçaları: Onar’da maşayla kopan parça yerine takılır', as
   expect((await durum(page)).onar.parcaTakili).toBe(true);
   expect(await sahneDegeri(page, 'Onar', 'ileti')).toBe('Parça takıldı: şimdi alevle kaynat');
 });
+
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+for (const esya of ESYALAR.filter((e) => Object.values(e.kisayollar).includes('Doldur'))) {
+  test(`${esya.ad}: Doldur’da huniyi tak, kaptan dök; kap, akış ve panel eşyanın sıvı renginde`, async ({ page }) => {
+    const hatalar = konsolu(page);
+    const anahtar = Object.keys(esya.kisayollar).find((k) => esya.kisayollar[k] === 'Doldur');
+    await kisayolla(page, anahtar, 'Doldur');
+    const renk = GOVDELER[esya.cizim].sivi.renk;
+    expect(await sahneDegeri(page, 'Doldur', 'siviRengi')).toBe(renk);
+    const kapPikseli = await page.evaluate(() => {
+      const c = window.__oyun.textures.get('doldur-kap').getSourceImage();
+      return [...c.getContext('2d').getImageData(10, 5, 1, 1).data].slice(0, 3);
+    });
+    expect(kapPikseli).toEqual(hexRgb(renk));
+    const orta = async (ad) => { const k = await sahneDegeri(page, 'Doldur', ad); return oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 }); };
+    const tikla = async (ad) => { const p = await orta(ad); await page.mouse.click(p.x, p.y); await page.waitForTimeout(40); };
+    await tikla('huniKutusu');
+    await tikla('agizKutusu');
+    expect((await durum(page)).doldur.huni).toBe(true);
+    const bas = (await durum(page)).doldur.seviye;
+    const k = await orta('kapKutusu');
+    await page.mouse.move(k.x, k.y);
+    await page.mouse.down();
+    await expect.poll(async () => (await durum(page)).doldur.seviye).toBeGreaterThan(bas + 0.05);
+    await page.screenshot({ path: `${CIKTI}/${anahtar}-dokuluyor.png` });
+    await page.mouse.up();
+    expect(hatalar).toEqual([]);
+  });
+}

@@ -111,4 +111,16 @@ export const CIZIMLER = {
     },
     teslim: govdeTeslim,
   },
+  'murekkep-sise': {
+    kucuk(c) { // kare cam şişe, lacivert mürekkep, siyah kapak, kemik tüy kalem
+      kucukBoya(c, birlestir(
+        (x, y) => (x === 3 && y === 6 ? '#fffff0' : null),
+        (x, y) => ((x === 8 && y === 2) || (x === 9 && y === 1) || (x === 10 && y === 0) ? M.kemik[0] : null),
+        uctonlu((x, y) => x >= 3 && x <= 8 && y >= 3 && y <= 4, M.siyah),
+        uctonlu((x, y) => x >= 2 && x <= 9 && y >= 8 && y <= 12, M.lacivert),
+        uctonlu((x, y) => x >= 1 && x <= 10 && y >= 5 && y <= 13, M.camSaydam),
+      ));
+    },
+    teslim: govdeTeslim,
+  },
 };
