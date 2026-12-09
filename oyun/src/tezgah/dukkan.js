@@ -9,6 +9,7 @@ import { musteriTepkisi, odeme } from '../aletler/teslim/teslimKurallari.js';
 import { susBul, satilirMi } from '../veri/susler.js';
 import { yukseltmeBul } from '../veri/yukseltmeler.js';
 import { teslimBahsisi } from '../aletler/paket/paketKurallari.js';
+import { oyunSirasi, yeniZiyaretci } from '../miniOyun/ziyaretciKurallari.js';
 import { susGorunumu } from './susCiz.js';
 import { bosYerBul, yerlesikKutular, rafYuzeyleri, raftakiler } from '../dekor/yerlesimKurallari.js';
 import { odaAlanlari, alanlariBirlestir } from '../dekor/oda.js';
@@ -38,7 +39,7 @@ export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = 
     }
     hikaye = { ...hikaye, kehanet };
   }
-  return {
+  const dukkan = {
     pencere,
     raf: [],
     musteriler,
@@ -48,6 +49,10 @@ export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = 
     yukseltmeler: [], // sikkeyle alınan alet yükseltmeleri (taşınır; veri/yukseltmeler.js)
     ...(hikaye ? { hikaye } : {}),
   };
+  // Mini oyunlar (2026-12-09): oyun sırası ve dalganın ziyaretçisi; rastgele sayılar en sonda (önceki çekilişler değişmesin)
+  dukkan.oyunSirasi = oyunSirasi(rastgele);
+  dukkan.ziyaretci = yeniZiyaretci(dukkan, rastgele);
+  return dukkan;
 }
 
 /** Oyunun hikâyesi: kaçıncı dalga, kürede görülen (sonraki dalgada gelecek) müşteri, duvardaki hatıralar. */
@@ -122,7 +127,10 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum) + teslimBahsisi(durum); // paketliyse bahşiş (hediye paketi)
   const pet = teslimSonrasi(durum.dukkan.pet, rastgele); // evcil hayvan arada yatağına sikke bırakır (Görev 7)
   if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke, ...(pet ? { pet } : {}) });
-  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yukseltmeler: durum.dukkan.yukseltmeler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(pet ? { pet: yeniDalgaPeti(pet) } : {}), ...(durum.dukkan.petBekliyor ? { petBekliyor: true } : {}) });
+  const yeni = yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined);
+  const oyunSirasi = durum.dukkan.oyunSirasi ?? yeni.oyunSirasi; // sıra oynayış boyunca aynı kalır; ziyaretçi o sıradan
+  const ziyaretci = yeniZiyaretci({ ...yeni, oyunSirasi }, rastgele);
+  return baslangicDurumu({ ...yeni, oyunSirasi, ziyaretci, sikke, susler: durum.dukkan.susler ?? [], yukseltmeler: durum.dukkan.yukseltmeler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(pet ? { pet: yeniDalgaPeti(pet) } : {}), ...(durum.dukkan.petBekliyor ? { petBekliyor: true } : {}) });
 }
 
 /** Süs kataloğunda bir süsün hâli: 'alindi' | 'yakinda' (konacağı alan henüz yok) | 'alinabilir' | 'pahali'. */

@@ -1,0 +1,73 @@
+// Mini oyunlar (Sueda 2026-12-09): her dalgada eşya getirmeyen bir ziyaretçi oyun teklif eder. Phaser kullanmaz.
+// 12 oyun her oynayışta karışık sırayla dalgalara dağıtılır; yapılmamış oyunlar atlanır (yavaş yavaş eklenir).
+// Ceza yok: reddetmek, kaçırmak ya da kaybetmek sikke düşürmez. Tasarım docs/superpowers/specs/2026-12-09-mini-oyunlar-design.md
+import { musteriSec } from '../veri/musteriTipleri.js';
+
+/** Liste docs/mini-oyunlar-listesi.md; sahne: oyunun Phaser sahnesi (yapılmışsa). */
+export const MINI_OYUNLAR = [
+  { id: 'run21', ad: 'Rün 21', yapildi: true, sahne: 'Run21' },
+  { id: 'kazi-kazan', ad: 'Kazı kazan parşömen' },
+  { id: 'kristal-hafiza', ad: 'Kristal hafıza' },
+  { id: 'uc-sise', ad: 'Üç şişe' },
+  { id: 'buyulu-zar', ad: 'Büyülü zar' },
+  { id: 'yuksek-alcak', ad: 'Yüksek mi alçak mı' },
+  { id: 'iksir-karistir', ad: 'İksir karıştır' },
+  { id: 'sikke-cevir', ad: 'Sikke çevir' },
+  { id: 'run-carki', ad: 'Rün çarkı' },
+  { id: 'kedi-kupasi', ad: 'Kedi kupası' },
+  { id: 'takas-pazarligi', ad: 'Takas pazarlığı' },
+  { id: 'yildiz-fali', ad: 'Yıldız falı' },
+].map((o) => ({ yapildi: false, ...o }));
+
+/** Oyun sonucuna göre ödül (sikke). Kaybetmek 0: ceza yok. */
+export const ODUL = { kazandi: 12, berabere: 4, kaybetti: 0 };
+
+export const miniOyunBul = (id) => MINI_OYUNLAR.find((o) => o.id === id) ?? null;
+
+/** 12 oyunun karışık sırası (Fisher–Yates). */
+export function oyunSirasi(rastgele = Math.random) {
+  const s = MINI_OYUNLAR.map((o) => o.id);
+  for (let i = s.length - 1; i > 0; i--) {
+    const j = Math.min(i, Math.floor(rastgele() * (i + 1)));
+    [s[i], s[j]] = [s[j], s[i]];
+  }
+  return s;
+}
+
+/** Dalga N'nin oyunu: sıranın (N-1). yerinden başlayıp ilk yapılmış oyun. Eski kayıtta sıra yoksa liste sırası. */
+export function dalganinOyunu(dukkan) {
+  const sira = dukkan?.oyunSirasi ?? MINI_OYUNLAR.map((o) => o.id);
+  const bas = ((dukkan?.hikaye?.dalga ?? 1) - 1) % sira.length;
+  for (let k = 0; k < sira.length; k++) {
+    const id = sira[(bas + k) % sira.length];
+    if (miniOyunBul(id)?.yapildi) return id;
+  }
+  return null;
+}
+
+/** Dalganın ziyaretçisi: oyunu ve görünüşü (sıradan müşteri tipi); pencere boşalınca gelir. */
+export function yeniZiyaretci(dukkan, rastgele = Math.random) {
+  const oyun = dalganinOyunu(dukkan);
+  return oyun ? { oyun, tip: musteriSec(rastgele), hal: 'bekliyor' } : null;
+}
+
+/** Pencerede ziyaretçi var mı: bekliyor, pencere boş ve hazır eşyanın sahibi beklemiyor. */
+export function ziyaretciGorunurMu(durum) {
+  const { dukkan, gelen } = durum;
+  if (dukkan?.ziyaretci?.hal !== 'bekliyor') return false;
+  if ((dukkan.pencere ?? []).length) return false;
+  return !(durum.esya && gelen?.alindi && gelen?.hazir);
+}
+
+const ziyaretciHali = (durum, hal) => ({ ...durum, dukkan: { ...durum.dukkan, ziyaretci: { ...durum.dukkan.ziyaretci, hal } } });
+
+/** "Şimdi değil": ziyaretçi gider (bedeli yok). -> { durum, ileti } */
+export const teklifiReddet = (durum) => ({ durum: ziyaretciHali(durum, 'gitti'), ileti: 'Ziyaretçi el salladı: başka zaman uğrayacak' });
+
+/** "Oyna": oyun açılır; ziyaretçi bu dalgada bir kez oynar. */
+export const oyunaBasla = (durum) => ziyaretciHali(durum, 'oynandi');
+
+/** Oyun bitti: sonuç 'kazandi' | 'berabere' | 'kaybetti' → sikke eklenir (kaybetmek düşürmez). */
+export function oduluVer(durum, sonuc) {
+  return { ...durum, dukkan: { ...durum.dukkan, sikke: (durum.dukkan.sikke ?? 0) + (ODUL[sonuc] ?? 0) } };
+}

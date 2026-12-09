@@ -1,0 +1,68 @@
+// Mini oyunlar 1. adım: her dalgada oyun teklif eden ziyaretçi (Sueda 2026-12-09).
+import { test, expect } from 'vitest';
+import { MINI_OYUNLAR, oyunSirasi, dalganinOyunu, yeniZiyaretci, ziyaretciGorunurMu, teklifiReddet, oyunaBasla, oduluVer, ODUL } from '../src/miniOyun/ziyaretciKurallari.js';
+import { MUSTERILER } from '../src/veri/esyalar.js';
+import { baslangicDurumu, yeniDukkan, penceredenAl, raftanSec, teslimEt, hazirla } from '../src/tezgah/dukkan.js';
+import { dalganinYeniEsyalari } from '../src/veri/yeniEsyalar.js';
+
+const HEPSI = [...MUSTERILER.map((e) => e.id), ...dalganinYeniEsyalari(1)];
+const sirali = () => { let i = 0; return () => ((i++ * 0.37) % 1); };
+
+test('12 oyun, Rün 21 yapıldı; sıra 12 oyunun karışık hâli', () => {
+  expect(MINI_OYUNLAR.length).toBe(12);
+  expect(MINI_OYUNLAR.find((o) => o.id === 'run21')).toMatchObject({ ad: 'Rün 21', yapildi: true });
+  const s = oyunSirasi(sirali());
+  expect([...s].sort()).toEqual(MINI_OYUNLAR.map((o) => o.id).sort());
+});
+
+test('dalganın oyunu: sıradaki yapılmış oyun (yapılmamışlar atlanır); dalga sırayı döndürür', () => {
+  const s = MINI_OYUNLAR.map((o) => o.id);
+  const yapilmis = MINI_OYUNLAR.filter((o) => o.yapildi).map((o) => o.id);
+  expect(yapilmis).toEqual(['run21']);
+  for (const dalga of [1, 2, 7, 13]) expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga } })).toBe('run21');
+  expect(dalganinOyunu({})).toBe('run21'); // eski kayıt: sıra ve hikâye yok
+});
+
+test('yeni dükkân: sıra ve bekleyen ziyaretçi; ödül tablosu', () => {
+  const d = yeniDukkan(() => 0);
+  expect(d.oyunSirasi.length).toBe(12);
+  expect(d.ziyaretci).toMatchObject({ oyun: 'run21', hal: 'bekliyor' });
+  expect(d.ziyaretci.tip).toEqual(expect.objectContaining({ tip: expect.any(String) }));
+  expect(ODUL).toEqual({ kazandi: 12, berabere: 4, kaybetti: 0 });
+  expect(yeniZiyaretci(d, () => 0).hal).toBe('bekliyor');
+});
+
+test('görünür: pencere boş, hazır eşyanın sahibi beklemiyor, ziyaretçi bekliyor', () => {
+  let d = baslangicDurumu();
+  expect(ziyaretciGorunurMu(d)).toBe(false); // pencerede müşteri var
+  d = HEPSI.reduce((x) => penceredenAl(x), d);
+  expect(d.dukkan.pencere).toEqual([]);
+  expect(ziyaretciGorunurMu(d)).toBe(true);
+  const hazir = hazirla(raftanSec(d, 'kristal-kure').durum);
+  expect(ziyaretciGorunurMu(hazir)).toBe(false); // sahibi pencerede bekliyor
+  expect(ziyaretciGorunurMu({ ...d, dukkan: { ...d.dukkan, ziyaretci: undefined } })).toBe(false);
+});
+
+test('reddet: gider, ileti; oyna: oynandı; ödül sikkeye eklenir (kaybetmek düşürmez)', () => {
+  const d = HEPSI.reduce((x) => penceredenAl(x), baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 5 }));
+  const r = teklifiReddet(d);
+  expect(r.durum.dukkan.ziyaretci.hal).toBe('gitti');
+  expect(r.ileti).toBe('Ziyaretçi el salladı: başka zaman uğrayacak');
+  expect(ziyaretciGorunurMu(r.durum)).toBe(false);
+  const o = oyunaBasla(d);
+  expect(o.dukkan.ziyaretci.hal).toBe('oynandi');
+  expect(ziyaretciGorunurMu(o)).toBe(false);
+  expect(oduluVer(o, 'kazandi').dukkan.sikke).toBe(17);
+  expect(oduluVer(o, 'berabere').dukkan.sikke).toBe(9);
+  expect(oduluVer(o, 'kaybetti').dukkan.sikke).toBe(5);
+});
+
+test('yeni dalgada yeni ziyaretçi bekler; sıra korunur', () => {
+  let d = HEPSI.reduce((x) => penceredenAl(x), baslangicDurumu());
+  const sira = d.dukkan.oyunSirasi;
+  d = teklifiReddet(d).durum;
+  d = HEPSI.reduce((x, id) => teslimEt(raftanSec(x, id).durum), d);
+  expect(d.dukkan.hikaye.dalga).toBe(2);
+  expect(d.dukkan.ziyaretci.hal).toBe('bekliyor');
+  expect(d.dukkan.oyunSirasi).toEqual(sira);
+});
