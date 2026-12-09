@@ -8,7 +8,7 @@ import { dalganinYeniEsyalari } from '../src/veri/yeniEsyalar.js';
 const HEPSI = [...MUSTERILER.map((e) => e.id), ...dalganinYeniEsyalari(1)];
 const sirali = () => { let i = 0; return () => ((i++ * 0.37) % 1); };
 
-test('12 oyun, yapılanlar (Rün 21, Kazı kazan, Kristal hafıza, Üç şişe, Büyülü zar, Yüksek-alçak, İksir karıştır, Sikke çevir, Rün çarkı, Kedi kupası, Takas pazarlığı); sıra 12 oyunun karışık hâli', () => {
+test('12 oyun, yapılanlar (Rün 21, Kazı kazan, Kristal hafıza, Üç şişe, Büyülü zar, Yüksek-alçak, İksir karıştır, Sikke çevir, Rün çarkı, Kedi kupası, Takas pazarlığı, Yıldız falı); sıra 12 oyunun karışık hâli', () => {
   expect(MINI_OYUNLAR.length).toBe(12);
   expect(MINI_OYUNLAR.find((o) => o.id === 'run21')).toMatchObject({ ad: 'Rün 21', yapildi: true });
   expect(MINI_OYUNLAR.find((o) => o.id === 'kazi-kazan')).toMatchObject({ ad: 'Kazı kazan parşömen', yapildi: true, sahne: 'KaziKazan' });
@@ -21,6 +21,8 @@ test('12 oyun, yapılanlar (Rün 21, Kazı kazan, Kristal hafıza, Üç şişe, 
   expect(MINI_OYUNLAR.find((o) => o.id === 'run-carki')).toMatchObject({ yapildi: true, sahne: 'RunCarki' });
   expect(MINI_OYUNLAR.find((o) => o.id === 'kedi-kupasi')).toMatchObject({ yapildi: true, sahne: 'KediKupasi' });
   expect(MINI_OYUNLAR.find((o) => o.id === 'takas-pazarligi')).toMatchObject({ yapildi: true, sahne: 'TakasPazarligi' });
+  expect(MINI_OYUNLAR.find((o) => o.id === 'yildiz-fali')).toMatchObject({ yapildi: true, sahne: 'YildizFali' });
+  expect(MINI_OYUNLAR.every((o) => o.yapildi)).toBe(true); // 12 oyunun hepsi
   for (const o of MINI_OYUNLAR.filter((x) => x.yapildi)) expect(o.davet).toEqual(expect.any(String));
   const s = oyunSirasi(sirali());
   expect([...s].sort()).toEqual(MINI_OYUNLAR.map((o) => o.id).sort());
@@ -29,7 +31,8 @@ test('12 oyun, yapılanlar (Rün 21, Kazı kazan, Kristal hafıza, Üç şişe, 
 test('dalganın oyunu: sıradaki yapılmış oyun (yapılmamışlar atlanır); dalga sırayı döndürür', () => {
   const s = MINI_OYUNLAR.map((o) => o.id);
   const yapilmis = MINI_OYUNLAR.filter((o) => o.yapildi).map((o) => o.id);
-  expect(yapilmis).toEqual(['run21', 'kazi-kazan', 'kristal-hafiza', 'uc-sise', 'buyulu-zar', 'yuksek-alcak', 'iksir-karistir', 'sikke-cevir', 'run-carki', 'kedi-kupasi', 'takas-pazarligi']);
+  expect(yapilmis).toEqual(['run21', 'kazi-kazan', 'kristal-hafiza', 'uc-sise', 'buyulu-zar', 'yuksek-alcak', 'iksir-karistir', 'sikke-cevir', 'run-carki', 'kedi-kupasi', 'takas-pazarligi', 'yildiz-fali']);
+  expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga: 12 } })).toBe('yildiz-fali');
   expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga: 11 } })).toBe('takas-pazarligi');
   expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga: 10 } })).toBe('kedi-kupasi');
   expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga: 9 } })).toBe('run-carki');
@@ -117,4 +120,6 @@ test('kısayollar: ziyaretci (pencere boş, bekliyor), run21 (oynuyor)', async (
   expect(hazirDurum('kedi-kupasi', ekranEsyasi('kedi-kupasi')).dukkan.ziyaretci).toMatchObject({ oyun: 'kedi-kupasi', hal: 'oynandi' });
   expect(ekranSahnesi('takas-pazarligi')).toBe('TakasPazarligi');
   expect(hazirDurum('takas-pazarligi', ekranEsyasi('takas-pazarligi')).dukkan.ziyaretci).toMatchObject({ oyun: 'takas-pazarligi', hal: 'oynandi' });
+  expect(ekranSahnesi('yildiz-fali')).toBe('YildizFali');
+  expect(hazirDurum('yildiz-fali', ekranEsyasi('yildiz-fali')).dukkan.ziyaretci).toMatchObject({ oyun: 'yildiz-fali', hal: 'oynandi' });
 });

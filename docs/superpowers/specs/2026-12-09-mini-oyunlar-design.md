@@ -97,3 +97,9 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 - "−" / "+" ile fiyatı 2'şer ayarla (2-30), "Teklif et ›". Fiyat sınırı aşmıyorsa anlaşma: fiyat kadar sikke. Aşıyorsa ziyaretçinin yüzü ipucu verir: 4 ya da daha az fazlaysa "Hmm… neredeyse" (memnun yüz), çok fazlaysa "Olmaz!" (sabırsız yüz).
 - 3 teklif hakkı; üçü de reddedilirse ziyaretçi üzgün gider (0). Blöf: yüksek başla, yüzü oku.
 - Kısayol `?ekran=takas-pazarligi`.
+
+## 12. oyun: Yıldız falı (2026-12-09, Claude'un kararları)
+- Gökyüzünde 10 yıldız; panelde ziyaretçinin falındaki takımyıldızın küçük çizimi (Kedi, Kazan ya da Anahtar; rastgele). Gökte aynı yıldızlar ve 4 şaşırtmaca yıldız var.
+- Yıldıza tıkla, sonra bir başkasına: çizgi çekilir ve çizim son yıldızdan sürer (aynı yıldıza yeniden tıklamak bırakır). "Geri al" son çizgiyi siler, "Tamam ›" falı okur.
+- Bütün çizgiler doğru ve fazlası yoksa **kazandın** (+12); doğruların en az yarısı çizildiyse berabere (+4); azsa 0. Yanlış çizgi doğruları silmez, yalnızca tam puanı engeller.
+- Kısayol `?ekran=yildiz-fali`.

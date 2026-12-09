@@ -16,7 +16,7 @@ export const MINI_OYUNLAR = [
   { id: 'run-carki', ad: 'Rün çarkı', yapildi: true, sahne: 'RunCarki', davet: 'rün çarkımı bir kez çevirmek ister misin', odulSozu: 'Doğru anda durdurursan 24 sikkeye kadar.' },
   { id: 'kedi-kupasi', ad: 'Kedi kupası', yapildi: true, sahne: 'KediKupasi', davet: 'dostunla bir kupa oyunu oynayalım mı' },
   { id: 'takas-pazarligi', ad: 'Takas pazarlığı', yapildi: true, sahne: 'TakasPazarligi', davet: 'şu kristal biblo için pazarlık edelim mi', odulSozu: 'Fiyatı tutturursan sikkeler senin.' },
-  { id: 'yildiz-fali', ad: 'Yıldız falı' },
+  { id: 'yildiz-fali', ad: 'Yıldız falı', yapildi: true, sahne: 'YildizFali', davet: 'yıldızlardan falıma bakar mısın' },
 ].map((o) => ({ yapildi: false, ...o }));
 
 /** Oyun sonucuna göre ödül (sikke). Kaybetmek 0: ceza yok. */
