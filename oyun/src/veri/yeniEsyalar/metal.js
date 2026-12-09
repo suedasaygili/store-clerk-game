@@ -215,6 +215,8 @@ export const BUYULU_KILIC = {
 };
 
 const GOK = { acik: '#b4fff8', orta: '#50dcdc', koyu: '#1e8ca0' };
+const MOR = { acik: '#e8beff', orta: '#aa6ee6', koyu: '#6438a0' };
+const LACI = { acik: '#6e96ec', orta: '#3c5cbe', koyu: '#243478' };
 
 /** Işınlanma kolyesi (katalog 31): madalyonun iç içe iki halkası kaymış (önce dış gümüş, sonra iç camgöbeği);
  *  halkalar oturunca ortadaki taşa yolculuk rünü Raidho (5) yeniden çizilir. */
@@ -245,4 +247,34 @@ export const ISINLANMA_KOLYESI = {
   runler: [{ ad: 'Raidho', orta: { x: 404, y: 320 }, olcek: 32, cizgiler: [[[-0.5, -1], [-0.5, 1]], [[-0.5, -1], [0.4, -0.5], [-0.5, 0]], [[-0.5, 0], [0.5, 1]]] }],
 };
 
-export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO, MUZIK_KUTUSU, BUYULU_ZIRH, BUYULU_KILIC, ISINLANMA_KOLYESI];
+/** Cep boyutu (katalog 44): kesenin ağzındaki girdabın iç içe üç halkası kararsız (dıştan içe hizalanır);
+ *  sonra kesenin önüne saklı şeyler rünü Perthro (14) işlenir. */
+export const CEP_BOYUTU = {
+  id: 'cep-boyutu',
+  ad: 'Cep boyutu',
+  adDe: 'Cep boyutunda',
+  kose: 'mekanik',
+  cizim: 'cep',
+  musteriSozu: '"Kese yutuyor ama geri vermiyor."',
+  mutluSoz: 'Elimi soktum, şemsiyem, kedimin topu ve geçen yılki kurabiye geri geldi! Kurabiyeyi sen al.',
+  teslimSatirlari: ['✓ Girdabın üç halkası hizalandı', '✓ Perthro rünü yandı', '✓ Kese geri veriyor'],
+  gozlemler: { 'kasa-cizik': 'Kesenin ağzı yıpranmış.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Halka', ad: 'Halka' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { cep: 'Halka', 'cep-run': 'Run' },
+  halka: {
+    halkalar: [
+      { ad: 'Dış girdap', cx: 100, cy: 84, ic: 32, dis: 38, baslangic: 70, hedef: 240, renk: LACI },
+      { ad: 'Orta girdap', cx: 100, cy: 84, ic: 19, dis: 24, baslangic: -120, hedef: 120, renk: MOR },
+      { ad: 'İç girdap', cx: 100, cy: 84, ic: 5, dis: 11, baslangic: 160, hedef: 0, renk: MOR },
+    ],
+    metin: {
+      ipucu: 'Girdap halkasını sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'Girdap sakinledi: sıra Perthro rününde',
+      ilk: 'Dış girdap halkasını tut, işaretini sol alttaki çentiğe çevir', sonra: 'Sıradaki (daha içteki) halkayı çevir', sira: 'Girdap dıştan içe: önce dış halkayı hizala',
+    },
+  },
+  // Perthro (14, saklı şeyler, "kupadaki sır"): kesenin önüne işlenir
+  runler: [{ ad: 'Perthro', orta: { x: 412, y: 352 }, olcek: 52, cizgiler: [[[-0.5, -1], [-0.5, 1]], [[-0.5, -1], [0, -0.45], [0.5, -0.95]], [[-0.5, 1], [0, 0.45], [0.5, 0.95]]] }],
+};
+
+export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO, MUZIK_KUTUSU, BUYULU_ZIRH, BUYULU_KILIC, ISINLANMA_KOLYESI, CEP_BOYUTU];

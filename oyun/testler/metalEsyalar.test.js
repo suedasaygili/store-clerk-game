@@ -301,3 +301,37 @@ describe('Işınlanma kolyesi (Halka › Rün)', () => {
     expect(c.renkler().size).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('Cep boyutu (Halka › Rün)', () => {
+  const e = esya('cep-boyutu');
+  it('veri: Gelen › Halka › Rün › Hazır, katalog sözü, iki kısayol; iç içe üç girdap halkası, rün Perthro', () => {
+    expect(e).toMatchObject({ ad: 'Cep boyutu', kose: 'mekanik', cizim: 'cep', musteriSozu: '"Kese yutuyor ama geri vermiyor."' });
+    expect(akis(e)).toEqual(['Tezgah', 'Halka', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ cep: 'Halka', 'cep-run': 'Run' });
+    expect(halkaSayisi(e)).toBe(3);
+    expect(icIce(e.halka.halkalar)).toBe(true);
+    expect(e.halka.halkalar.map((h) => h.dis)).toEqual([...e.halka.halkalar.map((h) => h.dis)].sort((a, b) => b - a)); // dıştan içe
+    expect(new Set(e.halka.halkalar.map((h) => h.hedef)).size).toBe(3);
+    expect(e.runler.map((r) => r.ad)).toEqual(['Perthro']);
+  });
+  it('girdap: halkalar oturmadan keseden kıvılcım saçılır, oturunca sakin; rün kesenin üstünde', () => {
+    const bozuk = sahteTuval();
+    CIZIMLER.cep.halka.zemin(bozuk, 200, 140, { bitti: false, kilitli: [] });
+    const sakin = sahteTuval();
+    CIZIMLER.cep.halka.zemin(sakin, 200, 140, { bitti: true, kilitli: [0, 1, 2] });
+    let fark = 0;
+    for (let x = 0; x < 200; x++) for (let y = 0; y < 140; y++) if (bozuk.piksel(x, y) !== sakin.piksel(x, y)) fark++;
+    expect(fark).toBeGreaterThan(20);
+    for (const n of runParcalari(e.runler)) expect(CIZIMLER.cep.run.esyada(n)).toBe(true);
+    expect(CIZIMLER.cep.run.esyada({ x: 20, y: 20 })).toBe(false);
+    expect(hazirDurum('teslim', e).run.dolanlar).toHaveLength(runParcalari(e.runler).length);
+  });
+  it('rün zemini ve küçük resim çizer', () => {
+    const z = sahteTuval();
+    CIZIMLER.cep.run.zemin(z, 200, 140);
+    expect(z.renkler().size).toBeGreaterThanOrEqual(6);
+    const c = sahteTuval();
+    CIZIMLER.cep.kucuk(c);
+    expect(c.renkler().size).toBeGreaterThanOrEqual(3);
+  });
+});

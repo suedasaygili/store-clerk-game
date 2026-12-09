@@ -533,12 +533,77 @@ function isinlanmaKucuk(c) {
   }
 }
 
+// ---------------------------------------------------------------- Cep boyutu (Halka › Rün)
+const KESE = { acik: '#5452a0', orta: '#36326e', koyu: '#201c46' };
+/** Kese gövdesi: büzgülü boyun, altın bağcık, elips gövde (sol üstten ışık). */
+function keseGovde(c, cx, cy, rx, ry) {
+  for (let y = cy - ry - 1; y <= cy + ry + 1; y++) for (let x = cx - rx - 1; x <= cx + rx + 1; x++) {
+    const dx = (x + 0.5 - cx) / rx;
+    const dy = (y + 0.5 - cy) / ry;
+    const u = Math.hypot(dx, dy);
+    if (u > 1.03) continue;
+    const isik = -dx * 0.7 - dy * 0.7;
+    nokta(c, u > 1 ? K : isik > 0.5 ? KESE.acik : isik < -0.4 ? KESE.koyu : KESE.orta, x, y);
+  }
+  for (let y = 18; y <= cy - ry + 6; y++) { // büzgülü boyun
+    const yari = 14 + Math.round((y - 18) * 0.5);
+    nokta(c, K, 100 - yari - 1, y, 2 * yari + 3, 1);
+    for (let x = 100 - yari; x <= 100 + yari; x++) nokta(c, (x - y) % 6 < 2 ? KESE.koyu : (x - y) % 6 < 4 ? KESE.orta : KESE.acik, x, y);
+  }
+  nokta(c, K, 82, 28, 37, 5); nokta(c, ALTIN.orta, 83, 29, 35, 3); nokta(c, ALTIN.acik, 83, 29, 35, 1); // bağcık
+  for (const [x, y] of [[118, 32], [121, 36], [123, 41]]) { nokta(c, K, x - 1, y - 1, 4, 4); nokta(c, ALTIN.orta, x, y, 2, 2); } // sarkan uç
+}
+/** Halka ekranı: kese, ağzında girdap boşluğu (halkalar üstüne çizilir); kararsızken mor kıvılcımlar saçılır. */
+function cepZemin(c, w, h, { bitti }) {
+  keceBoya(c, w, h);
+  for (let y = 40; y <= 136; y++) for (let x = 40; x <= 164; x++) if (Math.hypot((x + 0.5 - 103) / 60, (y + 0.5 - 89) / 47) <= 1) nokta(c, KECE.golge, x, y);
+  keseGovde(c, 100, 88, 60, 46);
+  for (let y = 40; y <= 128; y++) for (let x = 56; x <= 144; x++) { // girdap boşluğu
+    const u = Math.hypot(x + 0.5 - 100, y + 0.5 - 84);
+    if (u <= 40) nokta(c, u > 39 ? K : '#0c0818', x, y);
+  }
+  if (bitti) {
+    for (const [x, y] of [[100, 84], [94, 99], [109, 72], [128, 90], [72, 80]]) nokta(c, '#ffffff', x, y);
+  } else { // kararsız: keçeye mor kıvılcımlar ve yutulmuş eşyaların gölgeleri
+    for (let k = 0; k < 14; k++) {
+      const a = k * 2.4;
+      const r = 50 + ((k * 13) % 30);
+      const x = Math.round(100 + Math.cos(a) * r * 1.2);
+      const y = Math.round(80 + Math.sin(a) * r * 0.8);
+      if (x < 2 || x > 196 || y < 2 || y > 136) continue;
+      nokta(c, K, x - 1, y - 1, 4, 4); nokta(c, k % 2 ? MOR_K.acik : MOR_K.orta, x, y, 2, 2);
+    }
+  }
+}
+const MOR_K = { acik: '#e8beff', orta: '#aa6ee6' };
+/** Rün ekranı: girdap sakin, kese kapalı; önüne Perthro işlenir. */
+function cepRunZemin(c, w, h) {
+  keceBoya(c, w, h);
+  for (let y = 40; y <= 136; y++) for (let x = 40; x <= 164; x++) if (Math.hypot((x + 0.5 - 103) / 60, (y + 0.5 - 89) / 47) <= 1) nokta(c, KECE.golge, x, y);
+  keseGovde(c, 100, 88, 60, 46);
+  for (const [x, y] of [[70, 60], [132, 70], [76, 118], [128, 116]]) nokta(c, MOR_K.acik, x, y); // kumaşta yıldız nakışı
+}
+function cepKucuk(c) {
+  nokta(c, K, 3, 0, 6, 4); nokta(c, KESE.orta, 4, 1, 4, 2); nokta(c, ALTIN.orta, 3, 3, 6, 1);
+  for (let y = 4; y < 14; y++) for (let x = 0; x < 12; x++) {
+    const u = Math.hypot((x + 0.5 - 6) / 6, (y + 0.5 - 9) / 5);
+    if (u <= 1) nokta(c, u > 0.85 ? K : x < 5 && y < 9 ? KESE.acik : KESE.orta, x, y);
+  }
+  nokta(c, MOR_K.orta, 4, 7, 4, 4); nokta(c, '#0c0818', 5, 8, 2, 2); // girdap
+}
+
 export const CIZIMLER = {
   isinlanma: {
     kucuk: isinlanmaKucuk,
     halka: { zemin: isinlanmaZemin },
     run: { zemin: isinlanmaRunZemin, esyada: (a) => Math.hypot(a.x / PIKSEL - KOLYE_M.cx, a.y / PIKSEL - KOLYE_M.cy) <= 44, renk: { oyuk: '#4e2470', oyukGolge: '#2a1040' } },
     teslim(sahne, alan) { runTeslim(sahne, alan, 'isinlanma', CIZIMLER.isinlanma.run); },
+  },
+  cep: {
+    kucuk: cepKucuk,
+    halka: { zemin: cepZemin },
+    run: { zemin: cepRunZemin, esyada: (a) => Math.hypot((a.x / PIKSEL - 100) / 64, (a.y / PIKSEL - 86) / 52) <= 1, renk: { oyuk: '#8a6a2a', oyukGolge: '#16123a' } },
+    teslim(sahne, alan) { runTeslim(sahne, alan, 'cep', CIZIMLER.cep.run); },
   },
   kilic: {
     kucuk: kilicKucuk,

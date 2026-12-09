@@ -307,3 +307,28 @@ test('Işınlanma kolyesi: ?ekran=isinlanma Halka (dış, sonra iç), İleri Rü
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Dış ve iç halka hizalandı', '✓ Raidho rünü yandı', '✓ Yolculuk yarıda kalmaz', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(hatalar).toEqual([]);
 });
+
+test('Cep boyutu: ?ekran=cep Halka (üç girdap dıştan içe), İleri Rün’e, Perthro çizilir, Teslim keseyi çizer', async ({ page }) => {
+  const hatalar = await ac(page, 'cep', 'Halka');
+  expect((await durum(page)).esya.id).toBe('cep-boyutu');
+  expect(await sahneden(page, 'Halka', 'panelSatirlari')).toEqual(['Dış girdap 70°', 'Orta girdap 120°', 'İç girdap 160°']);
+  expect(await halkalariHizala(page)).toBe(3);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Girdap sakinledi: sıra Perthro rününde');
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Run');
+  await page.waitForTimeout(100);
+  await runleriCiz(page, runEsyasi('cep-boyutu'));
+  const t = await hazirVeTeslim(page, 'Run', 'teslim-cep-zemin');
+  expect(await t('balonYazisi')).toContain('şemsiyem');
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Girdabın üç halkası hizalandı', '✓ Perthro rünü yandı', '✓ Kese geri veriyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
+  expect(hatalar).toEqual([]);
+});
+
+test('Işınlanma kolyesi ve cep boyutu: Rün kısayolları halkalar oturmuş açar', async ({ page }) => {
+  for (const [anahtar, n] of [['isinlanma-run', 2], ['cep-run', 3]]) {
+    const hatalar = await ac(page, anahtar, 'Run');
+    expect((await durum(page)).halka.kilitli).toHaveLength(n);
+    expect((await durum(page)).run.dolanlar).toEqual([]);
+    expect(hatalar).toEqual([]);
+  }
+});
