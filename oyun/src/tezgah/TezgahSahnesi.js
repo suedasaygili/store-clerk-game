@@ -26,11 +26,12 @@ import { petiKur } from '../pet/petSahnede.js';
 import { oyalayabilirMi, oyala, oyalamaIletisi, buluntuAl, sahiplen } from '../pet/petKurallari.js';
 import { sahiplenmeKartiKur } from '../pet/sahiplenmeKarti.js';
 import { odaAcikMi, odayiAc, odaIletisi } from '../dekor/oda.js';
+import { paketIletisi } from '../aletler/paket/paketKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 const SERIT = { x: 16, y: GORUS.y + GORUS.h + 6, w: GENISLIK - 32, h: 40 };
-const DUNYA_KUTULARI = ['pencereKutusu', 'pencereEsyaKutusu', 'gelenTepsisi', 'tepsiKutusu', 'hazirKutusu', 'fisKutusu'];
+const DUNYA_KUTULARI = ['pencereKutusu', 'pencereEsyaKutusu', 'gelenTepsisi', 'tepsiKutusu', 'hazirKutusu', 'fisKutusu', 'paketKutusu'];
 
 export class TezgahSahnesi extends AletEkrani {
   constructor() {
@@ -100,6 +101,9 @@ export class TezgahSahnesi extends AletEkrani {
       raf: dukkan.raf.map(esyaBul),
       tepsi: this.alindi && !this.hazir ? esya : null,
       hazir: this.alindi && this.hazir ? esya : null,
+      // Hediye paketi (yeni alet, 2026-12-09): alındıysa tezgâhta; paketli hazır eşya kutu olarak
+      paketAleti: (dukkan.yukseltmeler ?? []).includes('hediye-paketi'),
+      hazirPaketli: Boolean(this.alindi && this.hazir && this.durum.gelen.paket),
     });
     // Evcil hayvan (2026-12-09): arka odanın zemininde, süslerin arasında derinliğe göre
     this.pet = petiKur(this, this.dunya, dukkan, this.dk.susNesneleri, this.dk.pencereKutusu);
@@ -133,7 +137,7 @@ export class TezgahSahnesi extends AletEkrani {
       const d = this.dunyaNoktasi(p);
       const k = this.dk;
       const tiklanir = d && (icinde(d, k.hazirKutusu) || icinde(d, k.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(d, k.pencereKutusu))
-        || icinde(d, this.oda.acKutusu) || (this.pet && (icinde(d, this.pet.kutu()) || icinde(d, this.pet.buluntuKutusu()))) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
+        || icinde(d, this.oda.acKutusu) || (this.pet && (icinde(d, this.pet.kutu()) || icinde(d, this.pet.buluntuKutusu()))) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || icinde(d, k.paketKutusu) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
     this.input.keyboard?.on('keydown', (e) => { // sahiplenme kartı açıkken tuşlar isme gider
@@ -507,6 +511,13 @@ export class TezgahSahnesi extends AletEkrani {
       const { durum, ileti } = raftanSec(this.durum, raftaki.id);
       if (ileti) { this.ileti = ileti; this.paneliGuncelle(); return; }
       this.yenidenCiz(durum); // eşya gelen tepsisine, kamera tezgâha iner
+      return;
+    }
+    if (icinde(d, k.paketKutusu)) { // hediye paketi: yalnız hazır eşyaya; paketliyse yine açılır (fiyonk görünür)
+      const ileti = paketIletisi(this.durum);
+      if (ileti) { this.ileti = ileti; this.paneliGuncelle(); return; }
+      this.input.setDefaultCursor('default');
+      this.scene.start('Paket');
       return;
     }
     const alet = k.aletKutulari.find((a) => icinde(d, a.kutu));

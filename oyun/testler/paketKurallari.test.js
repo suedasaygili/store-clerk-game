@@ -96,3 +96,11 @@ test('kısayol paket: Paketle ekranı, kristal küre hazır, hediye paketi alın
   expect(d.gelen.paket).toBeFalsy();
   expect(d.dukkan.yukseltmeler).toEqual(['hediye-paketi']);
 });
+
+test('paketIletisi: eşya yokken ve hazır değilken yönlendirir, hazırken null', async () => {
+  const { paketIletisi } = await import('../src/aletler/paket/paketKurallari.js');
+  expect(paketIletisi(baslangicDurumu())).toBe('Paket hazır eşyaya yapılır: önce raftan bir eşya seç');
+  const tepsi = raftanSec(HEPSI.reduce((d) => penceredenAl(d), baslangicDurumu()), 'kristal-kure').durum;
+  expect(paketIletisi(tepsi)).toBe('Önce eşyayı bitir: paket hazır eşyaya yapılır');
+  expect(paketIletisi(hazirla(tepsi))).toBeNull();
+});

@@ -28,6 +28,7 @@ import { halkaCiz, PUSULA } from '../halka/halkaCiz.js';
 import { bileCiz } from '../bile/bileCiz.js';
 import { lekeCiz } from '../doldur/doldurCiz.js';
 import { RUNLER, esyaRunleri, runParcalari } from '../run/runKurallari.js';
+import { teslimBahsisi } from '../paket/paketKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const IZ_YARICAP = 14;
@@ -205,6 +206,14 @@ export class TeslimSahnesi extends AletEkrani {
       fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu,
     });
     this.panelYazilari = [baslik.text, ...satirlar.map((s) => s.text), izYazi.text, izSayi.text, odemeYazi.text, odemeSayi.text];
+    // Hediye paketi (yeni alet): paketli eşyaya müşteri bahşiş verir (teslimEt sikkeye ekler)
+    this.bahsis = teslimBahsisi(this.durum);
+    if (this.bahsis) {
+      y += 32;
+      const b = this.add.text(bolge.x, y, 'Bahşiş (paket):', { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu });
+      const bs = this.add.text(b.x + b.width + 8, y + 3, `+${this.bahsis}`, { fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu });
+      this.panelYazilari.push(b.text, bs.text);
+    }
   }
 
   bittiMi() { return true; }

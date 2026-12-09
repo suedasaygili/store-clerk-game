@@ -1,6 +1,6 @@
 // Yeni alet: hediye paketi (2026-12-09). Paketle ekranı: makara, iki yönde kurdele, ortaya fiyonk.
 import { test, expect } from './temel.js';
-import { oyunuAc, oyunNoktasi } from './yardimci.js';
+import { oyunuAc, oyunNoktasi, bakisaGec, sahneyeGec, dugmeyeTikla, tezgahKutusunaTikla, esyayiAl, musteriyeVer } from './yardimci.js';
 import { PAKET, kutuOrtasi } from '../../src/aletler/paket/paketKurallari.js';
 import { ALAN } from '../../src/ayarlar.js';
 
@@ -78,5 +78,57 @@ test('yarım paket: ⌂ Tezgâh ile çıkıp geri gelince kurdele yerinde; konso
   await page.waitForTimeout(100);
   expect((await page.evaluate(() => window.__oyun.scene.getScene('Paket').panelYazilari()))[1]).toBe('✓ Yatay kurdele');
   expect((await durum(page)).gelen.paket).toBe(false);
+  expect(hatalar).toEqual([]);
+});
+
+async function paketle(page) {
+  await tikla(page, await makara(page));
+  await surukle(page, oyun(K.x - 16, o.y), oyun(K.x + K.w + 16, o.y));
+  await surukle(page, oyun(o.x, K.y - 16), oyun(o.x, K.y + K.h + 16));
+  await tikla(page, oyun(o.x, o.y));
+}
+
+test('Tezgâh: hediye paketi alınmadan tezgâhta paket aleti yok', async ({ page }) => {
+  await oyunuAc(page);
+  await sahneyeGec(page, 'Tezgah');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').paketKutusu)).toBeNull();
+});
+
+test('Tezgâh: paket alınmışken eşya hazır değilse pakete tıklamak ileti verir', async ({ page }) => {
+  const hatalar = hataTopla(page);
+  await oyunuAc(page);
+  await sahneyeGec(page, 'Tezgah');
+  await page.evaluate(() => {
+    const d = window.__oyun.registry.get('durum');
+    window.__oyun.registry.set('durum', { ...d, dukkan: { ...d.dukkan, yukseltmeler: ['hediye-paketi'] } });
+    window.__oyun.scene.getScene('Tezgah').scene.restart({});
+  });
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive() && window.__oyun.scene.getScene('Tezgah').paketKutusu);
+  await esyayiAl(page);
+  await tezgahKutusunaTikla(page, 'paketKutusu');
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.__oyun.scene.getScenes(true)[0].scene.key)).toBe('Tezgah');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').ileti)).toBe('Önce eşyayı bitir: paket hazır eşyaya yapılır');
+  expect(hatalar).toEqual([]);
+});
+
+test('paketle → hazır tepsisine → tezgâhta kutu görünür → müşteriye ver: Teslim\'de bahşiş, sikke ödeme + 4', async ({ page }) => {
+  const hatalar = hataTopla(page);
+  await ac(page);
+  await paketle(page);
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Tezgah');
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').hazirResmi.texture.key)).toBe('tezgah-hediye-kutusu');
+  expect(await page.evaluate(() => Boolean(window.__oyun.scene.getScene('Tezgah').paketKutusu))).toBe(true);
+  await musteriyeVer(page);
+  await sahneyeGec(page, 'Teslim');
+  const t = await page.evaluate(() => { const s = window.__oyun.scene.getScene('Teslim'); return { odeme: s.odeme, bahsis: s.bahsis, yazilar: s.panelYazilari.slice(-2) }; });
+  expect(t.bahsis).toBe(4);
+  expect(t.yazilar).toEqual(['Bahşiş (paket):', '+4']);
+  const once = (await durum(page)).dukkan.sikke ?? 0;
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Tezgah');
+  expect((await durum(page)).dukkan.sikke).toBe(once + t.odeme + 4);
   expect(hatalar).toEqual([]);
 });

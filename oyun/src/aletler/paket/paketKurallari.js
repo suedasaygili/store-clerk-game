@@ -45,3 +45,10 @@ export function fiyonkBagla(paket, nokta, k = PAKET.kutu) {
   if (Math.hypot(nokta.x - o.x, nokta.y - o.y) > PAKET.fiyonkYaricap) return { paket, ileti: 'Fiyonk kurdelelerin kesiştiği yere bağlanır' };
   return { paket: { ...paket, fiyonk: true }, ileti: null };
 }
+
+/** Tezgâhta paket aletine tıklanınca: açılamıyorsa yönlendiren ileti, açılabiliyorsa null (ceza yok). */
+export function paketIletisi(durum) {
+  if (!durum.esya || !durum.gelen?.alindi) return 'Paket hazır eşyaya yapılır: önce raftan bir eşya seç';
+  if (!durum.gelen.hazir) return 'Önce eşyayı bitir: paket hazır eşyaya yapılır';
+  return null;
+}
