@@ -121,7 +121,7 @@ import { BAKIS, BAKMA, odaDugmesiHedefi, bakisDugmesiHedefi, odaDugmesiYazisi, b
 import { ODA } from '../src/dekor/oda.js';
 
 test('arka oda bakışı: pencere görünümünün yanında, fareyle bakma payının ötesinde', () => {
-  expect(BAKIS).toEqual({ pencere: { x: 0, y: 0 }, tezgah: { x: 0, y: 520 }, oda: { x: 1600, y: 0 } });
+  expect(BAKIS).toEqual({ pencere: { x: 0, y: 0 }, tezgah: { x: 0, y: 520 }, oda: { x: 1600, y: 0 }, cati: { x: 1600, y: -520 } });
   expect(BAKIS.oda.x).toBe(ODA.x * 4);
   expect(BAKIS.oda.x).toBeGreaterThan(GORUS.w + BAKMA.en);
 });
@@ -138,4 +138,33 @@ test('düğmeler: üstteki oda düğmesi oda ↔ pencere; alttaki bakış düğm
   expect(bakisDugmesiYazisi('pencere')).toBe('Tezgâha bak ▼');
   expect(bakisDugmesiYazisi('tezgah')).toBe('Pencereye bak ▲');
   expect(bakisDugmesiYazisi('oda')).toBe('Tezgâha bak ▼');
+});
+
+// Çatı katı (genişletme 2): odanın üstünde; odadan yukarı bakınca çıkılır.
+import { catiDugmesiHedefi, catiDugmesiYazisi } from '../src/tezgah/bakis.js';
+import { CATI } from '../src/dekor/oda.js';
+
+test('çatı bakışı odanın tam üstünde', () => {
+  expect(BAKIS.cati).toEqual({ x: CATI.x * 4, y: CATI.y * 4 });
+});
+
+test('tuşlar ve tekerlek bağlama göre: odada ↑ çatı açıksa çatıya; çatıda ↓ odaya, ↑ hiçbir şey', () => {
+  expect(tusBakisi('ArrowUp', 'oda', false)).toBe('pencere');
+  expect(tusBakisi('ArrowUp', 'oda', true)).toBe('cati');
+  expect(tusBakisi('w', 'cati', true)).toBe(null);
+  expect(tusBakisi('ArrowDown', 'cati', true)).toBe('oda');
+  expect(tusBakisi('ArrowDown', 'oda', true)).toBe('tezgah');
+  expect(tusBakisi('ArrowUp', 'tezgah', true)).toBe('pencere');
+  expect(tekerBakisi(-100, 'oda', true)).toBe('cati');
+  expect(tekerBakisi(100, 'cati', true)).toBe('oda');
+  expect(tekerBakisi(-100, 'cati', true)).toBe(null);
+});
+
+test('üst çubuk: çatıdayken oda düğmesi pencereye döner; çatı düğmesi çatı ile oda arasında gider', () => {
+  expect(odaDugmesiHedefi('cati')).toBe('pencere');
+  expect(odaDugmesiYazisi('cati')).toBe('Pencere ↻');
+  expect(catiDugmesiHedefi('oda')).toBe('cati');
+  expect(catiDugmesiYazisi('oda')).toBe('Çatı katı ▲');
+  expect(catiDugmesiHedefi('cati')).toBe('oda');
+  expect(catiDugmesiYazisi('cati')).toBe('Arka oda ▼');
 });

@@ -8,26 +8,36 @@ export const DUNYA = { w: 1320, h: 1040 };
 export const BAKIS_Y = { pencere: 0, tezgah: 520 };
 export const GECIS_MS = 400;
 /** Kameranın her bakıştaki yeri (Oturum 24: arka oda yana dönülerek görülür, dünyada pencere görünümünün sağında). */
-export const BAKIS = { pencere: { x: 0, y: 0 }, tezgah: { x: 0, y: 520 }, oda: { x: 1600, y: 0 } };
+export const BAKIS = { pencere: { x: 0, y: 0 }, tezgah: { x: 0, y: 520 }, oda: { x: 1600, y: 0 }, cati: { x: 1600, y: -520 } };
 
 /** Üst çubuktaki oda düğmesi: odadayken pencereye, değilse odaya döner. */
-export const odaDugmesiHedefi = (bakis) => (bakis === 'oda' ? 'pencere' : 'oda');
-export const odaDugmesiYazisi = (bakis) => (bakis === 'oda' ? 'Pencere ↻' : 'Arka oda ↻');
+const odaTarafi = (bakis) => bakis === 'oda' || bakis === 'cati';
+export const odaDugmesiHedefi = (bakis) => (odaTarafi(bakis) ? 'pencere' : 'oda');
+export const odaDugmesiYazisi = (bakis) => (odaTarafi(bakis) ? 'Pencere ↻' : 'Arka oda ↻');
+/** Çatı katı düğmesi (yalnız çatı açıkken, odada ya da çatıda görünür): odadan yukarı çıkar, çatıdan iner. */
+export const catiDugmesiHedefi = (bakis) => (bakis === 'cati' ? 'oda' : 'cati');
+export const catiDugmesiYazisi = (bakis) => (bakis === 'cati' ? 'Arka oda ▼' : 'Çatı katı ▲');
 /** Alt şeritteki bakış düğmesi: tezgâhtan pencereye, başka her yerden tezgâha. */
 export const bakisDugmesiHedefi = (bakis) => (bakis === 'tezgah' ? 'pencere' : 'tezgah');
 export const bakisDugmesiYazisi = (bakis) => (bakis === 'tezgah' ? 'Pencereye bak ▲' : 'Tezgâha bak ▼');
 
-export function tusBakisi(tus) {
-  if (['ArrowUp', 'w', 'W'].includes(tus)) return 'pencere';
-  if (['ArrowDown', 's', 'S'].includes(tus)) return 'tezgah';
+/** Yukarı/aşağı bakışın hedefi, bağlama göre (çatı katı: odadan yukarı çıkılır, çatıdan odaya inilir). */
+function yonBakisi(yukari, bakis, catiAcik) {
+  if (bakis === 'cati') return yukari ? null : 'oda';
+  if (yukari) return bakis === 'oda' && catiAcik ? 'cati' : 'pencere';
+  return 'tezgah';
+}
+
+export function tusBakisi(tus, bakis = 'pencere', catiAcik = false) {
+  if (['ArrowUp', 'w', 'W'].includes(tus)) return yonBakisi(true, bakis, catiAcik);
+  if (['ArrowDown', 's', 'S'].includes(tus)) return yonBakisi(false, bakis, catiAcik);
   return null;
 }
 
 /** Fare tekerleği (Sueda): aşağı çevirmek tezgâha, yukarı çevirmek pencereye bakar. */
-export function tekerBakisi(deltaY) {
-  if (deltaY > 0) return 'tezgah';
-  if (deltaY < 0) return 'pencere';
-  return null;
+export function tekerBakisi(deltaY, bakis = 'pencere', catiAcik = false) {
+  if (deltaY === 0) return null;
+  return yonBakisi(deltaY < 0, bakis, catiAcik);
 }
 
 /** Dünyadaki kutunun ekrandaki yeri (kamera scrollY, fareyle bakınca scrollX kadar kaymışken). */
