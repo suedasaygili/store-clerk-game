@@ -74,3 +74,9 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 - Hafıza oyunu: tarif parşömeninde renkli damlalar sırayla görünür (3, 4, 5 damla; 2,5 / 3 / 3,5 sn), sonra parşömen kıvrılır. Raftaki 5 şişeden (kırmızı, mavi, yeşil, sarı, mor) doğru sırayla kazana dök. Renk tekrar edebilir.
 - "Ezberledim ›" parşömeni erken kapatır. Yanlış damla o turu bozar (kazan pıf eder), tarif gösterilir; doğru tamamlanan tur iksir olur.
 - 3 tur; 2+ başarılı **kazandın** (+12), 1 berabere (+4), 0 kaybettin. Kısayol `?ekran=iksir-karistir`.
+
+## 8. oyun: Sikke çevir (2026-12-09, Claude'un kararları)
+- Ceza yok ilkesi: riske giren yalnız ziyaretçinin masaya koyduğu **3 sikkelik kese**; oyuncunun kendi sikkesi hiç düşmez.
+- "Yazı" ya da "Tura" seç, sikke döner. Bilirsen kese ikiye katlanır (3 → 6 → 12 → 24); bilemezsen kese ziyaretçiye döner (0). İstediğin an "Keseyi al" ile bitir.
+- En çok 3 çevirme (kese 24'te kendiliğinden alınır). Ödül = alınan kese (ODUL tablosu yerine). Yazı: yıldız rünü; tura: hilal.
+- Kısayol `?ekran=sikke-cevir`.

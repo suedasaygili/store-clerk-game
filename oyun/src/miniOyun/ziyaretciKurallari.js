@@ -12,7 +12,7 @@ export const MINI_OYUNLAR = [
   { id: 'buyulu-zar', ad: 'Büyülü zar', yapildi: true, sahne: 'BuyuluZar', davet: 'bir el Büyülü zar atalım mı' },
   { id: 'yuksek-alcak', ad: 'Yüksek mi alçak mı', yapildi: true, sahne: 'YuksekAlcak', davet: 'fal kartlarımla bir tahmin oyunu oynayalım mı' },
   { id: 'iksir-karistir', ad: 'İksir karıştır', yapildi: true, sahne: 'IksirKaristir', davet: 'tarifimden bir iksir karıştırabilir misin' },
-  { id: 'sikke-cevir', ad: 'Sikke çevir' },
+  { id: 'sikke-cevir', ad: 'Sikke çevir', yapildi: true, sahne: 'SikkeCevir', davet: 'kesemi ortaya koyuyorum, yazı mı tura mı oynayalım mı', odulSozu: 'Bilirsen kesem 24 sikkeye kadar büyür.' },
   { id: 'run-carki', ad: 'Rün çarkı' },
   { id: 'kedi-kupasi', ad: 'Kedi kupası' },
   { id: 'takas-pazarligi', ad: 'Takas pazarlığı' },
@@ -70,4 +70,9 @@ export const oyunaBasla = (durum) => ziyaretciHali(durum, 'oynandi');
 /** Oyun bitti: sonuç 'kazandi' | 'berabere' | 'kaybetti' → sikke eklenir (kaybetmek düşürmez). */
 export function oduluVer(durum, sonuc) {
   return { ...durum, dukkan: { ...durum.dukkan, sikke: (durum.dukkan.sikke ?? 0) + (ODUL[sonuc] ?? 0) } };
+}
+
+/** Doğrudan sikke ekler (ödülü tablodan gelmeyen oyunlar için, ör. Sikke çevir). */
+export function sikkeEkle(durum, n) {
+  return { ...durum, dukkan: { ...durum.dukkan, sikke: (durum.dukkan.sikke ?? 0) + n } };
 }
