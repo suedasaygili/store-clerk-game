@@ -246,7 +246,8 @@ export class ParlatSahnesi extends AletEkrani {
 
   paneliGuncelle() {
     const p = this.parlatDurumu;
-    const satirlar = sonKontrolSatirlari(p);
+    const metin = this.durum.esya.parlatMetni ?? {}; // eşyanın kendi satırları (cam grubu)
+    const satirlar = sonKontrolSatirlari(p, metin);
     satirlar.forEach((yazi, i) => {
       const renk = yazi.startsWith('✓') ? '#cfe8d8' : yazi.startsWith('…') ? RENK.sizinti : RENK.bekleyenYazi;
       this.kontrolSatirlari[i].ayarla(yazi, renk);
@@ -255,9 +256,9 @@ export class ParlatSahnesi extends AletEkrani {
     const ort = ortalamaBerraklik(p);
     this.yuzdeYazisi.setText(yuzde(ort));
     this.dolgu.width = this.cubuk.w * ort;
-    const varsayilan = this.bittiMi() ? 'Küre pırıl pırıl: sıra ayakta'
+    const varsayilan = this.bittiMi() ? (metin.bitti ?? 'Küre pırıl pırıl: sıra ayakta')
       : ort >= PARLAT.hedef && p.muhur >= 1 && tozKaldiMi(p) ? 'Kalan tozu sil: bezle hafifçe ov'
-      : ort >= PARLAT.hedef ? 'Mor sızıntı hâlâ açık: tozla ov'
+      : ort >= PARLAT.hedef ? (metin.acik ?? 'Mor sızıntı hâlâ açık: tozla ov')
       : this.eldeki === 'kavanoz' ? 'Küreye tıkla: toz serp'
       : this.eldeki === 'bez' ? 'Basılı tut: tozlu yeri ov · Keçeye tıkla: bezi bırak'
       : 'Kavanoza tıkla, sonra küreye: toz serp · Küreyi sürükle: çevir';

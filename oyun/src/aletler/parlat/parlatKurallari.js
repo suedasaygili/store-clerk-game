@@ -142,10 +142,12 @@ export function parlatBittiMi(parlat) {
   return parlat.muhur >= 1 && ortalamaBerraklik(parlat) >= PARLAT.hedef - 1e-9 && !tozKaldiMi(parlat);
 }
 
-export function sonKontrolSatirlari(parlat) {
+/** metin: eşyanın kendi satırları (esya.parlatMetni: onceki, muhurlu, muhurleniyor); onceki null ise atlanır. */
+export function sonKontrolSatirlari(parlat, metin = {}) {
+  const m = { onceki: '✓ Çatlaklar kapandı (Onar)', muhurlu: '✓ Büyü sızıntısı mühürlendi', muhurleniyor: '… Büyü sızıntısı mühürleniyor', ...metin };
   return [
-    '✓ Çatlaklar kapandı (Onar)',
-    parlat.muhur >= 1 ? '✓ Büyü sızıntısı mühürlendi' : '… Büyü sızıntısı mühürleniyor',
+    ...(m.onceki ? [m.onceki] : []),
+    parlat.muhur >= 1 ? m.muhurlu : m.muhurleniyor,
     ortalamaBerraklik(parlat) >= PARLAT.hedef - 1e-9 ? '✓ Berraklık %90' : '○ Berraklık %90 olunca biter',
     tozKaldiMi(parlat) ? '… Kalan tozu sil' : '✓ Kürede toz yok',
   ];

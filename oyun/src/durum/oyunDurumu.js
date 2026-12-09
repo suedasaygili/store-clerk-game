@@ -13,7 +13,8 @@ export function yeniOyunDurumu(esya, dukkan = { pencere: [], raf: [] }) {
     // alindi: eşya tepside; basladi: üstünde çalışılmaya başlandı; hazir: iş bitti, hazır tepsisinde;
     // sonSahne: yarıda bırakılan iş (köşeye tıklayınca oradan sürer)
     gelen: { alindi: false, basladi: false, hazir: false, sonSahne: null },
-    bulunanlar: [],
+    // İncele'siz akışta kusurlar göze görünür: baştan bulunmuş sayılır (Onar/Parlat yalnız bulunanları çizer)
+    bulunanlar: esya?.akis && !esya.akis.some((a) => a.sahne === 'Incele') ? (esya.kusurlar ?? []).map((k) => k.id) : [],
     sabitle: { aci: BASLANGIC_ACISI, pedler: false, sikildi: false },
     onar: { eriyenler: {}, parcaTakili: false },
     parlat: yeniParlat(),

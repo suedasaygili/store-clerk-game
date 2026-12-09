@@ -76,6 +76,7 @@ const ISIK = (() => { const v = [-0.55, -0.6, 0.58]; const u = Math.hypot(...v);
  */
 export function kureyiBoya(yaricap, aci, secenek = {}) {
   const sise = secenek.sise ?? null;
+  const govde = secenek.govde ?? null; // cam grubu: eşyanın kendi iç çizimi (src/yeniEsyalar/camGovde.js)
   const R = yaricap;
   const boyut = 2 * R + 3;
   const c = R + 1;
@@ -104,6 +105,11 @@ export function kureyiBoya(yaricap, aci, secenek = {}) {
       // Işık tarafındaki ince cam kenarı
       if (uzaklik > R - 1.5 && dx + dy < -R * 0.7) renk = RENK_NO.kenarParlak;
 
+      if (govde) {
+        const boylamR = Math.atan2(nx, nz) - donme;
+        d[i] = govde.ic({ px, py, dx, dy, nx, ny, nz, t, ton, uzaklik, R, c, donme, boylam: boylamR, enlem: Math.asin(Math.max(-1, Math.min(1, -ny))), renk }, secenek) ?? renk;
+        continue;
+      }
       if (sise) {
         // İksir: seviye çizgisinin altı; yüzey satırı açık renk
         const yuzey = Math.round(c + R - 2 * R * sise.seviye);
@@ -129,7 +135,7 @@ export function kureyiBoya(yaricap, aci, secenek = {}) {
 
   // Yıldızlar (önde olanlar), tek piksel; şişede yok
   const kure = { x: c, y: c, r: R };
-  for (const y of sise ? [] : YILDIZLAR) {
+  for (const y of govde || sise ? [] : YILDIZLAR) {
     const k = kusurKonumu(y, aci, kure);
     if (!k.gorunur) continue;
     const x = Math.round(k.x);
@@ -137,6 +143,7 @@ export function kureyiBoya(yaricap, aci, secenek = {}) {
     if (Math.hypot(x - c, yy - c) < R - 1.5) d[yy * boyut + x] = RENK_NO.yildiz;
   }
 
+  if (govde?.son) govde.son(d, boyut, c, R, aci, secenek); // cam grubu: içteki nesne (yıldız, kanat) camın üstüne
   // Parlama: ışık sabit olduğu için dönmez, en üstte
   const pX = c - 0.45 * R;
   const pY = c - 0.45 * R;

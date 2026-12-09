@@ -2,6 +2,7 @@
 // ısınır), ateşböcekleri ve ateşböceği ağı. Yarı saydam renk yok. Süsleme sonra; şimdilik yalın şekiller.
 import { PIKSEL } from '../incele/kureCiz.js';
 import { FENER } from './isikKurallari.js';
+import { ISIK_KAPLARI } from '../../yeniEsyalar/camIsik.js';
 
 export const ISIK_RENK = {
   kece: '#16202e', keceNokta: '#1c2838', metal: '#3a3a48', metalAcik: '#6a6a7a', kontur: '#0c0c14',
@@ -12,7 +13,7 @@ const R = ISIK_RENK;
 // Sanat pikseli cinsinden yerler (çalışma alanına göre)
 export const FENER_YERI = { x: 84, y: 36, w: 32, h: 64 };
 const CAM = { x: 88, y: 48, w: 24, h: 44 };
-const ISIK_NOKTASI = { x: 95, y: 75 }; // testin bakacağı cam pikseli (sol bölme)
+export const ISIK_NOKTASI = { x: 95, y: 75 }; // testin bakacağı cam pikseli (sol bölme)
 const ICERIDEKILER = [[104, 56], [107, 66], [103, 78], [90, 58], [106, 86]]; // fenere giren böceklerin yeri
 export const AG = { w: 20, h: 12, x: 172, y: 114 }; // ağın keçedeki yeri (sağ alt)
 const nokta = (c, renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(x, y, w, h); };
@@ -74,9 +75,11 @@ export function isikCiz(sahne, alan, { alet = true, anahtar = 'isik' } = {}) {
     fenerKutusu: oyun(FENER_YERI, 2),
     isikPikseli: { x: alan.x + (ISIK_NOKTASI.x + 0.5) * PIKSEL, y: alan.y + (ISIK_NOKTASI.y + 0.5) * PIKSEL },
   };
+  const kap = ISIK_KAPLARI[sahne.durum?.esya?.cizim]; // cam grubu: fener yerine eşyanın kendi kabı
+  api.kap = kap ? sahne.durum.esya.cizim : 'fener';
   api.feneriCiz = (dolu) => {
     fener.context.clearRect(0, 0, w, h);
-    feneriBoya(fener.context, Math.min(dolu, FENER.bocekSayisi));
+    (kap ?? feneriBoya)(fener.context, Math.min(dolu, FENER.bocekSayisi));
     fener.refresh();
   };
   if (!alet) return api;
