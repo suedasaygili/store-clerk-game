@@ -386,12 +386,15 @@ const ZIRH_SIL = {
   },
   esyada: (a) => cokgenIcinde(a.x / PIKSEL, a.y / PIKSEL, ZIRH_COKGEN),
 };
+const ZIRH_KUCUK = ZIRH_COKGEN.map(([x, y]) => [((x - 40) / 120) * 12, ((y - 6) / 120) * 14]);
 function zirhKucuk(c) {
-  nokta(c, K, 0, 1, 12, 4); nokta(c, GUMUS.orta, 1, 2, 10, 2); nokta(c, GUMUS.acik, 1, 2, 3, 1); // omuzluklar
-  nokta(c, '#1b1020', 4, 0, 4, 2); // boyun oyuğu
-  nokta(c, K, 2, 5, 8, 9); nokta(c, GUMUS.orta, 3, 5, 6, 8); nokta(c, GUMUS.acik, 3, 5, 1, 8); nokta(c, GUMUS.koyu, 8, 5, 1, 8);
-  nokta(c, ALTIN.orta, 5, 4, 2, 9); nokta(c, '#7ec8ec', 5, 7, 2, 2); // şerit, taş
-  nokta(c, '#3a3c4e', 3, 7, 1, 1); nokta(c, '#a0522a', 7, 10, 1, 2); // göçük, pas
+  for (let y = 0; y < 14; y++) for (let x = 0; x < 12; x++) { // büyük çizimin çokgeni, küçültülmüş
+    if (!cokgenIcinde(x + 0.5, y + 0.5, ZIRH_KUCUK)) continue;
+    const kenar = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !cokgenIcinde(x + 0.5 + dx, y + 0.5 + dy, ZIRH_KUCUK));
+    nokta(c, kenar ? K : x < 4 ? GUMUS.acik : x > 7 ? GUMUS.koyu : GUMUS.orta, x, y);
+  }
+  nokta(c, ALTIN.orta, 5, 4, 2, 8); nokta(c, '#7ec8ec', 5, 6, 2, 2); // şerit, taş
+  nokta(c, '#3a3c4e', 3, 6, 1, 1); nokta(c, '#a0522a', 7, 9, 1, 2); // göçük, pas
 }
 
 // ---------------------------------------------------------------- Rün eşyalarının ortak parçaları
