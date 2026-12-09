@@ -24,7 +24,7 @@ export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
   doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah',
   'alet-katalog': 'Tezgah',
-  'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat',
+  'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket',
 };
 
 /** Alet yükseltmesi kısayolları: yükseltme takılı, aletin kendi kısayoluyla aynı ekran ve eşya. */
@@ -82,6 +82,11 @@ export function hazirDurum(ekran, esya) {
     let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 9999 });
     for (const id of DUZENLE_SUSLERI) d = satinAl(d, id).durum; // her biri ilk boş yere konur
     return baslangicDurumu({ ...d.dukkan, sikke: 0 });
+  }
+  // Hediye paketi (yeni alet): kristal küre bitmiş ve hazır tepsisinde, paket alınmış
+  if (ekran === 'paket') {
+    const d = hazirDurum('teslim', esya);
+    return gelenGuncelle({ ...d, dukkan: { ...d.dukkan, yukseltmeler: ['hediye-paketi'] } }, { hazir: true });
   }
   // Alet yükseltmesi (2026-12-09): dükkânın başı, üç yükseltmeyi de almaya yetecek sikke
   if (ekran === 'alet-katalog') return baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 200 });

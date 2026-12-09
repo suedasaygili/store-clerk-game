@@ -86,3 +86,13 @@ test('fiyonk: kurdeleler bitmeden olmaz; ortaya yakın tıklayınca bağlanır, 
   expect(paketBittiMi(r.paket)).toBe(true);
   expect(paketBittiMi(iki)).toBe(false);
 });
+
+test('kısayol paket: Paketle ekranı, kristal küre hazır, hediye paketi alınmış, paket başlamamış', async () => {
+  const { hazirDurum, ekranSahnesi, ekranEsyasi } = await import('../src/durum/hazirDurumlar.js');
+  expect(ekranSahnesi('paket')).toBe('Paket');
+  const d = hazirDurum('paket', ekranEsyasi('paket'));
+  expect(d.esya.id).toBe('kristal-kure');
+  expect(d.gelen).toMatchObject({ alindi: true, hazir: true });
+  expect(d.gelen.paket).toBeFalsy();
+  expect(d.dukkan.yukseltmeler).toEqual(['hediye-paketi']);
+});
