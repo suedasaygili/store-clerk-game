@@ -147,4 +147,16 @@ export const CIZIMLER = {
     },
     teslim: govdeTeslim,
   },
+  'kum-saat': {
+    kucuk(c) { // ahşap tablalar, kahve direkler, saydam iki hazne, sarı kum
+      const cam = (x, y) => y >= 3 && y <= 10 && Math.abs(x + 0.5 - 6) <= 0.6 + Math.abs(y - 6.5) * 0.75;
+      kucukBoya(c, birlestir(
+        uctonlu((x, y) => x >= 1 && x <= 10 && (y <= 1 || y >= 12), M.ahsap),
+        uctonlu((x, y) => (x === 1 || x === 10) && y >= 2 && y <= 11, M.kahve),
+        uctonlu((x, y) => cam(x, y) && (y >= 9 || (y <= 4 && y >= 3)), M.sari),
+        uctonlu(cam, M.camSaydam),
+      ));
+    },
+    teslim: govdeTeslim,
+  },
 };

@@ -441,6 +441,57 @@ function altlik(ctx, kure) {
   nokta(ctx, KONTUR, cx - 36, 117, 72, 1);
 }
 
+// 10 Büyülü kum saati: saydam cam küre, belinde pirinç bilezik (iki hazne), altta sarı kum; ahşap çerçeve.
+const KUM_SIVI = siviTanimi('kum', M.sari, '#fffbd0');
+const KUM = paletKur({
+  cam: ['#3a4a5a', '#5a6e80', '#8096b4', '#a8bcd4', '#dce8f4'], kontur: '#1b1020', kenar: '#f0f8ff',
+  ekler: { ...KUM_SIVI.ekler, pirinc0: M.altin[2], pirinc1: M.altin[1], pirinc2: M.altin[0] },
+});
+
+GOVDELER['kum-saat'] = {
+  palet: KUM.palet,
+  sivi: KUM_SIVI.sivi,
+  siviNo: siviNumaralari(KUM.no, 'kum'),
+  ic(o, secenek) {
+    const s = siviIc(o, secenek, KUM.no, 'kum');
+    if (s !== null && s !== KUM.no.kumYuzey && bayer(o.px * 3, o.py * 5) < 0.12) return KUM.no.kum0; // kum taneleri
+    return s;
+  },
+  /** Bel bileziği: ortada, dönmeyen pirinç bant (iki haznenin birleştiği yer). */
+  son(d, boyut, c, R) {
+    for (let y = -1; y <= 1; y++) {
+      for (let x = -R; x <= R; x++) {
+        if (Math.hypot(x, y) > R - 0.5) continue;
+        d[(c + y) * boyut + c + x] = KUM.no[`pirinc${y === -1 ? 2 : y === 0 ? 1 : 0}`];
+      }
+    }
+  },
+  alan(ctx, kure, { ayak, sise }) {
+    const { cx, dip, tepe, R } = olcu(kure);
+    if (ayak) { // ahşap çerçeve: alt tabla ve iki direk (Sabitle/Onar'da kıskaç yerinde, çerçeve yok)
+      golge(ctx, cx, 117, 40);
+      for (const dx of [-R - 5, R + 2]) {
+        nokta(ctx, KONTUR, Math.round(cx + dx) - 1, tepe - 6, 5, 117 - tepe + 6);
+        nokta(ctx, M.kahve[1], Math.round(cx + dx), tepe - 6, 3, 117 - tepe + 6);
+        nokta(ctx, M.kahve[0], Math.round(cx + dx), tepe - 6, 1, 117 - tepe + 6);
+      }
+      const ust = dip - 2;
+      nokta(ctx, KONTUR, cx - R - 9, ust - 1, 2 * R + 18, 117 - ust + 2);
+      nokta(ctx, M.ahsap[1], cx - R - 8, ust, 2 * R + 16, 117 - ust);
+      nokta(ctx, M.ahsap[0], cx - R - 8, ust, 2 * R + 16, 1);
+      nokta(ctx, M.ahsap[2], cx - R - 8, 116, 2 * R + 16, 1);
+    } else masaGolgesi(ctx, kure);
+    boyun(ctx, kure, sise, SAYDAM_CAM, (c, x, boyunUst) => {
+      // Üst tabla: boynun üstünde ahşap kapak, çerçevenin direklerine oturur
+      const yari = ayak ? Math.round(R) + 9 : 10;
+      nokta(c, KONTUR, x - yari - 1, boyunUst - 6, 2 * yari + 2, 7);
+      nokta(c, M.ahsap[1], x - yari, boyunUst - 5, 2 * yari, 5);
+      nokta(c, M.ahsap[0], x - yari, boyunUst - 5, 2 * yari, 1);
+      nokta(c, M.ahsap[2], x - yari, boyunUst - 1, 2 * yari, 1);
+    });
+  },
+};
+
 /** esyaSecenegi'nin cam grubu dalı: { govde } (+ sıvılılarda sise.seviye: Doldur'dan, yoksa eşyanın kendi seviyesi). */
 export function govdeSecenegi(govde, durum) {
   const { esya } = durum;
@@ -471,6 +522,11 @@ function benek(ctx, k, aci, kure, sp, { dx = 0, dy = 0, r }, renk) {
 }
 
 export const LEKELER = {
+  /** Kum tıkacı: belde topaklanmış koyu kum yığını (yalnız İncele'de bulunur). */
+  tikac(ctx, k, aci, kure, sp) {
+    const r = Math.max(3, Math.round(k.r / P / 1.8));
+    benek(ctx, k, aci, kure, sp, { r }, (u, x, y) => (u > 0.85 ? '#5a3a14' : bayer(x, y) < 0.3 ? '#fff696' : (x + y) % 3 ? '#d28c1e' : '#9a6014'));
+  },
   /** Pus: camın içinde beyazımsı pembe bulut, kıvrık kenarlı; silindikçe (mühür) seyrelir. */
   pus(ctx, k, aci, kure, sp) {
     const r = Math.max(3, Math.round(k.r / P / 1.8));

@@ -162,4 +162,25 @@ export const SISEDE_ANI = {
   },
 };
 
-export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI, SIMYA_SISESI, SISEDE_ANI];
+/** 10 Büyülü kum saati: camı çatlak, belinde kum tıkanmış, kum azalmış; çatlaklar kaynar, Doldur'da taze kum eklenir. */
+export const KUM_SAATI = {
+  id: 'kum-saati',
+  ad: 'Büyülü kum saati',
+  adDe: 'Büyülü kum saatinde',
+  kose: 'cam',
+  cizim: 'kum-saat',
+  musteriSozu: '"Kum akmıyor, zaman durdu."',
+  mutluSoz: 'Tıkır tıkır akıyor! Zaman yine yürüyor.',
+  teslimSatirlari: ['✓ Çatlaklar ve tıkaç bulundu', '✓ Çatlaklar kaynadı', '✓ Taze kum dolduruldu'],
+  akis: akis(INCELE, SABITLE, ONAR, ['Doldur', 'Doldur']),
+  kisayollar: { 'kum-incele': 'Incele', 'kum-sabitle': 'Sabitle', 'kum-onar': 'Onar', 'kum-doldur': 'Doldur' },
+  kure: { x: 420, y: 260, r: 128 },
+  seviye: 0.3,
+  kusurlar: [
+    { id: 'ust-catlak', ad: 'Üst haznede çatlak (önde)', kisaAd: 'Üst çatlak', boylam: 25, enlem: 42, r: 30, onarilir: true },
+    { id: 'alt-catlak', ad: 'Alt haznede çatlak (arkada)', kisaAd: 'Alt çatlak', boylam: -150, enlem: -38, r: 32, onarilir: true },
+    { id: 'kum-tikaci', ad: 'Kum tıkacı (belde)', boylam: -5, enlem: 0, r: 26, leke: 'tikac' },
+  ],
+};
+
+export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI, SIMYA_SISESI, SISEDE_ANI, KUM_SAATI];

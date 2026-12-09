@@ -261,3 +261,27 @@ describe('Şişelenmiş anı', () => {
     expect(toplar(e.seviye)).toBe(0);
   });
 });
+
+describe('Büyülü kum saati', () => {
+  const e = bul('kum-saati');
+  const g = () => GOVDELER['kum-saat'];
+  test('veri: söz, akış İncele › Sabitle › Onar › Doldur, kısayollar', () => {
+    expect(e).toMatchObject({ ad: 'Büyülü kum saati', cizim: 'kum-saat', musteriSozu: '"Kum akmıyor, zaman durdu."' });
+    expect(akisAdlari(e)).toEqual(['Gelen', 'İncele', 'Sabitle', 'Onar', 'Doldur', 'Hazır']);
+    expect(e.kisayollar).toEqual({ 'kum-incele': 'Incele', 'kum-sabitle': 'Sabitle', 'kum-onar': 'Onar', 'kum-doldur': 'Doldur' });
+  });
+  test('kusurlar: iki çatlak (biri arkada) Onar’da kaynar; belde kum tıkacı İncele’de bulunur', () => {
+    expect(onarilacaklar(e.kusurlar)).toHaveLength(2);
+    expect(onarilacaklar(e.kusurlar).some((k) => Math.abs(k.boylam) > 100)).toBe(true);
+    expect(e.kusurlar.find((k) => k.leke)).toMatchObject({ id: 'kum-tikaci', leke: 'tikac', enlem: 0 });
+    expect(LEKELER.tikac).toBeTypeOf('function');
+  });
+  test('sıvısı sarı kum; belde dönmeyen pirinç bilezik', () => {
+    expect(g().sivi).toMatchObject({ renk: '#ffd23c' });
+    const R = e.kure.r / 4;
+    const b = 2 * R + 3;
+    const bel = (aci) => boya(e, aci).d[(R + 1) * b + (R + 1) - 10];
+    expect(bel(0)).toBe(bel(90));
+    expect(g().palet[bel(0)]).toEqual([0xe8, 0xa8, 0x30]);
+  });
+});
