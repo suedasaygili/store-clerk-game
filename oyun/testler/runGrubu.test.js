@@ -146,3 +146,15 @@ describe('Dönüşüm maskesi', () => {
     expect(lanetHucreleri(e).length).toBeGreaterThan(5);
   });
 });
+
+describe('Değnek', () => {
+  const e = esya('degnek');
+  it('veri: katalog sözü, Taş yuvası › Rün akışı, iki kısayol, uçta mor taş, sapta Eihwaz', () => {
+    expect(e.musteriSozu).toBe('"Tepedeki taş yerinden oynadı."');
+    expect(sahneler(e)).toEqual(['Tezgah', 'Tas', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ degnek: 'Tas', 'degnek-run': 'Run' });
+    expect(e.tasYuvasi.yuvalar).toHaveLength(1);
+    expect(e.tasYuvasi.tas.malzeme).toBe('camMor');
+    expect(e.runler.map((r) => r.ad)).toEqual(['Porsuk']);
+  });
+});

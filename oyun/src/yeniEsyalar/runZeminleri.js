@@ -23,6 +23,20 @@ function isikliRun(c, run) {
   }
 }
 
+/** Taş yuvası eşyasının taşları (yerine oturmuş): her yuvada taş boyunda oval, parıltılı. Yuva ortası Taş ekranındaki gibi 2 piksel aşağıda. */
+function tasliYuvalar(b, esya) {
+  const { yuvalar, tas } = esya.tasYuvasi;
+  for (const { cx, cy } of yuvalar) {
+    b.elips(cx, cy - 2, tas.w / 2 - 1, tas.h / 2 - 1, tas.malzeme);
+    b.ust(cx - Math.round(tas.w / 4), cy - 2 - Math.round(tas.h / 4), cx - Math.round(tas.w / 4), cy - 2 - Math.round(tas.h / 4), '#ffffff');
+    for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { // kapalı tırnaklar (Taş ekranındaki gibi köşelerde)
+      const x = cx + dx * (tas.w / 2 - 1);
+      const y = cy - 2 + dy * (tas.h / 2 - 1);
+      b.rect(x - 1, y - 1, x + 1, y + 1, 'altin');
+    }
+  }
+}
+
 /** ops(c) ile bölge çizimini kurar ve tuvale boyar (gölge 3 piksel sağ altta, kenar bandı 2 piksel). */
 function ciz(c, golge, ops) {
   const b = bolgeCizim(W, H, 1);
@@ -153,6 +167,18 @@ export const RUN_ZEMINLERI = {
         b.rect(109, 76, 136, 90, 'siyah');
         b.cizgi(66, 112, 134, 112, 'kirmizi', 3);
         b.ust(60, 52, 66, 52, '#ffffff');
+      });
+    },
+  },
+  // Değnek: yatık ahşap sap, ucunda kahve halka; halkanın ortasındaki mor taş (Taş yuvası ekranında yuva boş: tasli false).
+  degnek: {
+    boya(c, esya, { golge, tasli }) {
+      ciz(c, golge, (b) => {
+        b.rect(14, 66, 133, 86, 'ahsap');
+        b.elips(12, 76, 6, 12, 'kahve');
+        b.halka(152, 76, 22, 6, 'kahve');
+        b.elips(152, 76, 15, 15, 'bronz'); // taşın oturduğu tabla
+        if (tasli) tasliYuvalar(b, esya);
       });
     },
   },

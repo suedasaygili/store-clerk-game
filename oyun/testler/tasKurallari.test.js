@@ -1,6 +1,6 @@
 // Taş yuvası: taşı yuvaya oturt, 4 tırnağı karşılıklı sırayla kapat (Sueda kartta seçti).
 import { describe, it, expect } from 'vitest';
-import { TIRNAKLAR, karsisi, tirnakKapat, tasBittiMi, tasAlinabilirMi } from '../src/aletler/tas/tasKurallari.js';
+import { TIRNAKLAR, karsisi, tirnakKapat, tasBittiMi, tasAlinabilirMi, tasDuzeni, siradakiTas, hepsiYerindeMi } from '../src/aletler/tas/tasKurallari.js';
 import { yeniOyunDurumu, tasGuncelle } from '../src/durum/oyunDurumu.js';
 import { musteriTepkisi } from '../src/aletler/teslim/teslimKurallari.js';
 
@@ -65,5 +65,30 @@ describe('durum ve teslim', () => {
   it('eğri taşı müşteri fark eder', () => {
     const t = musteriTepkisi([{ tur: 'egri' }], { mutluSoz: 'x' });
     expect(t.sozler).toContain('Taş biraz eğri duruyor.');
+  });
+});
+
+describe('eşyaya göre düzen (rün grubu: değnek, muska, bilezik…)', () => {
+  it('verisi olmayan eşya (yüzük) eski yuvayı ve tırnak yerlerini kullanır', () => {
+    const d = tasDuzeni({ id: 'buyulu-yuzuk' });
+    expect(d.yuvalar).toEqual([{ cx: 100, cy: 50 }]);
+    expect(d.tas).toMatchObject({ w: 20, h: 14 });
+    expect(d.tirnaklar).toEqual([[-11, -7], [10, -7], [10, 6], [-11, 6]]);
+  });
+  it('eşyanın tasYuvasi verisi yuvaları, taş boyunu ve tırnak yerlerini verir', () => {
+    const d = tasDuzeni({ tasYuvasi: { yuvalar: [{ cx: 50, cy: 60 }, { cx: 90, cy: 60 }], tas: { w: 16, h: 12, malzeme: 'camMavi' } } });
+    expect(d.yuvalar).toHaveLength(2);
+    expect(d.tirnaklar).toEqual([[-9, -6], [8, -6], [8, 5], [-9, 5]]);
+  });
+  it('birden çok taş: biri yerine oturunca sıradaki masaya gelir; sonuncuda durum değişmez', () => {
+    const ilk = { yuvada: true, kapali: [0, 2, 1, 3] };
+    const ikinci = siradakiTas(ilk, 2);
+    expect(ikinci).toEqual({ yuvada: false, kapali: [], biten: [0] });
+    expect(hepsiYerindeMi(ikinci, 2)).toBe(false);
+    const son = { ...ikinci, yuvada: true, kapali: [1, 3, 0, 2] };
+    expect(siradakiTas(son, 2)).toBe(son);
+    expect(hepsiYerindeMi(son, 2)).toBe(true);
+    expect(siradakiTas({ yuvada: true, kapali: [0] }, 2)).toEqual({ yuvada: true, kapali: [0] }); // bitmeden ilerlemez
+    expect(hepsiYerindeMi(ilk, 1)).toBe(true); // tek taş: eski bitiş
   });
 });

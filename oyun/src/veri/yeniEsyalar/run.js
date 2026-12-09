@@ -161,4 +161,24 @@ export const DONUSUM_MASKESI = {
   runler: [{ ad: 'Dönüşüm', orta: { x: 400, y: 232 }, olcek: 40, cizgiler: [[[-0.8, 1], [-0.8, -1]], [[-0.8, -1], [0, -0.2], [0.8, -1]], [[0.8, -1], [0.8, 1]]] }], // Ehwaz
 };
 
-export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA, DONUSUM_MASKESI];
+/** 2: Değnek. Ucundaki halkada oturan mor taş yerinden oynamış: Taş yuvasında oturtulur, sonra sapa Eihwaz (porsuk ağacı: değneklerin ağacı) çizilir. */
+export const DEGNEK = {
+  id: 'degnek',
+  ad: 'Değnek',
+  adDe: 'Değnekte',
+  kose: 'run',
+  cizim: 'degnek',
+  musteriSozu: '"Tepedeki taş yerinden oynadı."',
+  mutluSoz: 'Taş sapasağlam! Bir sallayınca mor ışık saçıyor.',
+  teslimSatirlari: ['✓ Taş yuvaya oturdu', '✓ Porsuk rünü yandı'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Tas', ad: 'Taş yuvası' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { degnek: 'Tas', 'degnek-run': 'Run' },
+  alanlar: [{ x: 32, y: 208, w: 672, h: 192 }],
+  runRenk: { oyuk: '#58341e', oyukGolge: '#b07442' },
+  // Taş yuvası (sanat pikseli): uçtaki halkanın ortası; tırnaklar taşın köşelerinde halkaya değer
+  tasYuvasi: { yuvalar: [{ cx: 152, cy: 78 }], tas: { w: 22, h: 22, malzeme: 'camMor' }, ne: 'değneğin', bittiSozu: 'Taş yerinde: sıra saptaki ründe' },
+  runler: [{ ad: 'Porsuk', orta: { x: 288, y: 304 }, olcek: 34, cizgiler: [[[0, -1], [0, 1]], [[0, -1], [0.45, -0.6]], [[0, 1], [-0.45, 0.6]]] }], // Eihwaz
+};
+
+export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA, DONUSUM_MASKESI, DEGNEK];

@@ -3,6 +3,7 @@ import { test, expect } from './temel.js';
 import { oyunNoktasi, durum, sahneyeGec, gorunenRenk, dugmeyeTikla } from './yardimci.js';
 import { ALAN } from '../../src/ayarlar.js';
 import { ESYALAR } from '../../src/veri/yeniEsyalar/run.js';
+import { MALZEME } from '../../src/yeniEsyalar/bolgeCiz.js';
 import { runParcalari, esyaRunleri, cizgiNoktalari } from '../../src/aletler/run/runKurallari.js';
 
 const CIKTI = '/home/user/ciktilar/run';
@@ -155,4 +156,42 @@ test('Büyülü ayna: Sil’de camdaki kara çatlak silinir, Rün’de Dagaz çi
 
 test('Dönüşüm maskesi: Sil’de alındaki yarım büyü silinir, Rün’de Ehwaz çizilir, Teslim', async ({ page }) => {
   await silRunIsi(page, 'donusum-maskesi', 'maske');
+});
+
+/** Taş yuvası ekranında (açık): her boş yuvaya sırayla taşı al, oturt, tırnakları karşılıklı kapat; taş eşyanın renginde. */
+async function taslariOturt(page, e, anahtar) {
+  const n = e.tasYuvasi.yuvalar.length;
+  for (let i = 0; i < n; i++) {
+    expect(await sahne(page, 'Tas', 'ileriAcik')).toBe(false);
+    if (i === 0) await page.screenshot({ path: `${CIKTI}/${anahtar}.png` });
+    await tikla(page, orta(await sahne(page, 'Tas', 'tasKutusu')));
+    expect(await sahne(page, 'Tas', 'eldeki')).toBe('tas');
+    await tikla(page, orta(await sahne(page, 'Tas', 'yuvaKutusu')));
+    expect((await durum(page)).tas.yuvada).toBe(true);
+    const kutular = await sahne(page, 'Tas', 'tirnakKutulari');
+    for (const t of [0, 2, 1, 3]) await tikla(page, orta(kutular[t]));
+  }
+  expect((await durum(page)).hasarlar).toEqual([]);
+  expect(await sahne(page, 'Tas', 'ileriAcik')).toBe(true);
+  const y = e.tasYuvasi.yuvalar.at(-1); // son oturan taşın ortası eşyanın taş renginde (ana ya da açık ton)
+  const renkler = MALZEME[e.tasYuvasi.tas.malzeme].map(renk);
+  expect(renkler).toContainEqual(await gorunenRenk(page, oyunda({ x: y.cx * 4 + 1, y: (y.cy - 2) * 4 + 1 })));
+  await page.screenshot({ path: `${CIKTI}/${anahtar}-bitti.png` });
+}
+
+/** Taş yuvası › Rün eşyası: kısayolla Taş yuvasını aç, taşı oturt, İleri ile Rün'e geç, rünleri çiz, Teslim. */
+async function tasRunIsi(page, id, anahtar) {
+  const e = esya(id);
+  const hatalar = await ac(page, anahtar, 'Tas');
+  expect((await durum(page)).esya.id).toBe(id);
+  await taslariOturt(page, e, anahtar);
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Run');
+  await page.waitForTimeout(100);
+  await runBitir(page, e, `${anahtar}-run`);
+  expect(hatalar).toEqual([]);
+}
+
+test('Değnek: Taş yuvası’nda uçtaki mor taş oturur, Rün’de sapa Eihwaz çizilir, Teslim', async ({ page }) => {
+  await tasRunIsi(page, 'degnek', 'degnek');
 });

@@ -68,6 +68,11 @@ const KUCUKLER = {
     c.poly([[18, 12], [24, 12], [24, 16], [18, 16]], 'siyah');
     c.cizgi(10, 22, 22, 22, 'kirmizi');
   },
+  degnek: (c) => { // taşı yerinden oynamış: halkadan biraz kaymış
+    c.cizgi(8, 30, 19, 11, 'ahsap', 2);
+    c.halka(21, 8, 6, 2, 'kahve');
+    c.elips(23, 6, 3, 3, 'camMor');
+  },
 };
 
 export const CIZIMLER = Object.fromEntries(Object.entries(KUCUKLER).map(([ad, ops]) => [ad, { kucuk: kucuk(ops), teslim: runTeslim }]));

@@ -18,3 +18,25 @@ export function tirnakKapat(tas, i) {
 
 export const tasBittiMi = ({ yuvada, kapali }) => yuvada && kapali.length === TIRNAKLAR.length;
 export const tasAlinabilirMi = ({ kapali }) => kapali.length === 0;
+
+// --- Eşyaya göre düzen (rün grubu: değnek, muska, ruh bağı yüzüğü, bilezik) ---
+// Eşya `tasYuvasi: { yuvalar: [{ cx, cy }], tas: { w, h, malzeme }, ne }` verirse onu kullanır (sanat pikseli, w ve h çift);
+// vermezse Büyülü yüzüğün tek yuvası. Birden çok yuva sırayla doldurulur: biri bitince sıradaki taş masaya gelir.
+export const YUZUK_YUVASI = { yuvalar: [{ cx: 100, cy: 50 }], tas: { w: 20, h: 14 } };
+
+/** { yuvalar, tas, tirnaklar: taşın köşelerinde 4 tırnağın yuvaya göre yeri (TIRNAKLAR sırasıyla), ne, … } */
+export function tasDuzeni(esya) {
+  const t = esya?.tasYuvasi ?? YUZUK_YUVASI;
+  const { w, h } = t.tas;
+  return { ...t, tirnaklar: [[-(w / 2 + 1), -h / 2], [w / 2, -h / 2], [w / 2, h / 2 - 1], [-(w / 2 + 1), h / 2 - 1]] };
+}
+
+/** n yuvalı eşyada: o anki taş yerine oturduysa ve sırada yuva varsa sıradaki taşa geçer (yeni durum); yoksa aynısı. */
+export function siradakiTas(tas, n) {
+  const biten = tas.biten ?? [];
+  if (!tasBittiMi(tas) || biten.length + 1 >= n) return tas;
+  return { yuvada: false, kapali: [], biten: [...biten, biten.length] };
+}
+
+/** Bütün yuvalar dolu mu: önceki taşlar bitti ve o anki taş da yerinde. */
+export const hepsiYerindeMi = (tas, n) => tasBittiMi(tas) && (tas.biten?.length ?? 0) >= n - 1;
