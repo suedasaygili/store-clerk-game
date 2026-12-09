@@ -69,3 +69,75 @@ test('yatak ve kap 4 yönde çizilir: yatağın yanı ve arkası önden farklı,
   expect([...boyama(susGorunumu('pet-yatagi', 1))]).not.toEqual([...boyama(susGorunumu('pet-yatagi', 2))]);
   expect(susGorunumu('mama-kabi', 2)).toBe(SUS_YERLERI['mama-kabi']);
 });
+
+// Görev 2: hâl makinesi (dolaş, otur, uyu) — saf, rastgele dışarıdan
+import { PET, PET_BOY, ilkHal, petAdimi, halSec } from '../src/pet/petKurallari.js';
+
+const ZEMIN = { x: 442, w: 246, ust: 84, alt: 124 };
+const YATAK = { x: 500, y: 100, w: 22, h: 12 };
+const KAP = { x: 600, y: 110, w: 10, h: 6 };
+/** Tohumlu rastgele (testler tekrar edilebilir). */
+const tohumlu = (t = 1) => () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
+
+test('sabitler tasarımdaki gibi', () => {
+  expect(PET).toMatchObject({ HIZ: 10, KARE_MS: 220, HAL_MS: [3000, 7000], SEVIL_MS: 1500, OYALAMA_MS: 3000, OYALAMA_SINIRI: 2, BULUNTU_ARALIGI: 3, BULUNTU: [1, 3] });
+  expect(PET_BOY.kedi).toEqual({ w: 20, h: 16 });
+});
+
+test('ilk hâl: yatağın önünde oturur, zemin içinde', () => {
+  const a = ilkHal(ZEMIN, YATAK, 'kedi');
+  expect(a.hal).toBe('otur');
+  expect(a.y).toBeGreaterThanOrEqual(ZEMIN.ust);
+  expect(a.y).toBeLessThanOrEqual(ZEMIN.alt);
+});
+
+test('hâl seçimi: kap yoksa "ye" hiç seçilmez; kap varken seçilebilir; dolaş, otur, uyu hep mümkün', () => {
+  const kapsiz = new Set(); const kapli = new Set();
+  for (let i = 0; i < 100; i += 1) { kapsiz.add(halSec(() => i / 100, { kap: null })); kapli.add(halSec(() => i / 100, { kap: KAP })); }
+  expect([...kapsiz].sort()).toEqual(['dolas', 'otur', 'uyu']);
+  expect([...kapli].sort()).toEqual(['dolas', 'otur', 'uyu', 'ye']);
+});
+
+test('süre dolunca yeni hâl seçilir', () => {
+  let a = { ...ilkHal(ZEMIN, YATAK, 'kedi'), kalan: 100 };
+  a = petAdimi(a, 50, { rastgele: () => 0, zemin: ZEMIN, yatak: YATAK, kap: null });
+  expect(a.hal).toBe('otur');
+  a = petAdimi(a, 60, { rastgele: () => 0, zemin: ZEMIN, yatak: YATAK, kap: null });
+  expect(a.hal).toBe('dolas'); // rastgele 0 → ilk seçenek
+});
+
+test('dolaşırken zeminden hiç çıkmaz (2000 adım, kap var)', () => {
+  const r = tohumlu(7); const yarim = PET_BOY.kedi.w / 2;
+  let a = ilkHal(ZEMIN, YATAK, 'kedi');
+  const goruldu = new Set();
+  for (let i = 0; i < 2000; i += 1) {
+    a = petAdimi(a, 100, { rastgele: r, zemin: ZEMIN, yatak: YATAK, kap: KAP });
+    goruldu.add(a.hal);
+    expect(a.x).toBeGreaterThanOrEqual(ZEMIN.x + yarim);
+    expect(a.x).toBeLessThanOrEqual(ZEMIN.x + ZEMIN.w - yarim);
+    expect(a.y).toBeGreaterThanOrEqual(ZEMIN.ust);
+    expect(a.y).toBeLessThanOrEqual(ZEMIN.alt);
+  }
+  expect([...goruldu].sort()).toEqual(['dolas', 'otur', 'uyu', 'ye']);
+});
+
+test('uyu: önce yatağa yürür, varınca uyur; uyku oturmaktan uzun', () => {
+  const uyu = () => 0.99; // son seçenek: uyu
+  let a = { ...ilkHal(ZEMIN, YATAK, 'kedi'), x: 650, y: 120, kalan: 0 };
+  a = petAdimi(a, 1, { rastgele: uyu, zemin: ZEMIN, yatak: YATAK, kap: null });
+  expect(a.hal).toBe('dolas');
+  expect(a.sonra).toBe('uyu');
+  expect(a.yon).toBe(-1); // sola yürür
+  for (let i = 0; i < 400 && a.hal === 'dolas'; i += 1) a = petAdimi(a, 100, { rastgele: uyu, zemin: ZEMIN, yatak: YATAK, kap: null });
+  expect(a.hal).toBe('uyu');
+  expect(a.x).toBeCloseTo(YATAK.x + YATAK.w / 2, 5);
+  expect(a.kalan).toBeGreaterThan(PET.HAL_MS[1]);
+});
+
+test('kare KARE_MS\'de bir ilerler, hâl değişince sıfırlanır', () => {
+  let a = { ...ilkHal(ZEMIN, YATAK, 'kedi'), kalan: 10000 };
+  const o = { rastgele: () => 0.5, zemin: ZEMIN, yatak: YATAK, kap: null };
+  a = petAdimi(a, 219, o); expect(a.kare).toBe(0);
+  a = petAdimi(a, 1, o); expect(a.kare).toBe(1);
+  a = petAdimi(a, 440, o); expect(a.kare).toBe(3);
+});

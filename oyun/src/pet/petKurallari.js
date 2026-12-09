@@ -13,3 +13,75 @@ export const yeniPet = (tur = 'kedi', renk = 'tekir') => ({ tur, renk, oyalama: 
 
 /** Yeni dalgaya taşınırken: oyalama hakkı yenilenir, buluntu ve teslim sayacı korunur. */
 export const yeniDalgaPeti = (pet) => (pet ? { ...pet, oyalama: 0 } : undefined);
+
+/** Zamanlama ve yardım sabitleri (tasarım; hızlar Claude'un önerisi). HIZ sanat pikseli/sn. */
+export const PET = { HIZ: 10, KARE_MS: 220, HAL_MS: [3000, 7000], SEVIL_MS: 1500, OYALAMA_MS: 3000, OYALAMA_SINIRI: 2, BULUNTU_ARALIGI: 3, BULUNTU: [1, 3] };
+
+/** Türün çizim boyu (sanat pikseli). */
+export const PET_BOY = { kedi: { w: 20, h: 16 }, kopek: { w: 20, h: 16 }, kurbaga: { w: 14, h: 10 } };
+
+const sure = (rastgele, kat = 1) => kat * (PET.HAL_MS[0] + rastgele() * (PET.HAL_MS[1] - PET.HAL_MS[0]));
+const sinirla = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/** Hayvanın durabileceği sınırlar: x ortası, y ayak hizası (zemin süsü tabanı gibi 84…124). */
+function sinirlar(zemin, tur) {
+  const yarim = PET_BOY[tur].w / 2;
+  return { x0: zemin.x + yarim, x1: zemin.x + zemin.w - yarim, y0: zemin.ust, y1: zemin.alt };
+}
+const iceri = (s, x, y) => ({ x: sinirla(x, s.x0, s.x1), y: sinirla(y, s.y0, s.y1) });
+
+/** Yatağın ortası (minderin üstü) ve kabın solu: hayvanın gideceği noktalar. */
+const yatakNoktasi = (yatak) => ({ x: yatak.x + yatak.w / 2, y: yatak.y + yatak.h - 2 });
+const kapNoktasi = (kap, tur) => ({ x: kap.x - PET_BOY[tur].w / 2 + 3, y: kap.y + kap.h });
+
+/** Rastgele sıradaki hâl (ağırlıklı); kap yoksa "ye" listede yok (ceza yok, yalnız eksik hâl). */
+export function halSec(rastgele, { kap }) {
+  const secenek = [['dolas', 0.4], ['otur', 0.25], ...(kap ? [['ye', 0.15]] : []), ['uyu', 0.2]];
+  const toplam = secenek.reduce((t, [, w]) => t + w, 0);
+  let r = rastgele() * toplam;
+  for (const [h, w] of secenek) { if (r < w) return h; r -= w; }
+  return secenek[secenek.length - 1][0];
+}
+
+/** Hayvanın sahnedeki ilk anlık hâli: yatağın önünde oturur. */
+export function ilkHal(zemin, yatak, tur = 'kedi') {
+  const s = sinirlar(zemin, tur);
+  const p = yatak ? iceri(s, yatak.x + yatak.w / 2, yatak.y + yatak.h + 4) : iceri(s, zemin.x + zemin.w / 2, zemin.alt - 8);
+  return { tur, hal: 'otur', x: p.x, y: p.y, yon: 1, kalan: PET.HAL_MS[0], kare: 0, kareSure: 0, hedef: null, sonra: null };
+}
+
+/** Süre dolunca yeni hâle geç: hedefli hâller (uyu, ye) önce oraya yürür. */
+function yeniHal(a, { rastgele, zemin, yatak, kap }) {
+  const s = sinirlar(zemin, a.tur);
+  const h = halSec(rastgele, { kap });
+  const taze = { ...a, kare: 0, kareSure: 0, hedef: null, sonra: null };
+  const yuru = (p, sonra) => ({ ...taze, hal: 'dolas', hedef: iceri(s, p.x, p.y), sonra, yon: p.x < a.x ? -1 : 1 });
+  if (h === 'dolas') return yuru({ x: s.x0 + rastgele() * (s.x1 - s.x0), y: s.y0 + rastgele() * (s.y1 - s.y0) }, 'otur');
+  if (h === 'uyu' && yatak) return yuru(yatakNoktasi(yatak), 'uyu');
+  if (h === 'ye' && kap) return yuru(kapNoktasi(kap, a.tur), 'ye');
+  return { ...taze, hal: h, kalan: sure(rastgele, h === 'uyu' ? 2 : 1) };
+}
+
+/**
+ * Bir zaman adımı (dt ms) sonra hayvanın anlık hâli. Saf: yeni nesne döner.
+ * o: { rastgele, zemin {x, w, ust, alt}, yatak kutu|null, kap kutu|null } (sanat pikseli, dünya koordinatı)
+ */
+export function petAdimi(a, dt, o) {
+  let kareSure = a.kareSure + dt;
+  let { kare } = a;
+  while (kareSure >= PET.KARE_MS) { kareSure -= PET.KARE_MS; kare += 1; }
+  const b = { ...a, kare, kareSure };
+  if (b.hal === 'dolas' && b.hedef) {
+    const adim = (PET.HIZ * dt) / 1000;
+    const dx = b.hedef.x - b.x; const dy = b.hedef.y - b.y;
+    const uzak = Math.hypot(dx, dy);
+    if (uzak <= adim) {
+      const sonra = b.sonra ?? 'otur';
+      return { ...b, x: b.hedef.x, y: b.hedef.y, hal: sonra, hedef: null, sonra: null, kare: 0, kareSure: 0, kalan: sure(o.rastgele, sonra === 'uyu' ? 2 : 1) };
+    }
+    return { ...b, x: b.x + (dx / uzak) * adim, y: b.y + (dy / uzak) * adim, yon: dx < 0 ? -1 : dx > 0 ? 1 : b.yon };
+  }
+  const kalan = b.kalan - dt;
+  if (kalan > 0) return { ...b, kalan };
+  return yeniHal(b, o);
+}
