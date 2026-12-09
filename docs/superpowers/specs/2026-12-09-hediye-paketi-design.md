@@ -1,7 +1,7 @@
 # Yeni alet: Hediye paketi — tasarım (2026-12-09)
 
 > Plan sırası: alet yükseltmesi ✅ → **yeni alet** → mini oyunlar. Sueda'nın kuralı (Kural 10): bitince sormadan devam, kararlarda Claude'un önerisi uygulanır ve not alınır.
-> Karar kartında seçenekler sunuldu (hediye paketi / büyü tozu / kendi fikri); Claude'un önerisi **hediye paketi** ile başlandı. Sueda başka seçerse bu belge değişir.
+> Sueda karar kartında **hediye paketi (kurdele)** seçti (2026-12-09); fiyat, adımlar ve bahşiş Claude'un kararları.
 
 ## Amaç
 Sikkeyle satın alınan ilk **yeni** alet: var olan bir aleti kolaylaştırmaz, oyuna yeni bir el becerisi ekler. Bütün eşyalarda (52) işe yarar; yapmak isteğe bağlıdır (ceza yok), yapan bahşiş alır.
