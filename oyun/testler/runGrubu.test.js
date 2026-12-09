@@ -122,3 +122,15 @@ describe('Asa', () => {
     expect(lanetHucreleri(e).length).toBeGreaterThan(5);
   });
 });
+
+describe('Büyülü ayna', () => {
+  const e = esya('buyulu-ayna');
+  it('veri: katalog sözü, Sil › Rün akışı, iki kısayol, camda kara çatlak ve Dagaz', () => {
+    expect(e.musteriSozu).toBe('"Yansımam çatlak çıkıyor."');
+    expect(sahneler(e)).toEqual(['Tezgah', 'Sil', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ ayna: 'Sil', 'ayna-run': 'Run' });
+    expect(e.runler.map((r) => r.ad)).toEqual(['Şafak']);
+    expect(e.silBaslik).toBe('KARA YANSIMA');
+    expect(lanetHucreleri(e).length).toBeGreaterThan(5);
+  });
+});

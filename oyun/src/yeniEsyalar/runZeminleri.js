@@ -128,4 +128,17 @@ export const RUN_ZEMINLERI = {
       });
     },
   },
+  // Büyülü ayna: yatık el aynası; altın oval çerçeve, mavi cam, sağda sap. Sil'de camı kara çatlak (esya.lanet) kaplar.
+  ayna: {
+    boya(c, esya, { golge }) {
+      ciz(c, golge, (b) => {
+        b.rect(132, 70, 184, 82, 'altin'); // sap
+        b.elips(186, 76, 4, 8, 'altin');
+        b.elips(84, 76, 50, 38, 'altin');
+        b.elips(84, 76, 42, 30, 'camMavi');
+        for (const [x, y] of [[84, 40], [84, 112], [36, 76]]) b.elips(x, y, 3, 3, 'camKirmizi'); // çerçeve taşları
+        b.ust(58, 56, 63, 57, '#ffffff'); b.ust(56, 58, 57, 62, '#ffffff'); // camın parıltısı
+      });
+    },
+  },
 };

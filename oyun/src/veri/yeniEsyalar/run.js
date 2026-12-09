@@ -112,4 +112,29 @@ export const ASA = {
   ],
 };
 
-export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA];
+/** 5: Büyülü ayna. Camına kara bir çatlak büyüsü yapışmış: süngerle silinir, sonra camın ortasına Dagaz (şafak, aydınlık) çizilir. */
+export const BUYULU_AYNA = {
+  id: 'buyulu-ayna',
+  ad: 'Büyülü ayna',
+  adDe: 'Büyülü aynada',
+  kose: 'run',
+  cizim: 'ayna',
+  musteriSozu: '"Yansımam çatlak çıkıyor."',
+  mutluSoz: 'Yansımam tek parça! Saçımı bile tarayabildim.',
+  teslimSatirlari: ['✓ Kara çatlak silindi', '✓ Şafak rünü yandı'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Sil', ad: 'Sil' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { ayna: 'Sil', 'ayna-run': 'Run' },
+  alanlar: [{ x: 136, y: 152, w: 608, h: 304 }],
+  runRenk: { oyuk: '#3c7cb4', oyukGolge: '#d6f4ff' },
+  silBaslik: 'KARA YANSIMA',
+  silIpucu: 'Süngeri al · Camdaki kara çatlağın üstünde basılı tutup ov',
+  silNe: 'kara çatlağı',
+  bittiSozu: 'Kara yansıma silindi: sıra şafak rününde',
+  lekeRenk: { lanet: '#1e1a2e', lanetGolge: '#0c0a14', soluk: '#4a4a6a', izi: '#9ab8d0' },
+  // Kara çatlak: camın ortasından üç kola ayrılan kırık çizgi (gerçek çatlak değil, büyü: silinince cam sağlam)
+  lanet: { orta: { x: 336, y: 304 }, olcek: 100, cizgiler: [[[-0.9, -0.6], [-0.4, -0.2], [-0.1, -0.5], [0.3, 0], [0.8, -0.3]], [[-0.4, -0.2], [-0.5, 0.6]], [[0.3, 0], [0.5, 0.7]]] },
+  runler: [{ ad: 'Şafak', orta: { x: 336, y: 304 }, olcek: 56, cizgiler: [[[-0.7, 1], [-0.7, -1]], [[-0.7, -1], [0.7, 1], [0.7, -1], [-0.7, 1]]] }], // Dagaz
+};
+
+export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA];

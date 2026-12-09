@@ -148,3 +148,7 @@ test('Büyülü saç tokası: Sowilo yeniden çizilir, Teslim’de parlıyor', a
 test('Asa: Sil’de gövdedeki kurum silinir, Rün’de uçtaki iki rün (Tiwaz, Naudiz) çizilir, Teslim', async ({ page }) => {
   await silRunIsi(page, 'asa', 'asa');
 });
+
+test('Büyülü ayna: Sil’de camdaki kara çatlak silinir, Rün’de Dagaz çizilir, Teslim', async ({ page }) => {
+  await silRunIsi(page, 'buyulu-ayna', 'ayna');
+});

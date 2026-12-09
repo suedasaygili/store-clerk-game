@@ -54,6 +54,12 @@ const KUCUKLER = {
     c.cizgi(5, 27, 8, 24, 'kahve', 2);
     c.poly([[24, 3], [26, 8], [31, 9], [27, 12], [28, 17], [24, 14], [20, 17], [21, 12], [17, 9], [22, 8]], 'sari');
   },
+  ayna: (c) => {
+    c.rect(14, 22, 17, 30, 'altin');
+    c.elips(16, 12, 9, 11, 'altin');
+    c.elips(16, 12, 6, 8, 'camMavi');
+    c.cizgi(12, 9, 19, 15, 'siyah'); // kara çatlak
+  },
 };
 
 export const CIZIMLER = Object.fromEntries(Object.entries(KUCUKLER).map(([ad, ops]) => [ad, { kucuk: kucuk(ops), teslim: runTeslim }]));
