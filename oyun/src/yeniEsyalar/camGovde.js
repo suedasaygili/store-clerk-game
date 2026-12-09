@@ -337,6 +337,52 @@ GOVDELER['murekkep-sise'] = {
   },
 };
 
+// 22 Simya şişesi: saydam cam, yeşil karışım (kabarcıklı), krem tıpa; bronz üçayak üstünde.
+const SIMYA_SIVI = siviTanimi('sim', M.camYesil, '#e8ffd8');
+const SIMYA = paletKur({
+  cam: ['#2e3e4c', '#4a6070', '#708a9a', '#9cb4c0', '#d0e4ea'], kontur: '#1b1020', kenar: '#f0f8ff',
+  ekler: { ...SIMYA_SIVI.ekler, kabarcik: '#f4fff0', ...siviTanimi('bul', ['#9a9a6a', '#6e7046', '#4a4c30', '#30321e'], '#b4b488').ekler },
+});
+const SIMYA_KABARCIKLARI = [[-8, 6], [5, 10], [-3, 16], [10, 20], [-12, 22], [2, 26]];
+
+GOVDELER['simya-sise'] = {
+  palet: SIMYA.palet,
+  sivi: SIMYA_SIVI.sivi,
+  siviNo: siviNumaralari(SIMYA.no, 'sim'),
+  ic(o, secenek) {
+    // Az kalmış karışım bulanık (zeytin); taze karışım (hedef banda gelince) yemyeşil ve kabarcıklı
+    if ((secenek.sise?.seviye ?? 0) < 0.8 - 1e-9) return siviIc(o, secenek, SIMYA.no, 'bul');
+    const s = siviIc(o, secenek, SIMYA.no, 'sim');
+    if (s !== null && s !== SIMYA.no.simYuzey && SIMYA_KABARCIKLARI.some(([x, y]) => Math.hypot(o.dx - x, o.dy - y) < 1.2)) return SIMYA.no.kabarcik;
+    return s;
+  },
+  alan(ctx, kure, { ayak, sise }) {
+    if (ayak) ucayak(ctx, kure); else masaGolgesi(ctx, kure);
+    boyun(ctx, kure, sise, SAYDAM_CAM, (c, cx, ust) => {
+      // Krem tıpa: üstü geniş, boyna girer
+      nokta(c, KONTUR, cx - 6, ust - 9, 12, 8);
+      nokta(c, M.krem[1], cx - 5, ust - 8, 10, 6);
+      nokta(c, M.krem[0], cx - 5, ust - 8, 10, 1);
+      nokta(c, M.krem[2], cx + 2, ust - 7, 3, 5);
+    });
+  },
+};
+/** Bronz üçayak (dönmez): gövdenin altında halka, üç ince bacak. */
+function ucayak(ctx, kure) {
+  const { cx, dip } = olcu(kure);
+  golge(ctx, cx, 117, 30);
+  const ust = dip - 4;
+  nokta(ctx, KONTUR, cx - 22, ust - 1, 44, 4);
+  nokta(ctx, M.bronz[1], cx - 21, ust, 42, 2);
+  nokta(ctx, M.bronz[0], cx - 21, ust, 42, 1);
+  for (const [x0, x1] of [[-18, -26], [0, 0], [18, 26]]) {
+    for (const n of pikselCizgisi({ x: cx + x0, y: ust + 3 }, { x: cx + x1, y: 117 })) {
+      nokta(ctx, KONTUR, n.x - 1, n.y, 3, 1);
+      nokta(ctx, M.bronz[x0 < 0 ? 0 : 2], n.x, n.y);
+    }
+  }
+}
+
 /** esyaSecenegi'nin cam grubu dalı: { govde } (+ sıvılılarda sise.seviye: Doldur'dan, yoksa eşyanın kendi seviyesi). */
 export function govdeSecenegi(govde, durum) {
   const { esya } = durum;
@@ -367,6 +413,14 @@ function benek(ctx, k, aci, kure, sp, { dx = 0, dy = 0, r }, renk) {
 }
 
 export const LEKELER = {
+  /** Bulanık tortu: camın içine sıvanmış kirli yeşil-kahve lekeler; silindikçe (mühür) seyrelir. */
+  bulanti(ctx, k, aci, kure, sp) {
+    const r = Math.max(3, Math.round(k.r / P / 1.7));
+    const renk = (esik) => (u, x, y) => (bayer(x, y) < esik - u * 0.35 ? (u < 0.5 ? '#6a6a3a' : '#4a5030') : null);
+    benek(ctx, k, aci, kure, sp, { r }, renk(0.7));
+    benek(ctx, k, aci, kure, sp, { dx: -26, dy: 20, r: r - 3 }, renk(0.6));
+    benek(ctx, k, aci, kure, sp, { dx: 14, dy: -26, r: r - 4 }, renk(0.55));
+  },
   /** Kuru mürekkep tortusu: koyu lacivert, kenarı çatlak çatlak pul. */
   tortu(ctx, k, aci, kure, sp) {
     const r = Math.max(3, Math.round(k.r / P / 1.5));

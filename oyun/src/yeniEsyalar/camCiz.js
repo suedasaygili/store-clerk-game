@@ -123,4 +123,16 @@ export const CIZIMLER = {
     },
     teslim: govdeTeslim,
   },
+  'simya-sise': {
+    kucuk(c) { // konik simya şişesi: krem tıpa, dar boyun, altta yeşil karışım, iki kabarcık
+      const govde = (x, y) => y >= 5 && y <= 13 && Math.abs(x + 0.5 - 6) <= 1.5 + (y - 5) * 0.6;
+      kucukBoya(c, birlestir(
+        (x, y) => ((x === 4 && y === 11) || (x === 7 && y === 12) ? '#fffff0' : null),
+        uctonlu((x, y) => x >= 4 && x <= 7 && y >= 0 && y <= 1, M.krem),
+        uctonlu((x, y) => govde(x, y) && y >= 9, M.camYesil),
+        uctonlu((x, y) => govde(x, y) || (x >= 5 && x <= 6 && y >= 2 && y <= 4), M.camSaydam),
+      ));
+    },
+    teslim: govdeTeslim,
+  },
 };

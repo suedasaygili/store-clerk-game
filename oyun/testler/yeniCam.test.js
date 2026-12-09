@@ -214,3 +214,29 @@ describe('Büyülü mürekkep şişesi', () => {
     expect(say(0.85)).toBeGreaterThan(say(0.1) * 3);
   });
 });
+
+describe('Simya şişesi', () => {
+  const e = bul('simya-sisesi');
+  const g = () => GOVDELER['simya-sise'];
+  test('veri: söz, akış Parlat › Doldur, kısayollar', () => {
+    expect(e).toMatchObject({ ad: 'Simya şişesi', cizim: 'simya-sise', musteriSozu: '"İçindeki karışım bulandı."' });
+    expect(akisAdlari(e)).toEqual(['Gelen', 'Parlat', 'Doldur', 'Hazır']);
+    expect(e.kisayollar).toEqual({ 'simya-parlat': 'Parlat', 'simya-doldur': 'Doldur' });
+  });
+  test('kusur: camda bulanık tortu (Parlat’ta silinir); önceki satır yok', () => {
+    expect(e.kusurlar).toHaveLength(1);
+    expect(e.kusurlar[0]).toMatchObject({ renk: 'sizinti', leke: 'bulanti' });
+    expect(LEKELER.bulanti).toBeTypeOf('function');
+    expect(sonKontrolSatirlari(yeniParlat(), e.parlatMetni)[0]).toBe('… Bulanıklık siliniyor');
+  });
+  test('sıvısı yeşil karışım; seviye arttıkça daha çok sıvı pikseli', () => {
+    expect(g().sivi).toMatchObject({ renk: '#6ec86e' });
+    const say = (seviye) => [...boya(e, 0, { doldur: { seviye } }).d].filter((v) => g().siviNo.includes(v)).length;
+    expect(say(0.85)).toBeGreaterThan(say(e.seviye) * 1.5);
+  });
+  test('az kalmış karışım bulanık: yeşil tonlar ancak hedef bantta', () => {
+    const say = (seviye) => [...boya(e, 0, { doldur: { seviye } }).d].filter((v) => g().siviNo.includes(v)).length;
+    expect(say(e.seviye)).toBe(0);
+    expect(say(0.85)).toBeGreaterThan(500);
+  });
+});

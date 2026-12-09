@@ -115,4 +115,27 @@ export const MUREKKEP_SISESI = {
   ],
 };
 
-export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI];
+/** 22 Simya şişesi: camın içi bulanık tortulu, karışım azalmış; Parlat'ta tortu silinir, Doldur'da yeşil karışım eklenir. */
+export const SIMYA_SISESI = {
+  id: 'simya-sisesi',
+  ad: 'Simya şişesi',
+  adDe: 'Simya şişesinde',
+  kose: 'cam',
+  cizim: 'simya-sise',
+  musteriSozu: '"İçindeki karışım bulandı."',
+  mutluSoz: 'Yemyeşil ve pırıl pırıl! Deneyime dönebilirim.',
+  teslimSatirlari: ['✓ Bulanıklık silindi', '✓ Cam berrak', '✓ Taze karışım dolduruldu'],
+  akis: akis(['Parlat', 'Parlat'], ['Doldur', 'Doldur']),
+  kisayollar: { 'simya-parlat': 'Parlat', 'simya-doldur': 'Doldur' },
+  kure: { x: 420, y: 268, r: 132 },
+  seviye: 0.35,
+  kusurlar: [
+    { id: 'bulanik-tortu', ad: 'Bulanık tortu (camın sağında)', boylam: 45, enlem: 20, r: 48, renk: 'sizinti', leke: 'bulanti' },
+  ],
+  parlatMetni: {
+    onceki: null, muhurlu: '✓ Bulanıklık silindi', muhurleniyor: '… Bulanıklık siliniyor',
+    acik: 'Cam hâlâ bulanık: tozla ov', bitti: 'Cam berrak: sıra karışımda',
+  },
+};
+
+export const ESYALAR = [KRISTAL_PARCALARI, DEGERLI_TAS, EJDERHA_YUMURTASI, BAGLAMA_KRISTALI, MUREKKEP_SISESI, SIMYA_SISESI];
