@@ -23,7 +23,12 @@ export const DUZENLE_SUSLERI = ['saksi_cicek', 'tek-mum', 'asma-fener', 'duvar-r
 export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
   doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah',
+  'alet-katalog': 'Tezgah',
 };
+
+/** Kısayolun sahneye verdiği açılış verisi (ör. Katalog açık, Alet sekmesinde); çoğu ekranda yok. */
+const EKRAN_VERISI = { 'alet-katalog': { katalogAcik: true, katalogKategori: 'ALET' } };
+export const ekranVerisi = (ekran) => EKRAN_VERISI[ekran];
 
 /** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, Halka → pusula, Bile → hançer, diğerleri → kristal küre. */
 const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK, dikis: BUYULU_PELERIN, cekic: BUYULU_KALKAN, migfer: BUYULU_MIGFER, kolye: LANETLI_KOLYE, supurge: UCAN_SUPURGE, fener: BUYULU_FENER, telefon: TUHAF_TELEFON, halka: BUYULU_PUSULA, bile: BUYULU_HANCER };
@@ -70,6 +75,8 @@ export function hazirDurum(ekran, esya) {
     for (const id of DUZENLE_SUSLERI) d = satinAl(d, id).durum; // her biri ilk boş yere konur
     return baslangicDurumu({ ...d.dukkan, sikke: 0 });
   }
+  // Alet yükseltmesi (2026-12-09): dükkânın başı, üç yükseltmeyi de almaya yetecek sikke
+  if (ekran === 'alet-katalog') return baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 200 });
   // Arka oda (Oturum 24): oda kapalı, açmaya ve bir zemin süsü almaya yetecek sikke, bakış odada
   if (ekran === 'oda') return { ...baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 300 }), bakis: 'oda' };
   // Evcil hayvan (2026-12-09): oda açık, yatak ve kap odada, kedi gelmiş; pencerede sabırsız müşteri (oyalama denemesi)

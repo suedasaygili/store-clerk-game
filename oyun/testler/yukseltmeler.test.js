@@ -27,3 +27,20 @@ test('aletAyari: alınan yükseltme yalnız kendi değerlerini değiştirir', ()
   expect(aletAyari({ yukseltmeler: ['buyuk-sunger'] }, 'sil', SIL)).toEqual({ ...SIL, yaricap: 42, ovma: 100 });
   expect(aletAyari({ yukseltmeler: ['ipek-bez'] }, 'parlat', PARLAT).surtunmeArtis).toBe(0.0015);
 });
+
+test('kısayol alet-katalog: Tezgâh, 200 sikke, Katalog Alet sekmesinde açık; her yükseltmenin kart çizimi var', async () => {
+  const { hazirDurum, ekranSahnesi, ekranVerisi, ekranEsyasi } = await import('../src/durum/hazirDurumlar.js');
+  const { YUKSELTME_CIZIMLERI } = await import('../src/veri/yukseltmeCiz.js');
+  expect(ekranSahnesi('alet-katalog')).toBe('Tezgah');
+  expect(hazirDurum('alet-katalog', ekranEsyasi('alet-katalog')).dukkan).toMatchObject({ sikke: 200, yukseltmeler: [] });
+  expect(ekranVerisi('alet-katalog')).toEqual({ katalogAcik: true, katalogKategori: 'ALET' });
+  expect(ekranVerisi('parlat')).toBeUndefined();
+  for (const y of YUKSELTMELER) {
+    const c = YUKSELTME_CIZIMLERI[y.id];
+    expect(c.w).toBeGreaterThan(0);
+    const boyalar = [];
+    c.ciz((renk, x, yy) => boyalar.push([renk, x, yy]));
+    expect(boyalar.length).toBeGreaterThan(10);
+    expect(boyalar.every(([r, x, yy]) => typeof r === 'number' && x >= 0 && yy >= 0 && x < c.w && yy < c.h)).toBe(true);
+  }
+});
