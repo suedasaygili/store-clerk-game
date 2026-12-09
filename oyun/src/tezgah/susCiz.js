@@ -1,7 +1,7 @@
 // Dükkân süslerinin çizimi (sikke harcama, 2. adım; Sueda 2026-12-07). Phaser içe aktarmaz.
 // 2026-12-08: çizimler 7 kategorinin taslaklarından (veri/susler.js SUS_CIZIMLERI). Ölçüler sanat pikseli.
 // px(renk, x, y, w, h) kutunun içine boyar. test: rengi kesin süsün olan bir piksel (testler için).
-import { SUS_CIZIMLERI } from '../veri/susler.js';
+import { SUS_CIZIMLERI, susBul } from '../veri/susler.js';
 
 export const SUS_YERLERI = SUS_CIZIMLERI;
 
@@ -20,4 +20,16 @@ export function testRengi(id) {
     if (c.test[0] >= x && c.test[0] < x + w && c.test[1] >= y && c.test[1] < y + h) renk = r;
   });
   return renk;
+}
+
+/**
+ * Yere konabilen süsün altına yumuşak gölge (Sueda 2026-12-09: "biraz depth"): süsün dibinde, iki yanından içeride.
+ * px(renk, x, y, w, h, saydamlik) süsün kendi kutusuna göre.
+ */
+export function susGolgesi(id, px) {
+  const s = susBul(id);
+  if (!s?.yer?.includes('zemin')) return;
+  const w = SUS_YERLERI[id].w; const h = SUS_YERLERI[id].h;
+  px(0x120a06, 2, h - 1, w - 4, 2, 0.35);
+  px(0x120a06, 4, h + 1, w - 8, 1, 0.2);
 }

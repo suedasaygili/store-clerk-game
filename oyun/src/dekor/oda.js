@@ -1,17 +1,22 @@
 // Arka oda (dükkân genişletme 1, Oturum 24; Claude'un önerisi, Sueda'nın denemesini bekler): oyuncu sırtını pencereye
 // dönünce görünen oda. Sikkeyle açılır; açıkken duvar, tavan ve zemin alanı ekler (yerleşim kurallarına `ekAlanlar`).
 // Sanat pikseli, dünya koordinatı (pencere görünümünün sağında, 1600 ekran pikselinde). Phaser içe aktarmaz.
+import { DERINLIK_ARASI } from './alanlar.js';
+import { zemindeMi } from './yerlesimKurallari.js';
+
 
 /** Odanın dünyadaki yeri (sanat pikseli): pencere görünümüyle aynı boyda, fareyle bakma payının çok ötesinde. */
 export const ODA = { x: 400, y: 0, w: 330, h: 130 };
 
-/** Zemin çizgisi: zemine konan süsün altı buraya oturur. */
-export const ZEMIN_CIZGISI = 112;
+export { DERINLIK_ARASI };
+/** Derin zemin (Sueda 2026-12-09: "biraz depth"): süsün altı arka çizgi (84) ile ön çizgi (124) arasında; önde olan arkadakini örter. */
+export const ZEMIN_ARKA = 84;
+export const ZEMIN_ON = 124;
 
 export const ODA_ALANLARI = {
   tavan: [{ x: 404, y: 1, w: 322, h: 40 }],
-  duvar: [{ x: 404, y: 10, w: 322, h: 88 }],
-  zemin: [{ x: 404, y: 46, w: 322, h: ZEMIN_CIZGISI - 46 }],
+  duvar: [{ x: 404, y: 10, w: 322, h: ZEMIN_ARKA - 14 }], // duvar süpürgeliğe kadar
+  zemin: [{ x: 404, y: 1, w: 322, h: ZEMIN_ON - 1, taban: ZEMIN_ARKA }],
 };
 
 export const ODA_FIYATI = 60;
@@ -41,3 +46,12 @@ export function odayiAc(durum) {
 export const odaIletisi = (dukkan) => (odaAcikMi(dukkan)
   ? 'Arka oda: Katalog\'dan koltuk, dolap, sandık al; Düzenle ile diz'
   : `Arka oda kapalı: tabelaya tıkla, ${ODA_FIYATI} sikkeyle aç`);
+
+/**
+ * Süslerin çizim sırası: önce zemin dışındakiler (duvar, tavan, tezgâh; verildiği sırayla), sonra zemindekiler arkadan öne
+ * (altı yukarıda olan önce çizilir, öndeki onu örter). kutular: { id, x, y, w, h }; ekAlanlar: dükkânın ek alanları.
+ */
+export function cizimSirasi(kutular, ekAlanlar = {}) {
+  const zeminde = kutular.filter((k) => zemindeMi(k, ekAlanlar)).sort((a, b) => (a.y + a.h) - (b.y + b.h));
+  return [...kutular.filter((k) => !zeminde.includes(k)), ...zeminde].map((k) => k.id);
+}

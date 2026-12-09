@@ -30,3 +30,9 @@ Pencere duvarında süs yeri az: iki dar duvar sütunu, tavan ve tezgâh üstü 
 
 ## Builder'a kalan
 Oda çiziminin ayrıntısı (tuğla, tahta, lamba), düğme ölçüleri, test adları.
+
+## Düzeltme 1 — derinlik (Sueda, 2026-12-09: "böyle dümdüz yan yana dizince çirkin")
+- Zemin tek çizgi değil, derin taban: süsün altı arka çizgi (y 84) ile ön çizgi (y 124) arasında, 4 piksel ızgara (`taban` alanı).
+- Altları en az 8 piksel farklı iki zemin süsü üst üste binebilir; öndeki arkadakini örter (`cizimSirasi`: arkadan öne). Duvar süsüyle derinlik yok.
+- Oda çizimi: duvar süpürgeliğe (y 80) kadar, perspektifli tahta zemin (kaçış noktasına daralan tahtalar). Zemine konabilen süsün altında yumuşak gölge.
+- Düzenle'de üst üste binen yerden tutunca öndeki süs gelir.

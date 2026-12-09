@@ -9,11 +9,11 @@ import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { tezgahCiz } from '../tezgah/tezgahCiz.js';
 import { KOSELER } from '../tezgah/tezgahKurallari.js';
 import { GORUS } from '../tezgah/bakis.js';
-import { SUS_YERLERI } from '../tezgah/susCiz.js';
+import { SUS_YERLERI, susGolgesi } from '../tezgah/susCiz.js';
 import { susBul } from '../veri/susler.js';
 import { kutuyaKaldir, kutudanCikar, kutudakiler, dukkanAlanlari } from '../tezgah/dukkan.js';
 import { odaCiz } from '../tezgah/odaCiz.js';
-import { odaAcikMi, odaAlanlari, alanlariBirlestir } from './oda.js';
+import { odaAcikMi, odaAlanlari, alanlariBirlestir, cizimSirasi, ODA_ALANLARI } from './oda.js';
 import { BAKIS } from '../tezgah/bakis.js';
 import { ALANLAR } from './alanlar.js';
 import { konumOner, yerlesebilirMi, yerlestir, rafYuzeyleri, raftakiler } from './yerlesimKurallari.js';
@@ -58,6 +58,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     this.raflariCiz();
     this.golgeCizimi = this.add.graphics();
     this.dunya.add(this.golgeCizimi);
+    this.siraya();
     this.surukle = null;
 
     const ana = this.cameras.main;
@@ -101,11 +102,19 @@ export class DuzenleSahnesi extends Phaser.Scene {
   susuKur(id) {
     const c = SUS_YERLERI[id];
     const g = this.add.graphics();
+    susGolgesi(id, (renk, x, y, w, h, a) => g.fillStyle(renk, a).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, h * PIKSEL));
     c.ciz((renk, x, y, w = 1, h = 1) => g.fillStyle(renk).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, h * PIKSEL));
     const k = this.durum.dukkan.yerlesim[id];
     g.setPosition(k.x * PIKSEL, k.y * PIKSEL);
     this.dunya.add(g);
     this.susler[id] = { g, x: k.x, y: k.y };
+  }
+
+  /** Süsleri çizim sırasına diz (arka odanın zemininde öndeki arkadakini örter); raf şeritleri ve gölge en üstte. */
+  siraya() {
+    for (const id of cizimSirasi(this.kutular(), ODA_ALANLARI)) this.dunya.bringToTop(this.susler[id].g);
+    this.dunya.bringToTop(this.rafCizimi);
+    this.dunya.bringToTop(this.golgeCizimi);
   }
 
   /** Dükkândaki süslerin kutuları { id, x, y, w, h, yuzeyAcar? } (sanat pikseli). */
@@ -126,7 +135,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     if (p.y > GORUS.y + GORUS.h || p.y < GORUS.y) return;
     const n = this.sanatNoktasi(p);
     // Üstte çizilen (sonra eklenen) süs önce
-    const id = Object.keys(this.susler).reverse().find((i) => {
+    const id = cizimSirasi(this.kutular(), ODA_ALANLARI).reverse().find((i) => { // öndeki (son çizilen) önce
       const s = this.susler[i]; const c = SUS_YERLERI[i];
       return n.x >= s.x && n.x <= s.x + c.w && n.y >= s.y && n.y <= s.y + c.h;
     });
@@ -210,6 +219,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     const s = this.susler[id];
     if (!konum || !sonuc?.tamam) { // eski yerine döner
       for (const i of [id, ...cocuklar]) this.susler[i].g.setPosition(this.susler[i].x * PIKSEL, this.susler[i].y * PIKSEL);
+      this.siraya();
       this.iletiYaz(sonuc?.neden ?? ILK_ILETI);
       return;
     }
@@ -223,6 +233,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     }
     this.registry.set('durum', { ...this.durum, dukkan });
     this.raflariCiz();
+    this.siraya();
     this.iletiYaz('Konuldu');
   }
 

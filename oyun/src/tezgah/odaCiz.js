@@ -1,10 +1,10 @@
 // Arka oda çizimi (dükkân genişletme 1, Oturum 24): oyuncu sırtını pencereye dönünce görünen oda. Piksel sanat,
-// kodla boyanır (pencere görünümüyle aynı tuğla duvar; altta ahşap lambri, tahta zemin). Kapalıyken karanlık, tozlu,
+// kodla boyanır (pencere görünümüyle aynı tuğla duvar; altta ahşap lambri; derin tahta zemin, Sueda 2026-12-09 "biraz depth"). Kapalıyken karanlık, tozlu,
 // örümcek ağlı; ortada "Arka odayı aç" tabelası. Kutular dünya koordinatında (ekran pikseli).
 import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { bayer } from '../aletler/incele/pikselSanat.js';
 import { TEZGAH_RENK } from './tezgahCiz.js';
-import { ODA, ZEMIN_CIZGISI, ODA_FIYATI } from '../dekor/oda.js';
+import { ODA, ZEMIN_ARKA, ODA_FIYATI } from '../dekor/oda.js';
 import { YAZI, SAYI, RENK } from '../ayarlar.js';
 import { sikkeKoy, SIKKE } from './sikkeCiz.js';
 
@@ -16,7 +16,8 @@ export const ODA_RENK = {
   tabela: '#a0683a', tabelaKoyu: '#5a3820', tabelaAcik: '#c08848',
 };
 const O = ODA_RENK;
-const LAMBRI_UST = 86; // lambri duvarın alt kısmı (zemin çizgisine kadar)
+const LAMBRI_UST = 62; // lambri duvarın alt kısmı (süpürgeliğe kadar)
+const KACIS = { x: 165, y: -60 }; // tahtaların kaçış noktası: zemin öne doğru açılır (derinlik)
 const TABELA = { x: 125, y: 48, w: 80, h: 30 }; // odanın içinde (sanat pikseli)
 
 const nokta = (c, renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(x, y, w, h); };
@@ -36,22 +37,27 @@ export function odayiBoya(c, w, h, acik) {
   nokta(c, O.kiris, 0, 0, w, 5); nokta(c, O.kirisAcik, 0, 4, w, 1);
   for (let x = 20; x < w; x += 60) nokta(c, O.kiris, x, 5, 6, 3);
   // Ahşap lambri: dikey paneller
-  const zc = ZEMIN_CIZGISI;
+  const zc = ZEMIN_ARKA - 4; // süpürgeliğin üstü: zemin arka çizgisinin hemen arkası
   nokta(c, O.lambri, 0, LAMBRI_UST, w, zc - LAMBRI_UST);
   nokta(c, O.lambriAcik, 0, LAMBRI_UST, w, 2);
   for (let x = 4; x < w; x += 22) { nokta(c, O.lambriKoyu, x, LAMBRI_UST + 4, 1, zc - LAMBRI_UST - 7); nokta(c, O.lambriAcik, x + 1, LAMBRI_UST + 4, 1, zc - LAMBRI_UST - 7); }
-  // Süpürgelik ve tahta zemin (önden bakış: yatay tahtalar, uzağı koyu)
   nokta(c, O.lambriKoyu, 0, zc - 2, w, 2);
+  // Derin tahta zemin: tahtalar kaçış noktasına doğru daralır, eklemler öne geldikçe seyrekleşir, arkası gölgeli
   for (let y = zc; y < h; y++) {
-    const sira = Math.floor((y - zc) / 4);
-    for (let x = 0; x < w; x++) {
-      const ek = ((x + sira * 37) % 48) === 0;
-      nokta(c, ek ? O.tahtaKoyu : bayer(x, y) < 0.5 - (y - zc) / (h - zc) * 0.5 ? O.tahtaKoyu : O.tahta, x, y);
+    const derin = (y - zc) / (h - zc); // 0 arka, 1 ön
+    for (let x = 0; x < w; x++) nokta(c, bayer(x, y) < 0.55 - derin * 0.7 ? O.tahtaKoyu : O.tahta, x, y);
+  }
+  let ek = zc; let ara = 3;
+  while (ek < h) { nokta(c, O.tahtaKoyu, 0, ek, w, 1); nokta(c, O.tahtaAcik, 0, ek + 1, w, 1); ek += ara; ara += 2; }
+  for (let xb = -330; xb <= w + 330; xb += 18) { // her tahtanın kenarı: kaçış noktasından ışın
+    for (let y = zc; y < h; y++) {
+      const x = Math.round(KACIS.x + (xb - KACIS.x) * (y - KACIS.y) / (zc - KACIS.y));
+      if (x >= 0 && x < w) nokta(c, O.tahtaKoyu, x, y);
     }
-    if ((y - zc) % 4 === 0) nokta(c, O.tahtaAcik, 0, y, w, 1);
   }
   // Duvarın iki ucu: köşe gölgesi
   nokta(c, R.golge, 0, 5, 2, zc - 5); nokta(c, R.golge, w - 2, 5, 2, zc - 5);
+  nokta(c, R.golge, 0, zc, w, 1); // duvarın dibi
   if (acik) return;
 
   // Kapalı oda: karanlık (dama deseni), köşelerde örümcek ağı, yerde toz ve kutular
@@ -61,11 +67,11 @@ export function odayiBoya(c, w, h, acik) {
     for (let i = 0; i < 12; i++) nokta(c, O.ag, x0 + yon * Math.floor(i * 0.5), 5 + i, 1, 1);
     for (const r of [5, 10]) for (let i = 0; i <= r; i++) nokta(c, O.ag, x0 + yon * i, 5 + r - Math.floor(i * 0.6), 1, 1);
   }
-  for (const [x, kw, kh] of [[30, 22, 18], [50, 16, 12], [270, 26, 22]]) {
-    nokta(c, R.kilitliKoyu, x, zc - kh, kw, kh); nokta(c, R.kilitli, x + 1, zc - kh + 1, kw - 2, kh - 2);
-    nokta(c, R.kilitliKoyu, x + 1, zc - kh + Math.floor(kh / 2), kw - 2, 1);
+  for (const [x, alt, kw, kh] of [[30, 92, 22, 18], [44, 112, 16, 12], [270, 100, 26, 22]]) { // önlü arkalı kutular
+    nokta(c, R.kilitliKoyu, x, alt - kh, kw, kh); nokta(c, R.kilitli, x + 1, alt - kh + 1, kw - 2, kh - 2);
+    nokta(c, R.kilitliKoyu, x + 1, alt - kh + Math.floor(kh / 2), kw - 2, 1);
   }
-  for (let x = 6; x < w; x += 9) nokta(c, O.toz, x + (x % 4), zc + 3 + (x % 3) * 4, 2, 1);
+  for (let x = 6; x < w; x += 9) nokta(c, O.toz, x + (x % 4), zc + 6 + (x % 5) * 8, 2, 1);
   // Tabela: asılı tahta, iki ip
   const T = TABELA;
   nokta(c, O.ag, T.x + 12, 5, 1, T.y - 5); nokta(c, O.ag, T.x + T.w - 13, 5, 1, T.y - 5);

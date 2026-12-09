@@ -1,7 +1,14 @@
 // Arka oda (dükkân genişletme 1, Oturum 24): yana dönülen üçüncü bakış, sikkeyle açılır, zemin süsleri konur.
 import { test, expect, bakmayiAc } from './temel.js';
 import { oyunuAc, oyunNoktasi, sahneyeGec, durum, gorunenRenk } from './yardimci.js';
-import { testRengi } from '../../src/tezgah/susCiz.js';
+import { testRengi, SUS_YERLERI } from '../../src/tezgah/susCiz.js';
+
+/** Süsün boyadığı pikseller: 'x,y' → renk (süsün kendi kutusunda). */
+function boyama(id) {
+  const m = new Map();
+  SUS_YERLERI[id].ciz((renk, x, y, w = 1, h = 1) => { for (let i = 0; i < w; i += 1) for (let j = 0; j < h; j += 1) m.set(`${x + i},${y + j}`, renk); });
+  return m;
+}
 
 const s = (page, alan, sahne = 'Tezgah') => page.evaluate(([a, k]) => window.__oyun.scene.getScene(k)[a], [alan, sahne]);
 const kamera = (page) => page.evaluate(() => { const c = window.__oyun.scene.getScene('Tezgah').cameras.main; return { x: c.scrollX, y: c.scrollY }; });
@@ -133,10 +140,11 @@ test('Düzenle: oda kapalıyken oda düğmesi yok', async ({ page }) => {
   expect(await dk(page, 'odaDugmesi')).toBe(null);
 });
 
-test('Düzenle: "Arka oda ▸" kamerayı odaya kaydırır; koltuk zemin boyunca taşınır, altı zemin çizgisinde kalır', async ({ page }) => {
+test('Düzenle: "Arka oda ▸" kamerayı odaya kaydırır; koltuk zeminde öne çekilir, sandık onun arkasında kalır ve öndeki tutulur', async ({ page }) => {
   const hatalar = await duzenleAc(page, { acik: true });
   const once = (await durum(page)).dukkan.yerlesim['kabak-koltuk'];
   expect(once.x).toBeGreaterThanOrEqual(400);
+  expect(once.y + 28).toBe(84); // ilk boş yer: en arka
   const od = await dk(page, 'odaDugmesi');
   expect(od.yazi).toBe('Arka oda ▸');
   await tikla(page, od.kutu);
@@ -145,7 +153,7 @@ test('Düzenle: "Arka oda ▸" kamerayı odaya kaydırır; koltuk zemin boyunca 
   const k = (await dk(page, 'susKutulari'))['kabak-koltuk'];
   expect(k.x).toBe(once.x * 4 - 1600); // ekranda, kamera kaymış
   const a = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
-  const b = await oyunNoktasi(page, { x: k.x + k.w / 2 + 600, y: k.y + k.h / 2 - 100 }); // sağa ve yukarı: zemine iner
+  const b = await oyunNoktasi(page, { x: k.x + k.w / 2 + 600, y: k.y + k.h / 2 + 80 }); // sağa ve öne (aşağı)
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 });
@@ -155,6 +163,39 @@ test('Düzenle: "Arka oda ▸" kamerayı odaya kaydırır; koltuk zemin boyunca 
   await page.waitForTimeout(80);
   const sonra = (await durum(page)).dukkan.yerlesim['kabak-koltuk'];
   expect(Math.abs(sonra.x - (once.x + 150))).toBeLessThanOrEqual(4);
-  expect(sonra.y + 28).toBe(112);
+  expect(sonra.y + 28).toBe(104); // 20 piksel öne
+  // Arkasına sandık: koltuğun arkasında (en arka çizgi), üst üste biner; öndeki koltuk onu örter
+  await page.evaluate(async (x) => {
+    const sahne = window.__oyun.scene.getScene('Duzenle');
+    const d = window.__oyun.registry.get('durum');
+    const dukkan = { ...d.dukkan, sikke: 0, susler: [...d.dukkan.susler, 'hazine-sandigi'], yerlesim: { ...d.dukkan.yerlesim, 'hazine-sandigi': { x, y: 84 - 24 } } };
+    window.__oyun.registry.set('durum', { ...d, dukkan });
+    sahne.scene.restart({ odada: true });
+  }, sonra.x + 6);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Duzenle')?.susKutulari?.['hazine-sandigi']);
+  const kutular = await dk(page, 'susKutulari');
+  const koltuk = kutular['kabak-koltuk'];
+  const sandik = kutular['hazine-sandigi'];
+  // İkisinin de boyadığı, renklerin farklı olduğu bir nokta: orada görünen renk öndeki koltuğun
+  const kb = boyama('kabak-koltuk'); const sb = boyama('hazine-sandigi');
+  const ky = (await durum(page)).dukkan.yerlesim;
+  let ortak = null;
+  for (const [anahtar, renk] of kb) {
+    const [x, y] = anahtar.split(',').map(Number);
+    const sx = ky['kabak-koltuk'].x + x - ky['hazine-sandigi'].x; const sy = ky['kabak-koltuk'].y + y - ky['hazine-sandigi'].y;
+    const sr = sb.get(`${sx},${sy}`);
+    if (sr != null && sr !== renk) { ortak = { x, y, renk }; break; }
+  }
+  expect(ortak).not.toBe(null);
+  const nokta = { x: koltuk.x + (ortak.x + 0.5) * 4, y: koltuk.y + (ortak.y + 0.5) * 4 };
+  expect(await gorunenRenk(page, nokta)).toEqual(rgb(ortak.renk));
+  koltuk.test = nokta;
+  // Üst üste binen yerden tutunca öndeki koltuk gelir
+  const p = await oyunNoktasi(page, koltuk.test);
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+  await page.mouse.move(p.x + 4, p.y, { steps: 2 });
+  expect((await page.evaluate(() => window.__oyun.scene.getScene('Duzenle').golge))?.id).toBe('kabak-koltuk');
+  await page.mouse.up();
   expect(hatalar).toEqual([]);
 });

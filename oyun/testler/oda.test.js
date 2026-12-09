@@ -1,7 +1,7 @@
 // Arka oda (dükkân genişletme 1, Oturum 24): sikkeyle açılır, duvar/tavan/zemin alanı ekler.
 // Tasarım: docs/superpowers/specs/2026-12-09-arka-oda-design.md
 import { test, expect } from 'vitest';
-import { ODA, ODA_ALANLARI, ODA_FIYATI, ZEMIN_CIZGISI, odaAcikMi, odaAlanlari, odayiAc } from '../src/dekor/oda.js';
+import { ODA, ODA_ALANLARI, ODA_FIYATI, ZEMIN_ARKA, ZEMIN_ON, DERINLIK_ARASI, odaAcikMi, odaAlanlari, odayiAc, cizimSirasi } from '../src/dekor/oda.js';
 import { baslangicDurumu, yeniDukkan, satinAl, susDurumu, teslimEt, kutudanCikar, kutuyaKaldir } from '../src/tezgah/dukkan.js';
 import { konumOner, yerlesebilirMi } from '../src/dekor/yerlesimKurallari.js';
 import { susBul, SUSLER, satilirMi } from '../src/veri/susler.js';
@@ -12,8 +12,8 @@ const acik = (ek = {}) => dukkanli({ genisleme: 1, ...ek });
 test('oda alanları yalnız oda açıkken; sabitler tasarımdaki gibi', () => {
   expect(ODA_FIYATI).toBe(60);
   expect(ODA).toEqual({ x: 400, y: 0, w: 330, h: 130 });
-  expect(ZEMIN_CIZGISI).toBe(112);
-  expect(ODA_ALANLARI.zemin).toEqual([{ x: 404, y: 46, w: 322, h: 66 }]);
+  expect([ZEMIN_ARKA, ZEMIN_ON, DERINLIK_ARASI]).toEqual([84, 124, 8]);
+  expect(ODA_ALANLARI.zemin).toEqual([{ x: 404, y: 1, w: 322, h: 123, taban: 84 }]);
   expect(odaAcikMi(dukkanli().dukkan)).toBe(false);
   expect(odaAlanlari(dukkanli().dukkan)).toEqual({});
   expect(odaAcikMi(acik().dukkan)).toBe(true);
@@ -34,15 +34,43 @@ test('odayı aç: 60 sikke düşer; yetmezse durum aynı, ileti ne kadar lazım 
   expect(r3.ileti).toContain('zaten açık');
 });
 
-test('zemin süsü: altı zemin çizgisine oturur (y + h = 112), yatayda serbest', () => {
+test('zemin süsü derinlikte durur: altı arka (84) ile ön (124) arasında, yatayda ve derinlikte serbest', () => {
   const koltuk = susBul('kabak-koltuk');
   const ek = odaAlanlari(acik().dukkan);
-  const k = konumOner(koltuk, 500, 10, ek);
-  expect(k.y + koltuk.h).toBe(ZEMIN_CIZGISI);
-  expect(Math.abs(k.x - 500)).toBeLessThanOrEqual(4);
-  expect(yerlesebilirMi(koltuk, k, { ekAlanlar: ek }).tamam).toBe(true);
-  // havada (zemine değmeden) konmaz
-  expect(yerlesebilirMi(koltuk, { x: k.x, y: k.y - 8 }, { ekAlanlar: ek }).tamam).toBe(false);
+  const arka = konumOner(koltuk, 500, 0, ek); // çok yukarı: en arkaya
+  expect(arka.y + koltuk.h).toBe(ZEMIN_ARKA);
+  const on = konumOner(koltuk, 500, 200, ek); // çok aşağı: en öne
+  expect(on.y + koltuk.h).toBe(ZEMIN_ON);
+  const orta = konumOner(koltuk, 500, 100 - koltuk.h, ek); // altı 100'e en yakın ızgara
+  expect(orta.y + koltuk.h).toBe(100);
+  expect(Math.abs(orta.x - 500)).toBeLessThanOrEqual(4);
+  for (const k of [arka, orta, on]) expect(yerlesebilirMi(koltuk, k, { ekAlanlar: ek }).tamam).toBe(true);
+  // duvarda havada (altı arka çizginin üstünde) konmaz
+  expect(yerlesebilirMi(koltuk, { x: 500, y: ZEMIN_ARKA - 8 - koltuk.h }, { ekAlanlar: ek }).tamam).toBe(false);
+});
+
+test('zeminde önde/arkada: altları en az 8 piksel farklıysa üst üste binebilir, yoksa binmez', () => {
+  const koltuk = susBul('kabak-koltuk');
+  const sandik = susBul('hazine-sandigi');
+  const ek = odaAlanlari(acik().dukkan);
+  const arkadaki = { id: 'kabak-koltuk', x: 500, y: ZEMIN_ARKA - koltuk.h, w: koltuk.w, h: koltuk.h };
+  const dene = (alt) => yerlesebilirMi(sandik, { x: 508, y: alt - sandik.h }, { ekAlanlar: ek, digerleri: [arkadaki] });
+  expect(dene(ZEMIN_ARKA + 8).tamam).toBe(true); // önünde
+  expect(dene(ZEMIN_ARKA + 4).tamam).toBe(false); // çok yakın: iç içe girer
+  expect(dene(ZEMIN_ARKA + 4).neden).toBe('Başka bir süsün üstüne gelir');
+  // duvardaki süsle derinlik yok: duvar süsüne binmez
+  const tablo = { id: 't', x: 500, y: 50, w: 20, h: 20 };
+  expect(yerlesebilirMi(susBul('iksir-dolabi'), { x: 500, y: ZEMIN_ARKA - 46 }, { ekAlanlar: ek, digerleri: [tablo] }).tamam).toBe(false);
+});
+
+test('çizim sırası: önce zemin dışı süsler, sonra zemindekiler arkadan öne', () => {
+  const kutular = [
+    { id: 'on', x: 500, y: 124 - 20, w: 20, h: 20 },
+    { id: 'duvar', x: 420, y: 30, w: 20, h: 20 },
+    { id: 'arka', x: 505, y: 84 - 28, w: 29, h: 28 },
+    { id: 'pencere', x: 80, y: 40, w: 12, h: 12 },
+  ];
+  expect(cizimSirasi(kutular, odaAlanlari(acik().dukkan))).toEqual(['duvar', 'pencere', 'arka', 'on']);
 });
 
 test('oda kapalıyken zemin süsü "Yakında", ileti odayı açmaya yönlendirir; açıkken alınır ve odaya konur', () => {
@@ -56,7 +84,7 @@ test('oda kapalıyken zemin süsü "Yakında", ileti odayı açmaya yönlendirir
   const { durum } = satinAl(a, 'kabak-koltuk');
   const yer = durum.dukkan.yerlesim['kabak-koltuk'];
   expect(yer.x).toBeGreaterThanOrEqual(ODA.x);
-  expect(yer.y + susBul('kabak-koltuk').h).toBe(ZEMIN_CIZGISI);
+  expect(yer.y + susBul('kabak-koltuk').h).toBe(ZEMIN_ARKA); // ilk boş yer: en arka
 });
 
 test('her zemin süsü açık odaya sığar (iksir dolabı en uzunu)', () => {
@@ -85,7 +113,7 @@ test('pencere duvarı dolunca duvar süsü odaya; kapalı odaya hiç süs konmaz
 test('duvar rafı oda duvarına konabilir ve üstüne süs alır', () => {
   const raf = susBul('duvar-rafi');
   const ek = odaAlanlari(acik().dukkan);
-  expect(yerlesebilirMi(raf, { x: 420, y: 60 }, { ekAlanlar: ek }).tamam).toBe(true);
+  expect(yerlesebilirMi(raf, { x: 420, y: 50 }, { ekAlanlar: ek }).tamam).toBe(true);
 });
 
 test('kutudan çıkan zemin süsü, oda açıksa odaya konur', () => {
