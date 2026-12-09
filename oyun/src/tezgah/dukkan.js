@@ -7,6 +7,7 @@ import { musteriSec, tipBul, TURLER, meslekBul, VARSAYILAN_MUSTERI, titizlik, ti
 
 import { musteriTepkisi, odeme } from '../aletler/teslim/teslimKurallari.js';
 import { susBul, satilirMi } from '../veri/susler.js';
+import { susGorunumu } from './susCiz.js';
 import { bosYerBul, yerlesikKutular, rafYuzeyleri, raftakiler } from '../dekor/yerlesimKurallari.js';
 import { odaAlanlari, alanlariBirlestir } from '../dekor/oda.js';
 import { dalganinYeniEsyalari } from '../veri/yeniEsyalar.js';
@@ -176,8 +177,11 @@ export function kutudanCikar(durum, id, { engeller = [] } = {}) {
   return { durum: { ...durum, dukkan: { ...durum.dukkan, yerlesim: { ...(durum.dukkan.yerlesim ?? {}), [id]: konum } } }, ileti: null };
 }
 
-/** Süsün ölçüsü (sanat pikseli). */
-export const susOlcusu = (id) => { const s = susBul(id); return { w: s.w, h: s.h, ...(s.yuzeyAcar ? { yuzeyAcar: s.yuzeyAcar } : {}) }; };
+/** Süsün ölçüsü (sanat pikseli); yon verilirse döndürülmüş görünümünkü. */
+export const susOlcusu = (id, yon = 0) => {
+  const s = susBul(id); const g = yon ? susGorunumu(id, yon) : s;
+  return { w: g.w, h: g.h, ...(s.yuzeyAcar ? { yuzeyAcar: s.yuzeyAcar } : {}) };
+};
 
 /** Teslimde müşterinin ödediği altın sikke: kalıcı izlere ve titizliğe göre ruh hâli → ODEME. Eşya yoksa 0. */
 export function teslimOdemesi(durum) {

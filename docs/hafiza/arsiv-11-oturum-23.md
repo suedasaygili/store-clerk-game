@@ -32,3 +32,10 @@ Grup başına: dikiş Vitest 541 / e2e 344, metal 553 / 339, rün 550 / 339, cam
 - ✅ **Raf ve Kutu** (Sueda 2026-12-08 istedi; ayrıntı Claude'un): raf üstünde 16 px yüzey açar, raf taşınınca üstündekiler gelir, en üste konmaz; şeritte Kutu'ya sürükle = kaldır, tıkla = ilk boş yere çıkar; yer yoksa alınan süs kutuya girer.
 - 🌙 **Süsleri bağlama** (Oturum 20, Claude'un kararları): 3 yer tutucu süs kalktı; yalnız zemine konan 7 süs "Yakında"; yer yoksa kutuya girer.
 - **Dekorasyon kategorileri** (PR 16-22, 2026-12-08): ✅ A bitki 8, B ışık 7, C duvar 13, D mobilya 7, E kafe 14, F büyücü 15, G sevimli 16 (Sueda onayladı); 🧪 ek: F 9, G 5, B 3 fikir. Ayrıntı ve gece kararları her kategorinin `docs/dekorasyon/<kat>/tasarim.md`'sinde. Oturum 20'de `SUSLER`'e birleşti.
+
+
+## MEMORY.md'den taşınan günlük girdisi (Oturum 24'te)
+### (taşındı) 2026-12-09 — Oturum 23 (gece modu): listeden kalan 39 eşya + hikâye (PR 30, 35, 32-34)
+- Ortak iskelet + 4 grup (dikiş 8, metal 10, rün 11, cam 10) alt ajanlarla aynı anda; PR'lar üst üste, sırayla birleşir; 39 eşya 12 dalgaya dağıtıldı. Ayrıntı `arsiv-11-oturum-23.md`.
+- Sıradaki adım: Sueda PR 35 (metal; 31 taban dalı silinince kapandı) → 32 → 33 → 34 sırasıyla birleştirir ve `?ekran=<anahtar>` / `?dalga=N` ile dener; beğenmediklerini ❌ işaretle.
+

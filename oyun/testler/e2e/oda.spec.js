@@ -1,7 +1,15 @@
 // Arka oda (dükkân genişletme 1, Oturum 24): yana dönülen üçüncü bakış, sikkeyle açılır, zemin süsleri konur.
 import { test, expect, bakmayiAc } from './temel.js';
 import { oyunuAc, oyunNoktasi, sahneyeGec, durum, gorunenRenk } from './yardimci.js';
-import { testRengi, SUS_YERLERI } from '../../src/tezgah/susCiz.js';
+import { testRengi, SUS_YERLERI, susGorunumu } from '../../src/tezgah/susCiz.js';
+
+/** Süsün yöne göre görünümündeki test pikselinin rengi. */
+function gorunumRengi(id, yon) {
+  const c = susGorunumu(id, yon);
+  let renk = null;
+  c.ciz((r, x, y, w = 1, h = 1) => { if (c.test[0] >= x && c.test[0] < x + w && c.test[1] >= y && c.test[1] < y + h) renk = r; });
+  return renk;
+}
 
 /** Süsün boyadığı pikseller: 'x,y' → renk (süsün kendi kutusunda). */
 function boyama(id) {
@@ -200,42 +208,51 @@ test('Düzenle: "Arka oda ▸" kamerayı odaya kaydırır; koltuk zeminde öne �
   expect(hatalar).toEqual([]);
 });
 
-test('Düzenle: süse tıkla, "Çevir ⇄" ile aynada döner; R tuşu geri çevirir; Tezgâh\'ta da çevrik çizilir', async ({ page }) => {
+test('Düzenle: süse tıkla, "Çevir ⇄" 90° döndürür (ön › sağ yan › arka › sol yan › ön); R de döndürür; Tezgâh\'ta yandan çizilir', async ({ page }) => {
   const hatalar = await duzenleAc(page, { acik: true });
   await tikla(page, (await dk(page, 'odaDugmesi')).kutu);
   await page.waitForFunction(() => window.__oyun.scene.getScene('Duzenle').cameras.main.scrollX === 1600);
   // Seçim yokken Çevir yönlendirir
   await tikla(page, await dk(page, 'cevirDugmesi').then((c) => c.kutu));
-  expect(await dk(page, 'iletiYazisi')).toBe('Önce çevireceğin süse tıkla');
+  expect(await dk(page, 'iletiYazisi')).toBe('Önce döndüreceğin süse tıkla');
   const k = (await dk(page, 'susKutulari'))['kabak-koltuk'];
   await tikla(page, k); // seç (sürüklemeden)
   expect(await dk(page, 'seciliSus')).toBe('kabak-koltuk');
   const yer = (await durum(page)).dukkan.yerlesim['kabak-koltuk'];
+  const on = susGorunumu('kabak-koltuk', 0); const yan = susGorunumu('kabak-koltuk', 1);
   await tikla(page, (await dk(page, 'cevirDugmesi')).kutu);
-  const c = (await durum(page)).dukkan.yerlesim['kabak-koltuk'];
-  expect(c).toEqual({ x: yer.x, y: yer.y, ayna: true });
-  expect(await dk(page, 'iletiYazisi')).toBe('Kabak koltuk çevrildi');
+  const dx = Math.floor(on.w / 2) - Math.floor(yan.w / 2); // ortası yerinde kalır
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk']).toEqual({ x: yer.x + dx, y: yer.y + on.h - yan.h, yon: 1 });
+  expect(await dk(page, 'iletiYazisi')).toBe('Kabak koltuk döndü: sağ yan');
   const kc = (await dk(page, 'susKutulari'))['kabak-koltuk'];
-  expect(kc.test.x).not.toBe(k.test.x); // test pikseli aynadaki yerinde
-  expect(await gorunenRenk(page, kc.test)).toEqual(rgb(testRengi('kabak-koltuk')));
+  expect(kc.w).toBe(yan.w * 4); // yandan daha dar
+  expect(await gorunenRenk(page, kc.test)).toEqual(rgb(gorunumRengi('kabak-koltuk', 1)));
   await page.keyboard.press('r');
-  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'].ayna).toBeUndefined();
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'].yon).toBe(2);
+  const ka = (await dk(page, 'susKutulari'))['kabak-koltuk'];
+  expect(await gorunenRenk(page, ka.test)).toEqual(rgb(gorunumRengi('kabak-koltuk', 2))); // arkadan
   await page.keyboard.press('R');
-  // Bitti › Tezgâh: odaya dön, çevrik çizilir
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'].yon).toBe(3);
+  const ks = (await dk(page, 'susKutulari'))['kabak-koltuk'];
+  expect(await gorunenRenk(page, ks.test)).toEqual(rgb(gorunumRengi('kabak-koltuk', 3))); // sol yan
+  await page.keyboard.press('r');
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk']).toEqual(yer); // tam tur: aynı yerde önden
+  await page.keyboard.press('r'); // sağ yana çevirip Tezgâh'a dön
+  // Bitti › Tezgâh: odaya dön, yandan çizilir
   await tikla(page, await dk(page, 'bittiDugmesi'));
   await sahneyeGec(page, 'Tezgah');
   await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.odaDugmesi);
   await tikla(page, (await dugme(page, 'odaDugmesi')).kutu);
   await kaymaBitsin(page);
   const t = (await s(page, 'susKutulari'))['kabak-koltuk'];
-  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'].ayna).toBe(true);
-  const kk = SUS_YERLERI['kabak-koltuk'];
-  expect(t.test.x).toBe(t.x + (kk.w - 1 - kk.test[0] + 0.5) * 4); // aynadaki test pikseli
-  expect(await gorunenRenk(page, t.test)).toEqual(rgb(testRengi('kabak-koltuk')));
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'].yon).toBe(1);
+  expect(t.w).toBe(yan.w * 4);
+  expect(t.test.x).toBe(t.x + (yan.test[0] + 0.5) * 4);
+  expect(await gorunenRenk(page, t.test)).toEqual(rgb(gorunumRengi('kabak-koltuk', 1)));
   expect(hatalar).toEqual([]);
 });
 
-test('Düzenle: süs eldeyken sağ tık çevirir, sürükleme sürer ve bırakınca çevrik konur; elde değilken sağ tık da çevirir', async ({ page }) => {
+test('Düzenle: süs eldeyken sağ tık elde döndürür, bırakınca yeni yönüyle konur; elde değilken sağ tık da döndürür', async ({ page }) => {
   const hatalar = await duzenleAc(page, { acik: true });
   await tikla(page, (await dk(page, 'odaDugmesi')).kutu);
   await page.waitForFunction(() => window.__oyun.scene.getScene('Duzenle').cameras.main.scrollX === 1600);
@@ -247,20 +264,23 @@ test('Düzenle: süs eldeyken sağ tık çevirir, sürükleme sürer ve bırakı
   await page.mouse.move(b.x, b.y, { steps: 4 });
   await page.mouse.down({ button: 'right' });
   await page.mouse.up({ button: 'right' });
-  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'].ayna).toBe(true);
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'].yon).toBeUndefined(); // konmadan kaydedilmez
+  expect((await dk(page, 'susKutulari'))['kabak-koltuk'].yon).toBe(1); // elde yandan
   expect((await page.evaluate(() => window.__oyun.scene.getScene('Duzenle').golge))?.id).toBe('kabak-koltuk'); // hâlâ elde
   await page.mouse.move(b.x + 8, b.y, { steps: 2 });
   await page.mouse.up();
   await page.waitForTimeout(80);
   const yer = (await durum(page)).dukkan.yerlesim['kabak-koltuk'];
-  expect(yer.ayna).toBe(true);
+  expect(yer.yon).toBe(1);
   expect(yer.x).toBeGreaterThan(k.x / 4 + 400 + 40); // taşındı
-  // Elde değilken: süsün üstünde sağ tık çevirir, taşımaz
+  // Elde değilken: süsün üstünde sağ tık döndürür (ortası yerinde), taşımaz
   const k2 = (await dk(page, 'susKutulari'))['kabak-koltuk'];
   const c = await oyunNoktasi(page, { x: k2.x + k2.w / 2, y: k2.y + k2.h / 2 });
   await page.mouse.click(c.x, c.y, { button: 'right' });
   await page.waitForTimeout(50);
-  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk']).toEqual({ x: yer.x, y: yer.y });
+  const yan = susGorunumu('kabak-koltuk', 1); const arka = susGorunumu('kabak-koltuk', 2);
+  expect((await durum(page)).dukkan.yerlesim['kabak-koltuk'])
+    .toEqual({ x: yer.x + Math.floor(yan.w / 2) - Math.floor(arka.w / 2), y: yer.y + yan.h - arka.h, yon: 2 });
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Duzenle').golge)).toBe(null);
   expect(hatalar).toEqual([]);
 });

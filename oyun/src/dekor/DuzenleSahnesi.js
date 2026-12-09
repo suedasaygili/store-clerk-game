@@ -9,14 +9,14 @@ import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { tezgahCiz } from '../tezgah/tezgahCiz.js';
 import { KOSELER } from '../tezgah/tezgahKurallari.js';
 import { GORUS } from '../tezgah/bakis.js';
-import { SUS_YERLERI, susGolgesi, aynala, testX } from '../tezgah/susCiz.js';
+import { SUS_YERLERI, susGolgesi, susGorunumu, donerMi } from '../tezgah/susCiz.js';
 import { susBul } from '../veri/susler.js';
 import { kutuyaKaldir, kutudanCikar, kutudakiler, dukkanAlanlari } from '../tezgah/dukkan.js';
 import { odaCiz } from '../tezgah/odaCiz.js';
 import { odaAcikMi, odaAlanlari, alanlariBirlestir, cizimSirasi, ODA_ALANLARI } from './oda.js';
 import { BAKIS } from '../tezgah/bakis.js';
 import { ALANLAR } from './alanlar.js';
-import { konumOner, yerlesebilirMi, yerlestir, rafYuzeyleri, raftakiler, susuCevir } from './yerlesimKurallari.js';
+import { konumOner, yerlesebilirMi, yerlestir, rafYuzeyleri, raftakiler, sonrakiYon } from './yerlesimKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const ALAN_RENGI = { duvar: 0xf0c040, tavan: 0x50c8ff, yuzey: 0x70e070, zemin: 0xf08a40 };
@@ -25,6 +25,7 @@ const SERIT = { x: 16, y: GORUS.y + GORUS.h + 6, w: GENISLIK - 32, h: 40 };
 const ILK_ILETI = 'Süsü sürükle: sarı duvar, mavi tavan, yeşil tezgâh üstü ve raf; Kutu\'ya bırakınca kalkar';
 const BOS_ILETI = 'Henüz süs yok: Katalog\'dan sikkeyle al';
 const sanat = (k) => ({ x: k.x / PIKSEL, y: k.y / PIKSEL, w: k.w / PIKSEL, h: k.h / PIKSEL });
+const YON_ADLARI = ['ön', 'sağ yan', 'arka', 'sol yan']; // Sueda 2026-12-09: süs 90° döner
 const icinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 
 export class DuzenleSahnesi extends Phaser.Scene {
@@ -32,8 +33,14 @@ export class DuzenleSahnesi extends Phaser.Scene {
 
   get durum() { return this.registry.get('durum'); }
 
-  /** Süsün yerleşim verisi (w, h, yer, yuzeyAcar). */
-  susBilgisi(id) { return susBul(id); }
+  /** Süsün yerleşim verisi (w, h, yer, yuzeyAcar); w, h dönmüş görünümünkü. */
+  susBilgisi(id) { const g = this.gorunum(id); return { ...susBul(id), w: g.w, h: g.h }; }
+
+  /** Süsün yönü: eldeyken döndürülmüşse eldeki yön, değilse konduğu yön (0 ön, 1 sağ yan, 2 arka, 3 sol yan). */
+  yonu(id) { return this.surukle?.id === id && this.surukle.yon !== undefined ? this.surukle.yon : (this.durum.dukkan.yerlesim?.[id]?.yon ?? 0); }
+
+  /** Süsün şimdiki görünümü { w, h, test, ciz }. */
+  gorunum(id) { return susGorunumu(id, this.yonu(id)); }
 
   create(veri = {}) {
     const { dukkan } = this.durum;
@@ -114,16 +121,15 @@ export class DuzenleSahnesi extends Phaser.Scene {
     this.susler[id] = { g, x: k.x, y: k.y };
   }
 
-  /** Süsü kendi kutusuna boyar (gölge + çizim); çevrilmişse aynada (Sueda 2026-12-09: "süsleri çevirebilme"). */
+  /** Süsü kendi kutusuna boyar (gölge + çizim), dönmüşse yandan/arkadan (Sueda 2026-12-09: "tam 90 derece çevirmek"). */
   susuBoya(id, g) {
-    const c = SUS_YERLERI[id];
-    const ayna = Boolean(this.durum.dukkan.yerlesim?.[id]?.ayna);
+    const c = this.gorunum(id);
     g.clear();
-    susGolgesi(id, aynala((renk, x, y, w, h, a) => g.fillStyle(renk, a).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, h * PIKSEL), c.w, ayna));
-    c.ciz(aynala((renk, x, y, w = 1, h = 1) => g.fillStyle(renk).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, h * PIKSEL), c.w, ayna));
+    susGolgesi(id, (renk, x, y, w, h, a) => g.fillStyle(renk, a).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, h * PIKSEL), c);
+    c.ciz((renk, x, y, w = 1, h = 1) => g.fillStyle(renk).fillRect(x * PIKSEL, y * PIKSEL, w * PIKSEL, h * PIKSEL));
   }
 
-  /** Üst çubukta "Çevir ⇄" (ve R tuşu): seçili süsü yatayda çevirir. Süse tıklayınca seçilir, boşluğa tıklayınca bırakılır. */
+  /** Üst çubukta "Çevir ⇄" (ve R tuşu): seçili süsü 90° döndürür. Süse tıklayınca seçilir, boşluğa tıklayınca bırakılır. */
   cevirDugmesiniKur() {
     const k = { x: GENISLIK - 200, y: 14, w: 180, h: 36 };
     this.cevirDugmesiVeri = { kutu: k, g: this.add.graphics() };
@@ -133,12 +139,40 @@ export class DuzenleSahnesi extends Phaser.Scene {
     this.seciliGoster();
   }
 
-  /** id: çevrilecek süs; verilmezse eldeki, o da yoksa seçili süs. */
+  /**
+   * id: döndürülecek süs; verilmezse eldeki, o da yoksa seçili süs. Ön › sağ yan › arka › sol yan.
+   * Konmuş süs ortası ve altı yerinde döner; yeni hâli sığmazsa dönmez. Eldeki süs elde döner, bırakınca yerleşir.
+   */
   cevir(id = this.surukle?.id ?? this.seciliId) {
-    if (!id) { this.iletiYaz('Önce çevireceğin süse tıkla'); return; }
-    this.registry.set('durum', { ...this.durum, dukkan: susuCevir(this.durum.dukkan, id) });
-    this.susuBoya(id, this.susler[id].g);
-    this.iletiYaz(`${susBul(id).ad} çevrildi`);
+    if (!id) { this.iletiYaz('Önce döndüreceğin süse tıkla'); return; }
+    const ad = susBul(id).ad;
+    if (!donerMi(id)) { this.iletiYaz(`${ad} dönmez: yalnızca yere konan mobilya ve büyük bitki döner`); return; }
+    const gor = (yon) => susGorunumu(id, yon);
+    if (this.surukle?.id === id) {
+      const eski = this.gorunum(id);
+      const yon = (this.yonu(id) + 1) % 4;
+      const yeni = gor(yon);
+      this.surukle.yon = yon;
+      this.surukle.tutX += Math.floor(yeni.w / 2) - Math.floor(eski.w / 2);
+      this.surukle.tutY += yeni.h - eski.h;
+      this.susuBoya(id, this.susler[id].g);
+      if (this.surukle.p) this.tasi(this.surukle.p);
+      return;
+    }
+    const s = this.susler[id];
+    const r = sonrakiYon({ x: s.x, y: s.y, yon: this.yonu(id) }, gor);
+    const digerleri = this.kutular([id]);
+    const g = gor(r.yon ?? 0);
+    const sonuc = yerlesebilirMi({ ...susBul(id), w: g.w, h: g.h }, r, { digerleri, engeller: this.engeller, ekAlanlar: this.ekAlanlar(digerleri) });
+    if (!sonuc.tamam) { this.iletiYaz(`${ad} burada dönmez: ${sonuc.neden}`); return; }
+    const yerlesim = { ...this.durum.dukkan.yerlesim, [id]: r };
+    this.registry.set('durum', { ...this.durum, dukkan: { ...this.durum.dukkan, yerlesim } });
+    s.x = r.x; s.y = r.y;
+    s.g.setPosition(r.x * PIKSEL, r.y * PIKSEL);
+    this.susuBoya(id, s.g);
+    this.siraya();
+    this.seciliGoster();
+    this.iletiYaz(`${ad} döndü: ${YON_ADLARI[r.yon ?? 0]}`);
   }
 
   sagTik(p) {
@@ -154,7 +188,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
   /** Noktadaki en öndeki süs (yoksa undefined). */
   ustteki(n) {
     return cizimSirasi(this.kutular(), ODA_ALANLARI).reverse().find((i) => {
-      const s = this.susler[i]; const c = SUS_YERLERI[i];
+      const s = this.susler[i]; const c = this.gorunum(i);
       return n.x >= s.x && n.x <= s.x + c.w && n.y >= s.y && n.y <= s.y + c.h;
     });
   }
@@ -164,7 +198,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
     const g = this.seciliCizimi.clear();
     const id = this.seciliId;
     if (id && this.susler[id]) {
-      const s = this.susler[id]; const c = SUS_YERLERI[id];
+      const s = this.susler[id]; const c = this.gorunum(id);
       g.lineStyle(2, 0xf6ead2, 0.9).strokeRect(s.x * PIKSEL - 3, s.y * PIKSEL - 3, c.w * PIKSEL + 6, c.h * PIKSEL + 6);
     }
     const d = this.cevirDugmesiVeri;
@@ -189,7 +223,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
   /** Dükkândaki süslerin kutuları { id, x, y, w, h, yuzeyAcar? } (sanat pikseli). */
   kutular(haric = []) {
     return Object.entries(this.susler).filter(([i]) => !haric.includes(i)).map(([i, s]) => {
-      const b = susBul(i);
+      const b = this.susBilgisi(i);
       return { id: i, x: s.x, y: s.y, w: b.w, h: b.h, ...(b.yuzeyAcar ? { yuzeyAcar: b.yuzeyAcar } : {}) };
     });
   }
@@ -226,6 +260,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
 
   tasi(p) {
     if (!this.surukle) return;
+    this.surukle.p = { x: p.x, y: p.y }; // elde döndürünce gölge yeniden hesaplanır
     const { id, tutX, tutY } = this.surukle;
     this.golgeCizimi.clear();
     if (icinde(p, this.kutuDugmesi)) { // Kutu'nun üstünde: bırakınca kalkar
@@ -274,10 +309,11 @@ export class DuzenleSahnesi extends Phaser.Scene {
 
   birak() {
     if (!this.surukle) return;
-    const { id, konum, sonuc, cocuklar, kutuya } = this.surukle;
+    const { id, konum, sonuc, cocuklar, kutuya, yon } = this.surukle;
     for (const i of [id, ...cocuklar]) this.susler[i].g.setAlpha(1);
     this.golgeCizimi.clear();
     this.surukle = null;
+    if (yon !== undefined) this.susuBoya(id, this.susler[id].g); // konmazsa eski yönüne döner
     if (kutuya) {
       this.registry.set('durum', kutuyaKaldir(this.durum, id));
       this.scene.restart({ odada: this.odada, ileti: `${susBul(id).ad} kutuya kondu${cocuklar.length ? ' (raftakilerle)' : ''}` });
@@ -298,6 +334,12 @@ export class DuzenleSahnesi extends Phaser.Scene {
       t.x += dx; t.y += dy;
       t.g.setPosition(t.x * PIKSEL, t.y * PIKSEL);
       dukkan = yerlestir(dukkan, i, { x: t.x, y: t.y });
+    }
+    if (yon !== undefined) { // elde döndürülen süs yeni yönüyle konur
+      const { yon: _eski, ...yer } = dukkan.yerlesim[id];
+      dukkan = { ...dukkan, yerlesim: { ...dukkan.yerlesim, [id]: yon ? { ...yer, yon } : yer } };
+      this.registry.set('durum', { ...this.durum, dukkan });
+      this.susuBoya(id, this.susler[id].g);
     }
     this.registry.set('durum', { ...this.durum, dukkan });
     this.raflariCiz();
@@ -369,10 +411,10 @@ export class DuzenleSahnesi extends Phaser.Scene {
 
   get susKutulari() {
     return Object.fromEntries(Object.entries(this.susler ?? {}).map(([id, s]) => {
-      const c = SUS_YERLERI[id];
+      const c = this.gorunum(id);
       const sx = this.cameras.main.scrollX; // arka odadayken kamera kaymış
       return [id, { x: s.x * PIKSEL - sx, y: GORUS.y + s.y * PIKSEL, w: c.w * PIKSEL, h: c.h * PIKSEL,
-        test: { x: (s.x + testX(id, this.durum.dukkan.yerlesim?.[id]?.ayna) + 0.5) * PIKSEL - sx, y: GORUS.y + (s.y + c.test[1] + 0.5) * PIKSEL } }];
+        yon: this.yonu(id), test: { x: (s.x + c.test[0] + 0.5) * PIKSEL - sx, y: GORUS.y + (s.y + c.test[1] + 0.5) * PIKSEL } }];
     }));
   }
 

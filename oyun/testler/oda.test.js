@@ -162,18 +162,49 @@ test('?ekran=oda: Tezgâh sahnesi, oda kapalı, 300 sikke, bakış odada', () =>
   expect(d.esya).toBe(null);
 });
 
-// Süsü çevirme (Sueda 2026-12-09: "süsleri çevirebilme olsun"): yatay ayna, yerleşimde kalır
-import { susuCevir, yerlestir } from '../src/dekor/yerlesimKurallari.js';
-import { aynala } from '../src/tezgah/susCiz.js';
+// Süsü 90° döndürme (Sueda 2026-12-09: "çevirmekten kastım tam 90 derece çevirmekti"): ön › sağ yan › arka › sol yan
+import { yerlestir, sonrakiYon } from '../src/dekor/yerlesimKurallari.js';
+import { aynala, susGorunumu, donerMi, SUS_YERLERI } from '../src/tezgah/susCiz.js';
+import { DONUS_CIZIM } from '../src/veri/dekorasyon/donusCiz.js';
 
-test('süsü çevir: ayna açılır/kapanır, yer değişmez; taşıyınca çevrik kalır; yerleşimde olmayan süs değişmez', () => {
-  const d = { yerlesim: { koltuk: { x: 450, y: 56 } } };
-  const c = susuCevir(d, 'koltuk');
-  expect(c.yerlesim.koltuk).toEqual({ x: 450, y: 56, ayna: true });
-  expect(d.yerlesim.koltuk.ayna).toBeUndefined(); // eski durum değişmez
-  expect(susuCevir(c, 'koltuk').yerlesim.koltuk).toEqual({ x: 450, y: 56 });
-  expect(yerlestir(c, 'koltuk', { x: 500, y: 60 }).yerlesim.koltuk).toEqual({ x: 500, y: 60, ayna: true });
-  expect(susuCevir(d, 'yok')).toBe(d);
+test('dönen süsler: zemin mobilyası ve büyük bitki döner; duvar ve tezgâh süsü dönmez', () => {
+  for (const id of ['kabak-koltuk', 'kedi-koltuk', 'hediye-koltuk', 'iksir-dolabi', 'hazine-sandigi', 'tasinma-kutusu', 'buyuk_saksi']) expect(donerMi(id), id).toBe(true);
+  for (const id of ['duvar-rafi', 'kaktus']) expect(donerMi(id), id).toBe(false);
+});
+
+test('süsün görünümü yöne göre: 0 ön, 1 yan, 2 arka, 3 yanın aynası (aynı boy)', () => {
+  expect(susGorunumu('iksir-dolabi', 0)).toBe(SUS_YERLERI['iksir-dolabi']);
+  expect(susGorunumu('iksir-dolabi', 1)).toBe(DONUS_CIZIM['iksir-dolabi'].yan);
+  expect(susGorunumu('iksir-dolabi', 2)).toBe(DONUS_CIZIM['iksir-dolabi'].arka);
+  const sol = susGorunumu('iksir-dolabi', 3);
+  const yan = DONUS_CIZIM['iksir-dolabi'].yan;
+  expect([sol.w, sol.h]).toEqual([yan.w, yan.h]);
+  expect(sol.test).toEqual([yan.w - 1 - yan.test[0], yan.test[1]]);
+  expect(susGorunumu('buyuk_saksi', 2)).toBe(SUS_YERLERI.buyuk_saksi); // her yandan aynı
+  expect(susGorunumu('kaktus', 1)).toBe(SUS_YERLERI.kaktus); // dönmeyen süs hep önden
+  // yandan dolap daha dar (derinliği), boyu aynı
+  expect(yan.w).toBeLessThan(SUS_YERLERI['iksir-dolabi'].w);
+  for (const [id, d] of Object.entries(DONUS_CIZIM)) for (const v of [d.yan, d.arka]) expect(v.h, id).toBeLessThanOrEqual(48);
+});
+
+test('sonrakiYon: dört yönde döner; döndürünce ortası ve altı yerinde kalır', () => {
+  const dolap = { x: 450, y: 38 }; const on = SUS_YERLERI['iksir-dolabi'];
+  const r = sonrakiYon(dolap, (yon) => susGorunumu('iksir-dolabi', yon));
+  const yan = DONUS_CIZIM['iksir-dolabi'].yan;
+  expect(r.yon).toBe(1);
+  expect(r.y + yan.h).toBe(38 + on.h);
+  expect(Math.abs(r.x + yan.w / 2 - (450 + on.w / 2))).toBeLessThanOrEqual(0.5); // tek genişlikte yarım piksel yuvarlanır
+  let y = { ...dolap };
+  for (let i = 0; i < 4; i += 1) y = sonrakiYon(y, (yon) => susGorunumu('iksir-dolabi', yon));
+  expect(y.yon ?? 0).toBe(0);
+  expect(y.y).toBe(38);
+  expect(y.x).toBe(450); // kaymadan aynı yere döner
+});
+
+test('taşıyınca yön korunur', () => {
+  const d = { yerlesim: { koltuk: { x: 450, y: 56, yon: 2 } } };
+  expect(yerlestir(d, 'koltuk', { x: 500, y: 60 }).yerlesim.koltuk).toEqual({ x: 500, y: 60, yon: 2 });
+  expect(yerlestir({ yerlesim: {} }, 'koltuk', { x: 1, y: 2 }).yerlesim.koltuk).toEqual({ x: 1, y: 2 });
 });
 
 test('aynala: çizimi kutunun içinde yatayda çevirir (x → w - x - genişlik)', () => {
@@ -183,4 +214,15 @@ test('aynala: çizimi kutunun içinde yatayda çevirir (x → w - x - genişlik)
   aynala(px, 10, false)(1, 0, 2, 3, 1);
   aynala(px, 10, true)(1, 9, 0);
   expect(cagri).toEqual([[1, 7, 2, 3, 1], [1, 0, 2, 3, 1], [1, 0, 0, 1, 1]]);
+});
+
+import { susOlcusu } from '../src/tezgah/dukkan.js';
+import { yerlesikKutular } from '../src/dekor/yerlesimKurallari.js';
+
+test('dönmüş süsün kutusu yandan/arkadan ölçüsüyle (çakışma ve raf kuralları bunu kullanır)', () => {
+  const yan = DONUS_CIZIM['iksir-dolabi'].yan;
+  expect(susOlcusu('iksir-dolabi', 1)).toMatchObject({ w: yan.w, h: yan.h });
+  expect(susOlcusu('iksir-dolabi')).toMatchObject({ w: SUS_YERLERI['iksir-dolabi'].w });
+  const d = { susler: ['iksir-dolabi'], yerlesim: { 'iksir-dolabi': { x: 460, y: 38, yon: 3 } } };
+  expect(yerlesikKutular(d, susOlcusu)[0]).toMatchObject({ id: 'iksir-dolabi', x: 460, y: 38, w: yan.w, h: yan.h, yon: 3 });
 });

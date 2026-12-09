@@ -100,18 +100,24 @@ export function yerlesebilirMi(sus, konum, { digerleri = [], engeller = [], ekAl
 /** Kutunun tam içinde kaldığı alanlar (yer bilgisi olmayan eski süsler için varsayılan yerinden). */
 export const yerleriniBul = (k) => Object.keys(ALANLAR).filter((a) => ALANLAR[a].some((r) => icinde(k, r)));
 
-/** Oyuncunun koyduğu yer dükkânda kalır (yeni nesne). */
+/** Oyuncunun koyduğu yer dükkânda kalır (yeni nesne); döndürülmüş süs taşınınca yönünü korur. */
 export const yerlestir = (dukkan, id, { x, y }) => {
-  const ayna = dukkan.yerlesim?.[id]?.ayna; // çevrilmiş süs taşınınca çevrik kalır
-  return { ...dukkan, yerlesim: { ...(dukkan.yerlesim ?? {}), [id]: { x, y, ...(ayna ? { ayna } : {}) } } };
+  const yon = dukkan.yerlesim?.[id]?.yon;
+  return { ...dukkan, yerlesim: { ...(dukkan.yerlesim ?? {}), [id]: { x, y, ...(yon ? { yon } : {}) } } };
 };
 
-/** Süsü yatayda çevir (Sueda 2026-12-09: "süsleri çevirebilme olsun"): ayna açılır/kapanır, yeri değişmez. */
-export function susuCevir(dukkan, id) {
-  const k = dukkan.yerlesim?.[id];
-  if (!k) return dukkan;
-  const { ayna, ...yer } = k;
-  return { ...dukkan, yerlesim: { ...dukkan.yerlesim, [id]: ayna ? yer : { ...yer, ayna: true } } };
+/**
+ * Süsü 90° döndürür (Sueda 2026-12-09: "tam 90 derece çevirmek"): ön › sağ yan › arka › sol yan.
+ * gorunum(yon) -> { w, h }. Ortası ve altı yerinde kalır; yon 0 ise anahtar yazılmaz.
+ */
+export function sonrakiYon(yer, gorunum) {
+  const yon = yer.yon ?? 0;
+  const simdi = gorunum(yon);
+  const sonraki = (yon + 1) % 4;
+  const yeni = gorunum(sonraki);
+  const x = yer.x + Math.floor(simdi.w / 2) - Math.floor(yeni.w / 2); // tam sayı ve geri dönüşlü: 4 dönüşte kaymaz
+  const y = yer.y + simdi.h - yeni.h;
+  return sonraki ? { x, y, yon: sonraki } : { x, y };
 }
 
 /** Süsün şimdiki yeri: oyuncu koyduysa oradan, değilse varsayılan. */
@@ -143,7 +149,7 @@ export function bosYerBul(sus, { digerleri = [], engeller = [], ekAlanlar = {} }
   return null;
 }
 
-/** Dükkânda yeri belli süslerin kutuları ({ id, x, y, w, h }); olcu(id) → { w, h }. haric: sürüklenen süs. */
+/** Dükkânda yeri belli süslerin kutuları ({ id, x, y, w, h }); olcu(id, yon) → { w, h } (dönmüş süs yandan/arkadan). haric: sürüklenen süs. */
 export const yerlesikKutular = (dukkan, olcu, haric = null) => (dukkan.susler ?? [])
   .filter((id) => id !== haric && dukkan.yerlesim?.[id])
-  .map((id) => ({ id, ...dukkan.yerlesim[id], ...olcu(id) }));
+  .map((id) => ({ id, ...dukkan.yerlesim[id], ...olcu(id, dukkan.yerlesim[id].yon) }));

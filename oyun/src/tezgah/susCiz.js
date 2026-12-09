@@ -2,6 +2,7 @@
 // 2026-12-08: çizimler 7 kategorinin taslaklarından (veri/susler.js SUS_CIZIMLERI). Ölçüler sanat pikseli.
 // px(renk, x, y, w, h) kutunun içine boyar. test: rengi kesin süsün olan bir piksel (testler için).
 import { SUS_CIZIMLERI, susBul } from '../veri/susler.js';
+import { DONUS_CIZIM } from '../veri/dekorasyon/donusCiz.js';
 
 export const SUS_YERLERI = SUS_CIZIMLERI;
 
@@ -26,10 +27,10 @@ export function testRengi(id) {
  * Yere konabilen süsün altına yumuşak gölge (Sueda 2026-12-09: "biraz depth"): süsün dibinde, iki yanından içeride.
  * px(renk, x, y, w, h, saydamlik) süsün kendi kutusuna göre.
  */
-export function susGolgesi(id, px) {
+export function susGolgesi(id, px, gorunum = SUS_YERLERI[id]) {
   const s = susBul(id);
   if (!s?.yer?.includes('zemin')) return;
-  const w = SUS_YERLERI[id].w; const h = SUS_YERLERI[id].h;
+  const { w, h } = gorunum;
   px(0x120a06, 2, h - 1, w - 4, 2, 0.35);
   px(0x120a06, 4, h + 1, w - 8, 1, 0.2);
 }
@@ -39,5 +40,27 @@ export const aynala = (px, w, ayna) => (ayna
   ? (renk, x, y, pw = 1, ph = 1, ...ek) => px(renk, w - x - pw, y, pw, ph, ...ek)
   : (renk, x, y, pw = 1, ph = 1, ...ek) => px(renk, x, y, pw, ph, ...ek));
 
-/** Süsün test pikselinin x'i (çevrilmişse aynadaki yeri). */
-export const testX = (id, ayna) => (ayna ? SUS_YERLERI[id].w - 1 - SUS_YERLERI[id].test[0] : SUS_YERLERI[id].test[0]);
+/** Yalnız önden görünen ama her yandan aynı duran süsler (yuvarlak saksı): döner, çizimi değişmez. */
+const HER_YANDAN_AYNI = ['buyuk_saksi'];
+
+/** Süs 90° döndürülebilir mi (Sueda 2026-12-09: "tam 90 derece çevirmek")? Zemin mobilyası ve büyük bitki. */
+export const donerMi = (id) => Boolean(DONUS_CIZIM[id]) || HER_YANDAN_AYNI.includes(id);
+
+const solYanlar = {};
+/** Sol yan: sağ yanın aynası (aynı boy, test pikseli aynada). Aynı nesne döner. */
+function solYan(id) {
+  if (!solYanlar[id]) {
+    const y = DONUS_CIZIM[id].yan;
+    solYanlar[id] = { w: y.w, h: y.h, test: [y.w - 1 - y.test[0], y.test[1]], ciz: (px) => y.ciz(aynala(px, y.w, true)) };
+  }
+  return solYanlar[id];
+}
+
+/** Süsün yöne göre görünümü { w, h, test, ciz }: 0 ön, 1 sağ yan, 2 arka, 3 sol yan. */
+export function susGorunumu(id, yon = 0) {
+  const d = DONUS_CIZIM[id];
+  if (!d || !yon) return SUS_YERLERI[id];
+  if (yon === 1) return d.yan;
+  if (yon === 2) return d.arka;
+  return solYan(id);
+}

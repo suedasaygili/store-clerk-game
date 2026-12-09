@@ -47,3 +47,9 @@ Oda çiziminin ayrıntısı (tuğla, tahta, lamba), düğme ölçüleri, test ad
 - Düzenle'de süse tıklayınca seçilir (ince çerçeve); üst çubukta "Çevir ⇄" ya da R tuşu. Çevrik hâl `yerlesim[id].ayna` olarak kalır, taşınınca korunur; kutuya kalkınca sıfırlanır.
 - Her süste çalışır (pencere duvarındakiler dahil); Tezgâh ve Düzenle çevrik çizer.
 - Sağ tık (Sueda): süs eldeyken (sürüklerken) sağ tık çevirir ve sürükleme sürer; elde değilken altındaki süsü çevirir. Tarayıcı menüsü Düzenle'de kapalı.
+
+## Düzeltme 3 — gerçek 90° döndürme (Sueda: "çevirmekten kastım tam 90 derece çevirmekti")
+- Yatay ayna ❌ YANLIŞ anlaşılmıştı. Artık Çevir ⇄ / R / sağ tık süsü 90° döndürür: ön › sağ yan › arka › sol yan › ön. Yön `yerlesim[id].yon` (0-3; 0 ise yazılmaz), taşınınca korunur.
+- Dönen süsler: zemin mobilyası (3 koltuk, iksir dolabı, hazine sandığı, taşınma kutusu) ve büyük saksı (yuvarlak: her yandan aynı çizim). Duvar/tavan/tezgâh süsleri dönmez, ileti söyler.
+- Yan ve arka çizimleri `docs/dekorasyon/donus_cizim.py` üretir (`oyun/src/veri/dekorasyon/donusCiz.js`); sol yan oyunda sağ yanın aynası. Yandan bakınca süs derinliği kadar dar, boyu aynı.
+- Konmuş süs ortası ve altı yerinde döner (`sonrakiYon`, yarım piksel hep aşağı yuvarlanır ki 4 dönüşte kaymasın); yeni hâli çakışırsa ya da alandan taşarsa dönmez, ileti nedenini söyler. Eldeki süs elde döner, bırakınca yeni yönüyle konur; konmazsa eski yönüne döner.
