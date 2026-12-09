@@ -208,3 +208,36 @@ test('dalgada en fazla 2 kez; uyurken, hayvan yokken ya da müşteri sabırlıyk
   expect(oyalayabilirMi(d1, id, 1000)).toBe(false); // henüz sabırlı
   expect(oyalayabilirMi(d1, null, simdi)).toBe(false); // pencerede kimse yok
 });
+
+// Görev 7: yatağa sikke bırakma
+import { teslimSonrasi, buluntuAl } from '../src/pet/petKurallari.js';
+
+test('her 3 teslimde bir yatağa 1-3 sikke bırakır (rastgele 0 → 1, 0,99 → 3)', () => {
+  let p = yeniPet();
+  p = teslimSonrasi(p, () => 0); p = teslimSonrasi(p, () => 0);
+  expect(p).toMatchObject({ teslimSayaci: 2, buluntu: 0 });
+  expect(teslimSonrasi(p, () => 0)).toMatchObject({ teslimSayaci: 0, buluntu: 1 });
+  expect(teslimSonrasi(p, () => 0.99)).toMatchObject({ teslimSayaci: 0, buluntu: 3 });
+});
+
+test('alınmamış buluntu varken yenisi gelmez, sayaç birikmez', () => {
+  const p = { ...yeniPet(), teslimSayaci: 2, buluntu: 2 };
+  expect(teslimSonrasi(p, () => 0.99)).toMatchObject({ teslimSayaci: 2, buluntu: 2 });
+});
+
+test('buluntuAl sikkeyi sayaca ekler; buluntu yoksa durum aynı', () => {
+  const d = acik({ sikke: 5, pet: { ...yeniPet(), buluntu: 2 } });
+  const { durum, ileti } = buluntuAl(d);
+  expect(durum.dukkan.sikke).toBe(7);
+  expect(durum.dukkan.pet.buluntu).toBe(0);
+  expect(ileti).toBe('Kedi yatağına +2 sikke getirmiş');
+  const bos = acik({ pet: yeniPet() });
+  expect(buluntuAl(bos).durum).toBe(bos);
+});
+
+test('teslim hayvanın sayacını ilerletir (aynı dalgada ve yeni dalgada)', () => {
+  const ayniDalga = teslimEt(acik({ pet: { ...yeniPet(), teslimSayaci: 2 } }), () => 0, 0);
+  expect(ayniDalga.dukkan.pet).toMatchObject({ teslimSayaci: 0, buluntu: 1 });
+  const yeniDalga = teslimEt(acik({ pencere: [], raf: [], pet: { ...yeniPet(), teslimSayaci: 1 } }), () => 0, 0);
+  expect(yeniDalga.dukkan.pet).toMatchObject({ teslimSayaci: 2, oyalama: 0 });
+});

@@ -80,7 +80,11 @@ import { oyunNoktasi } from './yardimci.js';
 
 test('kediye tıklayınca sevilir: mutlu kare ve üstünde kalp; sonra kalp kaybolur', async ({ page }) => {
   const hatalar = await ac(page, 0.5);
-  await page.evaluate(() => { window.__oyun.scene.getScene('Tezgah').pet.anlik.kalan = 60000; }); // otursun
+  await page.evaluate(() => {
+    window.__oyun.scene.getScene('Tezgah').pet.anlik.kalan = 60000; // otursun
+    const d = window.__oyun.registry.get('durum'); // pencereye gidip oyalamasın (bu dalgadaki hakkı bitmiş)
+    window.__oyun.registry.set('durum', { ...d, dukkan: { ...d.dukkan, pet: { ...d.dukkan.pet, oyalama: 2 } } });
+  });
   const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').petKutusu);
   const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
   await page.mouse.click(p.x, p.y);
@@ -135,4 +139,28 @@ test('uyuyan kedi oyalamaz', async ({ page }) => {
   await page.evaluate(() => { const a = window.__oyun.scene.getScene('Tezgah').pet.anlik; a.hal = 'uyu'; a.kalan = 60000; });
   await page.waitForTimeout(2500);
   expect((await page.evaluate(() => window.__oyun.registry.get('durum').dukkan.pet.oyalama))).toBe(0);
+});
+
+// Görev 7: yataktaki sikke
+test('yatakta buluntu varsa sikke görünür; tıklayınca sayaca eklenir, ileti söyler', async ({ page }) => {
+  const hatalar = await ac(page, 0.3);
+  await page.evaluate(() => {
+    const d = window.__oyun.registry.get('durum');
+    window.__oyun.registry.set('durum', { ...d, dukkan: { ...d.dukkan, pet: { ...d.dukkan.pet, buluntu: 2, oyalama: 2 } } });
+    window.__oyun.scene.getScene('Tezgah').scene.restart();
+  });
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.pet?.buluntuResmi?.visible);
+  const k = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').buluntuKutusu);
+  const p = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await page.waitForFunction(() => window.__oyun.registry.get('durum').dukkan.sikke === 2);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.pet?.sprite);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet.buluntuResmi.visible)).toBe(false);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').iletiYazisi.text)).toBe('Kedi yatağına +2 sikke getirmiş');
+  expect(hatalar).toEqual([]);
+});
+
+test('buluntu yokken yatakta sikke yok', async ({ page }) => {
+  await ac(page, 0.3);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pet.buluntuResmi.visible)).toBe(false);
 });

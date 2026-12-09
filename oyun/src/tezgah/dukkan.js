@@ -10,7 +10,7 @@ import { susBul, satilirMi } from '../veri/susler.js';
 import { susGorunumu } from './susCiz.js';
 import { bosYerBul, yerlesikKutular, rafYuzeyleri, raftakiler } from '../dekor/yerlesimKurallari.js';
 import { odaAlanlari, alanlariBirlestir } from '../dekor/oda.js';
-import { yeniPet, yeniDalgaPeti } from '../pet/petKurallari.js';
+import { yeniPet, yeniDalgaPeti, teslimSonrasi } from '../pet/petKurallari.js';
 import { dalganinYeniEsyalari } from '../veri/yeniEsyalar.js';
 import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 
@@ -117,8 +117,9 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
     hikaye = { ...hikaye, hatiralar: [...hikaye.hatiralar, oz.o.hatira] }; // son ziyaret: hatıra bırakır
   }
   const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum);
-  if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke });
-  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(durum.dukkan.pet ? { pet: yeniDalgaPeti(durum.dukkan.pet) } : {}) });
+  const pet = teslimSonrasi(durum.dukkan.pet, rastgele); // evcil hayvan arada yatağına sikke bırakır (Görev 7)
+  if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke, ...(pet ? { pet } : {}) });
+  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(pet ? { pet: yeniDalgaPeti(pet) } : {}) });
 }
 
 /** Süs kataloğunda bir süsün hâli: 'alindi' | 'yakinda' (konacağı alan henüz yok) | 'alinabilir' | 'pahali'. */

@@ -112,3 +112,26 @@ export function oyala(durum, esyaId, simdi = Date.now()) {
 }
 
 export const oyalamaIletisi = (pet) => `${TUR_ADI[pet.tur]} müşteriyi oyaladı`;
+
+/**
+ * Bir teslim oldu (Görev 7): her BULUNTU_ARALIGI teslimde bir yatağa 1-3 sikke bırakır. Alınmamış buluntu varken
+ * sayaç ilerlemez ve yenisi gelmez (birikmez). -> yeni pet
+ */
+export function teslimSonrasi(pet, rastgele = Math.random) {
+  if (!pet || pet.buluntu > 0) return pet;
+  const sayac = pet.teslimSayaci + 1;
+  if (sayac < PET.BULUNTU_ARALIGI) return { ...pet, teslimSayaci: sayac };
+  const [en, fazla] = PET.BULUNTU;
+  return { ...pet, teslimSayaci: 0, buluntu: Math.min(fazla, en + Math.floor(rastgele() * (fazla - en + 1))) };
+}
+
+/** Yataktaki buluntuyu al: sikke sayaca eklenir. Buluntu yoksa durum aynı. -> { durum, ileti } */
+export function buluntuAl(durum) {
+  const { dukkan } = durum;
+  const n = dukkan.pet?.buluntu ?? 0;
+  if (!n) return { durum, ileti: null };
+  return {
+    durum: { ...durum, dukkan: { ...dukkan, sikke: (dukkan.sikke ?? 0) + n, pet: { ...dukkan.pet, buluntu: 0 } } },
+    ileti: `${TUR_ADI[dukkan.pet.tur]} yatağına +${n} sikke getirmiş`,
+  };
+}

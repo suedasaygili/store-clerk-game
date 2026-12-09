@@ -5,6 +5,7 @@ import { ODA_ALANLARI, ZEMIN_ARKA, ZEMIN_ON, odaAcikMi } from '../dekor/oda.js';
 import { susGorunumu } from '../tezgah/susCiz.js';
 import { ilkHal, petAdimi, sev, PET, PET_BOY } from './petKurallari.js';
 import { petDokusu, kareSec } from './petCiz.js';
+import { sikkeDokusu, SIKKE } from '../tezgah/sikkeCiz.js';
 
 /** 5×4 piksel kalp: [x, y, genişlik] satırları. */
 const KALP = [[0, 0, 2], [3, 0, 2], [0, 1, 5], [1, 2, 3], [2, 3, 1]];
@@ -79,6 +80,7 @@ export function petiKur(sahne, dunya, dukkan, susNesneleri = {}, pencereKutusu =
     const k = doku(a);
     if (s.texture.key !== k) s.setTexture(k);
     siraya();
+    if (api.buluntuResmi) dunya.bringToTop(api.buluntuResmi);
   };
   // Sevilince başının üstünde küçük kalp (Görev 4): kalkarak süzülür
   const kalp = sahne.add.graphics();
@@ -93,6 +95,15 @@ export function petiKur(sahne, dunya, dukkan, susNesneleri = {}, pencereKutusu =
     return { x: (a.x - boy.w / 2) * PIKSEL, y: (s.y / PIKSEL - boy.h) * PIKSEL, w: boy.w * PIKSEL, h: boy.h * PIKSEL };
   };
   api.sev = () => { api.anlik = sev(api.anlik); ciz(); };
+
+  // Yataktaki buluntu (Görev 7): alınmamış sikke yatağın sağ ucunda parlar; tıklayınca alınır (sahne yönetir)
+  const sikkeOlcek = PIKSEL / 2; // 11 piksellik sikke, sanat pikselinin yarısıyla (yatağın yanında küçük)
+  const buluntuResmi = sahne.add.image((yatak.x + yatak.w - 4) * PIKSEL, (yatak.y + yatak.h - 2) * PIKSEL, sikkeDokusu(sahne))
+    .setOrigin(0.5, 1).setScale(sikkeOlcek).setVisible((pet.buluntu ?? 0) > 0);
+  dunya.add(buluntuResmi);
+  api.buluntuResmi = buluntuResmi;
+  const sb = SIKKE.boy * sikkeOlcek;
+  api.buluntuKutusu = () => (buluntuResmi.visible ? { x: buluntuResmi.x - sb / 2 - 8, y: buluntuResmi.y - sb - 8, w: sb + 16, h: sb + 16 } : null);
 
   // Oyalama (Görev 6): hayvan pencere pervazına atlar, OYALAMA_MS boyunca müşteriye patiyle uzanır; odada görünmez
   const pv = pencereKutusu ?? { x: 121 * PIKSEL, y: 6 * PIKSEL, w: 88 * PIKSEL, h: 106 * PIKSEL };
