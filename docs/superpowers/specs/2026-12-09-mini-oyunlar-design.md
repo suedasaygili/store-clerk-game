@@ -69,3 +69,8 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 - 6 tahmin. Kart üstünde sayı ve sayıya göre bir sembol (rün, kristal, sikke, iksir, yıldız, ay; Kazı kazanın çizimleri).
 - 5 ya da 6 doğru **kazandın** (+12), 4 doğru berabere (+4), daha azı 0. Üstte açılmış kartların sırası ve her tahminin ✓/✗ işareti.
 - Kısayol `?ekran=yuksek-alcak`.
+
+## 7. oyun: İksir karıştır (2026-12-09, Claude'un kararları)
+- Hafıza oyunu: tarif parşömeninde renkli damlalar sırayla görünür (3, 4, 5 damla; 2,5 / 3 / 3,5 sn), sonra parşömen kıvrılır. Raftaki 5 şişeden (kırmızı, mavi, yeşil, sarı, mor) doğru sırayla kazana dök. Renk tekrar edebilir.
+- "Ezberledim ›" parşömeni erken kapatır. Yanlış damla o turu bozar (kazan pıf eder), tarif gösterilir; doğru tamamlanan tur iksir olur.
+- 3 tur; 2+ başarılı **kazandın** (+12), 1 berabere (+4), 0 kaybettin. Kısayol `?ekran=iksir-karistir`.

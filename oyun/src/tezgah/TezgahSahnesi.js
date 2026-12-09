@@ -397,7 +397,7 @@ export class TezgahSahnesi extends AletEkrani {
       this.kisayollar = [];
     } else {
       this.kisayolDugmesi = { x: kutu.x - 186, y: kutu.y, w: 176, h: kutu.h };
-      this.kisayollar = kisayollariKur(this, { x: GENISLIK - 620, alt: SERIT.y - 24, w: 590 }, this.kisayolDugmesi, 5, { zemin: true });
+      this.kisayollar = kisayollariKur(this, { x: GENISLIK - 790, alt: SERIT.y - 24, w: 760 }, this.kisayolDugmesi, 6, { zemin: true });
     }
     this.paneliGuncelle();
   }

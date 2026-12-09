@@ -18,7 +18,7 @@
 4. **Üç şişe:** Bardak oyunu gibi, iksir hangi şişede? ✅ yapıldı (2026-12-09, `?ekran=uc-sise`).
 5. **Büyülü zar:** Zar at, kombinasyon topla (Yahtzee benzeri). ✅ yapıldı (2026-12-09, `?ekran=buyulu-zar`).
 6. **Yüksek mi alçak mı:** Sıradaki tarot kartı büyük mü küçük mü? ✅ yapıldı (2026-12-09, `?ekran=yuksek-alcak`).
-7. **İksir karıştır:** Tarifteki renkleri doğru sırayla dök.
+7. **İksir karıştır:** Tarifteki renkleri doğru sırayla dök. ✅ yapıldı (2026-12-09, `?ekran=iksir-karistir`).
 8. **Sikke çevir:** Yazı-tura, kazandıkça risk artıyor.
 9. **Rün çarkı:** Çarkı çevirip ödülü alıyorsun.
 10. **Kedi kupası:** Evcil hayvanın hangi kutunun altına saklandığını tahmin et.
@@ -27,5 +27,5 @@
 
 ## Sonraki adımlar
 - ✅ Ziyaretçinin gelişi + teklif kartı (ortak kalıp) ve Rün 21 yapıldı; tasarım `docs/superpowers/specs/2026-12-09-mini-oyunlar-design.md`.
-- Sıradaki: İksir karıştır.
+- Sıradaki: Sikke çevir.
 - Not: "Sikke çevir"de risk artarken kayıp da olur; ceza yok ilkesiyle uyumu tasarımda konuşulacak (ör. yalnız o oyunda kazanılan sikke riske girer).
