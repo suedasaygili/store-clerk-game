@@ -129,4 +129,32 @@ export const MINYATUR_SATO = {
   },
 };
 
-export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO];
+/** Büyülü müzik kutusu (katalog 47): melodi silindirinin dişlisi, ara dişli ve yay çarkı kaymış; pimler tarağa yanlış
+ *  değiyor. Silindir dişlisi (çentik sağda), ara dişli (çentik solda), yay çarkı (çentik aşağıda) sırayla. */
+export const MUZIK_KUTUSU = {
+  id: 'muzik-kutusu',
+  ad: 'Büyülü müzik kutusu',
+  adDe: 'Müzik kutusunda',
+  kose: 'mekanik',
+  cizim: 'muzik',
+  musteriSozu: '"Melodisi yanlış çalıyor."',
+  mutluSoz: 'Tın tın tıın… İşte babaannemin ninnisi! Gözlerim doldu.',
+  teslimSatirlari: ['✓ Silindir dişlisi oturdu', '✓ Ara dişli ve yay çarkı oturdu', '✓ Melodi doğru çalıyor'],
+  gozlemler: { 'kasa-cizik': 'Kutunun içi çizilmiş.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Halka', ad: 'Halka' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { muzik: 'Halka' },
+  halka: {
+    halkalar: [
+      { ad: 'Silindir dişlisi', cx: 56, cy: 66, ic: 5, dis: 12, disli: 12, baslangic: 100, hedef: 90, renk: PIRINC },
+      { ad: 'Ara dişli', cx: 56, cy: 106, ic: 4, dis: 8, disli: 8, baslangic: -70, hedef: 270, renk: CELIK },
+      { ad: 'Yay çarkı', cx: 150, cy: 110, ic: 5, dis: 10, disli: 10, baslangic: 135, hedef: 180, renk: PIRINC },
+    ],
+    metin: {
+      ipucu: 'Dişliyi sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'Melodi doğru çalıyor: hazır tepsisine koy',
+      ilk: 'Silindir dişlisini tut, işaretini sağdaki çentiğe çevir', sonra: 'Sıradaki dişliyi kendi çentiğine çevir', sira: 'Dişliler sırayla: önce silindir dişlisi',
+    },
+  },
+};
+
+export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO, MUZIK_KUTUSU];

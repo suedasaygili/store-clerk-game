@@ -164,3 +164,32 @@ describe('Minyatür büyülü şato (Halka)', () => {
     expect(c.renkler().size).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('Büyülü müzik kutusu (Halka)', () => {
+  const e = esya('muzik-kutusu');
+  it('veri: Gelen › Halka › Hazır, katalog sözü, kısayol; üç dişli, çentik yönleri farklı', () => {
+    expect(e).toMatchObject({ ad: 'Büyülü müzik kutusu', kose: 'mekanik', cizim: 'muzik', musteriSozu: '"Melodisi yanlış çalıyor."' });
+    expect(akis(e)).toEqual(['Tezgah', 'Halka', 'Teslim']);
+    expect(e.kisayollar).toEqual({ muzik: 'Halka' });
+    expect(halkaSayisi(e)).toBe(3);
+    expect(new Set(e.halka.halkalar.map((h) => h.hedef)).size).toBe(3);
+    expect(e.halka.halkalar.every((h) => h.disli > 0)).toBe(true);
+    expect(hazirDurum('teslim', e).halka.kilitli).toEqual([0, 1, 2]);
+  });
+  it('dişliler oturmadan silindirin pimleri dağınık, oturunca nota sırası düzgün ve notalar uçar', () => {
+    const bozuk = sahteTuval();
+    CIZIMLER.muzik.halka.zemin(bozuk, 200, 140, { bitti: false, kilitli: [] });
+    const duzgun = sahteTuval();
+    CIZIMLER.muzik.halka.zemin(duzgun, 200, 140, { bitti: true, kilitli: [0, 1, 2] });
+    expect(bozuk.renkler().has('#ffe08a')).toBe(true);
+    let fark = 0;
+    for (let x = 80; x < 170; x++) for (let y = 40; y < 80; y++) if (bozuk.piksel(x, y) !== duzgun.piksel(x, y)) fark++;
+    expect(fark).toBeGreaterThan(20);
+    expect(duzgun.piksel(...CIZIMLER.muzik.nota)).not.toBe(bozuk.piksel(...CIZIMLER.muzik.nota));
+  });
+  it('küçük resim çizer', () => {
+    const c = sahteTuval();
+    CIZIMLER.muzik.kucuk(c);
+    expect(c.renkler().size).toBeGreaterThanOrEqual(3);
+  });
+});

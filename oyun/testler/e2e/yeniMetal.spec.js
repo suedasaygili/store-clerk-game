@@ -174,3 +174,15 @@ test('Minyatür şato: ?ekran=sato Halka açar, iki dişli sırayla oturur, Tesl
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Kapı dişlisi oturdu', '✓ Kule dişlisi oturdu', '✓ Kapı açılıyor, kule dik', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(hatalar).toEqual([]);
 });
+
+test('Müzik kutusu: ?ekran=muzik Halka açar, üç dişli sırayla oturur, Teslim kutuyu çizer', async ({ page }) => {
+  const hatalar = await ac(page, 'muzik', 'Halka');
+  expect((await durum(page)).esya.id).toBe('muzik-kutusu');
+  expect(await sahneden(page, 'Halka', 'panelSatirlari')).toEqual(['Silindir dişlisi 100°', 'Ara dişli 70°', 'Yay çarkı 135°']);
+  expect(await halkalariHizala(page)).toBe(3);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Melodi doğru çalıyor: hazır tepsisine koy');
+  const t = await hazirVeTeslim(page, 'Halka', 'teslim-muzik-zemin');
+  expect(await t('balonYazisi')).toContain('ninnisi!');
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Silindir dişlisi oturdu', '✓ Ara dişli ve yay çarkı oturdu', '✓ Melodi doğru çalıyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
+  expect(hatalar).toEqual([]);
+});

@@ -283,7 +283,71 @@ function satoKucuk(c) {
   nokta(c, K, 0, 13, 12, 1);
 }
 
+// ---------------------------------------------------------------- Büyülü müzik kutusu (Halka)
+const KIRMIZI = { acik: '#ec5a5a', orta: '#ba2c3a', koyu: '#74182a' };
+const PIRINC2 = { acik: '#ffe08a', orta: '#e0a83a', koyu: '#9a6a1c' };
+const CELIK_TARAK = { acik: '#e6ecf4', orta: '#acb6c8', koyu: '#687088' };
+const MUZIK_NOTA = [118, 20]; // bitince kapakta parlayan notanın başı
+/** Sekizlik nota: baş (x, y), sap yukarı, bayrak. */
+function notaCiz(c, x, y, renk) {
+  nokta(c, K, x - 1, y - 1, 5, 4); nokta(c, renk, x, y, 3, 2);
+  nokta(c, K, x + 2, y - 9, 2, 9); nokta(c, renk, x + 2, y - 8, 1, 8);
+  nokta(c, K, x + 3, y - 9, 3, 2); nokta(c, renk, x + 3, y - 8, 2, 1);
+}
+/** Müzik kutusu (önden, kapak açık): kırmızı kapak, ahşap gövde, içinde pirinç melodi silindiri ve çelik tarak.
+ *  Dişliler oturmadan pimler dağınık (melodi yanlış), oturunca pimler düzgün merdiven ve kapakta notalar. */
+function muzikZemin(c, w, h, { bitti }) {
+  keceBoya(c, w, h);
+  nokta(c, KECE.golge, 26, 12, 160, 124);
+  for (let y = 6; y <= 40; y++) { // açık kapak: yukarı doğru genişleyen yamuk
+    const t = (40 - y) / 34;
+    const a = Math.round(26 - 6 * t);
+    const b = Math.round(174 + 6 * t);
+    nokta(c, K, a - 1, y, b - a + 3, 1);
+    if (y > 6 && y < 40) { nokta(c, KIRMIZI.orta, a, y, b - a + 1, 1); nokta(c, KIRMIZI.acik, a, y, 3, 1); nokta(c, KIRMIZI.koyu, b - 2, y, 3, 1); }
+  }
+  for (let x = 34; x < 168; x += 10) nokta(c, KIRMIZI.koyu, x, 22, 5, 1); // kapak süsü
+  plaka(c, 20, 42, 160, 90, AHSAP); // gövde
+  nokta(c, PIRINC2.koyu, 20, 100, 160, 1); nokta(c, PIRINC2.orta, 20, 101, 160, 3); nokta(c, PIRINC2.acik, 20, 101, 160, 1); // altın şerit
+  plaka(c, 30, 48, 142, 48, { acik: '#3a2418', orta: '#24160e', koyu: '#160c08' }); // iç bölme
+  plaka(c, 84, 54, 80, 20, PIRINC2); // melodi silindiri
+  for (let y = 55; y < 73; y++) nokta(c, y < 59 ? PIRINC2.acik : y > 68 ? PIRINC2.koyu : PIRINC2.orta, 84, y, 80, 1);
+  nokta(c, PIRINC2.koyu, 76, 62, 8, 4); // mil (dişliye)
+  for (let k = 0; k < 16; k++) { // pimler: düzgün merdiven ya da dağınık
+    const x = 87 + k * 5;
+    const y = bitti ? 57 + (k % 4) * 4 : 57 + ((k * 7 + 3) % 5) * 3;
+    nokta(c, bitti ? '#ffffff' : PIRINC2.acik, x, y, 2, 2); nokta(c, PIRINC2.koyu, x, y + 2, 2, 1);
+  }
+  plaka(c, 84, 78, 80, 4, CELIK_TARAK); // tarak sırtı
+  for (let k = 0; k < 16; k++) { // tarak dişleri (bozukta bazıları eğri)
+    const x = 87 + k * 5;
+    const egik = !bitti && k % 5 === 2;
+    nokta(c, K, x - 1, 82, 4, egik ? 7 : 10); nokta(c, CELIK_TARAK.acik, x, 82, 1, egik ? 6 : 9); nokta(c, CELIK_TARAK.orta, x + 1, 82, 1, egik ? 6 : 9);
+  }
+  for (const x of [26, 168]) { nokta(c, K, x, 128, 8, 6); nokta(c, AHSAP.koyu, x + 1, 129, 6, 4); } // ayaklar
+  for (let y = 114; y <= 126; y++) for (let x = 92; x <= 108; x++) { // ön yüzde altın anahtar deliği plakası
+    const u = Math.hypot(x + 0.5 - 100, y + 0.5 - 120);
+    if (u <= 7) nokta(c, u > 6 ? K : x + y < 212 ? PIRINC2.acik : PIRINC2.orta, x, y);
+  }
+  nokta(c, K, 99, 117, 2, 3); nokta(c, K, 98, 120, 4, 1);
+  if (bitti) {
+    notaCiz(c, ...MUZIK_NOTA, '#fff096'); notaCiz(c, 92, 26, '#fff096'); notaCiz(c, 146, 18, '#ffffff');
+  }
+}
+function muzikKucuk(c) {
+  nokta(c, K, 1, 0, 10, 4); nokta(c, KIRMIZI.orta, 2, 1, 8, 2); nokta(c, KIRMIZI.acik, 2, 1, 2, 1); // kapak
+  nokta(c, K, 0, 4, 12, 9); nokta(c, AHSAP.orta, 1, 5, 10, 7); nokta(c, AHSAP.acik, 1, 5, 10, 1); nokta(c, AHSAP.koyu, 1, 11, 10, 1);
+  nokta(c, ALTIN.orta, 1, 7, 10, 1); nokta(c, ALTIN.acik, 5, 9, 2, 2); // şerit, anahtar deliği
+  nokta(c, ALTIN.orta, 11, 6, 1, 4); nokta(c, K, 1, 13, 2, 1); nokta(c, K, 9, 13, 2, 1); // kurma kolu, ayaklar
+}
+
 export const CIZIMLER = {
+  muzik: {
+    kucuk: muzikKucuk,
+    nota: MUZIK_NOTA,
+    halka: { zemin: muzikZemin },
+    teslim(sahne, alan) { halkaTeslim(sahne, alan, 'muzik', CIZIMLER.muzik.halka, 6); },
+  },
   sato: {
     kucuk: satoKucuk,
     halka: { zemin: satoZemin },
