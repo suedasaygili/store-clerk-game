@@ -187,4 +187,31 @@ export const BUYULU_ZIRH = {
   lanet: { orta: { x: 500, y: 380 }, olcek: 44, cizgiler: [[[-0.8, -1.4], [0.9, -1.1]], [[-0.6, -0.2], [1, 0.2], [0.1, 1.3], [-0.8, 1.6]]] },
 };
 
-export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO, MUZIK_KUTUSU, BUYULU_ZIRH];
+// Rün eşyaları: rünler gerçek Elder Futhark biçimleri (docs/referanslar/runler/), ortaları çalışma alanı px.
+
+/** Büyülü kılıç (katalog 11): ağız körelmiş (Bile, uç başına 6 bölüm), ağızdaki iki rün sönmüş (Rün: Tiwaz + Kenaz). */
+export const BUYULU_KILIC = {
+  id: 'buyulu-kilic',
+  ad: 'Büyülü kılıç',
+  adDe: 'Büyülü kılıçta',
+  kose: 'mekanik',
+  cizim: 'kilic',
+  musteriSozu: '"Ağzı köreldi, büyüsü söndü."',
+  mutluSoz: 'Ağzı jilet gibi, rünleri pırıl pırıl! Kınından çekince ortalık aydınlanıyor.',
+  teslimSatirlari: ['✓ Ağız bilendi', '✓ Tiwaz ve Kenaz rünleri yandı'],
+  gozlemler: { centik: 'Kılıcın ağzında küçük çentikler var.' },
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Bile', ad: 'Bile' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { kilic: 'Bile', 'kilic-run': 'Run' },
+  bile: {
+    centikler: [58, 76, 44], // dik açı çentikleri (doku pikseli x)
+    metin: { ipucu: 'Kılıcı al · Taşın üstünde basılı tutup sür · Yükseklik = açı', al: 'Kılıca tıkla (al)', bitti: 'Ağız keskin: sıra rünlerde' },
+  },
+  // Tiwaz (17, savaşçı, "ok doğruyu gösterir") ve Kenaz (6, ışık): ağzın ortasında yan yana
+  runler: [
+    { ad: 'Tiwaz', orta: { x: 420, y: 280 }, olcek: 44, cizgiler: [[[0, -1], [0, 1]], [[0, -1], [-0.6, -0.4]], [[0, -1], [0.6, -0.4]]] },
+    { ad: 'Kenaz', orta: { x: 556, y: 280 }, olcek: 44, cizgiler: [[[0.4, -0.8], [-0.4, 0]], [[-0.4, 0], [0.4, 0.8]]] },
+  ],
+};
+
+export const ESYALAR = [BUYULU_OKLAR, CAGIRMA_CANI, IKSIR_KAZANI, BUYU_ELDIVENI, MINYATUR_SATO, MUZIK_KUTUSU, BUYULU_ZIRH, BUYULU_KILIC];

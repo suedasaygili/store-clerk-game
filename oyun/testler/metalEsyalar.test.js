@@ -10,6 +10,7 @@ import { BUYULU_KALKAN, BUYULU_PUSULA } from '../src/veri/esyalar.js';
 import { halkaSayisi, halkaBittiMi } from '../src/aletler/halka/halkaKurallari.js';
 import { yeniOyunDurumu } from '../src/durum/oyunDurumu.js';
 import { lanetHucreleri } from '../src/aletler/sil/silKurallari.js';
+import { runParcalari, esyaRunleri } from '../src/aletler/run/runKurallari.js';
 
 const esya = (id) => ESYALAR.find((e) => e.id === id);
 const akis = (e) => e.akis.map((a) => a.sahne);
@@ -223,6 +224,43 @@ describe('Büyülü zırh (Çekiç › Sil)', () => {
   it('küçük resim çizer', () => {
     const c = sahteTuval();
     CIZIMLER.zirh.kucuk(c);
+    expect(c.renkler().size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('Büyülü kılıç (Bile › Rün)', () => {
+  const e = esya('buyulu-kilic');
+  it('veri: Gelen › Bile › Rün › Hazır, katalog sözü, iki kısayol; gerçek rünler (Tiwaz, Kenaz)', () => {
+    expect(e).toMatchObject({ ad: 'Büyülü kılıç', kose: 'mekanik', cizim: 'kilic', musteriSozu: '"Ağzı köreldi, büyüsü söndü."' });
+    expect(akis(e)).toEqual(['Tezgah', 'Bile', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ kilic: 'Bile', 'kilic-run': 'Run' });
+    expect(e.runler.map((r) => r.ad)).toEqual(['Tiwaz', 'Kenaz']);
+  });
+  it('bile: kılıç hançerden ve oklardan uzun; çentikler veriden', () => {
+    const b = CIZIMLER.kilic.bile;
+    expect(b.w).toBeGreaterThan(Math.max(HANCER.w, CIZIMLER.oklar.bile.w));
+    const c = sahteTuval();
+    b.boya(c, 6, 2);
+    for (const x of e.bile.centikler.slice(0, 2)) expect(c.piksel(x, b.kenar - 1)).toBe('#3a3a4a');
+    const kor = sahteTuval();
+    b.boya(kor, 0, 0);
+    expect(kor.renkler().has('#ffffff')).toBe(false);
+  });
+  it('rün: bütün parçalar kılıcın ağzında; Rün kısayolunda bilenmiş, rünler sönük; Teslim’de hepsi yanık', () => {
+    const p = runParcalari(esyaRunleri(e));
+    for (const n of p) expect(CIZIMLER.kilic.run.esyada(n)).toBe(true);
+    expect(CIZIMLER.kilic.run.esyada({ x: 400, y: 40 })).toBe(false);
+    const d = hazirDurum('kilic-run', e);
+    expect(d.bile.bilenen).toBe(6);
+    expect(d.run.dolanlar).toEqual([]);
+    expect(hazirDurum('teslim', e).run.dolanlar).toHaveLength(p.length);
+  });
+  it('rün zemini ve küçük resim çizer', () => {
+    const z = sahteTuval();
+    CIZIMLER.kilic.run.zemin(z, 200, 140);
+    expect(z.renkler().size).toBeGreaterThanOrEqual(8);
+    const c = sahteTuval();
+    CIZIMLER.kilic.kucuk(c);
     expect(c.renkler().size).toBeGreaterThanOrEqual(3);
   });
 });

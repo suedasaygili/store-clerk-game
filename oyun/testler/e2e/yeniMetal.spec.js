@@ -2,7 +2,7 @@
 import { test, expect } from './temel.js';
 import { oyunuAc, oyunNoktasi, durum, sahneyeGec, dugmeyeTikla, gorunenRenk } from './yardimci.js';
 import { ALAN } from '../../src/ayarlar.js';
-import { cizgiNoktalari } from '../../src/aletler/run/runKurallari.js';
+import { cizgiNoktalari, runParcalari } from '../../src/aletler/run/runKurallari.js';
 import { ESYALAR } from '../../src/veri/yeniEsyalar/metal.js';
 
 const sahneden = (page, key, a) => page.evaluate(([k, x]) => window.__oyun.scene.getScene(k)[x], [key, a]);
@@ -233,5 +233,57 @@ test('Büyülü zırh: ?ekran=zirh-pas Sil’i göçükler düzelmiş açar; sü
   expect(await sahneden(page, 'Sil', 'eldeki')).toBe('sunger');
   await tikla(page, { x: ALAN.x + 40, y: ALAN.y + 40 });
   expect(await sahneden(page, 'Sil', 'eldeki')).toBe('bos');
+  expect(hatalar).toEqual([]);
+});
+
+// ---------------------------------------------------------------- Rün
+/** Rün kalemini al, eşyanın rünlerini çizgi çizgi (her çizgi ayrı basışla) baştan sona izle. */
+async function runleriCiz(page, esya) {
+  await tikla(page, orta(await page.evaluate(() => window.__oyun.scene.getScene('Run').cizim.kalemKutusu)));
+  expect(await sahneden(page, 'Run', 'eldeki')).toBe('kalem');
+  const P = runParcalari(esya.runler);
+  const baslar = P.map((p, j) => (p.bas ? j : -1)).filter((j) => j >= 0);
+  for (let i = 0; i < baslar.length; i++) {
+    const yol = P.slice(baslar[i], baslar[i + 1] ?? P.length).map((n) => ({ x: ALAN.x + n.x, y: ALAN.y + n.y }));
+    const p0 = await oyunNoktasi(page, yol[0]);
+    await page.mouse.move(p0.x, p0.y);
+    await page.mouse.down();
+    for (const n of yol.slice(1)) { const p = await oyunNoktasi(page, n); await page.mouse.move(p.x, p.y, { steps: 3 }); }
+    await page.mouse.up();
+    await page.waitForTimeout(40);
+  }
+  expect((await durum(page)).run.dolanlar).toHaveLength(P.length);
+}
+const runEsyasi = (id) => ESYALAR.find((e) => e.id === id);
+
+test('Büyülü kılıç: ?ekran=kilic Bile (kılıç), İleri Rün’e, Tiwaz + Kenaz çizilir, Hazır, Teslim kılıcı çizer', async ({ page }) => {
+  const hatalar = await ac(page, 'kilic', 'Bile');
+  expect((await durum(page)).esya.id).toBe('buyulu-kilic');
+  expect(await sahneden(page, 'Bile', 'boy')).toBe(100 * 4);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Bile').iletiYazisi.text)).toBe('Kılıca tıkla (al)');
+  await tikla(page, orta(await sahneden(page, 'Bile', 'hancerKutusu')));
+  await surt(page, 22, 1200);
+  expect((await durum(page)).bile.bilenen).toBe(6);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Bile').iletiYazisi.text)).toBe('Ağız keskin: sıra rünlerde');
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Run');
+  await page.waitForTimeout(100);
+  expect(await sahneden(page, 'Run', 'adimDurumlari')).toEqual(['bitti', 'bitti', 'etkin', 'bekliyor']);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Run').panelYazilari())).toEqual(['RÜNLER', '… Tiwaz rünü', '… Kenaz rünü', '%0']);
+  await runleriCiz(page, runEsyasi('buyulu-kilic'));
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Run').panelYazilari())).toEqual(['RÜNLER', '✓ Tiwaz rünü', '✓ Kenaz rünü', '%100']);
+  const t = await hazirVeTeslim(page, 'Run', 'teslim-kilic-zemin');
+  expect(await t('balonYazisi')).toContain('Ağzı jilet gibi');
+  expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Ağız bilendi', '✓ Tiwaz ve Kenaz rünleri yandı', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
+  expect(hatalar).toEqual([]);
+});
+
+test('Büyülü kılıç: ?ekran=kilic-run Rün’ü bilenmiş açar; kalem kılıcın dışına tıklanınca bırakılır', async ({ page }) => {
+  const hatalar = await ac(page, 'kilic-run', 'Run');
+  expect((await durum(page)).bile.bilenen).toBe(6);
+  await tikla(page, orta(await page.evaluate(() => window.__oyun.scene.getScene('Run').cizim.kalemKutusu)));
+  expect(await sahneden(page, 'Run', 'eldeki')).toBe('kalem');
+  await tikla(page, { x: ALAN.x + 400, y: ALAN.y + 40 });
+  expect(await sahneden(page, 'Run', 'eldeki')).toBe('bos');
   expect(hatalar).toEqual([]);
 });

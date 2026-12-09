@@ -9,7 +9,9 @@ import { BILE } from '../aletler/bile/bileKurallari.js';
 import { cekicCiz } from '../aletler/cekic/cekicCiz.js';
 import { cekicNoktaSayisi } from '../aletler/cekic/cekicKurallari.js';
 import { cekicNoktalari } from '../aletler/cekic/cekicCiz.js';
-import { BUYULU_OKLAR, IKSIR_KAZANI } from '../veri/yeniEsyalar/metal.js';
+import { BUYULU_OKLAR, IKSIR_KAZANI, BUYULU_KILIC } from '../veri/yeniEsyalar/metal.js';
+import { runCiz } from '../aletler/run/runCiz.js';
+import { runParcalari, esyaRunleri } from '../aletler/run/runKurallari.js';
 
 const nokta = (c, renk, x, y, w = 1, h = 1) => { c.fillStyle = renk; c.fillRect(x, y, w, h); };
 const K = '#1b1020'; // kontur
@@ -392,7 +394,84 @@ function zirhKucuk(c) {
   nokta(c, '#3a3c4e', 3, 7, 1, 1); nokta(c, '#a0522a', 7, 10, 1, 2); // göçük, pas
 }
 
+// ---------------------------------------------------------------- Rün eşyalarının ortak parçaları
+/** Rün eşyalarının Teslim'i: eşyanın gövdesi, bütün rünler yanık, kalem yok. */
+function runTeslim(sahne, alan, cizim, ozel) {
+  const esya = sahne.durum.esya;
+  const parcalar = runParcalari(esyaRunleri(esya));
+  sahne.teslimCizimi = runCiz(sahne, alan, { kalem: false, anahtar: `teslim-${cizim}`, esya, ozel });
+  sahne.teslimCizimi.runleriCiz(parcalar, parcalar.map((_, i) => i));
+}
+const RUN_CELIK = { oyuk: '#5a6478', oyukGolge: '#3a4050' }; // metal üstünde sönük rün oyukları
+/** a (çalışma alanı px) sanat pikseli dikdörtgenin içinde mi. */
+const kutuda = (a, x0, y0, x1, y1) => a.x >= x0 * PIKSEL && a.x <= x1 * PIKSEL && a.y >= y0 * PIKSEL && a.y <= y1 * PIKSEL;
+
+// ---------------------------------------------------------------- Büyülü kılıç (Bile › Rün)
+const CELIK3 = { acik: '#e6ecf4', orta: '#b8c2d0', koyu: '#7a8498', kor: '#8a8a96', keskin: '#ffffff', centik: '#3a3a4a', oluk: '#9aa4b8' };
+const DERI = { acik: '#c47846', orta: '#965430', koyu: '#643422' };
+// Bile dokusu 100 × 16: solda topuz, kabza, balçak; sağda ağız (sırt y 4, kenar y 12), uç x 99.
+const KILIC = { w: 100, h: 16, kenar: 12, agizBas: 27 };
+/** Kılıcı boyar: bilenen (0–6; uçtan balçağa 6 bölüm), çentik sayısı (yerler veriden). */
+function kiliciBoya(c, bilenen, centik) {
+  const { w, h, kenar, agizBas } = KILIC;
+  c.clearRect(0, 0, w, h);
+  nokta(c, K, 0, 4, 6, 8); nokta(c, '#7ec8ec', 1, 5, 4, 6); nokta(c, '#d6f4ff', 1, 5, 2, 2); nokta(c, '#3c7cb4', 3, 9, 2, 2); // topuz taşı
+  nokta(c, K, 5, 5, 17, 6); nokta(c, DERI.orta, 6, 6, 15, 4); nokta(c, DERI.acik, 6, 6, 15, 1); // kabza
+  for (let x = 8; x < 21; x += 3) nokta(c, DERI.koyu, x, 6, 1, 4); // sargı
+  nokta(c, K, 21, 0, 6, 16); nokta(c, ALTIN.orta, 22, 1, 4, 14); nokta(c, ALTIN.acik, 22, 1, 1, 14); nokta(c, ALTIN.koyu, 25, 1, 1, 14); // balçak
+  const sivri = bilenen >= BILE.bolum;
+  const son = sivri ? w - 1 : w - 5;
+  for (let x = agizBas; x <= son; x++) {
+    const ustY = 4 + (sivri ? Math.max(0, x - (w - 11)) * 0.8 | 0 : 0);
+    nokta(c, K, x, ustY - 1, 1, kenar - ustY + 3);
+    if (ustY <= kenar) nokta(c, CELIK3.acik, x, ustY, 1, 2);
+    if (ustY + 2 < kenar) nokta(c, CELIK3.orta, x, ustY + 2, 1, kenar - ustY - 3);
+    if (x > agizBas + 3 && x < w - 20 && ustY < 7) nokta(c, CELIK3.oluk, x, 7, 1, 1); // oluk
+    nokta(c, CELIK3.koyu, x, kenar - 1, 1, 1);
+    const bolum = Math.min(BILE.bolum - 1, Math.floor(((son - x) / (son - agizBas + 1)) * BILE.bolum));
+    nokta(c, bolum < bilenen ? CELIK3.keskin : CELIK3.kor, x, kenar, 1, 1);
+  }
+  if (!sivri) nokta(c, K, son + 1, 3, 1, 11); // küt uç
+  const yerler = BUYULU_KILIC.bile.centikler;
+  for (let k = 0; k < centik; k++) nokta(c, CELIK3.centik, yerler[k % yerler.length], kenar - 1, 2, 2);
+}
+/** Rün ekranı: keçede yatan büyük kılıç; rünler ağzın ortasında. */
+function kilicZemin(c, w, h) {
+  keceBoya(c, w, h);
+  nokta(c, KECE.golge, 14, 64, 182, 30); // gölge
+  for (let y = 60; y <= 80; y++) for (let x = 4; x <= 22; x++) { // topuz taşı
+    const u = Math.hypot(x + 0.5 - 13, y + 0.5 - 70);
+    if (u <= 9) nokta(c, u > 8 ? K : x + y < 79 ? '#d6f4ff' : u < 4 ? '#7ec8ec' : '#3c7cb4', x, y);
+  }
+  plaka(c, 22, 63, 22, 14, DERI);
+  for (let x = 26; x < 44; x += 5) nokta(c, DERI.koyu, x, 63, 2, 14);
+  plaka(c, 45, 38, 9, 64, ALTIN); // balçak
+  for (let x = 55; x <= 194; x++) { // ağız: sırt y 52, kenar y 88; uç son 22 pikselde
+    const t = Math.max(0, x - 172) / 22;
+    const ust = Math.round(52 + t * 18);
+    const alt = Math.round(88 - t * 18);
+    if (ust >= alt) { nokta(c, K, x, ust - 1, 1, 2); continue; }
+    nokta(c, K, x, ust - 1, 1, alt - ust + 3);
+    nokta(c, CELIK3.acik, x, ust, 1, Math.max(1, Math.round((alt - ust) * 0.3)));
+    nokta(c, CELIK3.orta, x, ust + Math.round((alt - ust) * 0.3), 1, Math.round((alt - ust) * 0.5));
+    nokta(c, CELIK3.koyu, x, alt - Math.round((alt - ust) * 0.2), 1, Math.round((alt - ust) * 0.2));
+    nokta(c, CELIK3.keskin, x, alt, 1, 1); // bilenmiş kenar
+  }
+  nokta(c, '#ffffff', 62, 55, 20, 1); // parıltı
+}
+function kilicKucuk(c) {
+  for (let k = 0; k < 9; k++) { nokta(c, K, 3 + k, 8 - k, 2, 2); nokta(c, CELIK3.orta, 3 + k, 8 - k, 1, 1); } // ağız (çapraz)
+  nokta(c, K, 0, 7, 6, 2); nokta(c, ALTIN.orta, 1, 7, 4, 1); // balçak (çapraz)
+  nokta(c, K, 1, 9, 3, 3); nokta(c, DERI.orta, 2, 10, 1, 1); nokta(c, '#7ec8ec', 0, 12, 2, 2); // kabza, topuz
+}
+
 export const CIZIMLER = {
+  kilic: {
+    kucuk: kilicKucuk,
+    bile: { ...KILIC, boya: kiliciBoya },
+    run: { zemin: kilicZemin, esyada: (a) => kutuda(a, 40, 34, 196, 106), renk: RUN_CELIK },
+    teslim(sahne, alan) { runTeslim(sahne, alan, 'kilic', CIZIMLER.kilic.run); },
+  },
   zirh: {
     kucuk: zirhKucuk,
     cekic: { govde: zirhGovde, renk: { gocuk: '#5a6276', gocukKoyu: '#3a3c4e', gocukIsik: '#d0d8e6' } },
