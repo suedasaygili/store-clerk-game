@@ -1,0 +1,32 @@
+# Dükkân genişletme 1. adım: Arka oda ve zemin alanı — tasarım
+
+Tarih: 2026-12-09 · Oturum 24 · Sueda "sen başla, testleri akşam yapacağım" dedi; aşağıdaki kararlar **Claude'un önerisi** (🧪 Sueda'nın denemesini bekler).
+
+## Neden
+Pencere duvarında süs yeri az: iki dar duvar sütunu, tavan ve tezgâh üstü ~10 süsten sonra doluyor. Zemine konan 7 süs (koltuklar, iksir dolabı, sandık, büyük bitki, kutu…) Katalog'da hâlâ "Yakında". Pet de dükkân genişleyince gelecek (MEMORY ⏸️).
+
+## Hedef / hedef değil
+- ✅ Yeni boş alan: duvar, tavan ve **zemin** (ilk kez).
+- ✅ Genişletme sikkeyle alınır (sikke için yeni bir harcama yeri), ceza yok: yetmezse ileti.
+- ❌ Bu adımda değil: ikinci genişletme seviyesi, pet, oda içinde müşteri, derinlik (önde/arkada) sıralaması.
+- Anti-hedef: pencere/tezgâh oyununu (eşya alma, köşeler) bozmak; şeridi kalabalıklaştırıp iletiyi kapatmak.
+
+## Yaklaşımlar
+1. **Arka oda: üçüncü bakış (seçilen).** Oyuncu sırtını pencereye döner: kamera yana kayar, dükkânın arka duvarı + tahta zemin görünür. Pencere/tezgâh çizimine dokunmaz; mevcut yerleşim kuralları (`ekAlanlar`) aynen kullanılır. Bedeli: yeni çizim ve bir gezinme düğmesi.
+2. Pencere görünümünü genişletmek (yan rafları kaldırıp duvarı büyütmek): tamir rafının 12 yuvası gider, zemin yine yok (tezgâhın arkasındayız). ❌ ana döngüyü bozar.
+3. Tezgâh görünümüne zemin şeridi: tezgâh köşelerle dolu, perspektifte zemin görünmez. ❌
+
+## Tasarım (Claude'un kararları)
+- **Yer:** dünya sanat pikseli koordinatında oda `x 400…730, y 0…130` (ekranda 1600 px sağda; fareyle bakmanın 64 px'lik payına değmez). `BAKIS` artık `{x, y}`: pencere (0,0), tezgâh (0,520), oda (1600,0). Geçiş 400 ms, iki eksen birlikte.
+- **Gezinme:** üst çubukta, sikke sayacının solunda **"Arka oda ↻"** düğmesi (odadayken **"Pencere ↻"**). Alt şeritteki bakış düğmesi aynı (odadan "Tezgâha bak ▼" tezgâha iner). ↑/↓ tuşları ve tekerlek pencere↔tezgâh; odadan ↑ pencereye döner. Fareyle bakma yalnız pencerede.
+- **Kilit / genişletme:** oda başta kapalı: karanlık, tozlu, örümcek ağlı, ortada "Arka odayı aç · 60" tabelası. Tıklayınca 60 sikke varsa açılır (`dukkan.genisleme = 1`), yoksa "N sikke daha lazım". Yeni dalgaya `genisleme` taşınır.
+- **Oda alanları** (açıkken `ekAlanlar` olarak eklenir; `odaAlanlari(dukkan)`):
+  - tavan `{x 404, y 1, w 322, h 40}` · duvar `{x 404, y 10, w 322, h 88}` · zemin `{x 404, y 46, w 322, h 66}`.
+  - **Zemin kuralı:** süsün altı zemin çizgisine (y = 112) oturur, yüzey gibi; yatay serbest.
+- **Duvar rafı** odanın duvarında da çalışır (raf yüzeyi kuralı ek duvarlara da bakar).
+- **Katalog:** zemin süsü oda kapalıyken "Yakında" kalır, ileti "önce arka odayı aç"; açılınca satılır. İlk boş yer araması önce pencere duvarı, sonra oda.
+- **Düzenle:** şeritte "Arka oda ▸ / ◂ Pencere" düğmesi (yalnız oda açıkken) kamerayı odaya kaydırır; süs aynı kurallarla sürüklenir. Bir görünümden ötekine taşımak Kutu üstünden.
+- **Kısayol:** `?ekran=oda` → oda kapalı, 300 sikke, bakış oda (aç + zemin süsü al denemesi).
+
+## Builder'a kalan
+Oda çiziminin ayrıntısı (tuğla, tahta, lamba), düğme ölçüleri, test adları.
