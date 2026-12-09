@@ -566,9 +566,7 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   paneliGuncelle() {
-    const varsayilan = this.bakis === 'oda' ? odaIletisi(this.durum.dukkan)
-      : this.ziyaretciVar && this.bakis === 'pencere' && !this.durum.esya ? 'Pencerede bir ziyaretçi var: tıkla, oyun teklif ediyor'
-      : tezgahIletisi(this.durum, Boolean(this.eldeki));
+    const varsayilan = this.bakis === 'oda' ? odaIletisi(this.durum.dukkan) : tezgahIletisi(this.durum, Boolean(this.eldeki)); // ziyaretçiyi balonu gösterir
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
     const { kutu, g, yazi } = this.bakisDugmesi;
     g.clear().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);

@@ -20,11 +20,11 @@ async function ac(page) {
   await bakisaGec(page, 'pencere');
 }
 
-test('pencere boşken ziyaretçi pencerede, balon ve ileti; pencereye tıklayınca teklif kartı', async ({ page }) => {
+test('pencere boşken ziyaretçi pencerede, balonu var (ileti rafı söylemeye devam eder); pencereye tıklayınca teklif kartı', async ({ page }) => {
   const hatalar = hataTopla(page);
   await ac(page);
   const r = await tz(page, () => { const s = window.__oyun.scene.getScene('Tezgah'); return { var: s.ziyaretciVar, balon: s.ziyaretciBalonu?.text, ileti: s.iletiYazisi.text, musteri: Boolean(s.dk.musteriResmi) }; });
-  expect(r).toEqual({ var: true, balon: '♦ Oyun?', ileti: 'Pencerede bir ziyaretçi var: tıkla, oyun teklif ediyor', musteri: true });
+  expect(r).toEqual({ var: true, balon: '♦ Oyun?', ileti: 'Raftan bir eşya seç: gelen tepsisine konur', musteri: true });
   await tezgahKutusunaTikla(page, 'pencereKutusu');
   await page.waitForTimeout(100);
   const t = await tz(page, () => { const s = window.__oyun.scene.getScene('Tezgah'); return { g: s.teklif.gorunur, soz: s.teklif.soz }; });
