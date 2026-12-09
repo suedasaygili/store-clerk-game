@@ -158,3 +158,15 @@ describe('Değnek', () => {
     expect(e.runler.map((r) => r.ad)).toEqual(['Porsuk']);
   });
 });
+
+describe('Büyülü muska', () => {
+  const e = esya('buyulu-muska');
+  it('veri: katalog sözü, Taş yuvası › Rün akışı, iki kısayol, ortada yeşil taş, altta Berkano', () => {
+    expect(e.musteriSozu).toBe('"Taşı düştü."');
+    expect(sahneler(e)).toEqual(['Tezgah', 'Tas', 'Run', 'Teslim']);
+    expect(e.kisayollar).toEqual({ muska: 'Tas', 'muska-run': 'Run' });
+    expect(e.tasYuvasi.yuvalar).toHaveLength(1);
+    expect(e.tasYuvasi.tas.malzeme).toBe('camYesil');
+    expect(e.runler.map((r) => r.ad)).toEqual(['Şifa']);
+  });
+});

@@ -182,4 +182,16 @@ export const RUN_ZEMINLERI = {
       });
     },
   },
+  // Büyülü muska: iki altın zincirle asılı altın baklava; ortada yeşil taş, altında rün.
+  muska: {
+    boya(c, esya, { golge, tasli }) {
+      ciz(c, golge, (b) => {
+        b.cizgi(58, 22, 98, 42, 'altin', 2);
+        b.cizgi(140, 22, 100, 42, 'altin', 2);
+        b.poly([[100, 40], [160, 90], [100, 136], [40, 90]], 'altin');
+        b.elips(100, 74, 14, 17, 'altin'); // taşın tablası (kenarı belli olsun diye ayrı bölge)
+        if (tasli) tasliYuvalar(b, esya);
+      });
+    },
+  },
 };

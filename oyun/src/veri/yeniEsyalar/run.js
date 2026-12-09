@@ -181,4 +181,23 @@ export const DEGNEK = {
   runler: [{ ad: 'Porsuk', orta: { x: 288, y: 304 }, olcek: 34, cizgiler: [[[0, -1], [0, 1]], [[0, -1], [0.45, -0.6]], [[0, 1], [-0.45, 0.6]]] }], // Eihwaz
 };
 
-export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA, DONUSUM_MASKESI, DEGNEK];
+/** 7: Büyülü muska. Altın baklava muskanın yeşil taşı düşmüş: Taş yuvasında oturtulur, sonra altına Berkano (şifa, koruyan büyüme) çizilir. */
+export const BUYULU_MUSKA = {
+  id: 'buyulu-muska',
+  ad: 'Büyülü muska',
+  adDe: 'Büyülü muskada',
+  kose: 'run',
+  cizim: 'muska',
+  musteriSozu: '"Taşı düştü."',
+  mutluSoz: 'Taşı yerinde, koruması geri geldi! Artık kâbus görmem.',
+  teslimSatirlari: ['✓ Taş yuvaya oturdu', '✓ Şifa rünü yandı'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Tas', ad: 'Taş yuvası' }, { sahne: 'Run', ad: 'Rün' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { muska: 'Tas', 'muska-run': 'Run' },
+  alanlar: [{ x: 160, y: 88, w: 480, h: 456 }],
+  runRenk: { oyuk: '#a4621e', oyukGolge: '#ffe278' },
+  tasYuvasi: { yuvalar: [{ cx: 100, cy: 76 }], tas: { w: 20, h: 24, malzeme: 'camYesil' }, ne: 'muskanın', bittiSozu: 'Taş yerinde: sıra alttaki ründe' },
+  runler: [{ ad: 'Şifa', orta: { x: 400, y: 448 }, olcek: 40, cizgiler: [[[-0.5, -1], [-0.5, 1]], [[-0.5, -1], [0.55, -0.5], [-0.5, 0]], [[-0.5, 0], [0.55, 0.5], [-0.5, 1]]] }], // Berkano
+};
+
+export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA, DONUSUM_MASKESI, DEGNEK, BUYULU_MUSKA];

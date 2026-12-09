@@ -195,3 +195,7 @@ async function tasRunIsi(page, id, anahtar) {
 test('Değnek: Taş yuvası’nda uçtaki mor taş oturur, Rün’de sapa Eihwaz çizilir, Teslim', async ({ page }) => {
   await tasRunIsi(page, 'degnek', 'degnek');
 });
+
+test('Büyülü muska: Taş yuvası’nda yeşil taş oturur, Rün’de Berkano çizilir, Teslim', async ({ page }) => {
+  await tasRunIsi(page, 'buyulu-muska', 'muska');
+});
