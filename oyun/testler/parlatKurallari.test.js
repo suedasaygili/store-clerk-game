@@ -238,9 +238,22 @@ describe('bitiş', () => {
   });
   test('kürede toz kaldıysa bitmez (Sueda: silmeden teslim edilemesin)', () => {
     const d = durum(0.95, 1);
-    expect(parlatBittiMi({ ...d, toz: { ...d.toz, 'b-15e15': 0.1 } })).toBe(false);
-    expect(tozKaldiMi({ ...d, toz: { ...d.toz, 'b-15e15': 0.1 } })).toBe(true);
+    expect(parlatBittiMi({ ...d, toz: { ...d.toz, 'b-15e15': 0.5 } })).toBe(false);
+    expect(tozKaldiMi({ ...d, toz: { ...d.toz, 'b-15e15': 0.5 } })).toBe(true);
     expect(tozKaldiMi(d)).toBe(false);
+  });
+  test('eşiğin altında kalan hafif toz sayılmaz (Sueda: bulamıyorum, geçilebilsin)', () => {
+    expect(PARLAT.kalanToz).toBe(0.25);
+    const d = durum(0.95, 1);
+    const hepsiHafif = { ...d, toz: hepsi(0.24) };
+    expect(tozKaldiMi(hepsiHafif)).toBe(false);
+    expect(parlatBittiMi(hepsiHafif)).toBe(true);
+    expect(sonKontrolSatirlari(hepsiHafif)[3]).toBe('✓ Kürede toz yok');
+  });
+  test('eşik sınırı: 0,25 ve üstü tek bölgede bile kalır', () => {
+    const d = durum(0.95, 1);
+    expect(tozKaldiMi({ ...d, toz: { ...d.toz, 'b-15e15': 0.25 } })).toBe(true);
+    expect(tozKaldiMi({ ...d, toz: { ...d.toz, 'b-15e15': 0.2499 } })).toBe(false);
   });
 
   test('son kontrol satırları', () => {

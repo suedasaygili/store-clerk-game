@@ -4,7 +4,7 @@
 import { PIKSEL } from '../incele/kureCiz.js';
 import { bayer } from '../incele/pikselSanat.js';
 import { ekrandanKureye } from '../../mekanik/dondurme.js';
-import { bolgeBul } from './parlatKurallari.js';
+import { bolgeBul, gorunurToz } from './parlatKurallari.js';
 
 export const PARLAT_RENK = {
   toz: '#4fd1c5', tozAcik: '#a8f0e8', tozKoyu: '#2a8a80',
@@ -54,7 +54,7 @@ export function parlatCiz(sahne, alan, kure) {
         const esik = (1 - berraklik) * 0.75;
         if (bayer(x, y) < esik) nokta(ctx, bayer(x, y) < esik * 0.25 ? R_.perdeKoyu : R_.perde, x, y);
         const toz = parlat.toz[id];
-        if (toz > 0 && bayer(x + 2, y + 1) < 0.25 * toz) nokta(ctx, R_.toz, x, y);
+        if (gorunurToz(toz) && bayer(x + 2, y + 1) < 0.25 * toz) nokta(ctx, R_.toz, x, y);
       }
     }
     p.refresh();
