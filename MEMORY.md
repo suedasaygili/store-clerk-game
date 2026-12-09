@@ -16,7 +16,7 @@
 
 Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi bekleniyor · ⏸️ İLERİDE / şimdilik seçilmedi · ❌ KÖTÜ / YANLIŞ / KULLANILMAYACAK (bir daha önerme).
 
-**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-22.md` (kalan 39 eşya, hikâye). Gerekince `grep` ile ara, baştan okuma.
+**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye). Gerekince `grep` ile ara, baştan okuma.
 
 ---
 
@@ -73,7 +73,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **İncele**: büyüteç + maske, küre **sürükleyerek döndürülür** (yalnız üstünden), bulunan kusur hep görünür.
 - **Sabitle**: çeneler kusura basmasın, ped tak, kolu yeşil alanda bırak; gevşek → kayar, fazla → çatlak kalıcı büyür.
 - **Onar**: basılı tutunca ısıt, ısıyı turuncuda tut; dal çatlağa maşayla parça; arkadaki çatlak için gevşet-çevir-yeniden sık; kapanan çatlak kısa parlar + amber dikiş.
-- **Parlat**: bütün küre; bez eldeyken sürükle = ov, bez masadayken = çevir; alet tıklanan yere bırakılır; kalan toz silinmeden Teslim yok (C kararı).
+- **Parlat**: bütün küre; bez eldeyken sürükle = ov, bez masadayken = çevir; alet tıklanan yere bırakılır; kalan toz silinmeden Teslim yok (C kararı); bölgede 0,25'in altındaki hafif toz sayılmaz ve çizilmez (`PARLAT.kalanToz`, Oturum 22).
 - **Ayak**: ayrı ekran, tutkal kalemi, iz yok, zorlamasın. **Teslim**: yıldız yok, müşteri kalıcı izlere göre sözlü tepki (0 mutlu, 1-2 memnun, 3+ üzgün) ve altın sikke öder.
 - **Kristal küre çizimi**: kodla piksel piksel boyanır (sprite sheet değil); diğer eşyalar da aynı yöntemle.
 - **Raf**: müşteri eşyayı uzatır → rafa → raftan seçilip gelen tepsisine. Hazır eşya elle alınıp müşteriye verilir.
@@ -84,7 +84,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **İksir şişesi önce** (Sueda kartta seçti): gövdesi küre gibi, aletler aynen; yeni tek mekanik Doldur. Ayna/düz eşyalar sonra.
 - ✅ İksir şişesi + Doldur (Sueda beğendi, 2026-12-06): huniyi ağza tak (koni ağızda, boru boyunda), kaba basılı tut, yeşil bantta (%80-90) bırak; bandın üstünde bırakmak/taşırmak kalıcı leke. Kısayol `?ekran=doldur`.
 - **Kusur bayrakları**: `onarilir`, `eksikParca`, `sikincaBuyur`, `kisaAd`, `onarNotu` (kimliğe bağlı kod yok); İleri/Geri düğmeleri akıştan (`'akis'`), son iş adımı "Hazır tepsisine ›".
-- **Dekorasyon, süsler, müşteri tipleri, ton** (Oturum 8-20): ✅ ortak kurallar, Dükkânı düzenle, süs fiyatı 16/32/64/128 (❌ 20/45/90/160), raf+Kutu, 7 kategori, müşteri tipleri, 6 ton; tam satırlar `arsiv-10-oturum-22.md` sonunda.
+- **Dekorasyon, süsler, müşteri tipleri, ton** (Oturum 8-20): ✅ ortak kurallar, Dükkânı düzenle, süs fiyatı 16/32/64/128 (❌ 20/45/90/160), raf+Kutu, 7 kategori, müşteri tipleri, 6 ton; tam satırlar `arsiv-11-oturum-23.md` sonunda.
 - **Titizlik** (2. mekanik): oyuncu sözden anlar (titiz "İz istemem, lütfen dikkatli ol!", rahat "Ufak bir iz dert değil."); Teslim eşikleri rahat 2/4, normal 0/2, titiz 0/1 ✅.
 - **Altın sikke** (para 1. adım, Sueda kartta seçti 2026-12-07): ödeme ruh hâlinden mutlu 10 / memnun 6 / üzgün 3 (kayıp yok); Teslim panelinde "Ödeme: +N", Tezgâh'ta sağ üstte sayaç. Tasarım `docs/superpowers/specs/2026-12-07-altin-sikke-design.md`.
 
@@ -98,7 +98,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ✅ Büyülü pusula + Halka hizala (Sueda: "güzel olmuş"): halkaları çevir, çentikte ±6° bırak; önce dış; 540°/s üstü kasa çiziği. `?ekran=halka`.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
-- 🧪 **Kalan 39 eşya** (Oturum 22, Claude'un kararları): kısayollar `?ekran=kitap`, `kilic`, `asa`, `kum-incele`…; liste `arsiv-10-oturum-22.md`. Hikâyede dalga başına 2-4 yeni eşya.
+- 🧪 **Kalan 39 eşya** (Oturum 23, Claude'un kararları): kısayollar `?ekran=kitap`, `kilic`, `asa`, `kum-incele`…; liste `arsiv-11-oturum-23.md`. Hikâyede dalga başına 2-4 yeni eşya.
 - 🧪 Raf dolu kilidi: 12 yuva dolunca pencereden alınmaz, ileti raftan seçtirir (`kontroller/hikaye-raf-dolu.png`).
 - 🧪 Süsler oyunda (Oturum 20): Katalog'da 7 sekme, 98 süs; alınan süs ilk boş yere konur; şeritte "Düzenle". `?ekran=duzenle`; deneme https://claude.ai/artifact/WDfoCVn5LxyTPaxpC7Jps9; görüntüler `kontroller/katalog-*.png`.
 - ⏸️ Sonra: alet yükseltmesi, yeni alet. Pet/companion: dükkân genişletmesinden sonra alınır; pet eşyaları ve hareketli çizim o zaman (Sueda 2026-12-08).
@@ -113,6 +113,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Sürekli bir değerde "bitti" bandı varsa bandın iki yanındaki her aralığın bir çıkışı olmalı; sınır değerlerini (ör. %91) tek tek test et.
 - Her yeni kuralda "bilerek boz" denemesi yap; bozmadan sonra kodu geri al ve **tüm testleri yeniden çalıştır** (eski ekran görüntüsüyle yanlış alarm yaşandı). Kırılmayan bozma her zaman eksik test demek değil: davranış gerçekten değişti mi bak.
 - Kısa görsel olayı tek tetikleyici hareketle test et. Hareketli kamerada "tıklama boşa gitmeli"yi aynı karede tetikle.
+- e2e süre/sürükleme, Pixelify "fl", Teslim paneli, yeni eşya listesi dersleri: `arsiv-10-oturum-21.md`.
 - Sürükleme mekaniğinde baştan sor: "fare alandan çıkınca ne olur?", "iki hücre arasındaki boşluğa denk gelirse?", "yol başlangıca değerse?".
 - Başlangıç durumu değişince testleri hazır durumla aç (`oyunuAc(page, '/?ekran=…')`); ekrana kilit eklerken ondan geçen tüm test kurulumlarını ara.
 - Döngü sınırını döngüde küçülen diziden okuma (`i < d.pencere.length`): "yeni dalgada korunur" testi yeni dalgaya hiç varmadan yeşil yandı; `while (pencere.length)` + önce `toEqual([])`.
@@ -132,11 +133,6 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Playwright `page.evaluate`'e verilen kod metni tarayıcıda çalışır: testteki sabiti `${JSON.stringify(…)}` ile içine göm (ReferenceError kırmızısı sahte kırmızıdır, gerçek kırmızıyı "bilerek boz" ile gör).
 - Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
 - Balonla çakışan çizimin yerini sabit sayıyla değil balonun gerçek kutusundan hesapla (söz uzunluğu değişir); görünürlüğü `snapshotPixel` ile sına.
-- Uzun sürükleme e2e testleri 30 sn'yi aşabilir: gereken en az hareketi hesapla, `--repeat-each 3` ile kararlılığı sına.
-- Hız ölçen sürükleme testinde fare noktalarını önceden hesapla: hareketler arasındaki `evaluate` yük altında süreyi uzatır (hızlı çevirme testi tam pakette kırıldı).
-- Pixelify Sans "fl"yi bitişik (ligatür) çiziyor: "flaması" "Aaması" okundu; adlarda "fl" kullanma ya da ekran görüntüsüyle bak.
-- Teslim paneline satır eklemek her eşyanın Teslim testini kırar (`panelYazilari` `toEqual`, 6 dosya): eklerken hepsini birlikte güncelle.
-- Yeni eşya, pencere listesini/sırayı (+N) sabit yazan ~15 testi kırar: listeyi `MUSTERILER`'den kur, `dukkan`'ı `toMatchObject` ile karşılaştır; müşteri tonu yüzünden Teslim/fiş sözünü `toContain` ile sına.
 - Dosya dosya ya da paralel e2e'de her worktree'ye ayrı port (`pw-yerel.config.js`); Playwright çalışırken `src` düzenleme (sayfa yeniden yüklenir, zaman aşımı). Tam e2e ~28 dk: arka planda `--reporter=line` ile dosyaya yaz.
 - Sınırsız `while (pencere.length) penceredenAl` / özyinelemeli "hepsini al": raf sınırı (12) gelince sonsuz döngü; alınamayınca dur (`s === d`).
 - `cd X; komut` yerine `cd X && komut` yaz: `cd` başarısız olunca komut depoda çalıştı, başka dalın dosyaları commit'e girdi (hançer, PR 12 dosyaları).
@@ -165,16 +161,18 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Dekor: `src/dekor/` → `alanlar.js` (`ALANLAR`, `IZGARA`, `BOYLAR`, `PENCERE_ICI`), `yerlesimKurallari.js` (`konumOner`, `yerlesebilirMi`, `yerlestir`, `susKonumu`), `DuzenleSahnesi.js`; `susOnizle` (susCiz.js); testler `yerlesim.test.js`, `e2e/duzenle.spec.js`, `e2e/yerlesim.spec.js`.
 - Süs taslakları: `docs/dekorasyon/<kategori>/` (her birinde `…_cizim.py` → süs sözleşmesi biçiminde JS); oyunda veri: D `src/veri/dekorasyon/mobilya.js`, B `src/veri/susler/isiklar.js` (testleri `mobilyaSusleri.test.js`, `isiklar.test.js`).
 - Yeni eşyalar: veri `src/veri/yeniEsyalar/<grup>.js` (+ `kisayollar`), çizim `src/yeniEsyalar/<grup>Ciz.js` (`YENI_CIZIMLER`: kucuk, teslim, run/sil gövdesi), hikâye `DALGA_ESYALARI`; istasyon kancaları `runCiz({ozel})`, `silCiz({ozel})`, `esya.dikis`, `tasYuvasi`, `govde.sivi`, `ISIK_KAPLARI`; raf `RAF_YUVA_SAYISI` 12.
-- Son test sayıları (Oturum 22, hikâye): Vitest 727/727, Playwright 415/415.
+- Son test sayıları (Oturum 23, hikâye): Vitest 727/727, Playwright 415/415.
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- **Oturum 1-20 (2026-12-05/08)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon yapısı (PR 24), süsler oyunda + playtest sürümü (PR 27). Özetler: `arsiv-7…`, `arsiv-8…`, `arsiv-9-oturum-20.md`.
+- **Oturum 1-21 (2026-12-05/08)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon yapısı (PR 24), süsler oyunda + playtest sürümü (PR 27), GitHub Pages yayını (PR 28). Özetler: `arsiv-7…`, `arsiv-8…`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`.
 
-### 2026-12-08 — Oturum 21: GitHub Pages yayını (PR 28) · Sıradaki: Sueda Settings › Pages › Source = GitHub Actions.
+### 2026-12-08 — Oturum 22: Parlat'ta kalan toz eşiği (dal `claude/project-thread-yt6rya`)
+- Sueda "kalan tozu bulamıyorum": bölgede 0,25'in altında kalan toz artık İleri'yi kilitlemez ve ekranda çizilmez (0,25 ve 0,2499 sınırı test edildi).
+- Sıradaki adım: Sueda Parlat'ta dener (eşik 0,25 uygun mu?); Pages ayarı bekliyorsa Settings › Pages › Source = GitHub Actions; sonra zemin alanı / dükkân genişletme.
 
-### 2026-12-09 — Oturum 22 (gece modu): listeden kalan 39 eşya + hikâye (PR 30-34)
-- Ortak iskelet + 4 grup (dikiş 8, metal 10, rün 11, cam 10) alt ajanlarla aynı anda; PR'lar üst üste, sırayla birleşir; 39 eşya 12 dalgaya dağıtıldı. Ayrıntı `arsiv-10-oturum-22.md`.
-- Sıradaki adım: Sueda PR 30 → 31 → 32 → 33 → 34 sırasıyla birleştirir ve `?ekran=<anahtar>` / `?dalga=N` ile dener; beğenmediklerini ❌ işaretle.
+### 2026-12-09 — Oturum 23 (gece modu): listeden kalan 39 eşya + hikâye (PR 30, 35, 32-34)
+- Ortak iskelet + 4 grup (dikiş 8, metal 10, rün 11, cam 10) alt ajanlarla aynı anda; PR'lar üst üste, sırayla birleşir; 39 eşya 12 dalgaya dağıtıldı. Ayrıntı `arsiv-11-oturum-23.md`.
+- Sıradaki adım: Sueda PR 35 (metal; 31 taban dalı silinince kapandı) → 32 → 33 → 34 sırasıyla birleştirir ve `?ekran=<anahtar>` / `?dalga=N` ile dener; beğenmediklerini ❌ işaretle.

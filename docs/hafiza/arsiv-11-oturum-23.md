@@ -1,11 +1,11 @@
-# Arşiv 10: Oturum 22 (2026-12-08/09, gece modu) — listeden kalan 39 eşya
+# Arşiv 11: Oturum 23 (2026-12-08/09, gece modu) — listeden kalan 39 eşya
 
 Sueda: "eşyalara devam et, istasyonlara göre kategorize et, aynı anda çalıştır; bitince hikâyeye dağıt." Kararlar Claude'un (gece modu).
 
 ## Yöntem
 - Ortak iskelet (commit 370840c): eşya verisi `src/veri/yeniEsyalar/<grup>.js`, küçük resim + Teslim `src/yeniEsyalar/<grup>Ciz.js` (`YENI_CIZIMLER`), kendi kısayolları `kisayollar: {anahtar: 'Sahne'}` (düğme listesine girmez; `ekranSahnesi`), sözleşme testi `testler/yeniEsyalar.test.js`.
 - Dört grup ayrı worktree'de alt ajanlarla aynı anda; her grup kendi Playwright portu (`pw-yerel.config.js`, commit'lenmez). Kullanım sınırına bir kez takıldı, kaldığı yerden devam edildi.
-- Birleştirme sırası dikiş → metal → rün → cam (PR 30-33, üst üste), hikâye PR 34. Çakışmalar Rün ve Sil istasyonunda: tek kanca `runCiz(…, { ozel: { zemin(c,w,h), esyada(a), renk, bitince } })`, `silCiz(…, { ozel })`; rün grubunun `RUN_ZEMINLERI` çizimleri bu kancaya bağlandı (`runZeminiKancasi`), `keceBoya` dışa açıldı.
+- Birleştirme sırası dikiş → metal → rün → cam (PR 30-33, üst üste), hikâye PR 34. PR 30 birleşip dalı silinince üstündeki PR 31 kendiliğinden kapandı; metal PR 35 olarak main tabanıyla yeniden açıldı, 32-34 main tabanına alındı. Çakışmalar Rün ve Sil istasyonunda: tek kanca `runCiz(…, { ozel: { zemin(c,w,h), esyada(a), renk, bitince } })`, `silCiz(…, { ozel })`; rün grubunun `RUN_ZEMINLERI` çizimleri bu kancaya bağlandı (`runZeminiKancasi`), `keceBoya` dışa açıldı.
 
 ## Eşyalar (kısayol anahtarı · akış)
 **Dikiş (8):** kitap, kese, canta, cizme, pece (soluk iplik), yay (Ger yok → Dikiş) · Dikiş; kara-kitap (Thurisaz), bebek (Ansuz) · Dikiş › Rün. Delikler `esya.dikis.delikler`, çizim `dikisZemini`.
