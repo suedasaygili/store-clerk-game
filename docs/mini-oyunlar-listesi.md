@@ -1,0 +1,30 @@
+# Mini oyunlar — liste ve plan notu (2026-12-09)
+
+> Sueda'nın fikri (2026-12-09): oyuna ilgiyi artırmak için her dalgada bir ziyaretçi eşya getirmeden oyun teklif eder. Sueda listeye "bayıldım" dedi ve plana eklenmesini istedi.
+> **Durum:** ⏸️ Plan sırası: alet yükseltmesi → yeni alet → **mini oyunlar**. Görsel tasarıma başlamadan Sueda'nın baktığı referansları bekle.
+
+## Kurallar (Sueda'nın onayladığı çerçeve)
+- Her dalgada bir ziyaretçi gelir; elinde eşya yok, oyun oynamayı teklif eder.
+- Teklif reddedilebilir.
+- Kazanınca sikke ya da süs; kaybetmenin cezası yok (ceza yok ilkesi).
+- Dalga sayısı kadar (12) oyun; her oynayışta oyunlar dalgalara **rastgele sırayla** dağıtılır.
+- Oyunlar yavaş yavaş eklenebilir (her oyun ayrı bir mekanik, tek tek öğrenilip yapılır).
+- Sueda'nın yönü: blackjack, kazı kazan tarzı şeyler + büyülü dükkân teması.
+
+## 12 oyun
+1. **Rün 21:** Blackjack, kartların yerinde rün taşları var.
+2. **Kazı kazan parşömen:** Tozu silerek altındaki sembolleri açıyorsun, 3 eşleşme kazandırıyor.
+3. **Kristal hafıza:** Ters çevrilmiş kristallerden eşleri buluyorsun.
+4. **Üç şişe:** Bardak oyunu gibi, iksir hangi şişede?
+5. **Büyülü zar:** Zar at, kombinasyon topla (Yahtzee benzeri).
+6. **Yüksek mi alçak mı:** Sıradaki tarot kartı büyük mü küçük mü?
+7. **İksir karıştır:** Tarifteki renkleri doğru sırayla dök.
+8. **Sikke çevir:** Yazı-tura, kazandıkça risk artıyor.
+9. **Rün çarkı:** Çarkı çevirip ödülü alıyorsun.
+10. **Kedi kupası:** Evcil hayvanın hangi kutunun altına saklandığını tahmin et.
+11. **Takas pazarlığı:** Müşteriyle sikke üzerine blöf yapıyorsun.
+12. **Yıldız falı:** Yıldızları birleştirip takımyıldız çiziyorsun.
+
+## Sonraki adımlar
+- Sueda referanslarını paylaşınca: ziyaretçinin gelişi + teklif kartı (ortak kalıp), sonra ilk oyun.
+- Not: "Sikke çevir"de risk artarken kayıp da olur; ceza yok ilkesiyle uyumu tasarımda konuşulacak (ör. yalnız o oyunda kazanılan sikke riske girer).

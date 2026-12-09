@@ -83,7 +83,7 @@ export function tozSerp(parlat, nokta, aci, kure) {
  * Bez önceki konumdan şimdikine ovdu (fare basılıyken). Yola değen önde ve tozlu bölgeler parlar.
  * tozsuzDokundu: yol önde bölgelere değdi ama hiçbiri tozlu değildi (ileti için).
  */
-export function ov({ parlat, surtunme, kusurlar, aci, kure, onceki, simdiki }) {
+export function ov({ parlat, surtunme, kusurlar, aci, kure, onceki, simdiki, ayar = PARLAT }) { // ayar: ipek bez (veri/yukseltmeler.js)
   if (!onceki || !simdiki) return { parlat, surtunme, tozsuzDokundu: false };
   const u = Math.hypot(simdiki.x - onceki.x, simdiki.y - onceki.y);
   const berraklik = { ...parlat.berraklik };
@@ -96,14 +96,14 @@ export function ov({ parlat, surtunme, kusurlar, aci, kure, onceki, simdiki }) {
     if (k.renk !== 'sizinti') continue;
     const yer = kusurKonumu(k, aci, kure);
     const tozVar = parlat.toz[bolgeBul(k.boylam, k.enlem)] > 0;
-    if (yer.gorunur && tozVar && parcaKusurdanGeciyorMu(onceki, simdiki, { x: yer.x, y: yer.y, r: k.r + PARLAT.bezYaricap })) {
-      muhur = sinirla(muhur + u * PARLAT.ovma);
+    if (yer.gorunur && tozVar && parcaKusurdanGeciyorMu(onceki, simdiki, { x: yer.x, y: yer.y, r: k.r + ayar.bezYaricap })) {
+      muhur = sinirla(muhur + u * ayar.ovma);
     }
   }
 
   let degdi = false;
   let tozluDegdi = false;
-  for (const id of degenBolgeler(onceki, simdiki, PARLAT.bezYaricap, aci, kure)) {
+  for (const id of degenBolgeler(onceki, simdiki, ayar.bezYaricap, aci, kure)) {
     degdi = true;
     const tozVar = toz[id] > 0;
     const temiz = berraklik[id] >= 1;
@@ -111,12 +111,12 @@ export function ov({ parlat, surtunme, kusurlar, aci, kure, onceki, simdiki }) {
     tozluDegdi = true;
     if (tozVar) {
       // Toz berraklığa dönüşür; temiz camda kalan toz da bezle silinir (Sueda: tozlu teslim edilmez).
-      const kazanc = Math.min(u * PARLAT.ovma, 1 - berraklik[id], toz[id]);
+      const kazanc = Math.min(u * ayar.ovma, 1 - berraklik[id], toz[id]);
       berraklik[id] = sinirla(berraklik[id] + kazanc);
-      toz[id] = sinirla(toz[id] - u * PARLAT.ovma);
+      toz[id] = sinirla(toz[id] - u * ayar.ovma);
     }
     // Tozlu ya da temiz camı ovmak sürtünme biriktirir: fazla ovarsan çizilir.
-    yeniSurtunme[id] = (yeniSurtunme[id] ?? 0) + u * PARLAT.surtunmeArtis;
+    yeniSurtunme[id] = (yeniSurtunme[id] ?? 0) + u * ayar.surtunmeArtis;
   }
 
   return { parlat: { ...parlat, berraklik, toz, muhur }, surtunme: yeniSurtunme, tozsuzDokundu: degdi && !tozluDegdi };

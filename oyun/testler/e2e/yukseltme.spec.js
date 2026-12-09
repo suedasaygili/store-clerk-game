@@ -98,3 +98,15 @@ test('?ekran=buyuk-sunger: Sil ekranında sünger 1,5 kat, yazıda büyük süng
   expect(r).toEqual({ yazi: true, ayar: [42, 100], olcek: 6, kutu: (24 + 4) * 4 });
   expect(hatalar).toEqual([]);
 });
+
+test('?ekran=ipek-bez: Parlat ekranında ipek bez yazısı ve açık renk bez', async ({ page }) => {
+  const hatalar = hataTopla(page);
+  await oyunuAc(page, '/?ekran=ipek-bez');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Parlat')?.sys.isActive() && window.__oyun.scene.getScene('Parlat').aletYazisi);
+  const r = await page.evaluate(() => {
+    const s = window.__oyun.scene.getScene('Parlat');
+    return { yazi: s.aletYazisi.text, artis: s.bezAyari.surtunmeArtis, ipek: s.textures.exists('parlat-bez-ipek') };
+  });
+  expect(r).toEqual({ yazi: 'Kavanoz: tıkla, serp · ★ İpek bez: basılı tut, ov', artis: 0.0015, ipek: true });
+  expect(hatalar).toEqual([]);
+});

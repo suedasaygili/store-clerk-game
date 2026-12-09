@@ -11,6 +11,7 @@ import { gorunenKusurlar, kusurKonumu, surukle, kureUstundeMi } from '../../meka
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { kapandiMi } from '../onar/onarKurallari.js';
 import { parlatCiz, PARLAT_RENK } from './parlatCiz.js';
+import { aletAyari } from '../../veri/yukseltmeler.js';
 import {
   PARLAT, BOLGELER, ortalamaBerraklik, parlatBittiMi, sonKontrolSatirlari,
   tozSerp, ov, surtunmeSogut, uyarilar, cizilenler, tozKaldiMi,
@@ -57,11 +58,14 @@ export class ParlatSahnesi extends AletEkrani {
     this.surtunmeDonduruldu = false; // yalnızca testler için
     alaniCiz(this, alan, this.kure, esyaSecenegi(this.durum)); // ayaklı
     this.kureResmi = kureSanati(this, alan, this.kure, esyaSecenegi(this.durum));
-    this.parlat = parlatCiz(this, alan, this.kure);
+    // Alet yükseltmesi (2026-12-09): ipek bez takılıysa sürtünme yavaş birikir (küre zor çizilir), bez açık renk
+    this.bezAyari = aletAyari(this.durum.dukkan, 'parlat', PARLAT);
+    this.ipekBez = this.bezAyari !== PARLAT;
+    this.parlat = parlatCiz(this, alan, this.kure, { ipek: this.ipekBez });
     this.kusurKatmani = kusurTuvali(this, alan, 'parlat-kusurlar');
     this.kureyiCiz();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Kavanoz: tıkla, serp · Bez: basılı tut, ov', {
+    this.aletYazisi = this.add.text(alan.x + 16, alan.y + alan.h - 16, `Kavanoz: tıkla, serp · ${this.ipekBez ? '★ İpek bez' : 'Bez'}: basılı tut, ov`, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -138,7 +142,7 @@ export class ParlatSahnesi extends AletEkrani {
     if (this.ovuyor) {
       const s = ov({
         parlat: this.parlatDurumu, surtunme: this.surtunme, kusurlar: this.kuredekiKusurlar(),
-        aci: this.aci, kure: this.kure, onceki: this.onceki, simdiki: a,
+        aci: this.aci, kure: this.kure, onceki: this.onceki, simdiki: a, ayar: this.bezAyari,
       });
       this.onceki = a;
       this.surtunme = s.surtunme;
