@@ -121,6 +121,18 @@ test('tozlu bölgede turkuaz toz pikselleri görünür; tozsuzken yok', async ({
   expect((await merkezBlogu(page)).filter((r) => r === TOZ).length).toBeGreaterThanOrEqual(3);
 });
 
+test('eşiğin altındaki hafif toz çizilmez (sayılmayan toz görünmesin)', async ({ page }) => {
+  await parlataGit(page, { parlat: { toz: hepsi(0.24) } });
+  expect((await merkezBlogu(page)).filter((r) => r === TOZ).length).toBe(0);
+});
+
+test('Sueda: berraklık tam, mühür tamam, yalnız hafif toz kaldıysa İleri açık', async ({ page }) => {
+  await parlataGit(page, { parlat: { berraklik: hepsi(0.95), muhur: 1, toz: hepsi(0.2) } });
+  expect(await sahne(page, 'ileriAcik')).toBe(true);
+  expect(await sahne(page, 'sonKontrolYazilari')).toContain('✓ Kürede toz yok');
+  expect(await ileti(page)).toBe('Küre pırıl pırıl: sıra ayakta');
+});
+
 test('küre ayağında duruyor (pirinç beşik çizili)', async ({ page }) => {
   await parlataGit(page);
   expect(await gorunenRenk(page, sanat(80, 101))).toEqual(renk('#b08a4a'));
