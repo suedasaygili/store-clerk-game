@@ -10,9 +10,9 @@ import { hazirDurum } from '../src/durum/hazirDurumlar.js';
 const zengin = (susler = [], yerlesim = {}) => baslangicDurumu({ ...yeniDukkan(), sikke: 99999, susler, yerlesim });
 const sayilar = (k) => SUSLER.filter((s) => s.kategori === k).length;
 
-test('7 kategorinin bütün süsleri listede: A 8, B 11, C 13, D 7, E 14, F 24, G 21', () => {
+test('7 kategorinin bütün süsleri listede: A 8, B 11, C 13, D 7, E 14, F 24, G 23 (21 + evcil hayvan yatağı ve kabı)', () => {
   expect(KATEGORILER.map((k) => k.id)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
-  expect(KATEGORILER.map((k) => sayilar(k.id))).toEqual([8, 11, 13, 7, 14, 24, 21]);
+  expect(KATEGORILER.map((k) => sayilar(k.id))).toEqual([8, 11, 13, 7, 14, 24, 23]);
   for (const k of KATEGORILER) expect(k.ad.length).toBeGreaterThan(0);
 });
 
@@ -46,7 +46,7 @@ test('her süsün çizimi var, renkler sayı (bitkilerin "#rrggbb" yazısı çev
 
 test('yalnız yere konan süsler (koltuk, dolap, sandık, büyük bitki) arka oda kapalıyken "yakında": alınamaz, ileti odaya yönlendirir', () => {
   const yakinda = SUSLER.filter((s) => !satilirMi(s)).map((s) => s.id).sort();
-  expect(yakinda).toEqual(['buyuk_saksi', 'hazine-sandigi', 'hediye-koltuk', 'iksir-dolabi', 'kabak-koltuk', 'kedi-koltuk', 'tasinma-kutusu']);
+  expect(yakinda).toEqual(['buyuk_saksi', 'hazine-sandigi', 'hediye-koltuk', 'iksir-dolabi', 'kabak-koltuk', 'kedi-koltuk', 'mama-kabi', 'pet-yatagi', 'tasinma-kutusu']);
   const d = zengin();
   expect(susDurumu(d, 'kedi-koltuk')).toBe('yakinda');
   const { durum, ileti } = satinAl(d, 'kedi-koltuk');

@@ -10,6 +10,7 @@ import { susBul, satilirMi } from '../veri/susler.js';
 import { susGorunumu } from './susCiz.js';
 import { bosYerBul, yerlesikKutular, rafYuzeyleri, raftakiler } from '../dekor/yerlesimKurallari.js';
 import { odaAlanlari, alanlariBirlestir } from '../dekor/oda.js';
+import { yeniDalgaPeti, teslimSonrasi } from '../pet/petKurallari.js';
 import { dalganinYeniEsyalari } from '../veri/yeniEsyalar.js';
 import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 
@@ -116,8 +117,9 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
     hikaye = { ...hikaye, hatiralar: [...hikaye.hatiralar, oz.o.hatira] }; // son ziyaret: hatıra bırakır
   }
   const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum);
-  if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke });
-  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0 });
+  const pet = teslimSonrasi(durum.dukkan.pet, rastgele); // evcil hayvan arada yatağına sikke bırakır (Görev 7)
+  if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke, ...(pet ? { pet } : {}) });
+  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(pet ? { pet: yeniDalgaPeti(pet) } : {}), ...(durum.dukkan.petBekliyor ? { petBekliyor: true } : {}) });
 }
 
 /** Süs kataloğunda bir süsün hâli: 'alindi' | 'yakinda' (konacağı alan henüz yok) | 'alinabilir' | 'pahali'. */
@@ -143,7 +145,10 @@ export function satinAl(durum, id, { engeller = [] } = {}) {
   const konum = bosYer(durum.dukkan, sus, engeller);
   const yerlesim = { ...(durum.dukkan.yerlesim ?? {}), ...(konum ? { [id]: konum } : {}) }; // yer yoksa kutuya girer
   const dukkan = { ...durum.dukkan, sikke: durum.dukkan.sikke - sus.fiyat, susler: [...(durum.dukkan.susler ?? []), id], yerlesim };
-  return { durum: { ...durum, dukkan }, ileti: konum ? null : `${sus.ad} kutuya kondu: dükkânda yer yok, Düzenle'de yer aç` };
+  const bekle = id === 'pet-yatagi' && !dukkan.pet; // yatak alınınca sahiplenme kartı açılır (Görev 8)
+  if (bekle) dukkan.petBekliyor = true;
+  const kutuda = konum ? null : `${sus.ad} kutuya kondu: dükkânda yer yok, Düzenle'de yer aç`;
+  return { durum: { ...durum, dukkan }, ileti: bekle ? (kutuda ? `Yatağa kim gelsin? ${kutuda}` : 'Yatağa kim gelsin? Arka odadaki karttan seç') : kutuda };
 }
 
 /** Dükkânın ek alanları: açık arka oda + rafların yüzeyleri. digerleri: yerleşik süs kutuları. */

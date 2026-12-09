@@ -17,6 +17,9 @@ import { KOSELER, koseIletisi } from './tezgahKurallari.js';
 import { satinAl, susDurumu, musteriOf, sabirsizMi, fisSozu, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
 import { GORUS, BAKIS, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas, odaDugmesiHedefi, odaDugmesiYazisi, bakisDugmesiHedefi, bakisDugmesiYazisi } from './bakis.js';
 import { odaCiz } from './odaCiz.js';
+import { petiKur } from '../pet/petSahnede.js';
+import { oyalayabilirMi, oyala, oyalamaIletisi, buluntuAl, sahiplen } from '../pet/petKurallari.js';
+import { sahiplenmeKartiKur } from '../pet/sahiplenmeKarti.js';
 import { odaAcikMi, odayiAc, odaIletisi } from '../dekor/oda.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -52,6 +55,10 @@ export class TezgahSahnesi extends AletEkrani {
 
   get odaAcKutusu() { return this.ek(this.oda?.acKutusu); }
 
+  get petKutusu() { return this.ek(this.pet?.kutu()); }
+
+  get buluntuKutusu() { return this.ek(this.pet?.buluntuKutusu()); }
+
   get runAletIsareti() {
     const n = this.dk?.runAletIsareti;
     return n ? { x: n.x - this.cameras.main.scrollX, y: GORUS.y + n.y - this.cameras.main.scrollY } : null;
@@ -81,6 +88,7 @@ export class TezgahSahnesi extends AletEkrani {
       hatiralar: dukkan.hikaye?.hatiralar ?? [],
       susler: dukkan.susler ?? [],
       yerlesim: dukkan.yerlesim ?? {},
+      petTur: dukkan.pet?.tur, // yatak türe göre çizilir (kurbağada nilüfer)
       sira: sahibiBekliyor ? dukkan.pencere.length : Math.max(0, dukkan.pencere.length - 1),
       // Eşya hazırsa pencerede onun sahibi bekler; sıradaki müşteri eşyasını sonra uzatır
       pencere: dukkan.pencere.length && !sahibiBekliyor ? esyaBul(dukkan.pencere[0]) : null,
@@ -88,6 +96,8 @@ export class TezgahSahnesi extends AletEkrani {
       tepsi: this.alindi && !this.hazir ? esya : null,
       hazir: this.alindi && this.hazir ? esya : null,
     });
+    // Evcil hayvan (2026-12-09): arka odanın zemininde, süslerin arasında derinliğe göre
+    this.pet = petiKur(this, this.dunya, dukkan, this.dk.susNesneleri, this.dk.pencereKutusu);
     for (const a of DUNYA_KUTULARI) Object.defineProperty(this, a, { get: () => this.ek(this.dk[a]), configurable: true });
     this.hazirResmi = this.dk.hazirResmi;
     this.siraYazisi = this.dk.siraYazisi;
@@ -99,6 +109,13 @@ export class TezgahSahnesi extends AletEkrani {
     this.sikkeSayaciniKur();
     this.odaDugmesiniKur();
     this.katalogKur(Boolean(veri.katalogAcik), veri.katalogSayfa ?? 0, veri.katalogKategori ?? 'A');
+    // Sahiplenme kartı (Görev 8): yatak alınmış, hayvan seçilmemişse odaya bakınca açılır
+    this.sahiplenme = sahiplenmeKartiKur(this, Boolean(dukkan.petBekliyor && !dukkan.pet), (tur, renk, ad) => {
+      const r = sahiplen(this.durum, tur, renk, ad);
+      if (r.durum === this.durum) { this.ileti = r.ileti; this.paneliGuncelle(); return; }
+      this.yenidenCiz(r.durum, r.ileti);
+    });
+    this.kartiGuncelle();
     // Fareyle etrafa bakma (Sueda): yeniden çizimde yan bakış korunur; başka ekrandan gelince ortadan başlar
     this.fareX = veri.oncekiFareX ?? null;
     this.kameralariKur(veri.oncekiBakis ?? this.bakis, veri.oncekiX ?? 0);
@@ -111,10 +128,13 @@ export class TezgahSahnesi extends AletEkrani {
       const d = this.dunyaNoktasi(p);
       const k = this.dk;
       const tiklanir = d && (icinde(d, k.hazirKutusu) || icinde(d, k.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(d, k.pencereKutusu))
-        || icinde(d, this.oda.acKutusu) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
+        || icinde(d, this.oda.acKutusu) || (this.pet && (icinde(d, this.pet.kutu()) || icinde(d, this.pet.buluntuKutusu()))) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
-    this.input.keyboard?.on('keydown', (e) => { const b = tusBakisi(e.key); if (b) this.bak(b); });
+    this.input.keyboard?.on('keydown', (e) => { // sahiplenme kartı açıkken tuşlar isme gider
+      if (this.sahiplenme?.gorunur) return;
+      const b = tusBakisi(e.key); if (b) this.bak(b);
+    });
     this.input.on('wheel', (_p, _nesneler, _dx, dy) => { const b = tekerBakisi(dy); if (b) this.bak(b); }); // Sueda: tekerlek de
   }
 
@@ -288,6 +308,7 @@ export class TezgahSahnesi extends AletEkrani {
 
   katalogGoster(acik) {
     this.katalogAcik = acik;
+    this.kartiGuncelle();
     for (const p of this.katalogParcalari) p.setVisible(acik);
     for (const p of this.kartParcalari ?? []) p.setVisible(acik);
     for (const p of this.okParcalari ?? []) p.setVisible(acik && this.katalogOklari);
@@ -368,10 +389,19 @@ export class TezgahSahnesi extends AletEkrani {
 
   update(_zaman, dt) {
     if (!this.dk) return;
+    this.pet?.guncelle(dt);
     // Sabır: saniyede bir bakılır; yüz değiştiyse yalnız müşteri dokusu değişir
     this.sabirSayaci += dt;
     if (this.sabirSayaci >= 1000) {
       this.sabirSayaci = 0;
+      // Evcil hayvan sabırsız müşteriyi oyalar (Görev 6): sabrı baştan başlar, dalgada en çok 2 kez
+      if (this.pet && oyalayabilirMi(this.durum, this.penceredeki, Date.now(), { uyuyor: this.pet.anlik.hal === 'uyu' })) {
+        const d = oyala(this.durum, this.penceredeki, Date.now());
+        this.registry.set('durum', d);
+        this.pet.oyala();
+        this.ileti = oyalamaIletisi(d.dukkan.pet);
+        this.paneliGuncelle();
+      }
       const ifade = this.penceredekiIfade();
       if (ifade !== this.musteriIfadesi && this.dk.musteriResmi) {
         this.musteriIfadesi = ifade;
@@ -410,7 +440,7 @@ export class TezgahSahnesi extends AletEkrani {
       scrollY: BAKIS[bakis].y,
       duration: GECIS_MS,
       ease: 'Sine.easeInOut',
-      onComplete: () => { this.kayiyor = false; },
+      onComplete: () => { this.kayiyor = false; this.kartiGuncelle(); },
     });
   }
 
@@ -423,10 +453,16 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   bas(p) {
-    if (this.kayiyor || this.kisayollar.some((k) => k.gorunur()) || this.katalogAcik) return;
+    if (this.kayiyor || this.kisayollar.some((k) => k.gorunur()) || this.katalogAcik || this.sahiplenme?.gorunur) return;
     const d = this.dunyaNoktasi(p);
     if (!d) return; // şerit ya da adım çubuğu: dünyaya tıklama değil
     const k = this.dk;
+    if (this.pet && icinde(d, this.pet.buluntuKutusu())) { // yataktaki sikkeyi al (Görev 7)
+      const { durum, ileti } = buluntuAl(this.durum);
+      this.yenidenCiz(durum, ileti);
+      return;
+    }
+    if (this.pet && icinde(d, this.pet.kutu())) { this.pet.sev(); return; } // evcil hayvanı sev (Görev 4)
     if (icinde(d, this.oda.acKutusu)) { // arka odayı sikkeyle aç (ceza yok: yetmezse ileti)
       const { durum, ileti } = odayiAc(this.durum);
       if (durum === this.durum) { this.ileti = ileti; this.paneliGuncelle(); return; }
@@ -480,6 +516,11 @@ export class TezgahSahnesi extends AletEkrani {
     this.paneliGuncelle();
   }
 
+  /** Sahiplenme kartı yalnız odaya bakarken (kayma bitince, Katalog kapalıyken) görünür. */
+  kartiGuncelle() {
+    this.sahiplenme?.goster(this.bakis === 'oda' && !this.kayiyor && !this.katalogAcik && Boolean(this.durum.dukkan.petBekliyor));
+  }
+
   paneliGuncelle() {
     const varsayilan = this.bakis === 'oda' ? odaIletisi(this.durum.dukkan) : tezgahIletisi(this.durum, Boolean(this.eldeki));
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
@@ -487,6 +528,7 @@ export class TezgahSahnesi extends AletEkrani {
     g.clear().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);
     yazi.setText(bakisDugmesiYazisi(this.bakis));
     this.odaDugmesi?.yazi.setText(odaDugmesiYazisi(this.bakis));
+    this.kartiGuncelle();
   }
 
   bittiMi() { return false; }
