@@ -12,7 +12,7 @@
 - Sueda'nın yönü: blackjack, kazı kazan tarzı şeyler + büyülü dükkân teması.
 
 ## 12 oyun
-1. **Rün 21:** Blackjack, kartların yerinde rün taşları var.
+1. **Rün 21:** Blackjack, kartların yerinde rün taşları var. ✅ yapıldı (2026-12-09, `?ekran=run21`).
 2. **Kazı kazan parşömen:** Tozu silerek altındaki sembolleri açıyorsun, 3 eşleşme kazandırıyor.
 3. **Kristal hafıza:** Ters çevrilmiş kristallerden eşleri buluyorsun.
 4. **Üç şişe:** Bardak oyunu gibi, iksir hangi şişede?
@@ -26,5 +26,6 @@
 12. **Yıldız falı:** Yıldızları birleştirip takımyıldız çiziyorsun.
 
 ## Sonraki adımlar
-- Sueda referanslarını paylaşınca: ziyaretçinin gelişi + teklif kartı (ortak kalıp), sonra ilk oyun.
+- ✅ Ziyaretçinin gelişi + teklif kartı (ortak kalıp) ve Rün 21 yapıldı; tasarım `docs/superpowers/specs/2026-12-09-mini-oyunlar-design.md`.
+- Sıradaki: Kazı kazan parşömen.
 - Not: "Sikke çevir"de risk artarken kayıp da olur; ceza yok ilkesiyle uyumu tasarımda konuşulacak (ör. yalnız o oyunda kazanılan sikke riske girer).

@@ -78,15 +78,10 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Ortak kalıp `AletEkrani`**: üstte adım çubuğu, solda çalışma alanı, sağda fiş + bilgi + Geri/İleri. Yeni alet yalnız `calismaAlaniniKur`, `bilgiPaneliniKur`, `bittiMi` yazar.
 - **Yakın plan ekranları**: alete tıklayınca kendi ekranı açılır; tezgâh = genel bakış.
 - **Küre aletleri** (İncele, Sabitle, Onar, Parlat, Ayak/Teslim kuralları, ✅): `arsiv-14-oturum-24b.md` sonunda.
-- **Kristal küre çizimi**: kodla piksel piksel boyanır (sprite sheet değil); diğer eşyalar da aynı yöntemle.
-- **Raf**: müşteri eşyayı uzatır → rafa → raftan seçilip gelen tepsisine. Hazır eşya elle alınıp müşteriye verilir.
-- **Ana ekran iki bakış**: üstte pencere, altta tezgâh; tek sahne, kamera 400 ms kayar (↑↓/W S, düğme, fare tekerleği).
+- **Erken ✅ kararlar** (küre çizimi kodla, raf, iki bakış, eşya çizimi kataloğu, iksir şişesi önce, kusur bayrakları): `arsiv-14-oturum-24b.md` sonunda.
 - **Deneme kısayolları** (KURAL): her yeni ekran `hazirDurumlar.js`'e (`EKRANLAR`, `hazirDurum`) eklenir, önce test; adres `?ekran=…`.
 - **Yazı tipleri** (KURAL): yazı Pixelify Sans; rakamlar `class="sayi"` Press Start 2P 14 px (küçük yerde 12), `letter-spacing:1px; top:1px`.
-- **Eşya çizimi** (970woh dalı): 48 eşyanın piksel çizimi + köşe/bozukluk/iş akışı kataloğu `docs/esya-tasarim/` ✅ ("eşyalar hoş olmuş").
-- **İksir şişesi önce** (Sueda kartta seçti): gövdesi küre gibi, aletler aynen; yeni tek mekanik Doldur. Ayna/düz eşyalar sonra.
 - ✅ İksir şişesi + Doldur (Sueda beğendi, 2026-12-06): huniyi ağza tak (koni ağızda, boru boyunda), kaba basılı tut, yeşil bantta (%80-90) bırak; bandın üstünde bırakmak/taşırmak kalıcı leke. Kısayol `?ekran=doldur`.
-- **Kusur bayrakları**: `onarilir`, `eksikParca`, `sikincaBuyur`, `kisaAd`, `onarNotu` (kimliğe bağlı kod yok); İleri/Geri düğmeleri akıştan (`'akis'`), son iş adımı "Hazır tepsisine ›".
 - **Dekorasyon, süsler, müşteri tipleri, ton** (Oturum 8-20): ✅ ortak kurallar, Dükkânı düzenle, süs fiyatı 16/32/64/128 (❌ 20/45/90/160), raf+Kutu, 7 kategori, müşteri tipleri, 6 ton; tam satırlar `arsiv-11-oturum-23.md` sonunda.
 - **Titizlik** (2. mekanik): oyuncu sözden anlar (titiz "İz istemem, lütfen dikkatli ol!", rahat "Ufak bir iz dert değil."); Teslim eşikleri rahat 2/4, normal 0/2, titiz 0/1 ✅.
 - **Evcil hayvan** (Sueda 2026-12-09): çoğunlukla ortamı canlandırır + arada yardım (sabırsız müşteriyi oyalar, yatağa sikke bırakır); tür kedi/köpek/kurbağa sahiplenirken seçilir; örnekler `pet-ornekler/` yalnız ilham.
@@ -105,7 +100,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **TEST EDİLMEDİ** Arka oda (Oturum 24, Claude'un kararları): "Arka oda ↻" ile yana dön; tabela 60 sikke; duvar/tavan/derin zemin (önlü arkalı, gölgeli); Düzenle'de "Arka oda ▸"; süs 90° döner (Çevir ⇄/R/sağ tık). `?ekran=oda`, `kontroller/oda-*.png`, `2026-12-09-arka-oda-design.md`.
 - 🧪 **TEST EDİLMEDİ** Alet yükseltmesi (Oturum 25, Claude'un kararları): Katalog › Alet; altın kalem / büyük sünger / ipek bez. `?ekran=alet-katalog`, `altin-kalem`, `buyuk-sunger`, `ipek-bez`; `kontroller/yukseltme-*.png`, `2026-12-09-alet-yukseltmesi-design.md`.
 - 🧪 **TEST EDİLMEDİ** Hediye paketi (yeni alet; Sueda kartta seçti, ayrıntı Claude'un): Katalog › Alet 128; tezgâhta Hazır'ın sağında kutu+makara; kurdele yatay+dikey çek, ortaya fiyonk; paketliye +4 bahşiş. `?ekran=paket`, `kontroller/paket-*.png`, `2026-12-09-hediye-paketi-design.md`.
-- ⏸️ Sonra (sırayla): **mini oyunlar** (Sueda onayladı: her dalgada oyun teklif eden ziyaretçi, 12 oyun rastgele sıra; `docs/mini-oyunlar-listesi.md`; referanslar `minioyun-referanslar/` geldi) → odanın 2. genişletme seviyesi.
+- 🧪 **TEST EDİLMEDİ** Mini oyunlar 1. adım (Claude'un kararları): pencere boşalınca dalganın ziyaretçisi "♦ Oyun?"; kart: Oyna / Şimdi değil; Rün 21 (taşlar 1-11 ×2, ziyaretçi 17'de durur; kazan 12, berabere 4, kaybet 0). `?ekran=ziyaretci`, `run21`; `kontroller/ziyaretci-*.png`, `run21-*.png`; `2026-12-09-mini-oyunlar-design.md`.
+- ⏸️ Sonra (sırayla): kalan 11 mini oyun tek tek (sıradaki Kazı kazan parşömen; liste `docs/mini-oyunlar-listesi.md`, referanslar `minioyun-referanslar/`) → odanın 2. genişletme seviyesi.
 - 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa önden 18×13 zıplar, yatağı nilüfer; kartta isteğe bağlı isim (klavyeyle, 12 harf). `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 
@@ -161,7 +157,8 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Evcil hayvan: `src/pet/` → `petKurallari.js` (PET, TURLER, `yeniPet`, `petAdimi` hâl makinesi), `petCiz.js` (kareler palet anahtarlı, `petDokusu`), `petSahnede.js` (`petiKur`, derinlik, uyurken yatağın ön kenarı üstte), `pikselSekil.js` (elips/kutu + otomatik dış çizgi); yatak türe göre `susGorunumu(id, yon, { petTur })` (kurbağada nilüfer); eşyalar `veri/susler/pet.js`; testler `pet.test.js`, `petCiz.test.js`, `e2e/pet.spec.js`.
 - Alet yükseltmesi: `veri/yukseltmeler.js` (`YUKSELTMELER`, `aletAyari(dukkan, alet, temel)`), kart çizimi `veri/yukseltmeCiz.js`, `dukkan.js` `yukseltmeAl`; kurallar isteğe bağlı `ayar` alır (`runSur`, `silSur`, `ov`); kısayol açılış verisi `ekranVerisi`.
 - Hediye paketi: `aletler/paket/` (`paketKurallari.js` PAKET, `kurdeleCek`, `fiyonkBagla`, `teslimBahsisi`, `paketIletisi`; `PaketSahnesi.js` akışta yok, `gelen.paketIs`/`gelen.paket`); tezgâh `paketKutusu`, `hediyeKutusuDokusu`.
-- Son test sayıları (Oturum 25): Vitest 825/825; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
+- Mini oyunlar: `src/miniOyun/` → `ziyaretciKurallari.js` (MINI_OYUNLAR `yapildi`/`sahne`, `oyunSirasi`, `dalganinOyunu`, `ziyaretciGorunurMu`, ODUL), `teklifKarti.js`, `run21/` (kurallar, çizim, `Run21Sahnesi`); `dukkan.oyunSirasi` + `dukkan.ziyaretci` (yeni dalgada yenilenir). Yeni oyun: kurallar + sahne + `yapildi: true, sahne`.
+- Son test sayıları (Oturum 25): Vitest 839/839; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
@@ -175,4 +172,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Kural 10 eklendi (sormadan plandan devam). Tasarım + plan Claude'un kararlarıyla: Katalog'da "Alet" sekmesi; altın rün kalemi 64 (uç 22→30), büyük sünger 32 (42 px, 100 px ovma), ipek bez 64 (sürtünme 0,0015); `dukkan.yukseltmeler` taşınır.
 - 6 görev bitti (önce test): Vitest 813/813; e2e yukseltme 7/7, katalog, run, sil, telefon, parlat, kisayol, sikke, duzenle, yeniRun geçti. Mini oyunlar listesi `docs/mini-oyunlar-listesi.md` (plan, kod yok).
 - Yeni alet = hediye paketi (Sueda kartta seçti): 4 görev; Vitest 825/825, e2e paket 6/6 + tezgah/teslim/sikke/katalog/kisayol/yukseltme/tezgahaDon 86/86. Aynı dal/PR 39.
-- Sıradaki adım: Sueda yükseltmeleri ve `?ekran=paket`'i dener; sonra **mini oyunlar** (tasarım `minioyun-referanslar/` ile, sormadan başla).
+- Mini oyunlar 1. adım (gece modu): ziyaretçi + teklif kartı + Rün 21; Vitest 839/839, e2e ziyaretci 4/4, run21 3/3, ilgili 144 test geçti (2 eski "pencere boş" testi ziyaretçiye göre güncellendi).
+- Sıradaki adım: Sueda yükseltmeleri, `?ekran=paket`, `?ekran=ziyaretci` dener; Claude sırayla 2. mini oyun Kazı kazan parşömene geçer.
