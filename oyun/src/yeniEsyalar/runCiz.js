@@ -14,9 +14,10 @@ const kucuk = (ops) => (ctx) => {
   b.boya(ctx, 0, 1);
 };
 
-/** Teslim: eşya Rün ekranındaki gibi, bütün rünleri yanmış (rünü olmayan eşya kendi teslim'ini verir). */
+/** Teslim: eşya Rün ekranındaki gibi, bütün rünleri yanmış. Akışında Rün olmayan eşya (bilezik) rünsüz, taşları yerinde çizilir. */
 function runTeslim(sahne, alan) {
-  const esya = sahne.durum.esya;
+  const ham = sahne.durum.esya;
+  const esya = ham.akis.some((a) => a.sahne === 'Run') ? ham : { ...ham, runler: [] };
   const parcalar = runParcalari(esyaRunleri(esya));
   runCiz(sahne, alan, { kalem: false, anahtar: 'teslim-run', esya }).runleriCiz(parcalar, parcalar.map((_, i) => i));
 }
@@ -83,6 +84,11 @@ const KUCUKLER = {
     c.halka(16, 17, 10, 3, 'gumus');
     c.elips(16, 6, 4, 4, 'gumus');
     c.elips(16, 6, 2, 2, 'siyah');
+  },
+  bilezik: (c) => { // dört taştan ikisi (sol, alt) düşmüş
+    c.halka(16, 16, 13, 4, 'gumus');
+    for (const [x, y] of [[16, 4], [27, 16]]) c.elips(x, y, 2, 2, 'camMavi');
+    for (const [x, y] of [[5, 16], [16, 28]]) c.elips(x, y, 1, 1, 'siyah');
   },
 };
 

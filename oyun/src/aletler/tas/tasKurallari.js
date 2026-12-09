@@ -35,7 +35,7 @@ export function tasDuzeni(esya) {
 export function siradakiTas(tas, n) {
   const biten = tas.biten ?? [];
   if (!tasBittiMi(tas) || biten.length + 1 >= n) return tas;
-  return { yuvada: false, kapali: [], biten: [...biten, biten.length] };
+  return { ...tas, yuvada: false, kapali: [], biten: [...biten, biten.length] }; // eğriler (egriler) korunur
 }
 
 /** Bütün yuvalar dolu mu: önceki taşlar bitti ve o anki taş da yerinde. */

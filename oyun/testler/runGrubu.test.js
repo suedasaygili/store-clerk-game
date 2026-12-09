@@ -181,3 +181,16 @@ describe('Ruh bağı yüzüğü', () => {
     expect(e.runler.map((r) => r.ad)).toEqual(['Can bağı']);
   });
 });
+
+describe('Büyülü bilezik', () => {
+  const e = esya('buyulu-bilezik');
+  it('veri: katalog sözü, yalnız Taş yuvası, kısayol, dört taştan ikisi düşmüş (iki boş yuva, iki sağlam taş), rün yok', () => {
+    expect(e.musteriSozu).toBe('"İki taşı düştü."');
+    expect(sahneler(e)).toEqual(['Tezgah', 'Tas', 'Teslim']);
+    expect(e.kisayollar).toEqual({ bilezik: 'Tas' });
+    expect(e.tasYuvasi.yuvalar).toHaveLength(2);
+    expect(e.tasYuvasi.saglam).toHaveLength(2);
+    expect(e.tasYuvasi.tas.malzeme).toBe('camMavi');
+    expect(e.runler).toBeUndefined();
+  });
+});

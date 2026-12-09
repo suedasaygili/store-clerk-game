@@ -219,4 +219,28 @@ export const RUH_BAGI_YUZUGU = {
   runler: [{ ad: 'Can bağı', orta: { x: 400, y: 464 }, olcek: 28, cizgiler: [[[-0.6, -1], [0.6, 1]], [[0.6, -1], [-0.6, 1]]] }], // Gebo
 };
 
-export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA, DONUSUM_MASKESI, DEGNEK, BUYULU_MUSKA, RUH_BAGI_YUZUGU];
+/** 32: Büyülü bilezik. Gümüş bileziğin dört mavi taşından ikisi düşmüş: iki taş sırayla Taş yuvasında oturtulur (rün yok). */
+export const BUYULU_BILEZIK = {
+  id: 'buyulu-bilezik',
+  ad: 'Büyülü bilezik',
+  adDe: 'Büyülü bilezikte',
+  kose: 'run',
+  cizim: 'bilezik',
+  musteriSozu: '"İki taşı düştü."',
+  mutluSoz: 'Dört taş da yerinde, bileğimde ışıl ışıl!',
+  teslimSatirlari: ['✓ İki taş yuvaya oturdu', '✓ Tırnaklar karşılıklı kapandı'],
+  akis: [{ sahne: 'Tezgah', ad: 'Gelen' }, { sahne: 'Tas', ad: 'Taş yuvası' }, { sahne: 'Teslim', ad: 'Hazır' }],
+  kusurlar: [],
+  kisayollar: { bilezik: 'Tas' },
+  alanlar: [{ x: 184, y: 64, w: 432, h: 432 }],
+  // Boş iki yuva (soldaki ve alttaki) sırayla doldurulur; üstteki ve sağdaki taş sağlam (hep çizili)
+  tasYuvasi: {
+    yuvalar: [{ cx: 56, cy: 72 }, { cx: 100, cy: 116 }],
+    saglam: [{ cx: 100, cy: 28 }, { cx: 144, cy: 72 }],
+    tas: { w: 16, h: 14, malzeme: 'camMavi' },
+    ne: 'bileziğin',
+    bittiSozu: 'Dört taş da yerinde: hazır tepsisine koy',
+  },
+};
+
+export const ESYALAR = [BUYU_PARSOMENI, BUYULU_MUM, BUYULU_KUPE, BUYULU_SAC_TOKASI, ASA, BUYULU_AYNA, DONUSUM_MASKESI, DEGNEK, BUYULU_MUSKA, RUH_BAGI_YUZUGU, BUYULU_BILEZIK];

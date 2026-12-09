@@ -203,3 +203,33 @@ test('Büyülü muska: Taş yuvası’nda yeşil taş oturur, Rün’de Berkano 
 test('Ruh bağı yüzüğü: Taş yuvası’nda camgöbeği taş oturur, Rün’de halkaya Gebo çizilir, Teslim', async ({ page }) => {
   await tasRunIsi(page, 'ruh-bagi-yuzugu', 'ruh-yuzugu');
 });
+
+test('Büyülü bilezik: iki taş sırayla yuvalarına oturur, sonra Hazır; Teslim’de dört taş yerinde', async ({ page }) => {
+  const e = esya('buyulu-bilezik');
+  const hatalar = await ac(page, 'bilezik', 'Tas');
+  expect((await durum(page)).esya.id).toBe('buyulu-bilezik');
+  await taslariOturt(page, e, 'bilezik');
+  expect((await durum(page)).tas.biten).toEqual([0]);
+  const panel = await teslimeGec(page, 'Tas');
+  expect(panel.slice(0, e.teslimSatirlari.length + 1)).toEqual(['TESLİM', ...e.teslimSatirlari]);
+  const renkler = MALZEME.camMavi.map(renk);
+  for (const y of [...e.tasYuvasi.yuvalar, ...e.tasYuvasi.saglam]) {
+    expect(renkler).toContainEqual(await gorunenRenk(page, oyunda({ x: y.cx * 4 + 1, y: (y.cy - 2) * 4 + 1 })));
+  }
+  await page.screenshot({ path: `${CIKTI}/bilezik-teslim.png` });
+  expect(hatalar).toEqual([]);
+});
+
+test('Büyülü bilezik: ilk taş eğri oturursa iz kalır, ikinci taş yine de oturur', async ({ page }) => {
+  await ac(page, 'bilezik', 'Tas');
+  for (const yanYana of [true, false]) {
+    await tikla(page, orta(await sahne(page, 'Tas', 'tasKutusu')));
+    await tikla(page, orta(await sahne(page, 'Tas', 'yuvaKutusu')));
+    const kutular = await sahne(page, 'Tas', 'tirnakKutulari');
+    for (const t of yanYana ? [0, 1, 2, 3] : [0, 2, 1, 3]) await tikla(page, orta(kutular[t]));
+  }
+  const d = await durum(page);
+  expect(d.hasarlar).toEqual([{ tur: 'egri' }]);
+  expect(d.tas.egriler).toEqual([0]);
+  expect(await sahne(page, 'Tas', 'ileriAcik')).toBe(true);
+});

@@ -24,8 +24,8 @@ function isikliRun(c, run) {
 }
 
 /** Taş yuvası eşyasının taşları (yerine oturmuş): her yuvada taş boyunda oval, parıltılı. Yuva ortası Taş ekranındaki gibi 2 piksel aşağıda. */
-function tasliYuvalar(b, esya) {
-  const { yuvalar, tas } = esya.tasYuvasi;
+function tasliYuvalar(b, esya, yuvalar = esya.tasYuvasi.yuvalar) {
+  const { tas } = esya.tasYuvasi;
   for (const { cx, cy } of yuvalar) {
     b.elips(cx, cy - 2, tas.w / 2 - 1, tas.h / 2 - 1, tas.malzeme);
     b.ust(cx - Math.round(tas.w / 4), cy - 2 - Math.round(tas.h / 4), cx - Math.round(tas.w / 4), cy - 2 - Math.round(tas.h / 4), '#ffffff');
@@ -200,6 +200,17 @@ export const RUN_ZEMINLERI = {
       ciz(c, golge, (b) => {
         b.halka(100, 84, 44, 20, 'gumus');
         b.elips(100, 38, 13, 13, 'gumus'); // taşın tablası
+        if (tasli) tasliYuvalar(b, esya);
+      });
+    },
+  },
+  // Büyülü bilezik: kalın gümüş halka, dört yuvada mavi taş; ikisi (saglam) hep yerinde, ikisi Taş yuvasında oturtulur.
+  bilezik: {
+    boya(c, esya, { golge, tasli }) {
+      ciz(c, golge, (b) => {
+        b.halka(100, 70, 52, 18, 'gumus');
+        for (const { cx, cy } of [...esya.tasYuvasi.yuvalar, ...esya.tasYuvasi.saglam]) b.elips(cx, cy - 2, 11, 10, 'gumus'); // taş tablaları
+        tasliYuvalar(b, esya, esya.tasYuvasi.saglam);
         if (tasli) tasliYuvalar(b, esya);
       });
     },
