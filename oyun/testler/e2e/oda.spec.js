@@ -111,3 +111,50 @@ test('açık odada Katalog\'dan alınan koltuk odanın zeminde görünür', asyn
   expect(await gorunenRenk(page, sk.test)).toEqual(rgb(testRengi('kabak-koltuk')));
   expect(hatalar).toEqual([]);
 });
+
+// --- Düzenle'de arka oda (Görev 3) ---
+async function duzenleAc(page, { acik }) {
+  const hatalar = await ac(page);
+  await page.evaluate(async (a) => {
+    const { satinAl } = await import('/src/tezgah/dukkan.js');
+    let d = window.__oyun.registry.get('durum');
+    if (a) d = satinAl({ ...d, dukkan: { ...d.dukkan, genisleme: 1 } }, 'kabak-koltuk').durum;
+    window.__oyun.registry.set('durum', d);
+    window.__oyun.scene.getScene('Tezgah').scene.start('Duzenle');
+  }, acik);
+  await sahneyeGec(page, 'Duzenle');
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Duzenle')?.bittiDugmesi);
+  return hatalar;
+}
+const dk = (page, alan) => page.evaluate((a) => window.__oyun.scene.getScene('Duzenle')[a], alan);
+
+test('Düzenle: oda kapalıyken oda düğmesi yok', async ({ page }) => {
+  await duzenleAc(page, { acik: false });
+  expect(await dk(page, 'odaDugmesi')).toBe(null);
+});
+
+test('Düzenle: "Arka oda ▸" kamerayı odaya kaydırır; koltuk zemin boyunca taşınır, altı zemin çizgisinde kalır', async ({ page }) => {
+  const hatalar = await duzenleAc(page, { acik: true });
+  const once = (await durum(page)).dukkan.yerlesim['kabak-koltuk'];
+  expect(once.x).toBeGreaterThanOrEqual(400);
+  const od = await dk(page, 'odaDugmesi');
+  expect(od.yazi).toBe('Arka oda ▸');
+  await tikla(page, od.kutu);
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Duzenle').cameras.main.scrollX === 1600);
+  expect((await dk(page, 'odaDugmesi')).yazi).toBe('◂ Pencere');
+  const k = (await dk(page, 'susKutulari'))['kabak-koltuk'];
+  expect(k.x).toBe(once.x * 4 - 1600); // ekranda, kamera kaymış
+  const a = await oyunNoktasi(page, { x: k.x + k.w / 2, y: k.y + k.h / 2 });
+  const b = await oyunNoktasi(page, { x: k.x + k.w / 2 + 600, y: k.y + k.h / 2 - 100 }); // sağa ve yukarı: zemine iner
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 });
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Duzenle').golge)).toMatchObject({ id: 'kabak-koltuk', tamam: true });
+  await page.mouse.up();
+  await page.waitForTimeout(80);
+  const sonra = (await durum(page)).dukkan.yerlesim['kabak-koltuk'];
+  expect(Math.abs(sonra.x - (once.x + 150))).toBeLessThanOrEqual(4);
+  expect(sonra.y + 28).toBe(112);
+  expect(hatalar).toEqual([]);
+});
