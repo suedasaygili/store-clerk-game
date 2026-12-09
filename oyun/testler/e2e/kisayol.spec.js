@@ -61,14 +61,15 @@ test('Doldur kısayolu iksir şişesiyle açılır', async ({ page }) => {
 
 test('kısayol düğmeleri ekranın içinde, açma düğmesinin üstünde, çakışmadan', async ({ page }) => {
   await oyunuAc(page);
-  const { kutular, geri } = await page.evaluate(() => {
+  const { kutular, adlar, geri } = await page.evaluate(() => {
     const s = window.__oyun.scene.getScene('Tezgah');
-    return { kutular: s.kisayollar.map((k) => k.kutu), geri: s.kisayolDugmesi };
+    return { kutular: s.kisayollar.map((k) => k.kutu), adlar: s.kisayollar.map((k) => k.ad), geri: s.kisayolDugmesi };
   });
-  expect(kutular.length).toBe(35); // 32 ekran (+ Halka, Bile, Miğfer, Kolye, Süpürge, Fener, Telefon, Düzenle, Arka oda, Evcil hayvan, Sahiplen, alet yükseltmesi 4, Paket, Rün 21, Ziyaretçi, Kazı kazan, Kristal hafıza) + Dalga ‹, Dalga, Dalga ›
+  for (const ad of adlar) expect(typeof ad).toBe('string'); // her ekranın düğme adı var (undefined yazmasın)
+  expect(kutular.length).toBe(36); // 33 ekran (+ Halka, Bile, Miğfer, Kolye, Süpürge, Fener, Telefon, Düzenle, Arka oda, Evcil hayvan, Sahiplen, alet yükseltmesi 4, Paket, Rün 21, Ziyaretçi, Kazı kazan, Kristal hafıza, Üç şişe) + Dalga ‹, Dalga, Dalga ›
   for (const k of kutular) {
     expect(k.x).toBeGreaterThanOrEqual(0);
-    expect(k.y).toBeGreaterThanOrEqual(0);
+    expect(k.y).toBeGreaterThanOrEqual(108); // başlık ve zemin üst çubuğun (Arka oda ↻) altında kalsın
     expect(k.x + k.w).toBeLessThanOrEqual(GENISLIK);
     expect(k.y + k.h).toBeLessThanOrEqual(geri.y - 8);
   }

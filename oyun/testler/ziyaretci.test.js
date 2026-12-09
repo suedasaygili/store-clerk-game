@@ -8,11 +8,12 @@ import { dalganinYeniEsyalari } from '../src/veri/yeniEsyalar.js';
 const HEPSI = [...MUSTERILER.map((e) => e.id), ...dalganinYeniEsyalari(1)];
 const sirali = () => { let i = 0; return () => ((i++ * 0.37) % 1); };
 
-test('12 oyun, Rün 21, Kazı kazan ve Kristal hafıza yapıldı; sıra 12 oyunun karışık hâli', () => {
+test('12 oyun, yapılanlar (Rün 21, Kazı kazan, Kristal hafıza, Üç şişe); sıra 12 oyunun karışık hâli', () => {
   expect(MINI_OYUNLAR.length).toBe(12);
   expect(MINI_OYUNLAR.find((o) => o.id === 'run21')).toMatchObject({ ad: 'Rün 21', yapildi: true });
   expect(MINI_OYUNLAR.find((o) => o.id === 'kazi-kazan')).toMatchObject({ ad: 'Kazı kazan parşömen', yapildi: true, sahne: 'KaziKazan' });
   expect(MINI_OYUNLAR.find((o) => o.id === 'kristal-hafiza')).toMatchObject({ ad: 'Kristal hafıza', yapildi: true, sahne: 'KristalHafiza' });
+  expect(MINI_OYUNLAR.find((o) => o.id === 'uc-sise')).toMatchObject({ ad: 'Üç şişe', yapildi: true, sahne: 'UcSise' });
   for (const o of MINI_OYUNLAR.filter((x) => x.yapildi)) expect(o.davet).toEqual(expect.any(String));
   const s = oyunSirasi(sirali());
   expect([...s].sort()).toEqual(MINI_OYUNLAR.map((o) => o.id).sort());
@@ -21,9 +22,10 @@ test('12 oyun, Rün 21, Kazı kazan ve Kristal hafıza yapıldı; sıra 12 oyunu
 test('dalganın oyunu: sıradaki yapılmış oyun (yapılmamışlar atlanır); dalga sırayı döndürür', () => {
   const s = MINI_OYUNLAR.map((o) => o.id);
   const yapilmis = MINI_OYUNLAR.filter((o) => o.yapildi).map((o) => o.id);
-  expect(yapilmis).toEqual(['run21', 'kazi-kazan', 'kristal-hafiza']);
+  expect(yapilmis).toEqual(['run21', 'kazi-kazan', 'kristal-hafiza', 'uc-sise']);
   expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga: 3 } })).toBe('kristal-hafiza');
-  for (const dalga of [1, 4, 7, 13]) expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga } })).toBe('run21');
+  expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga: 4 } })).toBe('uc-sise');
+  for (const dalga of [1, 5, 7, 13]) expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga } })).toBe('run21');
   for (const dalga of [2, 14]) expect(dalganinOyunu({ oyunSirasi: s, hikaye: { dalga } })).toBe('kazi-kazan');
   expect(dalganinOyunu({})).toBe('run21'); // eski kayıt: sıra ve hikâye yok
 });
@@ -85,4 +87,6 @@ test('kısayollar: ziyaretci (pencere boş, bekliyor), run21 (oynuyor)', async (
   expect(hazirDurum('kazi-kazan', ekranEsyasi('kazi-kazan')).dukkan.ziyaretci).toMatchObject({ oyun: 'kazi-kazan', hal: 'oynandi' });
   expect(ekranSahnesi('kristal-hafiza')).toBe('KristalHafiza');
   expect(hazirDurum('kristal-hafiza', ekranEsyasi('kristal-hafiza')).dukkan.ziyaretci).toMatchObject({ oyun: 'kristal-hafiza', hal: 'oynandi' });
+  expect(ekranSahnesi('uc-sise')).toBe('UcSise');
+  expect(hazirDurum('uc-sise', ekranEsyasi('uc-sise')).dukkan.ziyaretci).toMatchObject({ oyun: 'uc-sise', hal: 'oynandi' });
 });

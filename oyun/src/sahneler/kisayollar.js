@@ -8,6 +8,8 @@ const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const ADLAR = {
   incele: 'İncele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Rün',
   doldur: 'Doldur', tas: 'Taş yuvası', dikis: 'Dikiş', cekic: 'Çekiç', migfer: 'Miğfer', kolye: 'Kolye', supurge: 'Süpürge', fener: 'Fener', telefon: 'Telefon', halka: 'Halka', bile: 'Bile', musteriler: 'Müşteriler', duzenle: 'Düzenle', oda: 'Arka oda', pet: 'Evcil hayvan', sahiplen: 'Sahiplen',
+  'alet-katalog': 'Alet kataloğu', 'altin-kalem': 'Altın kalem', 'buyuk-sunger': 'Büyük sünger', 'ipek-bez': 'İpek bez', paket: 'Paket',
+  run21: 'Rün 21', ziyaretci: 'Ziyaretçi', 'kazi-kazan': 'Kazı kazan', 'kristal-hafiza': 'Hafıza', 'uc-sise': 'Üç şişe',
 };
 const H = 48; // dokunmatik için en az 44 px
 const ARA = 10;
@@ -33,7 +35,10 @@ export function kisayollariKur(sahne, bolge, dugme, sutun = 4, { zemin = false }
     const kutu = { x: bolge.x + (i % sutun) * (w + ARA), y: ust + Math.floor(i / sutun) * (H + ARA), w, h: H };
     const g = sahne.add.graphics().fillStyle(sayiRenk(RENK.zemin)).fillRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4)
       .lineStyle(3, sayiRenk(RENK.cizgi)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);
-    const yazi = sahne.add.text(kutu.x + kutu.w / 2, kutu.y + kutu.h / 2, `${ad} ›`, { fontFamily: YAZI, fontSize: '17px', color: RENK.yazi }).setOrigin(0.5);
+    const yazi = sahne.add.text(kutu.x + kutu.w / 2, kutu.y + kutu.h / 2, `${ad} ›`, { fontFamily: YAZI, fontSize: '17px', color: RENK.yazi, align: 'center' }).setOrigin(0.5);
+    // uzun ad dar düğmeye sığsın: önce küçült, yine sığmazsa iki satır
+    for (let boy = 16; yazi.width > kutu.w - 12 && boy >= 13; boy--) yazi.setFontSize(boy);
+    if (yazi.width > kutu.w - 12) yazi.setWordWrapWidth(kutu.w - 12).setLineSpacing(-2);
     const alan = sahne.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true })
       .on('pointerup', () => {
         if (!alan.visible) return;

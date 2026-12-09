@@ -51,3 +51,9 @@ Diğer 11 oyun sonraki adımlarda, her biri tek mekanik olarak eklenir.
 - Bir karta tıklayınca döner. İki kart açıkken renkleri aynıysa açık kalır (çift bulundu); değilse yaklaşık 0,8 sn sonra geri kapanır ve bir **çatlak** (hata) sayılır. Bekleme sırasında üçüncü karta tıklamak ikisini hemen kapatır.
 - 6 çatlak hakkı var ("kristal masası çatlamadan"). Bütün çiftler bulunursa **kazandın** (+12). Haklar biterken en az 3 çift bulunduysa **berabere** (+4), daha azsa kaybettin (0).
 - Panelde bulunan çiftler ve kalan hak. Kısayol `?ekran=kristal-hafiza`.
+
+## 4. oyun: Üç şişe (2026-12-09, Claude'un kararları)
+- Bardak oyunu: masada üç şişe, birinde parlayan iksir var. Önce gösterilir; "Karıştır ›" ile şişelerin üstüne kadife başlık iner ve şişeler yer değiştirir.
+- 3 tur, her turda daha çok ve daha hızlı takas: 4 takas (0,42 sn), 6 (0,34 sn), 8 (0,26 sn). Karışma bitince bir şişe seçilir; hepsi açılır.
+- İksir bir sonraki turda bulunduğu yerden başlar. 3 turda en az 2 doğru **kazandın** (+12), 1 doğru **berabere** (+4), hiç yoksa 0.
+- Panelde tur ve doğru sayısı. Kısayol `?ekran=uc-sise`.
