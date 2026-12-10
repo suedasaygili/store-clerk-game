@@ -45,6 +45,7 @@ const BILEGI_TASI = { x: 290, y: 234 }; // metal köşesinin sağ altı: kaidede
 const IGNE_YASTIGI = { x: 192, y: 196 }; // kâğıt ve kumaş köşesi: iğne yastığı + iplik makarası (Dikiş)
 const PENSE = { x: 132, y: 234 }; // kuyumcu pensesi: rün köşesinin sağ altı (Taş yuvası)
 const AG_YERI = { x: 56, y: 208 }; // ateşböceği ağı: cam köşesinde huninin sağı (Işık, büyülü fener)
+const PAKET_YERI = { x: 204, y: 146 }; // hediye paketi (yeni alet): hazır tepsisinin sağında, tezgâh üstünde kutu + makara
 const SUNGER_YERI = { x: 118, y: 190 }; // sarı sünger: rün köşesinin ortası, kalemin altı (Sil, lanetli kolye)
 const RUN_KAYMA = { kalem: [21, 114], sise: [41, 110], tabla: [28, 116] };
 
@@ -144,7 +145,8 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   if (metalAcik) cekicAletleriniCiz(c);
   if (metalAcik) halkaAnahtariniCiz(c);
   if (metalAcik) bilegiTasiniCiz(c);
-  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [], yerlesim = {}, petTur } = esyalar;
+  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [], yerlesim = {}, petTur, paketAleti = false, hazirPaketli = false } = esyalar;
+  if (paketAleti) paketAletiniCiz(c);
   const fisEsyasi = tepsi ?? hazir;
   if (fisEsyasi) { // fiş kâğıdı (yazıları sahne ekler)
     nokta(c, R.golge, FIS.x + 1, FIS.y + 1, FIS.w, FIS.h);
@@ -214,6 +216,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   }
 
   const dokuAnahtari = (e) => {
+    if (e === hazir && hazirPaketli) return hediyeKutusuDokusu(sahne); // paketlenmiş hazır eşya kutu olarak görünür
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
@@ -249,6 +252,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   api.tepsiKutusu = tepsi ? koy(tepsi, GELEN.x + (GELEN.w - ESYA.w) / 2, GELEN.y - ESYA.h + 2) : null;
   api.hazirKutusu = hazir ? koy(hazir, HAZIR.x + (HAZIR.w - ESYA.w) / 2, HAZIR.y - ESYA.h + 2, 'hazir') : null;
   api.hazirResmi = resimler.hazir ?? null;
+  api.paketKutusu = paketAleti ? oyun({ x: PAKET_YERI.x, y: PAKET_YERI.y, w: 22, h: 12 }, 2) : null;
   api.fisKutusu = fisEsyasi ? oyun(FIS) : null;
   // Elde taşınan hazır eşya: ekrana sabit, fareyi izler (bakış değişince elde kalır); dünyaya eklenmez
   api.elResmi = hazir ? sahne.add.image(0, 0, dokuAnahtari(hazir)).setScale(PIKSEL).setDepth(6).setVisible(false) : null;
@@ -363,6 +367,35 @@ function feneriCiz(c) {
   nokta(c, R.siluet, 4, 0, 4, 2); nokta(c, R.siluet, 2, 2, 8, 2); nokta(c, '#3a3a48', 3, 3, 6, 1);
   nokta(c, R.siluet, 2, 4, 8, 8); nokta(c, '#4a4030', 3, 4, 6, 8); nokta(c, '#3a3a48', 6, 4, 1, 8); nokta(c, '#7a6430', 4, 6, 1, 2);
   nokta(c, R.siluet, 1, 12, 10, 2); nokta(c, '#6a6a7a', 2, 12, 8, 1);
+}
+
+/** Hediye paketi aleti: mavi kutu (kırmızı kurdeleli) + yanında kurdele makarası. */
+function paketAletiniCiz(c) {
+  const { x, y } = PAKET_YERI;
+  nokta(c, R.golge, x + 1, y + 11, 22, 2);
+  hediyeKutusuBoya(c, x, y + 1, 12, 10);
+  nokta(c, R.siluet, x + 14, y + 4, 8, 7); nokta(c, '#6a4428', x + 15, y + 5, 6, 1); nokta(c, '#6a4428', x + 15, y + 9, 6, 1);
+  nokta(c, '#d84860', x + 15, y + 6, 6, 3); nokta(c, '#f08898', x + 15, y + 6, 6, 1);
+}
+
+/** Küçük hediye kutusu (w × h): kontur, mavi kâğıt, kırmızı çapraz kurdele, üstte fiyonk. */
+function hediyeKutusuBoya(c, x, y, w, h) {
+  nokta(c, R.siluet, x, y + 2, w, h - 2);
+  nokta(c, '#5aa8c8', x + 1, y + 3, w - 2, h - 4); nokta(c, '#8ccbe0', x + 1, y + 3, w - 2, 1); nokta(c, '#3a7a9a', x + 1, y + h - 2, w - 2, 1);
+  const mx = x + Math.floor(w / 2) - 1;
+  nokta(c, '#d84860', mx, y + 3, 2, h - 4); nokta(c, '#d84860', x + 1, y + Math.floor(h / 2) + 1, w - 2, 1);
+  nokta(c, R.siluet, mx - 3, y, 8, 3); nokta(c, '#d84860', mx - 2, y, 2, 2); nokta(c, '#d84860', mx + 2, y, 2, 2); nokta(c, '#9a2a40', mx, y + 1, 2, 1);
+}
+
+/** Paketlenmiş hazır eşyanın küçük resmi (ESYA ölçüsünde, alt kısımda kutu). */
+function hediyeKutusuDokusu(sahne) {
+  const anahtar = 'tezgah-hediye-kutusu';
+  if (!sahne.textures.exists(anahtar)) {
+    const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
+    hediyeKutusuBoya(et.context, 0, ESYA.h - 11, ESYA.w, 11);
+    et.refresh();
+  }
+  return anahtar;
 }
 
 /** Sarı sünger (Sil): gölgesiyle, üstünde delikler. */

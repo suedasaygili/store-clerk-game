@@ -29,13 +29,13 @@ const kart = async (page, id) => (await s(page, 'katalog')).kartlar.find((k) => 
 
 const bitkiler = SUSLER.filter((x) => x.kategori === 'A');
 
-test('Katalog düğmesi paneli açar: 7 kategori sekmesi, Bitki sekmesinde ilk dört süs, ad ve fiyat; Kapat kapatır', async ({ page }) => {
+test('Katalog düğmesi paneli açar: 7 kategori + Alet sekmesi, Bitki sekmesinde ilk dört süs, ad ve fiyat; Kapat kapatır', async ({ page }) => {
   const hatalar = await ac(page, 0);
   expect((await s(page, 'katalog')).acik).toBe(false);
   await tikla(page, await s(page, 'katalogDugmesi'));
   const k = await s(page, 'katalog');
   expect(k.acik).toBe(true);
-  expect(k.sekmeler.map((x) => x.ad)).toEqual(['Bitki', 'Işık', 'Duvar', 'Mobilya', 'Kafe', 'Büyücü', 'Sevimli']);
+  expect(k.sekmeler.map((x) => x.ad)).toEqual(['Bitki', 'Işık', 'Duvar', 'Mobilya', 'Kafe', 'Büyücü', 'Sevimli', 'Alet']);
   expect(k.kategori).toBe('A');
   expect(k.kartlar.map((c) => [c.ad, c.fiyat, c.hal])).toEqual(bitkiler.slice(0, 4).map((x) => [x.ad, x.fiyat, 'pahali']));
   expect([k.sayfa, k.sayfaSayisi, k.oklarGorunur]).toEqual([0, 2, true]);

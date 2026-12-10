@@ -28,7 +28,8 @@ const BEZ = { x: 16, y: 100, w: 28, h: 13 };
  * @returns {{ kavanozKutusu, bezKutusu, isaretler, perdeyiCiz(parlat, aci) }}
  * Kutular ve işaretler oyun koordinatında.
  */
-export function parlatCiz(sahne, alan, kure) {
+// ipek: ipek bez (alet yükseltmesi, 2026-12-09) takılı → bez açık lavanta
+export function parlatCiz(sahne, alan, kure, { ipek = false } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const oyun = (x, y) => ({ x: alan.x + x * PIKSEL + PIKSEL / 2, y: alan.y + y * PIKSEL + PIKSEL / 2 });
@@ -66,14 +67,15 @@ export function parlatCiz(sahne, alan, kure) {
   const kt = tuval(sahne, 'parlat-kavanoz', k.w + 2, k.h + 2);
   kavanozuCiz(kt.context, 1, 1);
   kt.refresh();
-  const bt = tuval(sahne, 'parlat-bez', b.w + 2, b.h + 2);
-  bezCiz(bt.context, 1, 1);
+  const bezAnahtari = ipek ? 'parlat-bez-ipek' : 'parlat-bez';
+  const bt = tuval(sahne, bezAnahtari, b.w + 2, b.h + 2);
+  bezCiz(bt.context, 1, 1, ipek ? IPEK_BEZ : R_);
   bt.refresh();
   const masada = {
     kavanoz: sahne.add.image(alan.x + (k.x - 1) * PIKSEL, alan.y + (k.y - 1) * PIKSEL, 'parlat-kavanoz').setOrigin(0).setScale(PIKSEL).setDepth(2),
-    bez: sahne.add.image(alan.x + (b.x - 1) * PIKSEL, alan.y + (b.y - 1) * PIKSEL, 'parlat-bez').setOrigin(0).setScale(PIKSEL).setDepth(2),
+    bez: sahne.add.image(alan.x + (b.x - 1) * PIKSEL, alan.y + (b.y - 1) * PIKSEL, bezAnahtari).setOrigin(0).setScale(PIKSEL).setDepth(2),
   };
-  const el = sahne.add.image(0, 0, 'parlat-bez').setScale(PIKSEL).setDepth(3).setVisible(false);
+  const el = sahne.add.image(0, 0, bezAnahtari).setScale(PIKSEL).setDepth(3).setVisible(false);
   /** tur: 'bos' | 'kavanoz' | 'bez'; nokta: fare (oyun koordinatı) ya da null (alanın dışında). */
   function eldekiniGoster(tur, nokta) {
     masada.kavanoz.setVisible(tur !== 'kavanoz');
@@ -137,7 +139,8 @@ function kavanozuCiz(c, x0, y0) {
 }
 
 /** Katlanmış bez (BEZ boyutunda), (x, y) sol üst. */
-function bezCiz(c, x0, y0) {
+const IPEK_BEZ = { ...R_, bez: '#e4d6fa', bezAcik: '#fbf6ff', bezKoyu: '#a890cc' };
+function bezCiz(c, x0, y0, R_) {
   const b = { x: x0, y: y0, w: BEZ.w, h: BEZ.h };
   nokta(c, R_.cerceve, b.x, b.y - 1, b.w, b.h + 2);
   nokta(c, R_.cerceve, b.x - 1, b.y, b.w + 2, b.h);

@@ -67,7 +67,8 @@ const TELEFON_SEKLI = {
 
 /** Çalışma alanını kurar. alet false: Teslim için sünger yok. ozel: yeni eşyanın { zemin(c, w, h), esyada(a) } şekli
  *  (src/yeniEsyalar/; yoksa telefon ya da tılsım). Dönüş: { sungerKutusu, eldekiniGoster(tur, n), aletiKoy(n), lanetiCiz(asinma), esyada(a) }. */
-export function silCiz(sahne, alan, esya, hucreler, { anahtar = 'sil', alet = true, ozel = null } = {}) {
+// olcek: büyük sünger (alet yükseltmesi) için süngerin büyüklüğü; ekranda tam piksel kalsın diye en yakın tam ölçeğe yuvarlanır
+export function silCiz(sahne, alan, esya, hucreler, { anahtar = 'sil', alet = true, ozel = null, olcek = 1 } = {}) {
   const w = alan.w / PIKSEL;
   const h = alan.h / PIKSEL;
   const sekil = ozel ?? (esya.cizim === 'telefon' ? TELEFON_SEKLI : null);
@@ -99,19 +100,22 @@ export function silCiz(sahne, alan, esya, hucreler, { anahtar = 'sil', alet = tr
   const st = tuval(sahne, `${anahtar}-sunger`, SUNGER.w, SUNGER.h);
   sungeriBoya(st.context, 0, 0);
   st.refresh();
-  const masada = sahne.add.image(0, 0, `${anahtar}-sunger`).setOrigin(0).setScale(PIKSEL).setDepth(2);
-  const el = sahne.add.image(0, 0, `${anahtar}-sunger`).setOrigin(0.5).setScale(PIKSEL).setDepth(3).setVisible(false);
+  const S = Math.round(PIKSEL * olcek); // süngerin ekran ölçeği
+  const sw = (SUNGER.w * S) / PIKSEL; // süngerin genişliği ve yüksekliği, sanat pikseli
+  const sh = (SUNGER.h * S) / PIKSEL;
+  const masada = sahne.add.image(0, 0, `${anahtar}-sunger`).setOrigin(0).setScale(S).setDepth(2);
+  const el = sahne.add.image(0, 0, `${anahtar}-sunger`).setOrigin(0.5).setScale(S).setDepth(3).setVisible(false);
   const api = { el };
   function yerlestir(x, y) {
     masada.setPosition(alan.x + x * PIKSEL, alan.y + y * PIKSEL);
-    api.sungerKutusu = { x: alan.x + (x - 2) * PIKSEL, y: alan.y + (y - 2) * PIKSEL, w: (SUNGER.w + 4) * PIKSEL, h: (SUNGER.h + 4) * PIKSEL };
+    api.sungerKutusu = { x: alan.x + (x - 2) * PIKSEL, y: alan.y + (y - 2) * PIKSEL, w: (sw + 4) * PIKSEL, h: (sh + 4) * PIKSEL };
   }
   yerlestir(SUNGER.x, SUNGER.y);
   /** Süngeri, ortası tıklanan noktaya gelecek şekilde keçeye koyar; alanın içinde kalır. */
   api.aletiKoy = (n) => {
-    const x = Math.round((n.x - alan.x) / PIKSEL - SUNGER.w / 2);
-    const y = Math.round((n.y - alan.y) / PIKSEL - SUNGER.h / 2);
-    yerlestir(Math.max(2, Math.min(w - SUNGER.w - 2, x)), Math.max(2, Math.min(h - SUNGER.h - 2, y)));
+    const x = Math.round((n.x - alan.x) / PIKSEL - sw / 2);
+    const y = Math.round((n.y - alan.y) / PIKSEL - sh / 2);
+    yerlestir(Math.max(2, Math.min(Math.floor(w - sw - 2), x)), Math.max(2, Math.min(Math.floor(h - sh - 2), y)));
   };
   /** tur: 'bos' | 'sunger'; n: fare (oyun koordinatı) ya da null. */
   api.eldekiniGoster = (tur, n) => {

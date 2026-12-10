@@ -39,6 +39,7 @@ test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; he
   const hepsi = DALGA1;
   expect((await durum(page)).dukkan).toMatchObject({ pencere: [], raf: hepsi });
   expect(await sahne(page, 'pencereEsyaKutusu')).toBe(null);
+  expect(await sahne(page, 'ziyaretciVar')).toBe(true); // pencere boşalınca dalganın ziyaretçisi gelir (mini oyunlar)
   expect((await sahne(page, 'rafKutulari')).map((r) => r.id)).toEqual(hepsi);
   expect(await ileti(page)).toBe('Raftan bir eşya seç: gelen tepsisine konur');
 });

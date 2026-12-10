@@ -91,7 +91,7 @@ function oyuklariBoya(c, runler = RUNLER) {
  *   ozel: yeni eşyanın { zemin(c, w, h), esyada(a), renk? } gövdesi (src/yeniEsyalar/; yoksa tılsım)
  * @returns {{ tilsimKutusu, kalemKutusu, el, eldekiniGoster(tur, n), aletiKoy(n), runleriCiz(parcalar, dolanlar, ipuclari), esyada(a) }}
  */
-export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null, oyuklar = true, ozel = null } = {}) {
+export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null, oyuklar = true, ozel = null, altin = false } = {}) {
   ozel ??= runZeminiKancasi(esya);
   renklerAyarla(esya, ozel);
   const w = alan.w / PIKSEL;
@@ -107,7 +107,7 @@ export function runCiz(sahne, alan, { kalem = true, anahtar = 'run', esya = null
   nokta(c, R.cerceve, 14, 12, 10, 12); nokta(c, R.isikKoyu, 15, 15, 8, 8); nokta(c, R.isik, 16, 16, 3, 3); nokta(c, '#7a4e2c', 17, 9, 4, 3);
   z.refresh();
   sahne.add.image(alan.x, alan.y, `${anahtar}-zemin`).setOrigin(0).setScale(PIKSEL);
-  return runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada: ozel?.esyada ?? tilsimda, bitince: ozel?.bitince });
+  return runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada: ozel?.esyada ?? tilsimda, bitince: ozel?.bitince, altin });
 }
 
 /** Rün kalemiyle tılsımın üstüne (ya da hemen dışına) basılıyor mu (çalışma alanı px). */
@@ -152,7 +152,7 @@ function tilsimZemini(c, w, h) {
 }
 
 /** Yanan parçalar, ipucu ve rün kalemi katmanları. */
-function runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada, bitince }) {
+function runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada, bitince, altin }) {
 
   // --- Yanan parçalar ve ipucu: değiştikçe yeniden ---
   const y_ = tuval(sahne, `${anahtar}-isik`, w, h);
@@ -189,11 +189,14 @@ function runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada, bitince }) {
   if (!kalem) return api;
 
   // --- Rün kalemi: masada durur, elde ucu farede ---
-  const kt = tuval(sahne, `${anahtar}-kalem`, KALEM.w + 2, KALEM.h + 2);
-  kalemiCiz(kt.context, 1, 1);
+  // Altın rün kalemi (alet yükseltmesi, 2026-12-09): gövde altın
+  const kalemAnahtari = `${anahtar}-kalem${altin ? '-altin' : ''}`;
+  const kt = tuval(sahne, kalemAnahtari, KALEM.w + 2, KALEM.h + 2);
+  kalemiCiz(kt.context, 1, 1, altin ? ALTIN_KALEM : R);
   kt.refresh();
-  const masada = sahne.add.image(0, 0, `${anahtar}-kalem`).setOrigin(0).setScale(PIKSEL).setDepth(2);
-  const el = sahne.add.image(0, 0, `${anahtar}-kalem`).setOrigin(0.5, 1).setScale(PIKSEL).setDepth(3).setVisible(false);
+  const masada = sahne.add.image(0, 0, kalemAnahtari).setOrigin(0).setScale(PIKSEL).setDepth(2);
+  api.kalemResmi = masada;
+  const el = sahne.add.image(0, 0, kalemAnahtari).setOrigin(0.5, 1).setScale(PIKSEL).setDepth(3).setVisible(false);
   api.el = el;
   /** tur: 'bos' | 'kalem'; n: fare (oyun koordinatı) ya da null (alanın dışında). */
   api.eldekiniGoster = (tur, n) => {
@@ -216,7 +219,8 @@ function runKatmanlari(sahne, alan, { kalem, anahtar, w, h, esyada, bitince }) {
 }
 
 /** Rün kalemi (dik, ucu altta): gümüş gövde, mor sap, ışık mürekkebi uç. */
-function kalemiCiz(c, x0, y0) {
+const ALTIN_KALEM = { ...R, kalem: '#f0c848', kalemKoyu: '#a87818' };
+function kalemiCiz(c, x0, y0, R) {
   const { w, h } = KALEM;
   nokta(c, R.cerceve, x0 - 1, y0, w + 2, h - 5);
   nokta(c, R.kalemSap, x0, y0 + 1, w, 9);

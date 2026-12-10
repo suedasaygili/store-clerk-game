@@ -13,12 +13,25 @@ import { TasSahnesi } from './aletler/tas/TasSahnesi.js';
 import { DikisSahnesi } from './aletler/dikis/DikisSahnesi.js';
 import { CekicSahnesi } from './aletler/cekic/CekicSahnesi.js';
 import { SilSahnesi } from './aletler/sil/SilSahnesi.js';
+import { PaketSahnesi } from './aletler/paket/PaketSahnesi.js';
+import { Run21Sahnesi } from './miniOyun/run21/Run21Sahnesi.js';
+import { KaziKazanSahnesi } from './miniOyun/kaziKazan/KaziKazanSahnesi.js';
+import { KristalHafizaSahnesi } from './miniOyun/kristalHafiza/KristalHafizaSahnesi.js';
+import { UcSiseSahnesi } from './miniOyun/ucSise/UcSiseSahnesi.js';
+import { BuyuluZarSahnesi } from './miniOyun/buyuluZar/BuyuluZarSahnesi.js';
+import { YuksekAlcakSahnesi } from './miniOyun/yuksekAlcak/YuksekAlcakSahnesi.js';
+import { IksirKaristirSahnesi } from './miniOyun/iksirKaristir/IksirKaristirSahnesi.js';
+import { SikkeCevirSahnesi } from './miniOyun/sikkeCevir/SikkeCevirSahnesi.js';
+import { RunCarkiSahnesi } from './miniOyun/runCarki/RunCarkiSahnesi.js';
+import { KediKupasiSahnesi } from './miniOyun/kediKupasi/KediKupasiSahnesi.js';
+import { TakasPazarligiSahnesi } from './miniOyun/takasPazarligi/TakasPazarligiSahnesi.js';
+import { YildizFaliSahnesi } from './miniOyun/yildizFali/YildizFaliSahnesi.js';
 import { IsikSahnesi } from './aletler/isik/IsikSahnesi.js';
 import { HalkaSahnesi } from './aletler/halka/HalkaSahnesi.js';
 import { BileSahnesi } from './aletler/bile/BileSahnesi.js';
 import { GaleriSahnesi } from './musteri/GaleriSahnesi.js';
 import { DuzenleSahnesi } from './dekor/DuzenleSahnesi.js';
-import { ekranSahnesi, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
+import { ekranSahnesi, ekranVerisi, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
 import { baslangicDurumu } from './tezgah/dukkan.js';
 
 // Yazı tipleri yüklenmeden çizersek Phaser yedek yazı tipini kullanır; önce bekle.
@@ -43,6 +56,19 @@ const sahneler = [
   new DikisSahnesi(),
   new CekicSahnesi(),
   new SilSahnesi(),
+  new PaketSahnesi(),
+  new Run21Sahnesi(),
+  new KaziKazanSahnesi(),
+  new KristalHafizaSahnesi(),
+  new UcSiseSahnesi(),
+  new BuyuluZarSahnesi(),
+  new YuksekAlcakSahnesi(),
+  new IksirKaristirSahnesi(),
+  new SikkeCevirSahnesi(),
+  new RunCarkiSahnesi(),
+  new KediKupasiSahnesi(),
+  new TakasPazarligiSahnesi(),
+  new YildizFaliSahnesi(),
   new IsikSahnesi(),
   new HalkaSahnesi(),
   new BileSahnesi(),
@@ -72,7 +98,7 @@ const oyun = new Phaser.Game({
 if (ekran) {
   oyun.events.once(Phaser.Core.Events.READY, () => {
     oyun.scene.stop('Tezgah');
-    oyun.scene.start(ekranSahnesi(ekran));
+    oyun.scene.start(ekranSahnesi(ekran), ekranVerisi(ekran));
   });
 }
 

@@ -32,15 +32,51 @@ export const ODA_FIYATI = 60;
 
 export const odaAcikMi = (dukkan) => (dukkan?.genisleme ?? 0) >= 1;
 
-/** Açık odanın alanları ({ duvar, tavan, zemin }); kapalıysa {}. */
-export const odaAlanlari = (dukkan) => (odaAcikMi(dukkan) ? ODA_ALANLARI : {});
-
 /** İki ek alan kümesini birleştirir (ör. oda + raf yüzeyleri). */
 export const alanlariBirlestir = (...kumeler) => {
   const s = {};
   for (const k of kumeler) for (const [a, r] of Object.entries(k ?? {})) s[a] = [...(s[a] ?? []), ...r];
   return s;
 };
+
+/**
+ * Çatı katı (dükkân genişletme 2, gece modu; Claude'un önerisi): odanın tam üstünde, aynı boyda. Arka duvar beşgen
+ * (dik duvar + üçgen alın, ortasında yuvarlak pencere); kendi koordinatında alt köşeler (60, 84)-(270, 84), saçak 44, tepe 8.
+ */
+export const CATI = { x: 400, y: -130, w: 330, h: 130 };
+export const CATI_ARKA = { x: 60, y: 44, w: 210, h: 40, tepe: 8 };
+export const CATI_KACIS = { x: CATI_ARKA.x + CATI_ARKA.w / 2, y: 52 };
+export const CATI_FIYATI = 120;
+const CX = CATI.x + CATI_ARKA.x + 2;
+const CW = CATI_ARKA.w - 4;
+export const CATI_ALANLARI = {
+  tavan: [{ x: CX, y: CATI.y + 10, w: CW, h: 40 }], // kirişlerden sarkan
+  duvar: [{ x: CX, y: CATI.y + CATI_ARKA.y + 2, w: CW, h: 34 }], // dik duvar, süpürgeliğe kadar
+  zemin: [{ x: CX, y: CATI.y + 1, w: CW, h: ZEMIN_ON - 1, taban: CATI.y + ZEMIN_ARKA }],
+};
+/** Oda + çatı alanları (derinlik sıralaması ikisini birlikte tanısın). */
+export const TUM_ODA_ALANLARI = alanlariBirlestir(ODA_ALANLARI, CATI_ALANLARI);
+
+export const catiAcikMi = (dukkan) => (dukkan?.genisleme ?? 0) >= 2;
+
+/** Açık odanın (ve çatı katı açıksa onun da) alanları ({ duvar, tavan, zemin }); oda kapalıysa {}. */
+export const odaAlanlari = (dukkan) => {
+  if (!odaAcikMi(dukkan)) return {};
+  return catiAcikMi(dukkan) ? TUM_ODA_ALANLARI : ODA_ALANLARI;
+};
+
+/** Çatı katını sikkeyle aç (önce arka oda; ceza yok: yetmezse durum aynı, ileti yönlendirir). -> { durum, ileti } */
+export function catiyiAc(durum) {
+  const { dukkan } = durum;
+  if (catiAcikMi(dukkan)) return { durum, ileti: 'Çatı katı zaten açık' };
+  if (!odaAcikMi(dukkan)) return { durum, ileti: 'Önce arka odayı aç' };
+  const sikke = dukkan.sikke ?? 0;
+  if (sikke < CATI_FIYATI) return { durum, ileti: `Çatı katı için ${CATI_FIYATI - sikke} sikke daha lazım` };
+  return { durum: { ...durum, dukkan: { ...dukkan, sikke: sikke - CATI_FIYATI, genisleme: 2 } }, ileti: 'Çatı katı açıldı: merdivenden çık, yeni süsler için yer var' };
+}
+
+/** Çatıya bakarken alt şeritteki ileti. */
+export const catiIletisi = () => 'Çatı katı: Katalog\'dan süs al; Düzenle ile diz';
 
 /** Odayı sikkeyle aç (ceza yok: yetmezse durum aynı, ileti ne kadar lazım olduğunu söyler). -> { durum, ileti } */
 export function odayiAc(durum) {
