@@ -18,6 +18,7 @@ export const TEZGAH_RENK = {
 import { SUS_YERLERI } from './susCiz.js';
 import { susKonumu } from '../dekor/yerlesimKurallari.js';
 import { cizimSirasi, ODA_ALANLARI } from '../dekor/oda.js';
+import { susuYerindeBoya, egikTestNoktasi, ekranCercevesi } from '../dekor/yanDuvar.js';
 import { susGolgesi, susGorunumu } from './susCiz.js';
 import { YENI_CIZIMLER } from '../yeniEsyalar/cizimler.js';
 const R = TEZGAH_RENK;
@@ -209,10 +210,12 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const y = { ...c, ...susKonumu({ yerlesim }, id, c) }; // oyuncunun koyduğu yer
     const g = sahne.add.graphics();
     susGolgesi(id, (renk, x, yy, w, yk, a) => g.fillStyle(renk, a).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL), c);
-    c.ciz((renk, x, yy, w = 1, yk = 1) => g.fillStyle(renk).fillRect((y.x + x) * PIKSEL, (y.y + yy) * PIKSEL, w * PIKSEL, yk * PIKSEL));
+    // Yan duvardaki süs (2026-12-10) perspektifle, öbürleri düz
+    susuYerindeBoya(c, y, (renk, x, yy, w, yk) => g.fillStyle(renk).fillRect(x * PIKSEL, yy * PIKSEL, w * PIKSEL, yk * PIKSEL));
     dunya.add(g);
     susNesneleri[id] = g;
-    susKutulari[id] = { ...oyun(y), yon, test: { x: (y.x + c.test[0] + 0.5) * PIKSEL, y: (y.y + c.test[1] + 0.5) * PIKSEL } };
+    const t = egikTestNoktasi(c, y);
+    susKutulari[id] = { ...oyun(ekranCercevesi({ ...y, w: c.w, h: c.h })), yon, test: { x: t.x * PIKSEL, y: t.y * PIKSEL } };
   }
 
   const dokuAnahtari = (e) => {

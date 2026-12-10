@@ -20,8 +20,10 @@ test('sabitler: çatı odanın tam üstünde, aynı boyda; fiyat 120', () => {
 test('çatı alanları yalnız genisleme 2 iken; hepsi çatının içinde ve arka duvarın genişliğinde', () => {
   expect(catiAcikMi(dukkanli({ genisleme: 1 }).dukkan)).toBe(false);
   expect(catiAcikMi(dukkanli({ genisleme: 2 }).dukkan)).toBe(true);
-  expect(odaAlanlari(dukkanli({ genisleme: 1 }).dukkan)).toEqual(ODA_ALANLARI);
-  const iki = odaAlanlari(dukkanli({ genisleme: 2 }).dukkan);
+  // yan duvarlar (2026-12-10) sanal dikdörtgenler (x ≥ 1000): ayrıca yanDuvar.test.js'te
+  const yansiz = (a) => Object.fromEntries(Object.entries(a).map(([k, r]) => [k, r.filter((q) => q.x < 1000)]));
+  expect(yansiz(odaAlanlari(dukkanli({ genisleme: 1 }).dukkan))).toEqual(ODA_ALANLARI);
+  const iki = yansiz(odaAlanlari(dukkanli({ genisleme: 2 }).dukkan));
   for (const alan of ['tavan', 'duvar', 'zemin']) {
     expect(iki[alan]).toEqual([...ODA_ALANLARI[alan], ...CATI_ALANLARI[alan]]);
     for (const r of CATI_ALANLARI[alan]) {

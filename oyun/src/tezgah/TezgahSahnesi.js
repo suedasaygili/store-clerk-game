@@ -114,6 +114,8 @@ export class TezgahSahnesi extends AletEkrani {
       paketAleti: (dukkan.yukseltmeler ?? []).includes('hediye-paketi'),
       hazirPaketli: Boolean(this.alindi && this.hazir && this.durum.gelen.paket),
     });
+    // Merdiven duvara yaslı: sol yan duvardaki süsler (2026-12-10) onun arkasında kalır
+    for (const o of this.cati.onPlan) this.dunya.bringToTop(o);
     // Evcil hayvan (2026-12-09): arka odanın zemininde, süslerin arasında derinliğe göre
     this.pet = petiKur(this, this.dunya, dukkan, this.dk.susNesneleri, this.dk.pencereKutusu);
     for (const a of DUNYA_KUTULARI) Object.defineProperty(this, a, { get: () => this.ek(this.dk[a]), configurable: true });

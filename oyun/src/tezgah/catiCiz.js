@@ -137,17 +137,19 @@ export function catiyiBoya(c, w, h) {
 
 /**
  * Merdiveni (oda açıkken) ve çatı katını (açıkken) dünyaya ekler; odadan sonra, süslerden önce çağır.
- * -> { merdivenKutusu (oda kapalıysa null), acKutusu (kapalıyken tabela), catiKutusu, tabelaYazisi }
+ * -> { merdivenKutusu (oda kapalıysa null), acKutusu (kapalıyken tabela), catiKutusu, tabelaYazisi, onPlan }
+ * onPlan: merdiven ve tabelası; süslerden sonra öne getirilir (yan duvardaki süs merdivenin arkasında kalsın, 2026-12-10).
  */
 export function catiCiz(sahne, dunya, { odaAcik, catiAcik }) {
-  if (!odaAcik) return { merdivenKutusu: null, acKutusu: null, catiKutusu: null };
+  if (!odaAcik) return { merdivenKutusu: null, acKutusu: null, catiKutusu: null, onPlan: [] };
   const anahtar = `merdiven-${catiAcik ? 'acik' : 'kapali'}`;
   if (!sahne.textures.exists(anahtar)) {
     const t = sahne.textures.createCanvas(anahtar, MERDIVEN.x + MERDIVEN.w + 4, MERDIVEN.y + MERDIVEN.h + 2);
     merdivenBoya(t.context, catiAcik);
     t.refresh();
   }
-  dunya.add(sahne.add.image(ODA.x * PIKSEL, ODA.y * PIKSEL, anahtar).setOrigin(0).setScale(PIKSEL));
+  const merdiven = sahne.add.image(ODA.x * PIKSEL, ODA.y * PIKSEL, anahtar).setOrigin(0).setScale(PIKSEL);
+  dunya.add(merdiven);
   const M = MERDIVEN;
   const merdivenKutusu = { x: (ODA.x + M.x) * PIKSEL, y: (ODA.y + M.y) * PIKSEL, w: M.w * PIKSEL, h: M.h * PIKSEL };
   const catiKutusu = { x: CATI.x * PIKSEL, y: CATI.y * PIKSEL, w: CATI.w * PIKSEL, h: CATI.h * PIKSEL };
@@ -158,7 +160,7 @@ export function catiCiz(sahne, dunya, { odaAcik, catiAcik }) {
       t.refresh();
     }
     dunya.add(sahne.add.image(CATI.x * PIKSEL, CATI.y * PIKSEL, 'cati-kati').setOrigin(0).setScale(PIKSEL));
-    return { merdivenKutusu, acKutusu: null, catiKutusu };
+    return { merdivenKutusu, acKutusu: null, catiKutusu, onPlan: [merdiven] };
   }
   const T = CATI_TABELA;
   const k = { x: (ODA.x + T.x) * PIKSEL, y: (ODA.y + T.y) * PIKSEL, w: T.w * PIKSEL, h: T.h * PIKSEL };
@@ -167,5 +169,5 @@ export function catiCiz(sahne, dunya, { odaAcik, catiAcik }) {
   const boy = SIKKE.boy * SIKKE.olcek;
   const sikke = sikkeKoy(sahne, fiyat.x - 8 - boy, k.y + 62 - boy / 2);
   dunya.add([baslik, fiyat, sikke.resim]);
-  return { merdivenKutusu, acKutusu: k, catiKutusu, tabelaYazisi: baslik.text };
+  return { merdivenKutusu, acKutusu: k, catiKutusu, tabelaYazisi: baslik.text, onPlan: [merdiven, baslik, fiyat, sikke.resim] };
 }
