@@ -7,7 +7,12 @@ import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali } from './kureCiz.js';
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 
+const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const MERCEK_YARICAP = 60;
+// Dokunmatik (Sueda 2026-12-10: "tüm mekanikler telefonda da oluyor mu?"): parmak basmadan gezemez, merceği de örter.
+// Bu yüzden telefonda iki düğme: Büyüteç (parmak gezer, mercek parmağın OFSET px üstünde arar) / Çevir (küreyi çeker).
+const OFSET = 90;
+const KIP = { w: 132, h: 48, ara: 8 };
 
 export class InceleSahnesi extends AletEkrani {
   constructor() {
@@ -46,13 +51,19 @@ export class InceleSahnesi extends AletEkrani {
 
     this.mercek = this.mercegiCiz().setVisible(false);
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Büyüteci gezdir · Küreyi tutup çekerek çevir', {
+    this.dokunmaKipi = 'ara';
+    this.dokunmaOfseti = OFSET;
+    this.kipDugmeleriniKur(alan);
+
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, this.kipDugmeleri ? 'Büyüteç: parmağını gezdir · Çevir: küreyi tutup çek' : 'Büyüteci gezdir · Küreyi tutup çekerek çevir', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1);
 
     // Kürenin üstünden basılı tutup çekmek küreyi çevirir. Çevirirken büyüteç kenara konur ve arama yapmaz:
     // yoksa kusurlar dönerken kendiliğinden merceğin altından geçip bulunuyordu (Sueda: "aramış olmuyor").
     this.input.on('pointerdown', (p) => {
+      if (p.wasTouch && this.kipDugmesiAltinda(p)) return;
+      if (p.wasTouch && this.dokunmaKipi === 'ara') { this.mercegiOynat(this.parmakMercegi(p)); return; }
       if (this.kureUstunde(p)) {
         this.surukleniyor = true;
         this.sonX = p.x;
@@ -62,9 +73,12 @@ export class InceleSahnesi extends AletEkrani {
     const birak = (p) => {
       if (!this.surukleniyor) return;
       this.surukleniyor = false;
+      if (p.wasTouch) return; // Çevir kipinde parmak kalkınca arama yok; Büyüteç düğmesiyle aranır
       this.mercegiOynat(p); // büyüteç bırakılan yerden aramaya yeniden başlar
     };
     this.input.on('pointermove', (p) => {
+      if (p.wasTouch && this.dokunmaKipi === 'ara') { if (p.isDown) this.mercegiOynat(this.parmakMercegi(p)); return; }
+      if (p.wasTouch && !this.surukleniyor) return; // Çevir kipinde parmak küre dışında: arama yok
       // Çevirme yalnızca kürenin üstünde: fare küreden çıkınca sürükleme biter (Sueda).
       if (this.surukleniyor && !this.kureUstunde(p)) birak(p);
       else if (this.surukleniyor && p.isDown) this.kureyiDondur(p.x);
@@ -73,6 +87,47 @@ export class InceleSahnesi extends AletEkrani {
     this.input.on('pointerup', birak);
     this.input.on('pointerupoutside', birak);
     this.input.on('gameout', () => this.mercegiGizle());
+  }
+
+  /** Parmak merceği örtmesin: mercek parmağın OFSET px üstünde. */
+  parmakMercegi(p) { return { x: p.x, y: p.y - OFSET }; }
+
+  /** Yalnız dokunmatik cihazda: çalışma alanının sol üstünde "Büyüteç / Çevir" kip düğmeleri. */
+  kipDugmeleriniKur(alan) {
+    this.kipDugmeleri = null;
+    if (!this.sys.game.device.input.touch) return;
+    const ara = { x: alan.x + 16, y: alan.y + 16, w: KIP.w, h: KIP.h };
+    const cevir = { x: ara.x + KIP.w + KIP.ara, y: ara.y, w: KIP.w, h: KIP.h };
+    this.kipDugmeleri = { ara, cevir };
+    const g = this.add.graphics().setDepth(6);
+    const yazilar = {
+      ara: this.add.text(ara.x + ara.w / 2, ara.y + ara.h / 2, 'Büyüteç', { fontFamily: YAZI, fontSize: '17px' }).setOrigin(0.5).setDepth(6),
+      cevir: this.add.text(cevir.x + cevir.w / 2, cevir.y + cevir.h / 2, '↻ Çevir', { fontFamily: YAZI, fontSize: '17px' }).setOrigin(0.5).setDepth(6),
+    };
+    const ciz = () => {
+      g.clear();
+      for (const k of ['ara', 'cevir']) {
+        const b = this.kipDugmeleri[k];
+        const secili = this.dokunmaKipi === k;
+        g.fillStyle(sayiRenk(secili ? RENK.vurgu : RENK.zemin)).fillRoundedRect(b.x, b.y, b.w, b.h, 4)
+          .lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(b.x, b.y, b.w, b.h, 4);
+        yazilar[k].setColor(secili ? RENK.zemin : RENK.yazi);
+      }
+    };
+    ciz();
+    for (const k of ['ara', 'cevir']) {
+      const b = this.kipDugmeleri[k];
+      this.add.zone(b.x, b.y, b.w, b.h).setOrigin(0).setInteractive().on('pointerdown', () => {
+        this.dokunmaKipi = k;
+        this.mercegiGizle();
+        ciz();
+      });
+    }
+  }
+
+  kipDugmesiAltinda(p) {
+    if (!this.kipDugmeleri) return false;
+    return Object.values(this.kipDugmeleri).some((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
   }
 
   /** Fare (oyun koordinatı) kürenin üstünde mi? */

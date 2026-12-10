@@ -53,3 +53,57 @@ test('hayvan ismi: isim kutusuna dokununca ekran klavyesi açılır (gizli yazı
   expect(await ad()).toBe('Pamu');
   expect(hatalar).toEqual([]);
 });
+
+// İncele büyüteci fareyle "gezdirilir" (basmadan); parmak basmadan gezemez. Dokunmatikte iki düğme: Büyüteç / Çevir.
+async function parmakla(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const dokun = (type, n) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: n ? [{ x: n.x, y: n.y }] : [] });
+  return {
+    async surukle(oyunNoktalari) {
+      const n = [];
+      for (const o of oyunNoktalari) n.push(await oyunNoktasi(page, o));
+      await dokun('touchStart', n[0]);
+      for (const x of n.slice(1)) await dokun('touchMove', x);
+      await dokun('touchEnd');
+      await page.waitForTimeout(60);
+    },
+    async dokun(o) { await this.surukle([o]); },
+  };
+}
+const incele = (page, a) => page.evaluate((x) => window.__oyun.scene.getScene('Incele')[x], a);
+const bulunanlar = (page) => page.evaluate(() => window.__oyun.registry.get('durum').bulunanlar);
+
+test('İncele dokunmatik: Büyüteç kipinde parmak gezdirince büyüteç parmağın üstünde arar, kusur bulunur; küre dönmez', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=incele');
+  await sahneyeGec(page, 'Incele');
+  expect(await incele(page, 'dokunmaKipi')).toBe('ara');
+  const { ALAN } = await import('../../src/ayarlar.js');
+  const { KRISTAL_KURE } = await import('../../src/veri/esyalar.js');
+  const { kusurKonumu } = await import('../../src/mekanik/dondurme.js');
+  const k = kusurKonumu(KRISTAL_KURE.kusurlar[0], 0, KRISTAL_KURE.kure);
+  const ofset = await incele(page, 'dokunmaOfseti');
+  expect(ofset).toBeGreaterThanOrEqual(80); // parmak merceği örtmesin
+  const hedef = { x: ALAN.x + k.x, y: ALAN.y + k.y + ofset };
+  await (await parmakla(page)).surukle([{ x: hedef.x - 60, y: hedef.y }, { x: hedef.x - 30, y: hedef.y }, hedef]);
+  expect(await bulunanlar(page)).toContain(KRISTAL_KURE.kusurlar[0].id);
+  expect(await incele(page, 'aci')).toBe(0);
+});
+
+test('İncele dokunmatik: Çevir düğmesiyle küreyi parmakla çevirmek arama yapmaz; Büyüteç düğmesi geri getirir', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=incele');
+  await sahneyeGec(page, 'Incele');
+  const parmak = await parmakla(page);
+  const kip = await incele(page, 'kipDugmeleri');
+  const orta = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+  await parmak.dokun(orta(kip.cevir));
+  expect(await incele(page, 'dokunmaKipi')).toBe('cevir');
+  const { ALAN } = await import('../../src/ayarlar.js');
+  const { KRISTAL_KURE } = await import('../../src/veri/esyalar.js');
+  const { kure } = KRISTAL_KURE;
+  const y = ALAN.y + kure.y;
+  await parmak.surukle([0, 1, 2, 3, 4, 5].map((i) => ({ x: ALAN.x + kure.x - 100 + i * 30, y })));
+  expect(await incele(page, 'aci')).not.toBe(0);
+  expect(await bulunanlar(page)).toEqual([]);
+  await parmak.dokun(orta(kip.ara));
+  expect(await incele(page, 'dokunmaKipi')).toBe('ara');
+});
