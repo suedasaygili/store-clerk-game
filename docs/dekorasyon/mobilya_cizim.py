@@ -11,6 +11,10 @@ import esya_cizim as ec  # noqa: E402
 ec.N = 48
 ec.M['karton'] = ((228, 186, 132), (196, 148, 96), (146, 104, 64))
 ec.M['kabak'] = ((255, 176, 80), (232, 120, 36), (168, 70, 26))
+# Cadılar Bayramı koltukları (2026-12-09, yeni referanslar yalnız ilham)
+ec.M['hayalet'] = ((252, 252, 255), (222, 224, 238), (168, 166, 194))
+ec.M['acikMavi'] = ((206, 236, 248), (150, 204, 226), (92, 146, 184))
+ec.M['frank'] = ((170, 222, 110), (116, 182, 74), (64, 122, 56))
 Cizim = ec.Cizim
 SARI_GOZ = (255, 222, 90)
 KOYU = (27, 16, 32)
@@ -62,6 +66,65 @@ def hediye_koltuk(c):
     c.elips(18, 0, 3, 2, 'altin', bolge=98)
     c.rect(13, 0, 15, 1, 'sari')
     c.rect(8, 15, 20, 18, 'yesil')                  # yeşil minder
+
+
+# --- Cadılar Bayramı koltukları (2026-12-09). Balkabağı ve kara kedi zaten var (kabak-koltuk, kedi-koltuk). ---
+def egik_yastik(c, mat, x=9, y=8):
+    """Sırta yaslanmış eğik kare yastık (referanstaki gibi), 9x9 kadar."""
+    c.poly([(x, y + 2), (x + 7, y), (x + 9, y + 7), (x + 2, y + 9)], mat)
+
+
+def seytan_koltuk(c):
+    koltuk_govde(c, 'kirmizi')
+    c.poly([(5, 6), (3, -2), (5, -1), (9, 3)], 'siyah', bolge=1001)     # boynuzlar
+    c.poly([(23, 6), (25, -2), (23, -1), (19, 3)], 'siyah', bolge=1002)
+    egik_yastik(c, 'deri')
+    c.px(13, 12, ec.M['deri'][2]); c.px(15, 11, ec.M['deri'][2]); c.px(14, 14, ec.M['deri'][2])
+    c.cizgi(0, 21, -2, 17, 'kirmizi', kalin=2, bolge=1003)    # kuyruk solda
+    c.cizgi(-2, 17, -1, 13, 'kirmizi', kalin=2, bolge=1003)
+    c.poly([(-2, 13), (0, 10), (1, 13)], 'kirmizi', bolge=1004)          # kuyruk ucu
+
+
+def hayalet_etek(c, mat):
+    """Koltuğu örten dalgalı örtünün alt kenarı (ayaklar görünmez)."""
+    c.rect(1, 23, 27, 24, mat, bolge=1)
+    for x in range(2, 27, 5):
+        c.elips(x + 1, 25, 1, 1, mat, bolge=1)
+
+
+def hayalet_koltuk(c):
+    koltuk_govde(c, 'hayalet', sirt='hayalet', kol='hayalet')
+    hayalet_etek(c, 'hayalet')
+    for x in (10, 17):                               # kara gözler
+        c.px(x, 5, KOYU); c.px(x + 1, 5, KOYU); c.px(x, 6, KOYU); c.px(x + 1, 6, KOYU)
+    c.px(14, 9, KOYU); c.px(14, 10, KOYU)            # "Bööö" ağzı
+    c.px(9, 8, ec.M['pembe'][1]); c.px(19, 8, ec.M['pembe'][1])
+    c.rect(9, 15, 19, 18, 'mor')                     # mor minder
+
+
+def frankenstein_koltuk(c):
+    koltuk_govde(c, 'frank')
+    c.rect(0, 5, 4, 7, 'demir', bolge=1101)          # boyun cıvataları
+    c.rect(24, 5, 28, 7, 'demir', bolge=1102)
+    egik_yastik(c, 'mor', x=10, y=7)
+    c.px(14, 11, ec.M['mor'][2]); c.px(15, 12, ec.M['mor'][2]); c.px(16, 11, ec.M['mor'][2])
+    for i in range(6):                               # çapraz dikiş izi (sağ omuz)
+        c.px(17 + i, 3 + i, KOYU)
+    for x, y in ((18, 3), (20, 5), (22, 7)):
+        c.px(x + 1, y - 1, KOYU)
+    c.px(3, 15, KOYU); c.px(4, 16, KOYU); c.px(3, 17, KOYU)   # kolda dikiş
+
+
+def goz_koltuk(c):
+    koltuk_govde(c, 'acikMavi')
+    c.elips(14, 8, 4, 4, 'kemik')                    # kocaman göz
+    c.elips(14, 8, 2, 2, 'yesil')
+    c.px(14, 8, KOYU); c.px(13, 7, (255, 255, 255))
+    for x, y in ((9, 6), (19, 10), (10, 11)):        # kırmızı damarcıklar
+        c.px(x, y, ec.M['kirmizi'][1])
+    c.elips(7, 2, 3, 2, 'pembe')                     # pembe beyin yamaları
+    c.elips(24, 19, 2, 2, 'pembe')
+    c.px(7, 2, ec.M['pembe'][2]); c.px(24, 19, ec.M['pembe'][2])
 
 
 def duvar_rafi(c, dolu=False):
@@ -155,6 +218,10 @@ D = [
     ('D5', 'İksir dolabı', 'mobilya', 'zemin', '', (iksir_dolabi,)),
     ('D6', 'Hazine sandığı', 'büyük', 'zemin', '', (hazine_sandigi,)),
     ('D7', 'Taşınma kutusu', 'büyük', 'zemin', '', (tasinma_kutusu,)),
+    ('D8', 'Şeytan koltuk', 'mobilya', 'zemin', 'cadılar', (seytan_koltuk,)),
+    ('D9', 'Hayalet koltuk', 'mobilya', 'zemin', 'cadılar', (hayalet_koltuk,)),
+    ('D10', 'Frankenstein koltuk', 'mobilya', 'zemin', 'cadılar', (frankenstein_koltuk,)),
+    ('D11', 'Göz koltuk', 'mobilya', 'zemin', 'cadılar', (goz_koltuk,)),
 ]
 
 
@@ -213,7 +280,8 @@ def yerlesim_ornegi(cikti, olcek=4):
 
 
 JS_ID = {'D1': 'kabak-koltuk', 'D2': 'kedi-koltuk', 'D3': 'hediye-koltuk', 'D4': 'duvar-rafi',
-         'D5': 'iksir-dolabi', 'D6': 'hazine-sandigi', 'D7': 'tasinma-kutusu'}
+         'D5': 'iksir-dolabi', 'D6': 'hazine-sandigi', 'D7': 'tasinma-kutusu',
+         'D8': 'seytan-koltuk', 'D9': 'hayalet-koltuk', 'D10': 'frankenstein-koltuk', 'D11': 'goz-koltuk'}
 
 
 # Varsayılan yer (pencere görünümü sanat pikseli, sol üst). Zemin henüz görünmediği için zemin süslerinde yok (null).

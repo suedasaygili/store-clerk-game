@@ -23,4 +23,9 @@ export const MOBILYA = [
   { id: 'iksir-dolabi', ad: 'İksir dolabı', kategori: 'D', fiyat: null, boy: 'mobilya', w: 38, h: 46, yer: ['zemin'] },
   { id: 'hazine-sandigi', ad: 'Hazine sandığı', kategori: 'D', fiyat: null, boy: 'buyuk', w: 27, h: 24, yer: ['zemin'] },
   { id: 'tasinma-kutusu', ad: 'Taşınma kutusu', kategori: 'D', fiyat: null, boy: 'buyuk', w: 26, h: 21, yer: ['zemin'] },
+  // Cadılar Bayramı koltukları (Sueda'nın referansı, 2026-12-09); balkabağı ve kara kedi zaten yukarıda.
+  { id: 'seytan-koltuk', ad: 'Şeytan koltuk', kategori: 'D', fiyat: null, boy: 'mobilya', w: 31, h: 28, yer: ['zemin'], tema: 'cadilar' },
+  { id: 'hayalet-koltuk', ad: 'Hayalet koltuk', kategori: 'D', fiyat: null, boy: 'mobilya', w: 29, h: 28, yer: ['zemin'], tema: 'cadilar' },
+  { id: 'frankenstein-koltuk', ad: 'Frankenstein koltuk', kategori: 'D', fiyat: null, boy: 'mobilya', w: 31, h: 27, yer: ['zemin'], tema: 'cadilar' },
+  { id: 'goz-koltuk', ad: 'Göz koltuk', kategori: 'D', fiyat: null, boy: 'mobilya', w: 29, h: 28, yer: ['zemin'], tema: 'cadilar' },
 ];

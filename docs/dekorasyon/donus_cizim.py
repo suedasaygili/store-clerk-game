@@ -91,6 +91,74 @@ def hediye_koltuk_arka(c):
     c.rect(13, 0, 15, 1, 'sari')
 
 
+# --- Cadılar Bayramı koltukları (2026-12-09) ---
+def seytan_koltuk_yan(c):
+    koltuk_yan(c, 'kirmizi')
+    c.poly([(2, 4), (1, -3), (3, -2), (6, 2)], 'siyah', bolge=1001)   # boynuz (öteki arkada)
+    c.rect(9, 13, 18, 14, 'deri')                     # yastığın kenarı
+    c.cizgi(1, 21, -2, 17, 'kirmizi', kalin=2, bolge=1003)     # kuyruk arkada
+    c.cizgi(-2, 17, -1, 13, 'kirmizi', kalin=2, bolge=1003)
+    c.poly([(-2, 13), (0, 10), (1, 13)], 'kirmizi', bolge=1004)
+
+
+def seytan_koltuk_arka(c):
+    koltuk_arka(c, 'kirmizi')
+    c.poly([(5, 6), (3, -2), (5, -1), (9, 3)], 'siyah', bolge=1001)
+    c.poly([(23, 6), (25, -2), (23, -1), (19, 3)], 'siyah', bolge=1002)
+    c.cizgi(14, 12, 14, 18, 'kirmizi', bolge=1003)    # kuyruk sırttan sarkar
+    c.poly([(12, 19), (14, 16), (16, 19), (14, 22)], 'kirmizi', bolge=1004)
+
+
+def hayalet_koltuk_yan(c):
+    koltuk_yan(c, 'hayalet')
+    c.rect(1, 23, 21, 24, 'hayalet', bolge=1)
+    for x in range(1, 21, 5):
+        c.elips(x + 1, 25, 1, 1, 'hayalet', bolge=1)
+    c.px(7, 5, KOYU); c.px(7, 6, KOYU)                # gözün kenarı
+    c.rect(9, 13, 18, 14, 'mor')
+
+
+def hayalet_koltuk_arka(c):
+    koltuk_arka(c, 'hayalet')
+    mc.hayalet_etek(c, 'hayalet')
+    for y in (8, 14, 19):                             # örtünün kıvrımları
+        c.px(9, y, ec.M['hayalet'][2]); c.px(19, y + 2, ec.M['hayalet'][2])
+
+
+def frankenstein_koltuk_yan(c):
+    koltuk_yan(c, 'frank')
+    c.rect(3, 5, 9, 7, 'demir', bolge=1101)           # cıvata bize doğru
+    c.rect(9, 13, 18, 14, 'mor')
+    c.px(10, 18, KOYU); c.px(11, 17, KOYU); c.px(12, 18, KOYU); c.px(13, 17, KOYU)   # kolda dikiş
+
+
+def frankenstein_koltuk_arka(c):
+    koltuk_arka(c, 'frank')
+    c.rect(0, 5, 4, 7, 'demir', bolge=1101)
+    c.rect(24, 5, 28, 7, 'demir', bolge=1102)
+    for x in range(7, 22):                            # sırtta enine dikiş
+        c.px(x, 13, KOYU)
+    for x in range(8, 22, 3):
+        c.px(x, 12, KOYU); c.px(x, 14, KOYU)
+
+
+def goz_koltuk_yan(c):
+    koltuk_yan(c, 'acikMavi')
+    c.elips(5, 2, 2, 2, 'pembe')                      # beyin yaması
+    c.rect(6, 6, 7, 10, 'kemik')                      # gözün yandan görünen kenarı
+    c.px(7, 8, ec.M['yesil'][1])
+    c.elips(15, 19, 2, 2, 'pembe')
+    c.rect(9, 13, 18, 14, 'acikMavi', bolge=2001)
+
+
+def goz_koltuk_arka(c):
+    koltuk_arka(c, 'acikMavi')
+    c.elips(21, 2, 3, 2, 'pembe')                     # yama arkadan öbür yanda
+    c.elips(4, 19, 2, 2, 'pembe')
+    for x, y in ((10, 9), (17, 15), (12, 18)):        # damarcıklar
+        c.px(x, y, ec.M['kirmizi'][1])
+
+
 # --- İksir dolabı ---
 def dolap_yan(c):
     c.rect(1, 4, 12, 44, 'ahsap', bolge=1)        # yan tahta (dolabın derinliği)
@@ -164,6 +232,10 @@ DONUS = [
     ('iksir-dolabi', dolap_yan, dolap_arka),
     ('hazine-sandigi', sandik_yan, sandik_arka),
     ('tasinma-kutusu', kutu_yan, kutu_arka),
+    ('seytan-koltuk', seytan_koltuk_yan, seytan_koltuk_arka),
+    ('hayalet-koltuk', hayalet_koltuk_yan, hayalet_koltuk_arka),
+    ('frankenstein-koltuk', frankenstein_koltuk_yan, frankenstein_koltuk_arka),
+    ('goz-koltuk', goz_koltuk_yan, goz_koltuk_arka),
 ]
 
 
