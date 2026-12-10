@@ -35,13 +35,18 @@ jobs:
           npm test
       - name: Site klasörünü hazırla
         run: |
+          # Her yayında kod yeni bir klasöre (src-<commit>) gider: telefon tarayıcısı ve GitHub önbelleği eski dosyaları
+          # 10 dakikaya kadar tutuyordu (Sueda 2026-12-10: yeniledikten sonra da eski sürüm açıldı). Yeni adres = taze dosya.
+          SURUM="${GITHUB_SHA::7}"
           mkdir -p _site
-          cp docs/yayin/playtest-index.html _site/index.html
-          cp -r oyun/src _site/src
+          cp -r oyun/src "_site/src-$SURUM"
+          sed -e "s|\./src/main\.js|./src-$SURUM/main.js|" -e "s|SURUM_YOK|$SURUM|" docs/yayin/playtest-index.html > _site/index.html
           # Deneme sürümü (Sueda 2026-12-09: "?ekran=oda'ya nasıl gireceğim"): playtest bayrağı yok, ?ekran= / ?dalga= kısayolları çalışır
           mkdir -p _site/deneme
-          sed -e '/OYUN_PLAYTEST/d' -e 's|\./src/main\.js|../src/main.js|' docs/yayin/playtest-index.html > _site/deneme/index.html
-          grep -q '../src/main.js' _site/deneme/index.html && ! grep -q OYUN_PLAYTEST _site/deneme/index.html
+          sed -e '/OYUN_PLAYTEST/d' -e "s|\./src-$SURUM/main\.js|../src-$SURUM/main.js|" _site/index.html > _site/deneme/index.html
+          grep -q "\./src-$SURUM/main.js" _site/index.html && grep -q "OYUN_PLAYTEST" _site/index.html
+          grep -q "\.\./src-$SURUM/main.js" _site/deneme/index.html && ! grep -q OYUN_PLAYTEST _site/deneme/index.html
+          grep -q "Sürüm $SURUM" _site/deneme/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -107,7 +107,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa önden 18×13 zıplar, yatağı nilüfer; kartta isteğe bağlı isim (klavyeyle, 12 harf). `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 - 🧪 **TEST EDİLMEDİ** Gitar + Cadılar koltukları (Claude'un kararları, gece): gitarlar duvara (arka oda gerekmez, 4 yön gerekmez); `?ekran=gitar-koltuk`; `kontroller/gitar-*.png`, `koltuk-odada*.png`; tasarım `2026-12-09-gitar-koltuk-design.md`.
-- 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10): dik tutunca "Telefonu yan çevir", ilk dokunuşta tam ekran + yatay kilit (Android), iPhone'da Paylaş › Ana Ekrana Ekle; parmakla kamera kaymaz; hayvan ismi ekran klavyesiyle.
+- 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10): dik tutunca "Telefonu yan çevir", ilk dokunuşta tam ekran + yatay kilit (Android), iPhone'da Paylaş › Ana Ekrana Ekle; parmakla kamera kaymaz; hayvan ismi ekran klavyesiyle; İncele'de telefonda "Büyüteç / Çevir" düğmeleri.
 
 ## 🌙 Sabah bakılacak
 
@@ -122,6 +122,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Başlangıç durumu değişince testleri hazır durumla aç (`oyunuAc(page, '/?ekran=…')`); ekrana kilit eklerken ondan geçen tüm test kurulumlarını ara.
 
 - Dokunmatik e2e: `page.touchscreen.tap` pointermove üretmez (kaydırma hatası yeşil yandı); parmak kaydırmayı CDP `Input.dispatchTouchEvent` ile yap. Ekran klavyesi = `page.keyboard.insertText`.
+- Yayın önbelleği: Pages dosyaları 10 dk önbellekte; yayın artık `src-<commit>/` klasörüne gider, giriş kartı "Sürüm abc1234" gösterir: Sueda'nın gördüğü sürümü önce buradan doğrula.
+- Telefon denetimi: `npm run e2e:dokunmatik` bütün e2e'yi parmakla koşar (hover, sağ tık, teker yok). Fareye özgü kırmızılar beklenir (bakma, teker, sağ tık, incele.spec, 30 sn zincirleri).
 **Phaser / tarayıcı**: dersler (maske, `scene.start` verisi, tekerlek, `snapshotPixel`, favicon, Vitest'te Phaser yok…) `docs/hafiza/arsiv-6-sabah-kararlari.md` sonunda.
 
 **Piksel çizim**: dersler `docs/hafiza/arsiv-6-sabah-kararlari.md` sonunda (çizim işinde önce oku).
@@ -152,9 +154,8 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Sikke, Süsler/Katalog, Dekor yerleşimi, yeni eşyalar satırları: `docs/hafiza/arsiv-13-oturum-24.md`.
 - Sil, Işık, Halka, dalga kısayolu, özel eşya/müşteri ekleme, süs taslakları satırları: `docs/hafiza/arsiv-12-oturum-22.md` sonunda.
 - Arka oda (`dekor/oda.js`, `odaCiz.js`, dönüş `donusCiz.js`) satırı: `arsiv-13-oturum-24.md`. Çatı katı: `oda.js` (CATI, `catiyiAc`, `TUM_ODA_ALANLARI`), `tezgah/catiCiz.js`, `BAKIS.cati` (y −520); Düzenle `bolge`.
-- Evcil hayvan: `src/pet/` → `petKurallari.js` (PET, TURLER, `yeniPet`, `petAdimi` hâl makinesi), `petCiz.js` (kareler palet anahtarlı, `petDokusu`), `petSahnede.js` (`petiKur`, derinlik, uyurken yatağın ön kenarı üstte), `pikselSekil.js` (elips/kutu + otomatik dış çizgi); yatak türe göre `susGorunumu(id, yon, { petTur })` (kurbağada nilüfer); eşyalar `veri/susler/pet.js`; testler `pet.test.js`, `petCiz.test.js`, `e2e/pet.spec.js`.
-- Alet yükseltmesi, hediye paketi (`aletler/paket/`) ve mini oyunlar (`src/miniOyun/`, yeni oyun ekleme yolu) satırları: `arsiv-16-oturum-25b.md` sonunda.
-- Gitarlar `docs/dekorasyon/gitar_cizim.py` → `src/veri/susler/gitarlar.js` (C); yeni koltuklar `mobilya_cizim.py` + `donus_cizim.py` içinde (yeniden üret, elle düzenleme).
+- Evcil hayvan kod haritası (`src/pet/`, testler): `arsiv-17-oturum-26.md`.
+- Alet yükseltmesi, hediye paketi (`aletler/paket/`) ve mini oyunlar (`src/miniOyun/`, yeni oyun ekleme yolu) satırları: `arsiv-16-oturum-25b.md` sonunda. Gitar/koltuk çizim betikleri: `arsiv-17-oturum-26.md`.
 - Telefon: `src/telefon/telefon.js` (`telefonKabugunuKur`: stil, #yanCevir, ilk dokunuşta `tamEkranIste`), main.js'te çağrılır; pet ismi gizli `#petAdi` input; testler `telefon.test.js`, `e2e/dokunmatik.spec.js`.
 - Son test sayıları (Oturum 26): Vitest 901/901; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
 
@@ -170,4 +171,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-10 — Oturum 26: Telefonda oynama (dal `claude/project-thread-f6admj`)
 - Telefon kabuğu (yan çevir uyarısı, tam ekran, kaydırma/yakınlaşma kapalı, Ana Ekrana Ekle), dokunuşta kamera kaymaz, pet ismi ekran klavyesiyle; giriş kartı kısa ekranda küçülür. Vitest 901/901, e2e dokunmatik/pet/bakma/playtest/kısayol/tezgâh yeşil.
-- Sıradaki adım: PR birleşince Sueda telefonda https://suedasaygili.github.io/store-clerk-game/deneme/ açar, telefonu yan çevirip dener; sonra önceki bekleyenler (`?ekran=cati`, `gitar-koltuk`…).
+- Düzeltme (aynı gün): Android'de eski sürüm (önbellek) → `src-<commit>` + sürüm yazısı; dokunmatik tarama 481/513, gerçek sorun yalnız İncele büyüteci → Büyüteç/Çevir düğmeleri.
+- Sıradaki adım: PR birleşince Sueda telefonda (giriş kartındaki sürümü kontrol ederek) https://suedasaygili.github.io/store-clerk-game/deneme/ açar, telefonu yan çevirip dener; sonra önceki bekleyenler (`?ekran=cati`, `gitar-koltuk`…).
