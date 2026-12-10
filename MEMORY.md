@@ -17,7 +17,7 @@
 
 Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi bekleniyor · ⏸️ İLERİDE / şimdilik seçilmedi · ❌ KÖTÜ / YANLIŞ / KULLANILMAYACAK (bir daha önerme).
 
-**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye), `arsiv-13-oturum-24.md`, `arsiv-12-oturum-22.md`, `arsiv-14-oturum-24b.md`. Gerekince `grep` ile ara, baştan okuma.
+**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye), `arsiv-13-oturum-24.md`, `arsiv-12-oturum-22.md`, `arsiv-14-oturum-24b.md`, `arsiv-15…`, `arsiv-16…`, `arsiv-17-oturum-26.md`. Gerekince `grep` ile ara, baştan okuma.
 
 ---
 
@@ -26,7 +26,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Görünüm: **A · tezgâh arkasından**, **piksel sanat**. Motor: **Phaser 4 + düz JS + Vite**, kurallar saf JS (Vitest), ekran testi Playwright.
 - Tezgâh 4 tamir köşesi, sırayla açılır: cam/kristal ✅ yapıldı, büyü/rün ✅ yapıldı, kâğıt/kumaş, metal/mekanik.
 - Eşyalar: kristal küre (cam: İncele › Sabitle › Onar › Parlat › Ayak › Hazır), koruyucu tılsım (rün: Gelen › Rün › Hazır), iksir şişesi (cam: İncele › Sabitle › Onar › Doldur › Hazır). 50 eşyalık liste `docs/esya-listesi.md`.
-- **Oyunun web adresi** (Chrome'da herkes açar; GitHub Pages, main'e her birleştirmede `.github/workflows/yayinla.yml` testleri geçirip `docs/yayin/playtest-index.html` + `oyun/src` yayınlar): https://suedasaygili.github.io/store-clerk-game/ (playtest: `?ekran=` yok sayılır, hep baştan); kısayollu deneme sürümü `…/deneme/?ekran=oda` (eski artifact: https://claude.ai/artifact/AkWDy6icNiBjtLCyHsXpZu)
+- **Oyunun web adresi** (Chrome'da ve telefon tarayıcısında açılır, telefonda yatay; GitHub Pages, main'e her birleştirmede `.github/workflows/yayinla.yml` testleri geçirip `docs/yayin/playtest-index.html` + `oyun/src` yayınlar): https://suedasaygili.github.io/store-clerk-game/ (playtest: `?ekran=` yok sayılır, hep baştan); kısayollu deneme sürümü `…/deneme/?ekran=oda` (eski artifact: https://claude.ai/artifact/AkWDy6icNiBjtLCyHsXpZu)
 - Deneme bağlantısı: https://claude.ai/artifact/LB2yB6KRwswbyPkQxwMWdk (kodu değiştirince yeniden yayınla; Vite'sız `index.html` + `src/`, Phaser jsDelivr'den). Özel eşyalar dalı (PR 12) kendi bağlantısında: https://claude.ai/artifact/QWUqEwkcj3VvvxsguRaGmV
 
 ## ❌ Bir daha önerme (tam liste)
@@ -107,22 +107,21 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa önden 18×13 zıplar, yatağı nilüfer; kartta isteğe bağlı isim (klavyeyle, 12 harf). `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 - 🧪 **TEST EDİLMEDİ** Gitar + Cadılar koltukları (Claude'un kararları, gece): gitarlar duvara (arka oda gerekmez, 4 yön gerekmez); `?ekran=gitar-koltuk`; `kontroller/gitar-*.png`, `koltuk-odada*.png`; tasarım `2026-12-09-gitar-koltuk-design.md`.
+- 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10): dik tutunca "Telefonu yan çevir", ilk dokunuşta tam ekran + yatay kilit (Android), iPhone'da Paylaş › Ana Ekrana Ekle; parmakla kamera kaymaz; hayvan ismi ekran klavyesiyle.
 
 ## 🌙 Sabah bakılacak
 
 ## Test dersleri (aynı hatayı tekrarlama)
-- Eski dersler (cd X && komut, evaluate'e sabit gömme, balon yeri): `arsiv-13-oturum-24.md` sonunda.
+- Eski dersler (cd X && komut, evaluate'e sabit gömme, balon yeri): `arsiv-13-oturum-24.md` sonunda; sürükleme soruları, 30 sn zincirler, küçülen dizi döngüsü, worktree portu, EKRANLAR adı, mini oyun bekleyen tıklama: `arsiv-17-oturum-26.md`.
 **Yöntem** (konum, zaman, kilit, görünürlük, sahne geçişi dersleri: `arsiv-6-sabah-kararlari.md` sonunda)
 - Önce test, kırmızısını gör, sonra kod. Hata bildirimini önce **kırmızı yanan** testle yeniden üret; yeşil başlayan test hatayı kanıtlamaz.
 - Sürekli bir değerde "bitti" bandı varsa bandın iki yanındaki her aralığın bir çıkışı olmalı; sınır değerlerini (ör. %91) tek tek test et.
 - Her yeni kuralda "bilerek boz" denemesi yap; bozmadan sonra kodu geri al ve **tüm testleri yeniden çalıştır** (eski ekran görüntüsüyle yanlış alarm yaşandı). Kırılmayan bozma her zaman eksik test demek değil: davranış gerçekten değişti mi bak.
 - Kısa görsel olayı tek tetikleyici hareketle test et. Hareketli kamerada "tıklama boşa gitmeli"yi aynı karede tetikle.
 - e2e süre/sürükleme, Pixelify "fl", Teslim paneli, yeni eşya listesi dersleri: `arsiv-10-oturum-21.md`.
-- Sürükleme mekaniğinde baştan sor: "fare alandan çıkınca ne olur?", "iki hücre arasındaki boşluğa denk gelirse?", "yol başlangıca değerse?".
 - Başlangıç durumu değişince testleri hazır durumla aç (`oyunuAc(page, '/?ekran=…')`); ekrana kilit eklerken ondan geçen tüm test kurulumlarını ara.
-- Sil › Rün › Teslim zincirli yeni eşya e2e'leri (asa, ayna, maske, cep) 30 sn sınırında: main'de de düşüyor; `test.setTimeout` ile süre ver ya da zinciri kısalt.
-- Döngü sınırını döngüde küçülen diziden okuma (`i < d.pencere.length`): "yeni dalgada korunur" testi yeni dalgaya hiç varmadan yeşil yandı; `while (pencere.length)` + önce `toEqual([])`.
 
+- Dokunmatik e2e: `page.touchscreen.tap` pointermove üretmez (kaydırma hatası yeşil yandı); parmak kaydırmayı CDP `Input.dispatchTouchEvent` ile yap. Ekran klavyesi = `page.keyboard.insertText`.
 **Phaser / tarayıcı**: dersler (maske, `scene.start` verisi, tekerlek, `snapshotPixel`, favicon, Vitest'te Phaser yok…) `docs/hafiza/arsiv-6-sabah-kararlari.md` sonunda.
 
 **Piksel çizim**: dersler `docs/hafiza/arsiv-6-sabah-kararlari.md` sonunda (çizim işinde önce oku).
@@ -134,10 +133,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Vitest `console.log`'u göstermiyor: saf modüle hızlı bakış için `node --input-type=module -e "import …"`.
 - Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et; yanlış soruya verilen cevap yanlış işe götürür.
 
-- Dosya dosya ya da paralel e2e'de her worktree'ye ayrı port (`pw-yerel.config.js`); Playwright çalışırken `src` düzenleme (sayfa yeniden yüklenir, zaman aşımı). Tam e2e ~28 dk: arka planda `--reporter=line` ile dosyaya yaz.
 - Panel/alan dersleri (`seridiKur`, `calismaAlaniniKur` yeniden giriş, yeni alan türü) ve deneme bağlantısı: `arsiv-15-oturum-25.md`.
-- Yeni `EKRANLAR` kısayolu eklerken `src/sahneler/kisayollar.js` ADLAR'a da ad ekle (kisayol.spec artık ad ve üst sınırı denetler).
-- Mini oyun tıklama kuralında bekleyen durumdaki öğeye tıklamayı da test et (Kristal hafıza: bekleyen yanlış çiftin kartı yok sayılıyordu; e2e yakaladı, önce kapat sonra denetle).
 - Evcil hayvan dersleri (derin zemin, `?ekran=pet` sabırsız müşteri, `kareBoya` '|', klavye kuyruğu, küçük kare dış çizgi, 100+ dosyalı bağlantı): `arsiv-14-oturum-24b.md`.
 
 ## Kod haritası (mekanikler nerede)
@@ -159,19 +155,19 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Evcil hayvan: `src/pet/` → `petKurallari.js` (PET, TURLER, `yeniPet`, `petAdimi` hâl makinesi), `petCiz.js` (kareler palet anahtarlı, `petDokusu`), `petSahnede.js` (`petiKur`, derinlik, uyurken yatağın ön kenarı üstte), `pikselSekil.js` (elips/kutu + otomatik dış çizgi); yatak türe göre `susGorunumu(id, yon, { petTur })` (kurbağada nilüfer); eşyalar `veri/susler/pet.js`; testler `pet.test.js`, `petCiz.test.js`, `e2e/pet.spec.js`.
 - Alet yükseltmesi, hediye paketi (`aletler/paket/`) ve mini oyunlar (`src/miniOyun/`, yeni oyun ekleme yolu) satırları: `arsiv-16-oturum-25b.md` sonunda.
 - Gitarlar `docs/dekorasyon/gitar_cizim.py` → `src/veri/susler/gitarlar.js` (C); yeni koltuklar `mobilya_cizim.py` + `donus_cizim.py` içinde (yeniden üret, elle düzenleme).
-- Son test sayıları (Oturum 25): Vitest 896/896 (PR 40 birleşimi); tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
+- Telefon: `src/telefon/telefon.js` (`telefonKabugunuKur`: stil, #yanCevir, ilk dokunuşta `tamEkranIste`), main.js'te çağrılır; pet ismi gizli `#petAdi` input; testler `telefon.test.js`, `e2e/dokunmatik.spec.js`.
+- Son test sayıları (Oturum 26): Vitest 901/901; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- **Oturum 1-23 (2026-12-05/09)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon (PR 24, 27), Pages (PR 28), Parlat toz eşiği 0,25 (Oturum 22), 39 eşya + hikâye (Oturum 23, PR 30, 32-35), arka oda (Oturum 24, PR 36), evcil hayvan (24b, PR 37). Özetler: `arsiv-7…` … `arsiv-12-oturum-22.md`.
-
-### 2026-12-09 — Oturum 25: Alet yükseltmesi (dal `claude/project-thread-puxnal`)
-- Kural 10 (sormadan plandan devam); alet yükseltmesi, hediye paketi (PR 39), mini oyunlar 1. adım (ziyaretçi + Rün 21). Ayrıntı `arsiv-15-oturum-25.md`.
-- Gece modu: mini oyun 2-12 bitti (Kazı kazan … Takas pazarlığı, Yıldız falı); Vitest 878/878. Kısayol paneli "undefined"/taşma hatası düzeldi. Çatı katı (genişletme 2) yapıldı; Vitest 890/890.
-- Sıradaki adım: Sueda `?ekran=cati`, `paket`, `ziyaretci`, `kazi-kazan`, `kristal-hafiza`, `uc-sise`, `buyulu-zar`, `yuksek-alcak`, `iksir-karistir`, `sikke-cevir`, `run-carki`, `kedi-kupasi`, `takas-pazarligi`, `yildiz-fali` dener; plan bitti, sıradaki işi Sueda seçer.
+- **Oturum 1-23 (2026-12-05/09)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon (PR 24, 27), Pages (PR 28), Parlat toz eşiği 0,25 (Oturum 22), 39 eşya + hikâye (Oturum 23, PR 30, 32-35), arka oda (Oturum 24, PR 36), evcil hayvan (24b, PR 37), alet yükseltmesi + paket + mini oyunlar + çatı (25, PR 39; günlük `arsiv-15-oturum-25.md` sonunda). Özetler: `arsiv-7…` … `arsiv-12-oturum-22.md`.
 
 ### 2026-12-09 — Oturum 25b: Gitar ve Cadılar koltukları (PR 40, gece modu)
 - 6 gitar (duvar, C, 64) + 4 koltuk (şeytan, hayalet, Frankenstein, göz; D, 128, 4 yönlü); ayrıntı `arsiv-16-oturum-25b.md`.
 - Sıradaki adım: Sueda `?ekran=gitar-koltuk` ile dener; buz ve gün batımı gitarı en zayıf çizim.
+
+### 2026-12-10 — Oturum 26: Telefonda oynama (dal `claude/project-thread-f6admj`)
+- Telefon kabuğu (yan çevir uyarısı, tam ekran, kaydırma/yakınlaşma kapalı, Ana Ekrana Ekle), dokunuşta kamera kaymaz, pet ismi ekran klavyesiyle; giriş kartı kısa ekranda küçülür. Vitest 901/901, e2e dokunmatik/pet/bakma/playtest/kısayol/tezgâh yeşil.
+- Sıradaki adım: PR birleşince Sueda telefonda https://suedasaygili.github.io/store-clerk-game/deneme/ açar, telefonu yan çevirip dener; sonra önceki bekleyenler (`?ekran=cati`, `gitar-koltuk`…).

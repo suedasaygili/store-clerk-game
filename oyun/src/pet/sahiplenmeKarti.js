@@ -100,12 +100,35 @@ export function sahiplenmeKartiKur(sahne, acik, sahiplen) {
   let imlec = true;
   const adiYaz = () => {
     if (api.ad) adYazisi.setText(api.ad + (imlec ? '|' : ' ')).setColor(RENK.yazi);
-    else adYazisi.setText(imlec ? '|  klavyeyle yaz (isteğe bağlı)' : '   klavyeyle yaz (isteğe bağlı)').setColor(RENK.bekleyenYazi);
+    else adYazisi.setText(imlec ? '|  yaz (isteğe bağlı)' : '   yaz (isteğe bağlı)').setColor(RENK.bekleyenYazi);
   };
   adiYaz();
   sahne.time?.addEvent({ delay: 500, loop: true, callback: () => { imlec = !imlec; if (api.gorunur) adiYaz(); } });
+  // Telefonda klavye yok (Sueda 2026-12-10): kutuya dokununca gizli bir yazı kutusu odaklanır, ekran klavyesi açılır.
+  const belge = globalThis.document;
+  let gizliKutu = belge?.getElementById('petAdi');
+  if (belge && !gizliKutu) {
+    gizliKutu = belge.createElement('input');
+    Object.assign(gizliKutu, { id: 'petAdi', type: 'text', autocomplete: 'off', enterKeyHint: 'done' });
+    gizliKutu.setAttribute('aria-label', 'Hayvanın ismi');
+    // 16 px: iPhone odaklanınca sayfayı yakınlaştırmasın; görünmez ama odaklanabilir
+    gizliKutu.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;';
+    belge.body.appendChild(gizliKutu);
+  }
+  if (gizliKutu) {
+    gizliKutu.oninput = () => {
+      if (!api.gorunur) return;
+      api.ad = [...gizliKutu.value].reduce(adHarfiEkle, '');
+      gizliKutu.value = api.ad;
+      imlec = true; adiYaz();
+    };
+    ekle(sahne.add.zone(adKutusu.x, adKutusu.y, adKutusu.w, adKutusu.h).setOrigin(0).setInteractive({ useHandCursor: true }))
+      .on('pointerup', () => { if (!api.gorunur) return; gizliKutu.value = api.ad; gizliKutu.focus(); });
+  }
+  const kutuOdakta = () => gizliKutu && belge.activeElement === gizliKutu;
   sahne.input.keyboard?.on('keydown', (e) => {
     if (!api.gorunur) return;
+    if (kutuOdakta() && e.key !== 'Enter') return; // harfler yazı kutusundan (oninput) gelir
     if (e.key === 'Enter') { sahiplen(api.tur, api.secili, api.ad); return; }
     const yeni = adHarfiEkle(api.ad, e.key);
     if (yeni !== api.ad) { api.ad = yeni; imlec = true; adiYaz(); }
@@ -116,6 +139,7 @@ export function sahiplenmeKartiKur(sahne, acik, sahiplen) {
   api.parcalar = parcalar;
   api.goster = (gorunur) => {
     api.gorunur = gorunur;
+    if (!gorunur && kutuOdakta()) gizliKutu.blur();
     for (const p of [...parcalar, ...renkParcalari]) p.setVisible(gorunur);
   };
   api.bilgi = () => ({ acik: api.gorunur, tur: api.tur, secili: api.secili, ad: api.ad, adKutusu: api.adKutusu, renkler: api.renkler, sekmeler: api.sekmeler.map(({ tur, hazir, kutu }) => ({ tur, hazir, kutu })), dugme });
