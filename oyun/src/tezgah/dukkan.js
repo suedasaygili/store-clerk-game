@@ -7,6 +7,9 @@ import { musteriSec, tipBul, TURLER, meslekBul, VARSAYILAN_MUSTERI, titizlik, ti
 
 import { musteriTepkisi, odeme } from '../aletler/teslim/teslimKurallari.js';
 import { susBul, satilirMi } from '../veri/susler.js';
+import { yukseltmeBul } from '../veri/yukseltmeler.js';
+import { teslimBahsisi } from '../aletler/paket/paketKurallari.js';
+import { oyunSirasi, yeniZiyaretci } from '../miniOyun/ziyaretciKurallari.js';
 import { susGorunumu } from './susCiz.js';
 import { bosYerBul, yerlesikKutular, rafYuzeyleri, raftakiler } from '../dekor/yerlesimKurallari.js';
 import { odaAlanlari, alanlariBirlestir } from '../dekor/oda.js';
@@ -36,15 +39,20 @@ export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = 
     }
     hikaye = { ...hikaye, kehanet };
   }
-  return {
+  const dukkan = {
     pencere,
     raf: [],
     musteriler,
     gelis: Object.fromEntries(pencere.map((id) => [id, simdi])), // müşterinin pencereye geldiği an (sabır)
     sikke: 0, // altın sikke (Sueda, 2026-12-07); teslimEt yeni dalgaya taşır
     susler: [], // sikkeyle alınan süslerin kimlikleri (taşınır)
+    yukseltmeler: [], // sikkeyle alınan alet yükseltmeleri (taşınır; veri/yukseltmeler.js)
     ...(hikaye ? { hikaye } : {}),
   };
+  // Mini oyunlar (2026-12-09): oyun sırası ve dalganın ziyaretçisi; rastgele sayılar en sonda (önceki çekilişler değişmesin)
+  dukkan.oyunSirasi = oyunSirasi(rastgele);
+  dukkan.ziyaretci = yeniZiyaretci(dukkan, rastgele);
+  return dukkan;
 }
 
 /** Oyunun hikâyesi: kaçıncı dalga, kürede görülen (sonraki dalgada gelecek) müşteri, duvardaki hatıralar. */
@@ -116,10 +124,13 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   if (oz && oz.sira === oz.o.dalgalar.length - 1 && !hikaye.hatiralar.includes(oz.o.hatira)) {
     hikaye = { ...hikaye, hatiralar: [...hikaye.hatiralar, oz.o.hatira] }; // son ziyaret: hatıra bırakır
   }
-  const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum);
+  const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum) + teslimBahsisi(durum); // paketliyse bahşiş (hediye paketi)
   const pet = teslimSonrasi(durum.dukkan.pet, rastgele); // evcil hayvan arada yatağına sikke bırakır (Görev 7)
   if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke, ...(pet ? { pet } : {}) });
-  return baslangicDurumu({ ...yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined), sikke, susler: durum.dukkan.susler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(pet ? { pet: yeniDalgaPeti(pet) } : {}), ...(durum.dukkan.petBekliyor ? { petBekliyor: true } : {}) });
+  const yeni = yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined);
+  const oyunSirasi = durum.dukkan.oyunSirasi ?? yeni.oyunSirasi; // sıra oynayış boyunca aynı kalır; ziyaretçi o sıradan
+  const ziyaretci = yeniZiyaretci({ ...yeni, oyunSirasi }, rastgele);
+  return baslangicDurumu({ ...yeni, oyunSirasi, ziyaretci, sikke, susler: durum.dukkan.susler ?? [], yukseltmeler: durum.dukkan.yukseltmeler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(pet ? { pet: yeniDalgaPeti(pet) } : {}), ...(durum.dukkan.petBekliyor ? { petBekliyor: true } : {}) });
 }
 
 /** Süs kataloğunda bir süsün hâli: 'alindi' | 'yakinda' (konacağı alan henüz yok) | 'alinabilir' | 'pahali'. */
@@ -149,6 +160,23 @@ export function satinAl(durum, id, { engeller = [] } = {}) {
   if (bekle) dukkan.petBekliyor = true;
   const kutuda = konum ? null : `${sus.ad} kutuya kondu: dükkânda yer yok, Düzenle'de yer aç`;
   return { durum: { ...durum, dukkan }, ileti: bekle ? (kutuda ? `Yatağa kim gelsin? ${kutuda}` : 'Yatağa kim gelsin? Arka odadaki karttan seç') : kutuda };
+}
+
+/** Alet yükseltmesinin Katalog'daki hâli: 'alindi' | 'alinabilir' | 'pahali'. */
+export function yukseltmeDurumu(durum, id) {
+  const { sikke = 0, yukseltmeler = [] } = durum.dukkan;
+  if (yukseltmeler.includes(id)) return 'alindi';
+  return sikke >= yukseltmeBul(id).fiyat ? 'alinabilir' : 'pahali';
+}
+
+/** Alet yükseltmesini sikkeyle al (ceza yok: yetmezse ya da zaten takılıysa durum aynı, ileti yönlendirir). -> { durum, ileti } */
+export function yukseltmeAl(durum, id) {
+  const y = yukseltmeBul(id);
+  const hal = yukseltmeDurumu(durum, id);
+  if (hal === 'alindi') return { durum, ileti: `${y.ad} zaten takılı` };
+  if (hal === 'pahali') return { durum, ileti: `${y.ad} için ${y.fiyat - (durum.dukkan.sikke ?? 0)} sikke daha lazım` };
+  const dukkan = { ...durum.dukkan, sikke: durum.dukkan.sikke - y.fiyat, yukseltmeler: [...(durum.dukkan.yukseltmeler ?? []), id] };
+  return { durum: { ...durum, dukkan }, ileti: `${y.ad} takıldı` };
 }
 
 /** Dükkânın ek alanları: açık arka oda + rafların yüzeyleri. digerleri: yerleşik süs kutuları. */

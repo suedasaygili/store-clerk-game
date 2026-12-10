@@ -39,13 +39,13 @@ function daireIcindeki(a, b, m, r) {
 
 /** Sünger a'dan b'ye ovdu (basılıyken): her parça, yolun süngerle ona değdiği uzunluk / SIL.ovma kadar aşınır (en çok 1).
  *  Uzun, hızlı bir çizgi de ancak parçanın çevresinden geçtiği kadar sayılır. Yeni dizi döner. */
-export function silSur(asinma, hucreler, a, b) {
+export function silSur(asinma, hucreler, a, b, ayar = SIL) { // ayar: büyük sünger (veri/yukseltmeler.js)
   const yol = Math.hypot(b.x - a.x, b.y - a.y);
   const yeni = hucreler.map((_, i) => asinma[i] ?? 0);
   if (yol === 0) return yeni;
   hucreler.forEach((h, i) => {
-    const u = daireIcindeki(a, b, h, SIL.yaricap);
-    if (u > 0) yeni[i] = Math.min(1, yeni[i] + u / SIL.ovma);
+    const u = daireIcindeki(a, b, h, ayar.yaricap);
+    if (u > 0) yeni[i] = Math.min(1, yeni[i] + u / ayar.ovma);
   });
   return yeni;
 }

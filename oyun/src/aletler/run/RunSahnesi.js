@@ -10,8 +10,9 @@ import { alanIcindeMi } from '../incele/inceleKurallari.js';
 import { runCiz, RUN_RENK } from './runCiz.js';
 import { YENI_CIZIMLER } from '../../yeniEsyalar/cizimler.js';
 import {
-  esyaRunleri, runParcalari, runSur, siradakiUclar, yeniCizgiMi, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi,
+  esyaRunleri, runParcalari, runSur, siradakiUclar, yeniCizgiMi, runIlerleme, runBittiMi, runSatirlari, yanlisYerdeMi, RUN,
 } from './runKurallari.js';
+import { aletAyari } from '../../veri/yukseltmeler.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const CUBUK = { zemin: '#2a2440', h: 28 };
@@ -37,10 +38,13 @@ export class RunSahnesi extends AletEkrani {
     this.eldeki = 'bos';
     this.suruyor = false;
     this.onceki = null;
-    this.cizim = runCiz(this, alan, { esya: this.durum.esya, ozel: YENI_CIZIMLER[this.durum.esya.cizim]?.run }); // yeni eşyanın gövdesi
+    // Alet yükseltmesi (2026-12-09): altın rün kalemi takılıysa kalem ucu geniş (RUN.kalemYaricap 22 → 30)
+    this.kalemAyari = aletAyari(this.durum.dukkan, 'run', RUN);
+    this.altinKalem = this.kalemAyari !== RUN;
+    this.cizim = runCiz(this, alan, { esya: this.durum.esya, ozel: YENI_CIZIMLER[this.durum.esya.cizim]?.run, altin: this.altinKalem }); // yeni eşyanın gövdesi
     this.runleriCiz();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Rün kalemi: basılı tut, parlayan noktadan başla', {
+    this.aletYazisi = this.add.text(alan.x + 16, alan.y + alan.h - 16, `${this.altinKalem ? '★ Altın rün kalemi' : 'Rün kalemi'}: basılı tut, parlayan noktadan başla`, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -89,11 +93,11 @@ export class RunSahnesi extends AletEkrani {
   }
 
   sur(a) {
-    const yeni = runSur(this.dolanlar, this.parcalar, this.onceki, a, { baslatabilir: this.baslatabilir });
+    const yeni = runSur(this.dolanlar, this.parcalar, this.onceki, a, { baslatabilir: this.baslatabilir, ayar: this.kalemAyari });
     this.onceki = a;
     if (yeni.length === this.dolanlar.length) {
       if (!this.baslatabilir && yeniCizgiMi(this.dolanlar, this.parcalar)) this.ileti = 'Çizgi tamam: kalemi kaldır, parlayan noktaya bas';
-      else if (yanlisYerdeMi(this.dolanlar, this.parcalar, a)) this.ileti = 'Parlayan noktadan başla: rünler sırayla çizilir';
+      else if (yanlisYerdeMi(this.dolanlar, this.parcalar, a, this.kalemAyari)) this.ileti = 'Parlayan noktadan başla: rünler sırayla çizilir';
       else return;
       this.paneliGuncelle();
       return;

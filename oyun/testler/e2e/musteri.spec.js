@@ -41,8 +41,10 @@ test('kürenin eşyası alınınca pencereye tılsımın müşterisi gelir, sır
   expect(await sahne(page, 'siraYazisi')).toBe(null); // son müşteri: sıra kalmaz
 });
 
-test('bütün eşyalar alınınca pencere boş: müşteri yok, eski siyah siluet de yok', async ({ page }) => {
+test('bütün eşyalar alınınca pencere boş: müşteri yok, eski siyah siluet de yok (ziyaretçi gitmişse)', async ({ page }) => {
   await oyunuAc(page);
+  // Mini oyunlar (2026-12-09): pencere boşalınca dalganın ziyaretçisi gelir; bu test ziyaretçi gitmişken boş pencereye bakar
+  await page.evaluate(() => { const d = window.__oyun.registry.get('durum'); window.__oyun.registry.set('durum', { ...d, dukkan: { ...d.dukkan, ziyaretci: { ...d.dukkan.ziyaretci, hal: 'gitti' } } }); });
   const n = (await durum(page)).dukkan.pencere.length; // 1. dalga ≤ 12: hepsi rafa sığar
   for (let k = 0; k < n; k++) await penceredenAl(page);
   expect(await sahne(page, 'musteriTipi')).toBe(null);

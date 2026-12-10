@@ -10,7 +10,7 @@ import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE, BUYULU_FENER, TUHAF_TELEFON, BUYULU_PUSULA, BUYULU_HANCER, MUSTERILER } from '../veri/esyalar.js';
-import { yeniDukkan, baslangicDurumu, satinAl } from '../tezgah/dukkan.js';
+import { yeniDukkan, baslangicDurumu, satinAl, yeniHikaye, penceredenAl } from '../tezgah/dukkan.js';
 import { OZEL_MUSTERILER, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 import { YENI_KISAYOLLAR } from '../veri/yeniEsyalar.js';
 import { musteriSec } from '../veri/musteriTipleri.js';
@@ -22,12 +22,22 @@ export const DUZENLE_SUSLERI = ['saksi_cicek', 'tek-mum', 'asma-fener', 'duvar-r
 
 export const EKRANLAR = {
   incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run',
-  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah', 'gitar-koltuk': 'Tezgah',
+  doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', cati: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah',
+  'alet-katalog': 'Tezgah',
+  'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket',
+  run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah',
 };
+
+/** Alet yükseltmesi kısayolları: yükseltme takılı, aletin kendi kısayoluyla aynı ekran ve eşya. */
+const YUKSELTME_KISAYOLU = { 'altin-kalem': 'run', 'buyuk-sunger': 'kolye', 'ipek-bez': 'parlat' };
+
+/** Kısayolun sahneye verdiği açılış verisi (ör. Katalog açık, Alet sekmesinde); çoğu ekranda yok. */
+const EKRAN_VERISI = { 'alet-katalog': { katalogAcik: true, katalogKategori: 'ALET' } };
+export const ekranVerisi = (ekran) => EKRAN_VERISI[ekran];
 
 /** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, Halka → pusula, Bile → hançer, diğerleri → kristal küre. */
 const KISAYOL_ESYASI = { run: KORUYUCU_TILSIM, doldur: IKSIR_SISESI, tas: BUYULU_YUZUK, dikis: BUYULU_PELERIN, cekic: BUYULU_KALKAN, migfer: BUYULU_MIGFER, kolye: LANETLI_KOLYE, supurge: UCAN_SUPURGE, fener: BUYULU_FENER, telefon: TUHAF_TELEFON, halka: BUYULU_PUSULA, bile: BUYULU_HANCER };
-export const ekranEsyasi = (ekran) => KISAYOL_ESYASI[ekran] ?? YENI_KISAYOLLAR[ekran]?.esya ?? KRISTAL_KURE;
+export const ekranEsyasi = (ekran) => KISAYOL_ESYASI[YUKSELTME_KISAYOLU[ekran] ?? ekran] ?? YENI_KISAYOLLAR[ekran]?.esya ?? KRISTAL_KURE;
 /** Kısayolun açtığı sahne: EKRANLAR'da ya da yeni eşyanın kendi kısayollarında. */
 export const ekranSahnesi = (ekran) => EKRANLAR[ekran] ?? YENI_KISAYOLLAR[ekran]?.sahne;
 const GUVENLI_ACI = 0; // çeneler hiçbir kusura basmıyor
@@ -64,14 +74,34 @@ const BITMIS = {
 
 /** ekran: EKRANLAR'daki bir anahtar. Eşyanın akışında o ekrandan önceki adımların hepsi doğru yapılmış gibi (hasarsız) durum. */
 export function hazirDurum(ekran, esya) {
+  if (YUKSELTME_KISAYOLU[ekran]) {
+    const d = hazirDurum(YUKSELTME_KISAYOLU[ekran], esya);
+    return { ...d, dukkan: { ...d.dukkan, yukseltmeler: [ekran] } };
+  }
   // Dükkânı düzenle: dükkânın başı, bütün süsler alınmış (denemek için)
   if (ekran === 'duzenle') {
     let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 9999 });
     for (const id of DUZENLE_SUSLERI) d = satinAl(d, id).durum; // her biri ilk boş yere konur
     return baslangicDurumu({ ...d.dukkan, sikke: 0 });
   }
+  // Mini oyunlar (2026-12-09): ilk dalganın eşyaları rafta, pencere boş; ziyaretçi bekliyor (run21'de oynuyor)
+  if (ekran === 'run21' || ekran === 'ziyaretci' || ekran === 'kazi-kazan' || ekran === 'kristal-hafiza' || ekran === 'uc-sise' || ekran === 'buyulu-zar' || ekran === 'yuksek-alcak' || ekran === 'iksir-karistir' || ekran === 'sikke-cevir' || ekran === 'run-carki' || ekran === 'kedi-kupasi' || ekran === 'takas-pazarligi' || ekran === 'yildiz-fali') {
+    let d = baslangicDurumu({ ...yeniDukkan(() => 0, 0, yeniHikaye()), sikke: 20 });
+    while (d.dukkan.pencere.length) d = penceredenAl(d);
+    const ziyaretci = { ...d.dukkan.ziyaretci, hal: ekran === 'ziyaretci' ? 'bekliyor' : 'oynandi' };
+    ziyaretci.oyun = ['kazi-kazan', 'kristal-hafiza', 'uc-sise', 'buyulu-zar', 'yuksek-alcak', 'iksir-karistir', 'sikke-cevir', 'run-carki', 'kedi-kupasi', 'takas-pazarligi', 'yildiz-fali'].includes(ekran) ? ekran : 'run21'; // kısayolda oyun sabit
+    return { ...d, bakis: 'pencere', dukkan: { ...d.dukkan, ziyaretci } };
+  }
+  // Hediye paketi (yeni alet): kristal küre bitmiş ve hazır tepsisinde, paket alınmış
+  if (ekran === 'paket') {
+    const d = hazirDurum('teslim', esya);
+    return gelenGuncelle({ ...d, dukkan: { ...d.dukkan, yukseltmeler: ['hediye-paketi'] } }, { hazir: true });
+  }
+  // Alet yükseltmesi (2026-12-09): dükkânın başı, üç yükseltmeyi de almaya yetecek sikke
+  if (ekran === 'alet-katalog') return baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 200 });
   // Arka oda (Oturum 24): oda kapalı, açmaya ve bir zemin süsü almaya yetecek sikke, bakış odada
   if (ekran === 'oda') return { ...baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 300 }), bakis: 'oda' };
+  if (ekran === 'cati') return { ...baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 300, genisleme: 1 }), bakis: 'oda' }; // çatı katı kapalı
   // Gitar ve Cadılar koltukları (2026-12-09): oda açık, 4 yeni koltuk odada, 2 gitar duvarda; kalan 4 gitara yetecek sikke
   if (ekran === 'gitar-koltuk') {
     let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 9999, genisleme: 1 });
