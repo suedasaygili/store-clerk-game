@@ -33,6 +33,7 @@ import { GaleriSahnesi } from './musteri/GaleriSahnesi.js';
 import { DuzenleSahnesi } from './dekor/DuzenleSahnesi.js';
 import { ekranSahnesi, ekranVerisi, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
 import { baslangicDurumu } from './tezgah/dukkan.js';
+import { telefonKabugunuKur } from './telefon/telefon.js';
 
 // Yazı tipleri yüklenmeden çizersek Phaser yedek yazı tipini kullanır; önce bekle.
 async function yaziTipleriniBekle() {
@@ -76,6 +77,7 @@ const sahneler = [
   new DuzenleSahnesi(),
 ];
 
+telefonKabugunuKur(window); // telefonda: yan çevir uyarısı, tam ekran, kaydırma kapalı
 await yaziTipleriniBekle();
 
 // Deneme kısayolu: adreste ?ekran=parlat (ya da #ekran=parlat) varsa o ekran, önceki adımlar bitmiş hâlde açılır.

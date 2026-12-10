@@ -150,7 +150,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.input.on('pointerdown', (p) => this.bas(p));
     this.input.on('gameout', () => { this.fareX = null; });
     this.input.on('pointermove', (p) => {
-      this.fareX = p.x;
+      this.fareX = p.wasTouch ? null : p.x; // telefonda parmak kaydırınca kamera kaymasın (bakma yalnız fareyle)
       if (this.eldeki) this.elResmi.setPosition(p.x, p.y);
       const d = this.dunyaNoktasi(p);
       const k = this.dk;

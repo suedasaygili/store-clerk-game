@@ -12,3 +12,11 @@ MEMORY.md'den taşındı (dosya 25 KB'ı geçti).
 - Sahnenin `calismaAlaniniKur`'unda paneli güncelleme: yeniden girişte önceki girişin yok edilmiş yazılarına dokunur (Dikiş'te `drawImage null`); yazı alanlarını önce `null` yap. Testi: ekrandan çık, yeniden gir, konsol temiz.
 - Yeni alan türünde alanı okuyan her yeri ara (`ALANLAR.duvar` sabitti); `filter(satilirMi)` 2. argümana sıra geçirir.
 - Tezgâh'ta `seridiKur` paneli günceller: sonradan kurulan düğmeyi (`odaDugmesi`) `calismaAlaniniKur` başında `null` yap (Düzenle › Bitti'de drawImage null).
+
+
+## MEMORY.md günlük girdisi (2026-12-10 arşive taşındı)
+### 2026-12-09 — Oturum 25: Alet yükseltmesi (dal `claude/project-thread-puxnal`)
+- Kural 10 (sormadan plandan devam); alet yükseltmesi, hediye paketi (PR 39), mini oyunlar 1. adım (ziyaretçi + Rün 21). Ayrıntı `arsiv-15-oturum-25.md`.
+- Gece modu: mini oyun 2-12 bitti (Kazı kazan … Takas pazarlığı, Yıldız falı); Vitest 878/878. Kısayol paneli "undefined"/taşma hatası düzeldi. Çatı katı (genişletme 2) yapıldı; Vitest 890/890.
+- Sıradaki adım: Sueda `?ekran=cati`, `paket`, `ziyaretci`, `kazi-kazan`, `kristal-hafiza`, `uc-sise`, `buyulu-zar`, `yuksek-alcak`, `iksir-karistir`, `sikke-cevir`, `run-carki`, `kedi-kupasi`, `takas-pazarligi`, `yildiz-fali` dener; plan bitti, sıradaki işi Sueda seçer.
+

@@ -2,7 +2,11 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<!-- Telefonda "Ana Ekrana Ekle" ile açınca tarayıcı çubukları olmadan, tam ekran açılsın -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Büyülü Tamir Dükkânı</title>
 <meta name="claude:search" content="Piksel sanat bir büyülü tamir dükkânı oyunu, oynanabilir test sürümü. Müşteriler pencereden kırık büyülü eşyalar uzatır; oyuncu kristal küre, tılsım, iksir şişesi gibi eşyaları adım adım tamir eder, sikke kazanır, sikkeyle süs alıp dükkânını düzenler. Koyu mor taş duvar, sıcak tahta tezgâh, kemerli pencere.">
 <link rel="icon" href="data:,">
@@ -26,6 +30,16 @@
   b { color: #f0b35a; font-weight: 700; }
   .not { font-size: 15px; color: #a89fbc; margin: 0 0 18px; }
   button { font: 700 18px "Pixelify Sans", system-ui, sans-serif; color: #120f1c; background: #f0b35a; border: 0; border-radius: 6px; padding: 12px 22px; min-height: 44px; cursor: pointer; box-shadow: 0 4px 0 #a0683a; }
+  /* Telefon yatay (kısa ekran): kart küçülür, "Oyuna başla" düğmesine az kaydırarak varılır */
+  @media (max-height: 500px) {
+    #giris { padding: 8px; }
+    .kart { max-height: calc(100dvh - 16px); padding: 12px 18px; }
+    h1 { font-size: 22px; }
+    .alt, ol { font-size: 14px; margin-bottom: 8px; }
+    ol { line-height: 1.3; }
+    li { margin-bottom: 2px; }
+    .not { font-size: 13px; margin-bottom: 10px; }
+  }
   button:focus-visible { outline: 3px solid #ece3d0; outline-offset: 3px; }
 </style>
 </head>
