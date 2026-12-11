@@ -1,4 +1,4 @@
-# Arşiv 19 — Oturum 27-28 (MEMORY.md'den taşınan tam satırlar, 2026-12-11)
+# Arşiv 19 — Oturum 27-29 (MEMORY.md'den taşınan tam satırlar, 2026-12-11)
 
 - 🧪 **TEST EDİLMEDİ** Gitar + Cadılar koltukları (Claude'un kararları, gece): gitarlar duvara (arka oda gerekmez, 4 yön gerekmez); `?ekran=gitar-koltuk`; `kontroller/gitar-*.png`, `koltuk-odada*.png`; tasarım `2026-12-09-gitar-koltuk-design.md`.
 - 🧪 **TEST EDİLMEDİ** Arka oda (Oturum 24, Claude'un kararları): "Arka oda ↻" ile yana dön; tabela 60 sikke; duvar/tavan/derin zemin (önlü arkalı, gölgeli); Düzenle'de "Arka oda ▸"; süs 90° döner (Çevir ⇄/R/sağ tık). `?ekran=oda`, `kontroller/oda-*.png`, `2026-12-09-arka-oda-design.md`.
