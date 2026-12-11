@@ -1,5 +1,5 @@
 import { test, expect } from './temel.js';
-import { oyunuAc } from './yardimci.js';
+import { oyunuAc, oyunNoktasi } from './yardimci.js';
 
 const sahne = (page, a) => page.evaluate((x) => window.__oyun.scene.getScene('Tezgah')[x], a);
 
@@ -50,4 +50,62 @@ test('hatırlama: en uzun ad + en uzun baş + titizlik cümlesi bile her eşyan�
     return sonuc;
   });
   expect(tasanlar).toEqual([]);
+});
+
+test('pencere balonu: eşyasını uzatan müşterinin sözü pencerenin solunda balonda; duvarda kalır, raflara taşmaz', async ({ page }) => {
+  await oyunuAc(page);
+  const b = await sahne(page, 'pencereBalonu');
+  const fisSoz = await page.evaluate(async () => {
+    const { penceredekiSoz } = await import('/src/tezgah/dukkan.js');
+    const s = window.__oyun.scene.getScene('Tezgah');
+    return penceredekiSoz(s.durum, s.durum.dukkan.pencere[0]);
+  });
+  expect(b.yazi).toBe(fisSoz);
+  const p = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').dk.pencereKutusu); // dünya koordinatı (balon da)
+  expect(b.kutu.x + b.kutu.w).toBeLessThanOrEqual(p.x); // pencerenin solunda
+  expect(b.kutu.x).toBeGreaterThanOrEqual(280); // sol raflara binmez
+  expect(b.kutu.y).toBeGreaterThanOrEqual(p.y); // pencere kemerinin altında
+  expect(b.kutu.y + b.kutu.h).toBeLessThanOrEqual(p.y + p.h); // pencere pervazının üstünde biter
+});
+
+test('pencere balonu: en uzun söz (özel müşteri + titizlik) bile balona ve duvara sığar', async ({ page }) => {
+  await oyunuAc(page);
+  const tasan = await page.evaluate(async () => {
+    const { OZEL_MUSTERILER } = await import('/src/veri/ozelMusteriler.js');
+    const s = window.__oyun.scene.getScene('Tezgah');
+    const p = s.dk.pencereKutusu;
+    const sonuc = [];
+    for (const o of OZEL_MUSTERILER) for (const soz of o.fisSozleri) {
+      const k = s.pencereBalonuOlc(`${soz} İz istemem, lütfen dikkatli ol!`);
+      if (k.y + k.h > p.y + p.h) sonuc.push(`${o.id} ${k.h}`);
+    }
+    return sonuc;
+  });
+  expect(tasan).toEqual([]);
+});
+
+test('pencere balonu: eşya hazırken bekleyen sahibinde ve boş pencerede balon yok', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=paket');
+  await page.waitForFunction(() => window.__oyun?.scene.getScene('Tezgah')?.dk);
+  expect(await sahne(page, 'pencereBalonu')).toBe(null);
+});
+
+test('pencere balonu: müşteri gelince birkaç saniye görünür, sonra kaybolur (duvardaki süsler kapanmasın); müşterinin üstüne gelince yine görünür', async ({ page }) => {
+  await oyunuAc(page);
+  const gorunur = () => page.evaluate(() => window.__oyun.scene.getScene('Tezgah').pencereBalonu.gorunur);
+  expect(await gorunur()).toBe(true);
+  await page.evaluate(() => { window.__oyun.scene.getScene('Tezgah').pencereBalonuBitis = 0; }); // süre doldu
+  await page.waitForTimeout(400);
+  expect(await gorunur()).toBe(false);
+  // Aynı müşteri dururken ekran yeniden çizilince balon kendiliğinden açılmaz
+  await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').scene.restart({}));
+  await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.pencereBalonu);
+  await page.waitForTimeout(300);
+  expect(await gorunur()).toBe(false);
+  // Fare müşterinin üstüne gelince görünür
+  const m = await page.evaluate(() => { const s = window.__oyun.scene.getScene('Tezgah'); const k = s.ek(s.dk.musteriKutusu); return { x: k.x + k.w / 2, y: k.y + 60 }; }); // ekran koordinatı
+  const p = await oyunNoktasi(page, m);
+  await page.mouse.move(p.x, p.y);
+  await page.waitForTimeout(400);
+  expect(await gorunur()).toBe(true);
 });
