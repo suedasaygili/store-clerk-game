@@ -57,7 +57,7 @@ describe('özel müşteriler: gelir', () => {
     expect(yeniHikaye()).toEqual({ dalga: 1, kehanet: null, hatiralar: [] });
     const dk = yeniDukkan(() => 0, 0, yeniHikaye());
     expect(dk.musteriler['kristal-kure']).toEqual(ORIN);
-    expect(dk.musteriler['koruyucu-tilsim']).toEqual({ tip: 'insan-cadi', varyant: 0 });
+    expect(dk.musteriler['koruyucu-tilsim']).toMatchObject({ tip: 'insan-cadi', varyant: 0 }); // + ad (hatırlama)
     expect(dk.hikaye).toEqual({ ...yeniHikaye(), kehanet: { tip: 'insan-cadi', varyant: 0 } }); // kürede görülen, önceden belli
   });
   test('her özel müşteri kendi dalgalarında kendi eşyasıyla gelir; başka dalgada gelmez', () => {
@@ -94,7 +94,7 @@ describe('özel müşteriler: Teslim sözü, kehanet, hatıra', () => {
     expect(ozelSoz({ ...d, esya: KRISTAL_KURE }).startsWith('Kürede biri var. Bir ')).toBe(true);
     d = dalgayiBitir(d);
     expect(d.dukkan.hikaye).toMatchObject({ dalga: 2, kehanet: null });
-    expect(d.dukkan.musteriler['kristal-kure']).toEqual(kehanet);
+    expect(d.dukkan.musteriler['kristal-kure']).toMatchObject(kehanet); // + ad
     expect(d.dukkan.musteriler['koruyucu-tilsim'].ozel).toBe('grimsa'); // 2. dalganın tılsımcısı Grimsa
   });
   test('kehanet sözü tipin adını küçük harfle söyler; sıradan müşteride özel söz yok', () => {

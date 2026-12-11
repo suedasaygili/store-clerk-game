@@ -127,7 +127,7 @@ import { VARSAYILAN_MUSTERI } from '../src/veri/musteriTipleri.js';
 
 test('yeni dükkânda her eşyaya bir müşteri atanır', () => {
   const d = yeniDukkan(() => 0);
-  expect(d.musteriler).toEqual(Object.fromEntries(MUSTERILER.map((e) => e.id).map((id) => [id, { tip: 'insan-cadi', varyant: 0 }])));
+  expect(d.musteriler).toMatchObject(Object.fromEntries(MUSTERILER.map((e) => e.id).map((id) => [id, { tip: 'insan-cadi', varyant: 0 }]))); // + ad (hatırlama)
   const rastgele = yeniDukkan();
   for (const id of rastgele.pencere) expect(rastgele.musteriler[id]).toMatchObject({ tip: expect.any(String), varyant: expect.any(Number) });
 });
@@ -216,4 +216,59 @@ test('sikke: eşya yokken teslim bir şey kazandırmaz; eski durumda (sikke yok)
   const d = raftanSec(hepsiRafta(), 'kristal-kure').durum;
   const eski = { ...d, dukkan: { ...d.dukkan, sikke: undefined } };
   expect(teslimEt(eski).dukkan.sikke).toBe(10);
+});
+
+// --- Müşteri hatırlaması (Sueda 2026-12-11: herkese isim, bazıları geri gelir) ---
+import { fisSozu, konusanAdi, ozelSoz } from '../src/tezgah/dukkan.js';
+import { ISIMLER } from '../src/musteri/hatirlama.js';
+import { yeniOyunDurumu as yod } from '../src/durum/oyunDurumu.js';
+
+test('hatırlama: yeni dükkânda her sıradan müşterinin türüne uygun bir adı var', () => {
+  const d = baslangicDurumu();
+  const hepsi = Object.values(ISIMLER).flat();
+  for (const m of Object.values(d.dukkan.musteriler)) if (!m.ozel) expect(hepsi).toContain(m.ad);
+});
+
+test('hatırlama: teslim edilen iş deftere yazılır ve defter yeni dalgaya taşınır', () => {
+  let d = baslangicDurumu(yeniDukkan(() => 0.5, 0));
+  for (const id of [...d.dukkan.pencere]) d = penceredenAl(d);
+  const ilk = teslimEt(raftanSec(d, 'kristal-kure').durum, () => 0.9);
+  expect(ilk.dukkan.defter).toHaveLength(1);
+  expect(ilk.dukkan.defter[0]).toMatchObject({ esya: 'kristal-kure', ruh: 'mutlu', ad: d.dukkan.musteriler['kristal-kure'].ad });
+  const son = ilk.dukkan.raf.reduce((x, id) => teslimEt(raftanSec(x, id).durum, () => 0.9), ilk);
+  expect(son.dukkan.pencere.length).toBeGreaterThan(0); // yeni dalga geldi
+  expect(son.dukkan.defter.length).toBe(d.dukkan.pencere.length + d.dukkan.raf.length);
+});
+
+test('hatırlama: yeni dalgada şans tutarsa defterden müşteriler aynı yüz ve adla, önceki ziyaretiyle gelir', () => {
+  let d = baslangicDurumu(yeniDukkan(() => 0.5, 0));
+  for (const id of [...d.dukkan.pencere]) d = penceredenAl(d);
+  const eskiler = Object.values(d.dukkan.musteriler).map((m) => m.ad);
+  const yeni = d.dukkan.raf.reduce((x, id) => teslimEt(raftanSec(x, id).durum, () => 0), d).dukkan;
+  const donenler = Object.values(yeni.musteriler).filter((m) => m.onceki);
+  expect(donenler.length).toBeGreaterThan(0);
+  for (const m of donenler) { expect(eskiler).toContain(m.ad); expect(m.onceki.ruh).toBe('mutlu'); }
+  const adlar = Object.values(yeni.musteriler).map((m) => m.ad).filter(Boolean);
+  expect(new Set(adlar).size).toBe(adlar.length); // aynı ad iki kez yok
+});
+
+test('hatırlama: fiş sözü müşterinin adıyla başlar; geri gelen geçen tamiri anar', () => {
+  const musteri = { tip: 'elf-okcu', varyant: 0, ad: 'Nirel' };
+  const d = yod(KRISTAL_KURE, { pencere: [], raf: [], musteriler: { 'kristal-kure': musteri } });
+  expect(konusanAdi(d)).toBe('Nirel');
+  expect(fisSozu(d)).toMatch(/^Nirel: /);
+  const donen = yod(KRISTAL_KURE, { pencere: [], raf: [], musteriler: { 'kristal-kure': { ...musteri, onceki: { esya: 'iksir-sisesi', ruh: 'mutlu', iz: 0, paket: true } } } });
+  expect(fisSozu(donen)).toMatch(/^Nirel: Beni hatırladın mı\? O kurdeleyi/);
+  expect(fisSozu({ ...donen, dukkan: { ...donen.dukkan, musteriler: { 'kristal-kure': { ...musteri, onceki: { esya: 'iksir-sisesi', ruh: 'mutlu', iz: 0, paket: false } } } } })).toMatch(/^Nirel: Ben geldim! İksir şişesi hâlâ pırıl pırıl\./);
+  const adsiz = yod(KRISTAL_KURE, { pencere: [], raf: [], musteriler: { 'kristal-kure': { tip: 'elf-okcu', varyant: 0 } } });
+  expect(fisSozu(adsiz)).not.toMatch(/^[^ ]+: /); // eski kayıt: ad yoksa önek de yok
+});
+
+test('hatırlama: özel müşteri tekrar ziyaretinde Teslim’de geçen tamire göre ek söz söyler (fiş dar, orada değil)', () => {
+  const dukkan = (defter) => ({ pencere: [], raf: [], musteriler: { 'koruyucu-tilsim': { tip: 'cuce-demirci', varyant: 0, ozel: 'grimsa' } }, hikaye: { dalga: 4, kehanet: null, hatiralar: [] }, defter });
+  const kayit = { ad: null, ozel: 'grimsa', tip: 'cuce-demirci', varyant: 0, esya: 'koruyucu-tilsim', ruh: 'uzgun', iz: 3, paket: false };
+  expect(konusanAdi(yod(KORUYUCU_TILSIM, dukkan([])))).toBe('Grimsa');
+  expect(ozelSoz(yod(KORUYUCU_TILSIM, dukkan([kayit])))).toBe('Geçen sefer biraz iz kalmıştı, bakalım bu sefer nasıl. Fena değil. Gerçekten fena değil.');
+  expect(ozelSoz(yod(KORUYUCU_TILSIM, dukkan([])))).toBe('Fena değil. Gerçekten fena değil.');
+  expect(fisSozu(yod(KORUYUCU_TILSIM, dukkan([kayit])))).not.toMatch(/Geçen sefer biraz iz/);
 });

@@ -17,7 +17,7 @@
 
 Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi bekleniyor · ⏸️ İLERİDE / şimdilik seçilmedi · ❌ KÖTÜ / YANLIŞ / KULLANILMAYACAK (bir daha önerme).
 
-**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye), `arsiv-13-oturum-24.md`, `arsiv-12-oturum-22.md`, `arsiv-14-oturum-24b.md`, `arsiv-15…`, `arsiv-16…`, `arsiv-17-oturum-26.md`, `arsiv-18-oturum-25b-27.md`, `arsiv-19-oturum-27.md`. Gerekince `grep` ile ara, baştan okuma.
+**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye), `arsiv-13-oturum-24.md`, `arsiv-12-oturum-22.md`, `arsiv-14-oturum-24b.md`, `arsiv-15…`, `arsiv-16…`, `arsiv-17-oturum-26.md`, `arsiv-18-oturum-25b-27.md`, `arsiv-19-oturum-27-28.md`. Gerekince `grep` ile ara, baştan okuma.
 
 ---
 
@@ -71,7 +71,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Arka odada süsleri tek zemin çizgisinde yan yana dizmek — KÖTÜ | "Dümdüz yan yana dizince çirkin"; derin zemin, önlü arkalı ✅ |
 | Süs "çevirme"yi yatay ayna yapmak — YANLIŞ | "Tam 90 derece çevirmekti"; ön › sağ yan › arka › sol yan çizimi ✅ |
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
-| Şatafatlı/çeviri kokan müşteri sözleri ("Kader beni buraya getirdi", "Takdire şayan", "güvende hissediyorum", her yerde "…") — KÖTÜ | "Çok AI hissettiriyor"; `docs/yazim-rehberi.md` ✅ |
+| Şatafatlı/çeviri kokan müşteri sözleri ("Kader beni buraya getirdi", "Takdire şayan", her yerde "…", "Yine ben" tekrarı) — KÖTÜ | "Çok AI hissettiriyor"; `docs/yazim-rehberi.md` ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)
 - Evcil hayvana isim (Sueda 2026-12-09): sahiplenme kartında yazılır, isteğe bağlı; iletiler adı söyler, isimsizse tür adı.
@@ -85,9 +85,10 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ✅ İksir şişesi + Doldur (Sueda beğendi, 2026-12-06): huniyi ağza tak (koni ağızda, boru boyunda), kaba basılı tut, yeşil bantta (%80-90) bırak; bandın üstünde bırakmak/taşırmak kalıcı leke. Kısayol `?ekran=doldur`.
 - **Dekorasyon, süsler, müşteri tipleri, ton** (Oturum 8-20): ✅ ortak kurallar, Dükkânı düzenle, süs fiyatı 16/32/64/128 (❌ 20/45/90/160), raf+Kutu, 7 kategori, müşteri tipleri, 6 ton; tam satırlar `arsiv-11-oturum-23.md` sonunda.
 - **Titizlik** (2. mekanik): oyuncu sözden anlar (titiz "İz istemem, lütfen dikkatli ol!", rahat "Ufak bir iz dert değil."); Teslim eşikleri rahat 2/4, normal 0/2, titiz 0/1 ✅.
-- 🧪 **Yazım rehberi** (Sueda 2026-12-11): konuşur gibi, somut, ton başına 3 varyant (görünüş varyantı seçer), fiş tırnaksız; `docs/yazim-rehberi.md`, denetim `dilDenetimi.test.js`. 1. adım müşteri konuşmaları bitti.
+- ✅ **Yazım rehberi** (Sueda 2026-12-11 "konuşmalar iyi olmuş"): konuşur gibi, somut, ton başına 3 varyant, fiş tırnaksız; `docs/yazim-rehberi.md`, denetim `dilDenetimi.test.js`.
 - **Evcil hayvan** (Sueda 2026-12-09): çoğunlukla ortamı canlandırır + arada yardım (sabırsız müşteriyi oyalar, yatağa sikke bırakır); tür kedi/köpek/kurbağa sahiplenirken seçilir; örnekler `pet-ornekler/` yalnız ilham.
 - **Zemin süsleri 4 yönlü** (PR 36): yeni zemin eşyası ön/sağ/arka/sol çizimiyle gelir (`DONUS_CIZIM` ya da `HER_YANDAN_AYNI`).
+- **Müşteri hatırlaması** (Sueda kartta seçti 2026-12-11: herkese isim, bazıları geri gelir): türe göre ad, teslim deftere yazılır, yeni dalgada yer başına %25 defterden biri döner ve geçen tamiri anar; yalnız söz, ödeme aynı. Tasarım `2026-12-11-musteri-hatirlama-design.md`.
 - **Altın sikke** (para 1. adım, Sueda kartta seçti 2026-12-07): ödeme ruh hâlinden mutlu 10 / memnun 6 / üzgün 3 (kayıp yok); Teslim panelinde "Ödeme: +N", Tezgâh'ta sağ üstte sayaç. Tasarım `docs/superpowers/specs/2026-12-07-altin-sikke-design.md`.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
@@ -99,17 +100,18 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
 - 🧪 **Kalan 39 eşya** (Oturum 23, Claude'un kararları): kısayollar `?ekran=kitap`, `kilic`, `asa`, `kum-incele`…; liste `arsiv-11-oturum-23.md`. Hikâyede dalga başına 2-4 yeni eşya.
-- 🧪 **TEST EDİLMEDİ** Arka oda (Oturum 24, Claude'un kararları): "Arka oda ↻" ile yana dön; tabela 60 sikke; duvar/tavan/derin zemin (önlü arkalı, gölgeli); Düzenle'de "Arka oda ▸"; süs 90° döner (Çevir ⇄/R/sağ tık). `?ekran=oda`, `kontroller/oda-*.png`, `2026-12-09-arka-oda-design.md`.
+- 🧪 **TEST EDİLMEDİ** Arka oda (Oturum 24): `?ekran=oda`; tam satır `arsiv-19-oturum-27-28.md`.
 - 🧪 **TEST EDİLMEDİ** Alet yükseltmesi (Oturum 25, Claude'un kararları): Katalog › Alet; altın kalem / büyük sünger / ipek bez. `?ekran=alet-katalog`, `altin-kalem`, `buyuk-sunger`, `ipek-bez`; `kontroller/yukseltme-*.png`, `2026-12-09-alet-yukseltmesi-design.md`.
-- 🧪 **TEST EDİLMEDİ** Hediye paketi (yeni alet; Sueda kartta seçti, ayrıntı Claude'un): Katalog › Alet 128; tezgâhta Hazır'ın sağında kutu+makara; kurdele yatay+dikey çek, ortaya fiyonk; paketliye +4 bahşiş. `?ekran=paket`, `kontroller/paket-*.png`, `2026-12-09-hediye-paketi-design.md`.
+- 🧪 **TEST EDİLMEDİ** Hediye paketi: `?ekran=paket`; tam satır `arsiv-19-oturum-27-28.md`.
 - ✅ **Mini oyunlar 1-12** (Sueda denedi 2026-12-11: "gayet iyi"): ziyaretçi teklifi + Rün 21 … Yıldız falı; kurallar `docs/mini-oyunlar-listesi.md`, `2026-12-09-mini-oyunlar-design.md`.
 - 🧪 **TEST EDİLMEDİ** Çatı katı (genişletme 2, Claude'un kararları): odadaki merdiven tabelası 120 sikke; odadan ↑/"Çatı katı ▲" ile çık; duvar/kiriş/derin zemin; Düzenle'de görünüm düğmesi pencere › oda › çatı. `?ekran=cati`, `kontroller/cati-*.png`, `2026-12-09-cati-kati-design.md`.
 - ⏸️ Sonra: plan listesi bitti; yeni iş Sueda seçer. Oda genişletmesi (arka oda + çatı) yeterli, 3. oda şimdilik gerekmez (Sueda 2026-12-11).
-- 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa önden 18×13 zıplar, yatağı nilüfer; kartta isteğe bağlı isim (klavyeyle, 12 harf). `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
-- 🧪 **TEST EDİLMEDİ** Yan duvarlara süs (Oturum 27, Claude'un kararları): oda ve çatının yan duvarlarına duvar süsü/raf, perspektifle çizilir; sol oda duvarında merdiven önde. Sueda 2026-12-11 "içe büküp daha uzun": oda arka duvarı 250 › 190, yan duvarlar 40 › 70 piksel (`yan-duvar-once-sonra.png`). `?ekran=yan-duvar`, `kontroller/yan-duvar-*.png`, `2026-12-10-yan-duvar-susleri-design.md`.
+- ✅ **Evcil hayvan** (PR 37): kedi, köpek, kurbağa Sueda'nın denemesinden geçti (2026-12-11); tam satır `arsiv-19-oturum-27-28.md`.
+- 🧪 **TEST EDİLMEDİ** Yan duvarlara süs (Oturum 27; 2026-12-11 yan duvarlar uzadı): `?ekran=yan-duvar`; tam satır `arsiv-19-oturum-27-28.md`.
+- 🧪 **TEST EDİLMEDİ** Müşteri hatırlaması (adlar ve sözler Claude'un): fiş "Nirel: Yine ben! İksir şişesi hâlâ pırıl pırıl."; özel müşteri 2-3. ziyarette Teslim'de geçen tamiri anar. `?ekran=donen-musteri`, `kontroller/donen-musteri-*.png`.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
-- 🧪 **TEST EDİLMEDİ** Gitar + Cadılar koltukları (Claude'un kararları, gece): gitarlar duvara (arka oda gerekmez, 4 yön gerekmez); `?ekran=gitar-koltuk`; `kontroller/gitar-*.png`, `koltuk-odada*.png`; tasarım `2026-12-09-gitar-koltuk-design.md`.
-- 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10): dik tutunca "Telefonu yan çevir", ilk dokunuşta tam ekran + yatay kilit (Android), iPhone'da Paylaş › Ana Ekrana Ekle; parmakla kamera kaymaz; hayvan ismi ekran klavyesiyle; İncele'de telefonda "Büyüteç / Çevir" düğmeleri.
+- 🧪 **TEST EDİLMEDİ** Gitar + Cadılar koltukları: `?ekran=gitar-koltuk`; tam satır `arsiv-19-oturum-27-28.md`.
+- 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10); tam satır `arsiv-19-oturum-27-28.md`.
 
 ## 🌙 Sabah bakılacak
 
@@ -123,14 +125,20 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - e2e süre/sürükleme, Pixelify "fl", Teslim paneli, yeni eşya listesi dersleri: `arsiv-10-oturum-21.md`.
 - Başlangıç durumu değişince testleri hazır durumla aç (`oyunuAc(page, '/?ekran=…')`); ekrana kilit eklerken ondan geçen tüm test kurulumlarını ara.
 
-- Dokunmatik e2e, yayın önbelleği (`src-<commit>/`), yan duvar `egikTestNoktasi`, `e2e:dokunmatik`, Vite süreci, Vitest console.log dersleri: `arsiv-19-oturum-27.md`.
+- Dokunmatik e2e: `page.touchscreen.tap` pointermove üretmez (kaydırma hatası yeşil yandı); parmak kaydırmayı CDP `Input.dispatchTouchEvent` ile yap. Ekran klavyesi = `page.keyboard.insertText`.
+- Yayın önbelleği: Pages dosyaları 10 dk önbellekte; yayın artık `src-<commit>/` klasörüne gider, giriş kartı "Sürüm abc1234" gösterir: Sueda'nın gördüğü sürümü önce buradan doğrula.
+- Yan duvar süsü sıkışık çizilir (bazı pikseller ekrana düşmez): e2e renk denetiminde `egikTestNoktasi` kullan, `test` pikseline körü körüne bakma.
+- Fiş kâğıdı dar (Tezgâh): fişe yazı eklerken en kötü birleşimi (en uzun ad + baş + titizlik, her eşya) e2e'de ölç (`hatirlama.spec.js`); özel müşteri sözleri zaten uzun.
+- Telefon denetimi: `npm run e2e:dokunmatik` bütün e2e'yi parmakla koşar (hover, sağ tık, teker yok). Fareye özgü kırmızılar beklenir (bakma, teker, sağ tık, incele.spec, 30 sn zincirleri).
 **Phaser / tarayıcı**: dersler (maske, `scene.start` verisi, tekerlek, `snapshotPixel`, favicon, Vitest'te Phaser yok…) `docs/hafiza/arsiv-6-sabah-kararlari.md` sonunda.
 
 **Piksel çizim**: dersler `docs/hafiza/arsiv-6-sabah-kararlari.md` sonunda (çizim işinde önce oku).
 
 **Ortam** (Superdesign CLI ve GitHub App notları arşivde)
 - Playwright bulutta: `PW_CHROMIUM=/opt/pw-browsers/chromium npm run e2e`; kendi betikte `chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })`. Sueda kendi bilgisayarında bir kez `npx playwright install chromium`.
+- "Found another Vite dev process" → kendi Vite'ını kapat / `pkill -f vite`. Uzun e2e komutlarını böl ya da `timeout` ver. Arka planda `git stash` ile test çalıştırma.
 - **MEMORY.md'ye birden çok oturum yazıyor:** yazmadan önce `git pull`/main ile birleştir, yazdıktan sonra `git diff` ile satırların gerçekten eklendiğini kontrol et. Çakışmada iki tarafın girdilerini birlikte tut.
+- Vitest `console.log`'u göstermiyor: saf modüle hızlı bakış için `node --input-type=module -e "import …"`.
 - Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et; yanlış soruya verilen cevap yanlış işe götürür.
 
 - Panel/alan dersleri (`seridiKur`, `calismaAlaniniKur` yeniden giriş, yeni alan türü) ve deneme bağlantısı: `arsiv-15-oturum-25.md`.
@@ -155,19 +163,21 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Evcil hayvan kod haritası (`src/pet/`, testler): `arsiv-17-oturum-26.md`.
 - Alet yükseltmesi, hediye paketi (`aletler/paket/`) ve mini oyunlar (`src/miniOyun/`, yeni oyun ekleme yolu) satırları: `arsiv-16-oturum-25b.md` sonunda. Gitar/koltuk çizim betikleri: `arsiv-17-oturum-26.md`.
 - Yan duvarlar: `oda.js` `YAN_DUVARLAR` (x ≥ 1000 sanal dikdörtgenler, `odaAlanlari`'nda), `dekor/yanDuvar.js` (izdüşüm, `susuYerindeBoya`, `egikTestNoktasi`); merdiven `catiCiz` `onPlan`; testler `yanDuvar.test.js`, `e2e/yanDuvar.spec.js`.
+- Hatırlama: `src/musteri/hatirlama.js` (ISIMLER, adlariVer, teslimKaydi, defteriGuncelle, geriGelenleriSec, hatirlamaSozu, ozelHatirlamaEki); `dukkan.defter`; `dukkan.js` `konusanAdi`; testler `hatirlama.test.js`, `e2e/hatirlama.spec.js`.
 - Telefon: `src/telefon/telefon.js` (`telefonKabugunuKur`: stil, #yanCevir, ilk dokunuşta `tamEkranIste`), main.js'te çağrılır; pet ismi gizli `#petAdi` input; testler `telefon.test.js`, `e2e/dokunmatik.spec.js`.
-- Yazılar: ton sözleri `musteriTipleri.js` `TON_SOZLERI` (ton × 3 varyant, `tonSozleri(ton, varyant)`), fiş `dukkan.js` `fisSozu`, gözlemler `teslimKurallari.js`; denetim `testler/dilDenetimi.test.js`.
-- Son test sayıları (Oturum 29): Vitest 919/919 (yazı e2e'leri 71/71); önceki (Oturum 27): e2e yanDuvar 4/4 (fare + dokunmatik), Düzenle/oda/çatı/pet/katalog/kısayol yeşil; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
+- Yazılar: `musteriTipleri.js` `TON_SOZLERI` (ton × 3, `tonSozleri(ton, varyant)`), fiş `dukkan.js` `fisSozu`, hatırlama `musteri/hatirlama.js`; denetim `testler/dilDenetimi.test.js`.
+- Son test sayıları (Oturum 29): Vitest 928/928; e2e hatırlama/teslim/kısayol/tezgâh/müşteri/eşya akışı ve 9 alet dosyası 155/155; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- **Oturum 1-23 (2026-12-05/09)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon (PR 24, 27), Pages (PR 28), Parlat toz eşiği 0,25 (Oturum 22), 39 eşya + hikâye (Oturum 23, PR 30, 32-35), arka oda (Oturum 24, PR 36), evcil hayvan (24b, PR 37), alet yükseltmesi + paket + mini oyunlar + çatı (25, PR 39; günlük `arsiv-15-oturum-25.md` sonunda), gitar + koltuk (25b, PR 40), telefonda oynama (26, PR 41-42), yan duvarlar (27, PR 43; `arsiv-19-oturum-27.md`); günlükler `arsiv-18-oturum-25b-27.md`. Özetler: `arsiv-7…` … `arsiv-12-oturum-22.md`.
+- **Oturum 1-23 (2026-12-05/09)**: altyapı, köşeler, müşteriler, Dalga seç, özel eşyalar (PR 12), sikke + Katalog (PR 15, 23), pusula/hançer, dekorasyon (PR 24, 27), Pages (PR 28), Parlat toz eşiği 0,25 (Oturum 22), 39 eşya + hikâye (Oturum 23, PR 30, 32-35), arka oda (Oturum 24, PR 36), evcil hayvan (24b, PR 37), alet yükseltmesi + paket + mini oyunlar + çatı (25, PR 39; günlük `arsiv-15-oturum-25.md` sonunda), gitar + koltuk (25b, PR 40), telefonda oynama (26, PR 41-42), yan duvarlar (27, PR 43); günlükler `arsiv-18-oturum-25b-27.md`, `arsiv-19-oturum-27-28.md`. Özetler: `arsiv-7…` … `arsiv-12-oturum-22.md`.
 
-### 2026-12-11 — Oturum 28: Mini oyunlar denendi (dal `claude/project-thread-vjwyvx`)
-- Kazı kazan zaten yapılmıştı (testler 4/4, Vitest 914/914); Sueda 12 mini oyunu denedi, beğendi; yeni oda gerekmez.
-- Sıradaki adım: Sueda yeni işi seçer; bekleyen 🧪 denemeler sürer.
-### 2026-12-11 — Oturum 29: Samimi yazılar 1. adım (dal `claude/project-thread-mt9bgh`)
-- Müşteri konuşmaları yeniden yazıldı (6 ton × 3 ağız, titizlik, teslim, özel müşteriler, eşya sözleri); fişte tırnak kalktı; yasak kalıp testi.
-- Sıradaki adım: Sueda yeni sözleri dener (`once-sonra.md`); beğenirse 2. adım alet ipuçları, 3. adım mini oyun/Katalog/Düzenle yazıları.
+### 2026-12-11 — Oturum 29: Müşteri hatırlaması (dal `claude/project-thread-l7heqw`)
+- Herkese türüne göre ad; teslim deftere yazılır, yeni dalgada bazıları geri gelip geçen tamiri anar; özel müşteriler Teslim'de anar. Köpek ve kurbağa ✅.
+- Sıradaki adım: Sueda `?ekran=donen-musteri` ile dener, adları ve sözleri beğenmezse söyler.
+
+### 2026-12-11 — Oturum 30: Samimi yazılar (dal `claude/project-thread-mt9bgh`, PR 45)
+- 1. adım müşteri konuşmaları ✅ (6 ton × 3 ağız, özel müşteriler, teslim, fiş tırnaksız); hatırlama sözlerindeki "Yine ben" tekrarı çeşitlendi.
+- Sıradaki adım: 2. adım alet ipuçları, sonra 3. adım mini oyun/Katalog/Düzenle yazıları.

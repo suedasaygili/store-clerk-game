@@ -16,6 +16,7 @@ import { odaAlanlari, alanlariBirlestir } from '../dekor/oda.js';
 import { yeniDalgaPeti, teslimSonrasi } from '../pet/petKurallari.js';
 import { dalganinYeniEsyalari } from '../veri/yeniEsyalar.js';
 import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
+import { adlariVer, teslimKaydi, defteriGuncelle, geriGelenleriSec, hatirlamaSozu, ozelHatirlamaEki } from '../musteri/hatirlama.js';
 
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
 
@@ -52,6 +53,7 @@ export function yeniDukkan(rastgele = Math.random, simdi = Date.now(), hikaye = 
   // Mini oyunlar (2026-12-09): oyun sırası ve dalganın ziyaretçisi; rastgele sayılar en sonda (önceki çekilişler değişmesin)
   dukkan.oyunSirasi = oyunSirasi(rastgele);
   dukkan.ziyaretci = yeniZiyaretci(dukkan, rastgele);
+  dukkan.musteriler = adlariVer(musteriler, rastgele); // hatırlama (2026-12-11): herkesin adı var; çekiliş en sonda
   return dukkan;
 }
 
@@ -84,9 +86,20 @@ export function fisSozu(durum) {
   const oz = ozelZiyaret(durum, durum.esya.id);
   // Tırnaksız: hepsi aynı müşterinin ağzından (Sueda 2026-12-11, ortada tırnak "birleştirilmiş" gibi duruyordu)
   const birlestir = (...parcalar) => parcalar.filter(Boolean).join(' ').replaceAll('"', '');
-  if (oz) return birlestir(oz.o.fisSozleri[oz.sira], tz);
-  return birlestir(tonSozleri(ton(musteri.tip), musteri.varyant ?? 0).fisBasi, durum.esya.musteriSozu, tz);
+  if (oz) return birlestir(oz.o.fisSozleri[oz.sira], tz); // özel müşteri kendini sözüyle tanıtır (fiş dar)
+  const bas = hatirlamaSozu(musteri.onceki) ?? tonSozleri(ton(musteri.tip), musteri.varyant ?? 0).fisBasi; // geri gelen geçen tamiri anar
+  const soz = birlestir(bas, durum.esya.musteriSozu, tz);
+  return musteri.ad ? `${musteri.ad}: ${soz}` : soz; // hatırlama: müşterinin adı
 }
+
+/** Eşyayı getiren müşterinin adı (özel müşteride kendi adı); eski kayıtta ad yoksa null. */
+export function konusanAdi(durum) {
+  const m = musteriOf(durum, durum.esya?.id);
+  return ozelBul(m.ozel)?.ad ?? m.ad ?? null;
+}
+
+/** Defterdeki kayıt: özel müşteride kimliğiyle. */
+const defterKaydi = (dukkan, { ozel }) => (dukkan?.defter ?? []).find((k) => k.ozel === ozel) ?? null;
 
 /** Tepsi boş, müşteriler pencerede. */
 export const baslangicDurumu = (dukkan = yeniDukkan(Math.random, Date.now(), yeniHikaye())) => yeniOyunDurumu(null, dukkan);
@@ -128,11 +141,15 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   }
   const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum) + teslimBahsisi(durum); // paketliyse bahşiş (hediye paketi)
   const pet = teslimSonrasi(durum.dukkan.pet, rastgele); // evcil hayvan arada yatağına sikke bırakır (Görev 7)
-  if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke, ...(pet ? { pet } : {}) });
+  const defter = defteriGuncelle(durum.dukkan.defter ?? [], teslimKaydi(durum)); // hatırlama: iş deftere yazılır
+  if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke, defter, ...(pet ? { pet } : {}) });
   const yeni = yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined);
   const oyunSirasi = durum.dukkan.oyunSirasi ?? yeni.oyunSirasi; // sıra oynayış boyunca aynı kalır; ziyaretçi o sıradan
   const ziyaretci = yeniZiyaretci({ ...yeni, oyunSirasi }, rastgele);
-  return baslangicDurumu({ ...yeni, oyunSirasi, ziyaretci, sikke, susler: durum.dukkan.susler ?? [], yukseltmeler: durum.dukkan.yukseltmeler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(pet ? { pet: yeniDalgaPeti(pet) } : {}), ...(durum.dukkan.petBekliyor ? { petBekliyor: true } : {}) });
+  // Hatırlama: defterden bazıları geri gelir (kehanetle gelen yerinde kalır); çekiliş en sonda
+  const korunan = hikaye?.kehanet ? [MUSTERILER[0].id] : [];
+  const musteriler = geriGelenleriSec(yeni.musteriler, korunan, defter, rastgele);
+  return baslangicDurumu({ ...yeni, musteriler, defter, oyunSirasi, ziyaretci, sikke, susler: durum.dukkan.susler ?? [], yukseltmeler: durum.dukkan.yukseltmeler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(pet ? { pet: yeniDalgaPeti(pet) } : {}), ...(durum.dukkan.petBekliyor ? { petBekliyor: true } : {}) });
 }
 
 /** Süs kataloğunda bir süsün hâli: 'alindi' | 'yakinda' (konacağı alan henüz yok) | 'alinabilir' | 'pahali'. */
@@ -230,6 +247,11 @@ export function ozelSoz(durum) {
   const oz = ozelZiyaret(durum, durum.esya?.id);
   if (!oz) return null;
   const { o, sira } = oz;
+  const ek = sira > 0 ? ozelHatirlamaEki(defterKaydi(durum.dukkan, { ozel: o.id })) : null; // hatırlama: geçen tamiri anar
+  return [ek, ozelZiyaretSozu(durum, o, sira)].filter(Boolean).join(' ') || null;
+}
+
+function ozelZiyaretSozu(durum, o, sira) {
   if (sira === o.dalgalar.length - 1) return o.hatiraSozu;
   const { kehanet } = durum.dukkan.hikaye ?? {};
   if (o.kehanet && kehanet) {

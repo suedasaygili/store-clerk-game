@@ -44,3 +44,12 @@ test('her ton 3 varyant; varyantların fiş başları farklı', () => {
 test('özel müşterilerin ziyaretleri aynı kelimeyle başlamaz ("Yine ben" kalıbı yok)', () => {
   for (const o of OZEL_MUSTERILER) for (const s of o.fisSozleri) expect(s, s).not.toMatch(/^"Yine/);
 });
+
+test('geri gelen müşterinin hatırlama sözleri aynı kelimeyle başlamaz', async () => {
+  const { hatirlamaSozu } = await import('../src/musteri/hatirlama.js');
+  const sozler = ['mutlu', 'memnun', 'uzgun', 'yok'].map((ruh) => hatirlamaSozu({ esya: 'iksir-sisesi', ruh, iz: 0, paket: false }));
+  sozler.push(hatirlamaSozu({ esya: 'iksir-sisesi', ruh: 'mutlu', iz: 0, paket: true }));
+  const ilkKelimeler = sozler.map((s) => s.split(/[\s,!.?]/)[0]);
+  expect(new Set(ilkKelimeler).size, sozler.join(' | ')).toBe(sozler.length);
+  for (const s of sozler) for (const y of YASAK) expect(s).not.toMatch(y);
+});
