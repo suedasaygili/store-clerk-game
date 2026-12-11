@@ -118,3 +118,58 @@ export function malzemeEkle(dukkan, id) {
   const malzemeler = { ...(dukkan.sandik?.malzemeler ?? {}), [id]: malzemeSayisi(dukkan, id) + 1 };
   return { ...dukkan, sandik: { ...(dukkan.sandik ?? {}), malzemeler } };
 }
+
+// --- 4. adım: birleştirme ve pencere vitrini ---
+/** Aynı üç malzeme → o köşenin tılsımı (16); üç farklı → Gökkuşağı tılsımı (32). Fiyatlar ikinin kuvveti. */
+export const TILSIMLAR = [
+  { id: 'kristal-tilsim', ad: 'Kristal tılsım', deger: 16, malzeme: 'kristal-tozu' },
+  { id: 'run-tilsimi', ad: 'Rün tılsımı', deger: 16, malzeme: 'run-tozu' },
+  { id: 'ay-tilsimi', ad: 'Ay tılsımı', deger: 16, malzeme: 'ay-ipligi' },
+  { id: 'ejder-tilsimi', ad: 'Ejder tılsımı', deger: 16, malzeme: 'ejder-pulu' },
+  { id: 'gokkusagi-tilsimi', ad: 'Gökkuşağı tılsımı', deger: 32, malzeme: null },
+];
+export const tilsimBul = (id) => TILSIMLAR.find((t) => t.id === id) ?? null;
+export const tilsimSayisi = (dukkan, id) => dukkan?.sandik?.tilsimlar?.[id] ?? 0;
+
+/** Seçilen üç malzemeden çıkan tılsımın kimliği; tarif yoksa null. */
+export function birlestirmeSonucu(secim) {
+  if (secim.length !== 3) return null;
+  const farkli = new Set(secim).size;
+  if (farkli === 1) return TILSIMLAR.find((t) => t.malzeme === secim[0])?.id ?? null;
+  return farkli === 3 ? 'gokkusagi-tilsimi' : null;
+}
+
+const sandikAlani = (dukkan, alan, degisen) => ({ ...dukkan, sandik: { ...(dukkan.sandik ?? {}), [alan]: { ...(dukkan.sandik?.[alan] ?? {}), ...degisen } } });
+
+/** Üç malzemeyi birleştir (ceza yok: olmuyorsa dükkân aynı, ileti yönlendirir). -> { dukkan, ileti } */
+export function birlestir(dukkan, secim) {
+  if (secim.length !== 3) return { dukkan, ileti: 'Üç malzeme seç.' };
+  const sonuc = birlestirmeSonucu(secim);
+  if (!sonuc) return { dukkan, ileti: 'Üç aynı ya da üç farklı malzeme seç.' };
+  const gereken = {};
+  for (const id of secim) gereken[id] = (gereken[id] ?? 0) + 1;
+  const eksik = Object.keys(gereken).find((id) => malzemeSayisi(dukkan, id) < gereken[id]);
+  if (eksik) return { dukkan, ileti: `Yeterli ${malzemeBul(eksik).ad} yok.` };
+  const kalan = Object.fromEntries(Object.entries(gereken).map(([id, n]) => [id, malzemeSayisi(dukkan, id) - n]));
+  const yeni = sandikAlani(sandikAlani(dukkan, 'malzemeler', kalan), 'tilsimlar', { [sonuc]: tilsimSayisi(dukkan, sonuc) + 1 });
+  return { dukkan: yeni, ileti: `${tilsimBul(sonuc).ad} hazır!` };
+}
+
+/** Tılsımı pencere vitrinine koy (en çok 1). -> { dukkan, ileti } */
+export function vitrineKoy(dukkan, id) {
+  if (dukkan.sandik?.vitrin) return { dukkan, ileti: 'Vitrinde zaten bir tılsım var.' };
+  if (!tilsimSayisi(dukkan, id)) return { dukkan, ileti: `${tilsimBul(id).ad} yok.` };
+  const yeni = sandikAlani(dukkan, 'tilsimlar', { [id]: tilsimSayisi(dukkan, id) - 1 });
+  return { dukkan: { ...yeni, sandik: { ...yeni.sandik, vitrin: id } }, ileti: `${tilsimBul(id).ad} vitrinde. Sıradaki müşteri görürse alır.` };
+}
+
+/** Vitrindeki tılsımı sandığa geri al. */
+export function vitrindenAl(dukkan) {
+  const id = dukkan.sandik?.vitrin;
+  if (!id) return dukkan;
+  const yeni = sandikAlani(dukkan, 'tilsimlar', { [id]: tilsimSayisi(dukkan, id) + 1 });
+  return { ...yeni, sandik: { ...yeni.sandik, vitrin: null } };
+}
+
+/** Teslimde müşteri vitrindeki tılsımı alır: ödemeye eklenecek sikke (yoksa 0). */
+export const vitrinOdemesi = (durum) => tilsimBul(durum.dukkan?.sandik?.vitrin)?.deger ?? 0;

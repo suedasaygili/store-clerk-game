@@ -201,3 +201,56 @@ describe('sandık: malzemeler', () => {
     expect(malzemeSayisi(teslimEt(dolu, () => 0, 0).dukkan, 'kristal-tozu')).toBe(9);
   });
 });
+
+// --- 4. adım: birleştirme ve vitrin ---
+import { TILSIMLAR, tilsimBul, birlestirmeSonucu, birlestir, tilsimSayisi, vitrineKoy, vitrindenAl, vitrinOdemesi } from '../src/sandik/sandikKurallari.js';
+import { teslimOdemesi } from '../src/tezgah/dukkan.js';
+
+const malzemeli = (malzemeler, ek = {}) => ({ ...yeniDukkan(() => 0), sandik: { anahtar: true, malzemeler, ...ek } });
+
+describe('sandık: birleştirme ve vitrin', () => {
+  test('beş tılsım: dört köşe tılsımı 16, Gökkuşağı 32', () => {
+    expect(TILSIMLAR.map((t) => [t.id, t.ad, t.deger])).toEqual([
+      ['kristal-tilsim', 'Kristal tılsım', 16], ['run-tilsimi', 'Rün tılsımı', 16], ['ay-tilsimi', 'Ay tılsımı', 16],
+      ['ejder-tilsimi', 'Ejder tılsımı', 16], ['gokkusagi-tilsimi', 'Gökkuşağı tılsımı', 32],
+    ]);
+  });
+  test('aynı üç → köşe tılsımı; üç farklı → Gökkuşağı; iki aynı + bir farklı ya da eksik seçim → yok', () => {
+    expect(birlestirmeSonucu(['kristal-tozu', 'kristal-tozu', 'kristal-tozu'])).toBe('kristal-tilsim');
+    expect(birlestirmeSonucu(['ejder-pulu', 'ejder-pulu', 'ejder-pulu'])).toBe('ejder-tilsimi');
+    expect(birlestirmeSonucu(['kristal-tozu', 'ay-ipligi', 'ejder-pulu'])).toBe('gokkusagi-tilsimi');
+    expect(birlestirmeSonucu(['kristal-tozu', 'kristal-tozu', 'ay-ipligi'])).toBe(null);
+    expect(birlestirmeSonucu(['kristal-tozu', 'kristal-tozu'])).toBe(null);
+  });
+  test('birleştir: malzemeler düşer, tılsım eklenir; yetmezse ya da tarif yoksa durum aynı, ileti yönlendirir', () => {
+    const dk = malzemeli({ 'kristal-tozu': 4, 'ay-ipligi': 1 });
+    const r = birlestir(dk, ['kristal-tozu', 'kristal-tozu', 'kristal-tozu']);
+    expect(malzemeSayisi(r.dukkan, 'kristal-tozu')).toBe(1);
+    expect(tilsimSayisi(r.dukkan, 'kristal-tilsim')).toBe(1);
+    expect(r.ileti).toBe('Kristal tılsım hazır!');
+    expect(birlestir(dk, ['ay-ipligi', 'ay-ipligi', 'ay-ipligi'])).toEqual({ dukkan: dk, ileti: 'Yeterli Ay ipliği yok.' });
+    expect(birlestir(dk, ['kristal-tozu', 'kristal-tozu', 'ay-ipligi'])).toEqual({ dukkan: dk, ileti: 'Üç aynı ya da üç farklı malzeme seç.' });
+    expect(birlestir(dk, ['kristal-tozu'])).toEqual({ dukkan: dk, ileti: 'Üç malzeme seç.' });
+  });
+  test('vitrine koy: tek tılsım; vitrin doluysa kilit; geri alınabilir', () => {
+    let dk = malzemeli({}, { tilsimlar: { 'kristal-tilsim': 2 } });
+    let r = vitrineKoy(dk, 'kristal-tilsim');
+    expect(r.dukkan.sandik.vitrin).toBe('kristal-tilsim');
+    expect(tilsimSayisi(r.dukkan, 'kristal-tilsim')).toBe(1);
+    expect(r.ileti).toBe('Kristal tılsım vitrinde. Sıradaki müşteri görürse alır.');
+    expect(vitrineKoy(r.dukkan, 'kristal-tilsim')).toEqual({ dukkan: r.dukkan, ileti: 'Vitrinde zaten bir tılsım var.' });
+    expect(vitrineKoy(dk, 'ay-tilsimi')).toEqual({ dukkan: dk, ileti: 'Ay tılsımı yok.' });
+    dk = vitrindenAl(r.dukkan);
+    expect(dk.sandik.vitrin).toBe(null);
+    expect(tilsimSayisi(dk, 'kristal-tilsim')).toBe(2);
+  });
+  test('teslimde müşteri vitrindeki tılsımı alır: ödemeye eklenir, vitrin boşalır', () => {
+    const hazir = { ...kureBasladi(), gelen: { alindi: true, basladi: true, hazir: true } };
+    const vitrinli = { ...hazir, dukkan: { ...hazir.dukkan, sikke: 0, sandik: { anahtar: true, vitrin: 'gokkusagi-tilsimi' } } };
+    expect(vitrinOdemesi(vitrinli)).toBe(32);
+    expect(vitrinOdemesi(hazir)).toBe(0);
+    const d = teslimEt(vitrinli, () => 0, 0);
+    expect(d.dukkan.sikke).toBe(teslimOdemesi(vitrinli) + 32);
+    expect(d.dukkan.sandik.vitrin).toBe(null);
+  });
+});

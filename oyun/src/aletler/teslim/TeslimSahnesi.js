@@ -12,7 +12,7 @@ import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali, PIKSEL } from '../ince
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
-import { anahtarVerilirMi, malzemeDususu, malzemeBul } from '../../sandik/sandikKurallari.js';
+import { anahtarVerilirMi, malzemeDususu, malzemeBul, vitrinOdemesi, tilsimBul } from '../../sandik/sandikKurallari.js';
 import { teslimEt, musteriOf, sabirsizMi, ozelSoz, teslimOdemesi, konusanAdi } from '../../tezgah/dukkan.js';
 import { sikkeKoy } from '../../tezgah/sikkeCiz.js';
 import { musteriyiBoya } from '../../musteri/musteriCiz.js';
@@ -220,6 +220,14 @@ export class TeslimSahnesi extends AletEkrani {
     if (anahtarVerilirMi(this.durum)) {
       y += 32;
       this.panelYazilari.push(this.add.text(bolge.x, y, 'Hediye: sandık anahtarı', { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu }).text);
+    }
+    // Sandık 4. adım: müşteri vitrindeki tılsımı da alır
+    this.vitrinOdemesi = vitrinOdemesi(this.durum);
+    if (this.vitrinOdemesi) {
+      y += 32;
+      const v = this.add.text(bolge.x, y, `${tilsimBul(this.durum.dukkan.sandik.vitrin).ad}:`, { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu });
+      const vs = this.add.text(v.x + v.width + 8, y + 3, `+${this.vitrinOdemesi}`, { fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu });
+      this.panelYazilari.push(v.text, vs.text);
     }
     // Sandık 3. adım: tamirden ara sıra malzeme artar (zar bu ekran açılınca bir kez atılır, teslimEt sandığa ekler)
     if (this.durum.dusenMalzeme === undefined) {

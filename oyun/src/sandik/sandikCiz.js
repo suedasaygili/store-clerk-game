@@ -80,3 +80,20 @@ export function malzemeBoya(c, id, x = 0, y = 0) {
     nokta(c, '#3aa868', x + 2, y + 2, 6, 6); nokta(c, '#6ad898', x + 3, y + 2, 3, 2); nokta(c, '#2a7848', x + 5, y + 5, 3, 3); nokta(c, '#2a7848', x + 4, y + 8, 2, 1);
   }
 }
+
+/** Tılsım simgesi, 10 × 10: ipli yuvarlak muska, ortasında taş; renk türüne göre, Gökkuşağı'nda dört renk. */
+const TILSIM_RENK = {
+  'kristal-tilsim': ['#7ab8e8', '#c8e8ff'], 'run-tilsimi': ['#7a4ab8', '#c8a0f0'], 'ay-tilsimi': ['#a8b0c8', '#eef2ff'], 'ejder-tilsimi': ['#3aa868', '#8ae8b0'],
+};
+export function tilsimBoya(c, id, x = 0, y = 0) {
+  const k = R.kontur;
+  nokta(c, '#c8a060', x + 4, y, 2, 1); nokta(c, '#c8a060', x + 3, y + 1, 1, 1); nokta(c, '#c8a060', x + 6, y + 1, 1, 1); // ip
+  nokta(c, k, x + 2, y + 2, 6, 8); nokta(c, k, x + 1, y + 3, 8, 6);
+  nokta(c, R.altin, x + 2, y + 3, 6, 6); nokta(c, R.altinAcik, x + 3, y + 3, 3, 1); nokta(c, R.altinKoyu, x + 2, y + 8, 6, 1);
+  if (id === 'gokkusagi-tilsimi') {
+    nokta(c, '#e86060', x + 3, y + 4, 2, 2); nokta(c, '#60b8e8', x + 5, y + 4, 2, 2); nokta(c, '#70d070', x + 3, y + 6, 2, 2); nokta(c, '#b080e0', x + 5, y + 6, 2, 2);
+  } else {
+    const [koyu, acik] = TILSIM_RENK[id] ?? ['#888', '#ccc'];
+    nokta(c, koyu, x + 3, y + 4, 4, 4); nokta(c, acik, x + 4, y + 4, 1, 1);
+  }
+}

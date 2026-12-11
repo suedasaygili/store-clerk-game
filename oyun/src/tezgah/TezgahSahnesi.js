@@ -37,7 +37,7 @@ const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.
 const SERIT = { x: 16, y: GORUS.y + GORUS.h + 6, w: GENISLIK - 32, h: 40 };
 // Pencere balonu: pencerenin solundaki duvarda (sol raflar x 280'de biter), tavanın altından başlar
 const PENCERE_BALONU = { w: 184, ic: 10, bosluk: 14, y: 110, sure: 7000, ustunde: 1500 }; // sure: müşteri gelince kaç ms görünür
-const DUNYA_KUTULARI = ['pencereKutusu', 'pencereEsyaKutusu', 'gelenTepsisi', 'tepsiKutusu', 'hazirKutusu', 'fisKutusu', 'paketKutusu', 'sandikKutusu'];
+const DUNYA_KUTULARI = ['pencereKutusu', 'pencereEsyaKutusu', 'gelenTepsisi', 'tepsiKutusu', 'hazirKutusu', 'fisKutusu', 'paketKutusu', 'sandikKutusu', 'vitrinKutusu'];
 
 export class TezgahSahnesi extends AletEkrani {
   constructor() {
@@ -116,6 +116,7 @@ export class TezgahSahnesi extends AletEkrani {
       // Hediye paketi (yeni alet, 2026-12-09): alındıysa tezgâhta; paketli hazır eşya kutu olarak
       paketAleti: (dukkan.yukseltmeler ?? []).includes('hediye-paketi'),
       hazirPaketli: Boolean(this.alindi && this.hazir && this.durum.gelen.paket),
+      vitrin: dukkan.sandik?.vitrin ?? null, // pencerenin sağındaki rafta satılık tılsım (sandık 4. adım)
       sandikAnahtarli: anahtarVarMi(dukkan), // sandık (2026-12-11): anahtar alınınca kilit açık çizilir
     });
     // Merdiven duvara yaslı: sol yan duvardaki süsler (2026-12-10) onun arkasında kalır
