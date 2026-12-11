@@ -33,7 +33,7 @@ const ON = 170; // köşelerin başladığı satır (tezgâh görünümü)
 export const KOSE_SINIRLARI = [[0, 83], [83, 166], [166, 248], [248, 330]];
 const GELEN = { x: 140, y: 160, w: 16, h: 4 };
 const HAZIR = { x: 176, y: 160, w: 16, h: 4 };
-const FIS = { x: 76, y: 140, w: 58, h: 24 }; // müşteri fişi: gelen tepsisinin solunda kâğıt
+const FIS = { x: 76, y: 140, w: 58, h: 25 }; // müşteri fişi: gelen tepsisinin solunda kâğıt
 const ESYA = { w: 12, h: 14 }; // küre + küçük ayak ya da tılsım
 // Raflar ekranın iki kenarında kesik (Sueda: "kenardan raflar yarım gözüküyor"): her yanda 3 satır × 2 yuva
 const RAF_SATIRLARI = [44, 76, 108];

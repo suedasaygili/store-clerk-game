@@ -1,4 +1,6 @@
-# Müşteri hatırlaması + isimler — tasarım (TASLAK, Sueda'nın seçimi bekleniyor)
+# Müşteri hatırlaması + isimler — tasarım
+
+Sueda 2026-12-11 kartta **"Herkese isim, bazıları geri gelir"** seçti. Ayrıntılar Claude'un kararları (KURAL 10).
 
 ## Neden
 Sueda (2026-12-11): "Müşterilere hatırlama olayı ekleyebiliriz ya hepsine isim mi versek?" Dükkân yaşayan bir mahalle gibi hissettirsin: tekrar gelen müşteri oyuncuyu ve geçen tamiri tanısın.
@@ -13,16 +15,19 @@ Sueda (2026-12-11): "Müşterilere hatırlama olayı ekleyebiliriz ya hepsine is
 2. **Yalnız özel müşteriler hatırlar**: en küçük kod, ama sıradan müşteriler hâlâ yüzsüz kalır.
 3. **Herkese isim, geri dönüş yok**: hatırlama olmaz; yalnız süs.
 
-## Tasarım (1. yaklaşım için öneri)
-- **İsim**: her müşteri gelirken türüne uygun bir ad alır (ör. elf "Nirel", cüce "Borka", goblin "Zıpzıp", iskelet "Kemal Kemik"); her türe ~12 ad. Fişin başında ve Teslim'de görünür.
+## Tasarım (seçilen: 1. yaklaşım)
+- **İsim**: her müşteri gelirken türüne uygun bir ad alır (ör. elf "Nirel", cüce "Borka", goblin "Zıpzıp", iskelet "Kemal Kemik"); her türe ~12 ad. Sıradan müşteride fiş sözünün, herkeste Teslim balonunun başında "Nirel: …" diye görünür (özel müşteriler fişte kendini zaten sözüyle tanıtır; fiş dar). Aynı dalgada iki kişiye aynı ad verilmez (liste biterse tekrar olabilir). Özel müşteriler kendi adlarını kullanır.
 - **Defter**: teslimde müşteri kaydedilir: ad, tip, varyant, eşya, ruh hâli, iz kaldı mı, paketli mi. En fazla ~20 kişi tutulur.
 - **Geri gelme**: yeni dalgada her sıradan yer için %25 şansla defterden biri döner (aynı yüz, aynı ad), yeni bir eşyayla.
-- **Hatırlayan söz** (fişte, ton başının yerine), geçen sefere göre:
-  - mutlu: "Yine ben, Nirel! Geçen sefer kürem pırıl pırıldı, bunu da sana getirdim."
-  - memnun: "Selam, ben geldim yine. Tılsım iyi iş görüyor, şimdi bu var."
-  - üzgün: "Geçen sefer biraz iz kalmıştı ama yine sana geldim. Bu sefer dikkatli olur musun?"
-  - paketliydi: "O kurdeleyi hâlâ saklıyorum, biliyor musun?"
-- **Özel müşteriler** de aynı defteri kullanır: 2. ve 3. ziyaret sözüne geçen tamire göre kısa bir ek gelir.
+- **Hatırlayan söz** (fişte, ton başının yerine; fiş dar olduğu için ton başı kadar kısa):
+  - mutlu: "Yine ben! İksir şişesi hâlâ pırıl pırıl."
+  - memnun: "Yine ben. İksir şişesi iyi gidiyor."
+  - üzgün: "Yine ben. Geçen sefer biraz iz kalmıştı, olsun."
+  - paketliydi (üzgün değilse): "Yine ben! O kurdeleyi hâlâ saklıyorum."
+- Geri gelen, önceki dalgada değil defterden seçilir; kehanetle gelen ve özel müşterinin yerine geri gelen konmaz. Aynı kişi aynı dalgada bir kez gelir.
+- **Özel müşteriler** de aynı defteri kullanır: 2. ve 3. ziyarette Teslim balonuna geçen tamire göre kısa bir ek gelir (fişe sığmıyordu).
+- Fiş kâğıdı 1 sanat pikseli uzadı (24 › 25): en uzun ad + en uzun baş + titizlik cümlesi her eşyada sığsın (e2e `hatirlama.spec.js`).
+- **Kod**: saf modül `src/musteri/hatirlama.js` (isim listesi, `adlariVer`, `teslimKaydi`, `defteriGuncelle`, `geriGelenleriSec`, `hatirlamaSozu`, `ozelHatirlamaEki`); `dukkan.defter` sikke gibi dalgadan dalgaya taşınır. Rastgele çekilişler en sona eklenir (eski çekilişler değişmesin). Kısayol `?ekran=donen-musteri`.
 - **Ceza yok**: hatırlama yalnız söz; ödeme ve kurallar değişmez.
 
 ## Bırakılan / sonraya
