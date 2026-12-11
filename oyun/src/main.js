@@ -31,6 +31,7 @@ import { HalkaSahnesi } from './aletler/halka/HalkaSahnesi.js';
 import { BileSahnesi } from './aletler/bile/BileSahnesi.js';
 import { GaleriSahnesi } from './musteri/GaleriSahnesi.js';
 import { DuzenleSahnesi } from './dekor/DuzenleSahnesi.js';
+import { SandikSahnesi } from './sandik/SandikSahnesi.js';
 import { ekranSahnesi, ekranVerisi, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
 import { baslangicDurumu } from './tezgah/dukkan.js';
 import { telefonKabugunuKur } from './telefon/telefon.js';
@@ -75,6 +76,7 @@ const sahneler = [
   new BileSahnesi(),
   new GaleriSahnesi(),
   new DuzenleSahnesi(),
+  new SandikSahnesi(),
 ];
 
 telefonKabugunuKur(window); // telefonda: yan çevir uyarısı, tam ekran, kaydırma kapalı
