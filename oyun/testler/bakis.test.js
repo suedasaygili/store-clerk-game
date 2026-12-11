@@ -53,9 +53,9 @@ test('iletiler bakışa göre', () => {
   expect(tezgahIletisi(bakisaGec(h, 'pencere'))).toBe('Kristal küre hazır: tezgâha bak, tepsiden al');
   expect(tezgahIletisi(h, true)).toBe('Kristal küre elinde: yukarı bak, müşteriye ver');
   expect(tezgahIletisi(bakisaGec(h, 'pencere'), true)).toBe('Kristal küre elinde: müşteriye tıkla, ver');
-  expect(tezgahIletisi(bakisaGec(ikiRafta(), 'tezgah'))).toBe('Tepsi boş: yukarı bak, raftan bir eşya seç');
-  expect(tezgahIletisi(baslangicDurumu())).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
-  expect(musteriIletisi(h)).toBe('Önce hazır tepsisindeki Kristal küre’yi al: tezgâha bak');
+  expect(tezgahIletisi(bakisaGec(ikiRafta(), 'tezgah'))).toBe('Tepsi boş. Yukarı bak, raftan bir eşya seç.');
+  expect(tezgahIletisi(baslangicDurumu())).toBe('Müşteri pencerede bekliyor. Uzattığı eşyaya tıkla, rafa konsun.');
+  expect(musteriIletisi(h)).toBe('Önce hazır tepsisindeki Kristal küre’yi al, tezgâha bak');
 });
 
 // --- Fareyle etrafa bakma (Sueda, 2026-12-06; tasarım A: kenara yakınken hafif kayma) ---

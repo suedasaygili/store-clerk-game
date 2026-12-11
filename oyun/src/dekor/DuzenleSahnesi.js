@@ -22,11 +22,11 @@ import { yanDuvarNoktasi, yanDuvarinda, ekranKoseleri, ekranCercevesi, susuYerin
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const ALAN_RENGI = { duvar: 0xf0c040, tavan: 0x50c8ff, yuzey: 0x70e070, zemin: 0xf08a40 };
-const ODA_ILETISI = 'Arka oda: süsü sürükle; koltuk, dolap, sandık turuncu zemine konur';
+const ODA_ILETISI = 'Arka oda. Süsü sürükle, koltuk, dolap ve sandık turuncu zemine konur.';
 const SERIT = { x: 16, y: GORUS.y + GORUS.h + 6, w: GENISLIK - 32, h: 40 };
-const ILK_ILETI = 'Süsü sürükle: sarı duvar, mavi tavan, yeşil tezgâh üstü ve raf; Kutu\'ya bırakınca kalkar';
-const BOS_ILETI = 'Henüz süs yok: Katalog\'dan sikkeyle al';
-const BOLGE_ILETISI = { pencere: ILK_ILETI, oda: ODA_ILETISI, cati: 'Çatı katı: süsü sürükle; sarı duvar, mavi kiriş, turuncu zemin' };
+const ILK_ILETI = 'Süsü sarı duvara, mavi tavana, yeşil tezgâh üstüne ya da rafa sürükle. Kutu\'ya bırakırsan kalkar.';
+const BOS_ILETI = 'Henüz süs yok. Katalog\'dan sikkeyle alabilirsin.';
+const BOLGE_ILETISI = { pencere: ILK_ILETI, oda: ODA_ILETISI, cati: 'Çatı katı. Süsü sarı duvara, mavi kirişe ya da turuncu zemine sürükle.' };
 const sanat = (k) => ({ x: k.x / PIKSEL, y: k.y / PIKSEL, w: k.w / PIKSEL, h: k.h / PIKSEL });
 const YON_ADLARI = ['ön', 'sağ yan', 'arka', 'sol yan']; // Sueda 2026-12-09: süs 90° döner
 const icinde = (p, k) => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
@@ -391,7 +391,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
   /** Kutu'ya tıklayınca kutudaki ilk süs ilk boş yere konur. */
   kutudanAl() {
     const ilk = kutudakiler(this.durum.dukkan)[0];
-    if (!ilk) { this.iletiYaz('Kutu boş: süsü buraya sürükleyince dükkândan kalkar'); return; }
+    if (!ilk) { this.iletiYaz('Kutu boş. Süsü buraya sürüklersen dükkândan kalkar.'); return; }
     const { durum, ileti } = kutudanCikar(this.durum, ilk, { engeller: this.engeller });
     if (ileti) { this.iletiYaz(`${ileti}: önce başka bir süsü kutuya koy`); return; }
     this.registry.set('durum', durum);

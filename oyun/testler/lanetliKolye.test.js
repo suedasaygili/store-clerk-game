@@ -80,7 +80,7 @@ describe('akış ve kısayol', () => {
     const d = hazirDurum('kolye', LANETLI_KOLYE);
     expect(d.sil).toEqual({ asinma: [] });
     expect(koseHedefi(d, 'run')).toEqual({ sahne: 'Sil' });
-    expect(aletHedefi(d, 'run', 'Run').ileti).toBe('Sırası gelmedi: önce Sil');
+    expect(aletHedefi(d, 'run', 'Run').ileti).toBe('Daha sırası gelmedi, önce Sil');
     expect(aletHedefi(d, 'run', 'Tas').ileti).toBe('Lanetli kolyede kuyumcu pensesi kullanılmaz');
   });
   it('Teslim kısayolu kolyeyi silinmiş ve rünü çizilmiş getirir', () => {

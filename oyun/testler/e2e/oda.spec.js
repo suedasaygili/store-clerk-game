@@ -46,7 +46,7 @@ test('?ekran=oda: kamera odada, tabela görünür, ileti tabelaya yönlendirir, 
   const k = await s(page, 'odaAcKutusu');
   expect(k.x).toBeGreaterThan(0);
   expect(k.x + k.w).toBeLessThan(1320);
-  expect((await ileti(page))).toContain('tabelaya tıkla');
+  expect((await ileti(page))).toContain('Tabelaya tıkla');
   expect(hatalar).toEqual([]);
 });
 

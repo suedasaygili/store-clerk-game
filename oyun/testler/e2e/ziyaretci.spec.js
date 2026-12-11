@@ -24,7 +24,7 @@ test('pencere boşken ziyaretçi pencerede, balonu var (ileti rafı söylemeye d
   const hatalar = hataTopla(page);
   await ac(page);
   const r = await tz(page, () => { const s = window.__oyun.scene.getScene('Tezgah'); return { var: s.ziyaretciVar, balon: s.ziyaretciBalonu?.text, ileti: s.iletiYazisi.text, musteri: Boolean(s.dk.musteriResmi) }; });
-  expect(r).toEqual({ var: true, balon: '♦ Oyun?', ileti: 'Raftan bir eşya seç: gelen tepsisine konur', musteri: true });
+  expect(r).toEqual({ var: true, balon: '♦ Oyun?', ileti: 'Raftan bir eşya seç, gelen tepsisine konsun', musteri: true });
   await tezgahKutusunaTikla(page, 'pencereKutusu');
   await page.waitForTimeout(100);
   const t = await tz(page, () => { const s = window.__oyun.scene.getScene('Tezgah'); return { g: s.teklif.gorunur, soz: s.teklif.soz }; });
@@ -41,7 +41,7 @@ test('Şimdi değil: ziyaretçi gider, pencere boş, ileti; sikke aynı', async 
   await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.sys.isActive() && window.__oyun.registry.get('durum').dukkan.ziyaretci.hal === 'gitti');
   await page.waitForTimeout(150);
   const r = await tz(page, () => { const s = window.__oyun.scene.getScene('Tezgah'); return { var: s.ziyaretciVar, ileti: s.iletiYazisi.text, sikke: window.__oyun.registry.get('durum').dukkan.sikke, musteri: Boolean(s.dk.musteriResmi) }; });
-  expect(r).toEqual({ var: false, ileti: 'Ziyaretçi el salladı: başka zaman uğrayacak', sikke: 20, musteri: false });
+  expect(r).toEqual({ var: false, ileti: 'Ziyaretçi el salladı, başka zaman uğrar', sikke: 20, musteri: false });
   expect(hatalar).toEqual([]);
 });
 

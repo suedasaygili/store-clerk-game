@@ -296,7 +296,7 @@ export function aletHedefi(durum, koseId, sahne) {
   const sira = (s) => akis.findIndex((a) => a.sahne === s);
   if (sira(sahne) < 0) return { ileti: `${durum.esya.adDe} ${ALET_ADI[sahne] ?? 'bu alet'} kullanılmaz` };
   const enIleri = Math.max(sira(akis[1].sahne), sira(durum.gelen.enIleri ?? akis[1].sahne), sira(durum.gelen.sonSahne ?? akis[1].sahne));
-  if (sira(sahne) > enIleri) return { ileti: `Sırası gelmedi: önce ${akis[enIleri].ad}` };
+  if (sira(sahne) > enIleri) return { ileti: `Daha sırası gelmedi, önce ${akis[enIleri].ad}` };
   return { sahne };
 }
 
@@ -308,15 +308,15 @@ export function tezgahIletisi(durum, eldeki = false) {
     return tezgahta ? `${esya.ad} hazır: tepsiden al, müşteriye ver` : `${esya.ad} hazır: tezgâha bak, tepsiden al`;
   }
   if (esya && gelen.alindi) return `${esya.ad} gelen tepsisinde: ${tezgahta ? '' : 'tezgâha bak, '}${koseAdi(esya.kose)} köşesine tıkla`;
-  if (tezgahta) return 'Tepsi boş: yukarı bak, raftan bir eşya seç';
-  if (dukkan.pencere.length && rafDolu(dukkan)) return 'Raf dolu: önce raftan bir eşya seç, sonra pencereden yenisini al';
-  if (dukkan.pencere.length) return 'Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur';
-  if (dukkan.raf.length) return 'Raftan bir eşya seç: gelen tepsisine konur';
+  if (tezgahta) return 'Tepsi boş. Yukarı bak, raftan bir eşya seç.';
+  if (dukkan.pencere.length && rafDolu(dukkan)) return 'Raf dolu. Önce raftan bir eşya seç, sonra pencereden yenisini al.';
+  if (dukkan.pencere.length) return 'Müşteri pencerede bekliyor. Uzattığı eşyaya tıkla, rafa konsun.';
+  if (dukkan.raf.length) return 'Raftan bir eşya seç, gelen tepsisine konsun';
   return 'Dükkân sakin';
 }
 
 /** Eli boşken hazır eşyanın müşterisine tıklandı (yönlendirme). */
-export const musteriIletisi = (durum) => `Önce hazır tepsisindeki ${belirtme(durum.esya.ad)} al: tezgâha bak`;
+export const musteriIletisi = (durum) => `Önce hazır tepsisindeki ${belirtme(durum.esya.ad)} al, tezgâha bak`;
 
 /** Türkçe belirtme hâli: "Koruyucu tılsım" → "Koruyucu tılsım’ı", "Kristal küre" → "Kristal küre’yi". */
 export function belirtme(ad) {

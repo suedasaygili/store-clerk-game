@@ -55,7 +55,7 @@ test('Ezberledim, doğru sıra: iksir oldu; yanlış damla: pıf; 2 iksir kazand
     }
   }
   const r = await bilgi(page);
-  expect([r.iksir, r.odul, r.sikke, r.ileti]).toEqual(['2', '+12', 32, 'İksir oldu! · Kazandın! Usta simyacı']);
+  expect([r.iksir, r.odul, r.sikke, r.ileti]).toEqual(['2', '+12', 32, 'İksir oldu! · Kazandın! Üç iksir de oldu.']);
   await sise(page, 'mor');
   expect((await bilgi(page)).sikke).toBe(32);
   await dugme(page, 'don');

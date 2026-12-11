@@ -9,7 +9,7 @@ import { bakisaGec } from '../../tezgah/dukkan.js';
 import { sikkeKoy } from '../../tezgah/sikkeCiz.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
-const SONUC_YAZISI = { kazandi: 'Kazandın! Bütün çiftler bulundu', berabere: 'Berabere: masa çatladı, ama çiftlerin yarısını buldun', kaybetti: 'Masa çatladı' };
+const SONUC_YAZISI = { kazandi: 'Kazandın! Bütün çiftler bulundu', berabere: 'Berabere. Masa çatladı ama çiftlerin yarısını buldun.', kaybetti: 'Masa çatladı' };
 export const KAPANMA_SURESI = 800;
 
 export class KristalHafizaSahnesi extends Phaser.Scene {
@@ -67,7 +67,7 @@ export class KristalHafizaSahnesi extends Phaser.Scene {
     let y = ALAN.y + 24;
     this.add.text(x, y, 'KURAL', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
     y += 30;
-    this.add.text(x, y, `İki kart çevir: aynı renkse açık kalır. Yanlış çift masayı çatlatır; ${HAFIZA.hak} çatlakta masa kırılır.`, { fontFamily: YAZI, fontSize: '18px', color: '#cfc6dc', wordWrap: { width: PANEL.w - 48 }, lineSpacing: 4 });
+    this.add.text(x, y, `İki kart çevir, aynı renkse açık kalır. Yanlış çift masayı çatlatır, ${HAFIZA.hak} çatlakta masa kırılır.`, { fontFamily: YAZI, fontSize: '18px', color: '#cfc6dc', wordWrap: { width: PANEL.w - 48 }, lineSpacing: 4 });
     y += 96;
     const satir = (ad) => {
       this.add.text(x, y, ad, { fontFamily: YAZI, fontSize: '18px', color: '#cfc6dc' });

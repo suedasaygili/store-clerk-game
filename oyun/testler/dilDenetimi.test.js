@@ -74,3 +74,20 @@ test('alet ve eşya ipuçlarında "(al)", "X: Y · Z: W" zinciri ve ": hazır te
     }
   }
 });
+
+// 3. adım: mini oyunlar, dükkân, dekor, evcil hayvan, yükseltme yazıları
+test('mini oyun ve dükkân yazılarında fal kurabiyesi ve ": " zinciri yok', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const klasor = (k) => fs.readdirSync(k, { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => path.join(k, f));
+  const dosyalar = [...klasor('src/miniOyun'), ...klasor('src/tezgah'), ...klasor('src/dekor'), ...klasor('src/pet'), 'src/veri/yukseltmeler.js'];
+  const KURABIYE = [/gülümsüyor/, /seni seviyor/, /bugün dargın/, /bugün huysuz/, /usta simyacı/i, /bulutlar falı/i];
+  for (const f of dosyalar) {
+    const yazilar = fs.readFileSync(f, 'utf8').match(/'[^'\n]*'|`[^`\n]*`/g) ?? [];
+    for (const y of yazilar) {
+      for (const k of KURABIYE) expect(y, `${f}: ${y}`).not.toMatch(k);
+      // "Açıldı: zemine…", "Berabere: bir…" gibi cümle içi iki nokta zinciri (etiketler "Kalan hak:" serbest)
+      expect(y, `${f}: ${y}`).not.toMatch(/^['`][A-ZÇĞİÖŞÜ][^'`:]{3,}: [a-zçğıöşü][^'`]{6,}['`]$/);
+    }
+  }
+});

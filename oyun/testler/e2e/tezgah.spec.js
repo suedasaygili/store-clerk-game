@@ -21,7 +21,7 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
   const d = await durum(page);
   expect(d.esya).toBe(null);
   expect(d.dukkan).toMatchObject({ pencere: DALGA1, raf: [] });
-  expect(await ileti(page)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
+  expect(await ileti(page)).toBe('Müşteri pencerede bekliyor. Uzattığı eşyaya tıkla, rafa konsun.');
   expect(await sahne(page, 'fisYazilari')).toBe(null); // tepsi boş: fiş kâğıdı yok
   const e = await sahne(page, 'pencereEsyaKutusu');
   const p = await sahne(page, 'pencereKutusu');
@@ -41,7 +41,7 @@ test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; he
   expect(await sahne(page, 'pencereEsyaKutusu')).toBe(null);
   expect(await sahne(page, 'ziyaretciVar')).toBe(true); // pencere boşalınca dalganın ziyaretçisi gelir (mini oyunlar)
   expect((await sahne(page, 'rafKutulari')).map((r) => r.id)).toEqual(hepsi);
-  expect(await ileti(page)).toBe('Raftan bir eşya seç: gelen tepsisine konur');
+  expect(await ileti(page)).toBe('Raftan bir eşya seç, gelen tepsisine konsun');
 });
 
 test('raftaki tılsım bronz, küre açık mavi görünür', async ({ page }) => {
@@ -193,7 +193,7 @@ test('Sueda: hazır eşya elle alınıp müşteriye verilir; eli boşken müşte
   await musteriyeTikla(page);
   await page.waitForTimeout(80);
   expect(await sahne(page, 'scene').then(() => page.evaluate(() => window.__oyun.scene.getScenes(true)[0].scene.key))).toBe('Tezgah');
-  expect(await ileti(page)).toBe('Önce hazır tepsisindeki Koruyucu tılsım’ı al: tezgâha bak');
+  expect(await ileti(page)).toBe('Önce hazır tepsisindeki Koruyucu tılsım’ı al, tezgâha bak');
   await bakisaGec(page, 'tezgah');
   const h = await sahne(page, 'hazirKutusu');
   await tikla(page, orta(h));
@@ -322,7 +322,7 @@ test('Sueda: tıklanan alet kendi ekranını açar; sırası gelmemiş alet yön
   await oyunuAc(page);
   await esyayiAl(page, 'kristal-kure');
   await aleteTikla(page, 'Sabitle'); // kıskaç
-  expect(await ileti(page)).toBe('Sırası gelmedi: önce İncele');
+  expect(await ileti(page)).toBe('Daha sırası gelmedi, önce İncele');
   await aleteTikla(page, 'Incele'); // büyüteç
   await sahneyeGec(page, 'Incele');
 });
@@ -337,7 +337,7 @@ test('Onar’a kadar gelinmişse kıskaca tıklamak Sabitle’yi açar', async (
   });
   await sahneyeGec(page, 'Tezgah');
   await aleteTikla(page, 'Parlat');
-  expect(await ileti(page)).toBe('Sırası gelmedi: önce Onar');
+  expect(await ileti(page)).toBe('Daha sırası gelmedi, önce Onar');
   await aleteTikla(page, 'Sabitle');
   await sahneyeGec(page, 'Sabitle');
 });
@@ -476,7 +476,7 @@ test('hikâye: 4. dalgada raf dolunca (12 yuva) pencere kilitli, ileti raftan se
   await tezgahKutusunaTikla(page, 'pencereEsyaKutusu');
   await page.waitForTimeout(200);
   expect((await durum(page)).dukkan.raf.length).toBe(12);
-  expect(await ileti(page)).toBe('Raf dolu: önce raftan bir eşya seç, sonra pencereden yenisini al');
+  expect(await ileti(page)).toBe('Raf dolu. Önce raftan bir eşya seç, sonra pencereden yenisini al.');
   expect((await sahne(page, 'rafKutulari')).map((r) => r.id)).toEqual(d.dukkan.raf);
   await page.screenshot({ path: '/home/user/ciktilar/hikaye-raf-dolu.png' });
 });

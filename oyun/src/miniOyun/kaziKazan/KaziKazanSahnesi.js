@@ -76,7 +76,7 @@ export class KaziKazanSahnesi extends Phaser.Scene {
     let y = ALAN.y + 24;
     this.add.text(x, y, 'KURAL', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
     y += 30;
-    this.add.text(x, y, 'Tozu kazı: fareye basılı tut, sürükle. Üç aynı sembol çıkarsa kazandın.', { fontFamily: YAZI, fontSize: '18px', color: '#cfc6dc', wordWrap: { width: PANEL.w - 48 }, lineSpacing: 4 });
+    this.add.text(x, y, 'Basılı tutup sürükleyerek tozu kazı. Üç aynı sembol çıkarsa kazandın.', { fontFamily: YAZI, fontSize: '18px', color: '#cfc6dc', wordWrap: { width: PANEL.w - 48 }, lineSpacing: 4 });
     y += 84;
     this.dugmeler = {};
     const dugme = (ad, etiket, kutu, yap) => {

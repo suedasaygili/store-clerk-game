@@ -66,9 +66,9 @@ test('teslim: tepsi boşalır, raftaki eşyalar kalır; pencere ve raf boşsa ye
 
 test('tezgâh iletisi duruma göre yönlendirir', () => {
   const b = baslangicDurumu();
-  expect(tezgahIletisi(b)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
+  expect(tezgahIletisi(b)).toBe('Müşteri pencerede bekliyor. Uzattığı eşyaya tıkla, rafa konsun.');
   const r = hepsiRafta();
-  expect(tezgahIletisi(r)).toBe('Raftan bir eşya seç: gelen tepsisine konur');
+  expect(tezgahIletisi(r)).toBe('Raftan bir eşya seç, gelen tepsisine konsun');
   expect(tezgahIletisi(raftanSec(r, 'kristal-kure').durum)).toBe('Kristal küre gelen tepsisinde: cam ve kristal köşesine tıkla');
   expect(tezgahIletisi(raftanSec(r, 'koruyucu-tilsim').durum)).toBe('Koruyucu tılsım gelen tepsisinde: büyü ve rün köşesine tıkla');
   expect(tezgahIletisi(hazirla(raftanSec(r, 'koruyucu-tilsim').durum))).toBe('Koruyucu tılsım hazır: tepsiden al, müşteriye ver');
@@ -99,13 +99,13 @@ test('Sueda: alete tıklayınca o aletin ekranı açılır; sırası gelmemiş a
   const r = hepsiRafta();
   const kure = raftanSec(r, 'kristal-kure').durum;
   expect(aletHedefi(kure, 'cam', 'Incele')).toEqual({ sahne: 'Incele' });
-  expect(aletHedefi(kure, 'cam', 'Sabitle')).toEqual({ ileti: 'Sırası gelmedi: önce İncele' });
+  expect(aletHedefi(kure, 'cam', 'Sabitle')).toEqual({ ileti: 'Daha sırası gelmedi, önce İncele' });
   expect(aletHedefi(kure, 'run', 'Run')).toEqual({ ileti: 'Kristal küre cam ve kristal köşesinde onarılır' });
   // Onar'a kadar gelinmiş: önceki aletler ve Onar açılır, Parlat açılmaz
   const onarda = gelenGuncelle(kure, { basladi: true, sonSahne: 'Incele', enIleri: 'Onar' });
   expect(aletHedefi(onarda, 'cam', 'Sabitle')).toEqual({ sahne: 'Sabitle' });
   expect(aletHedefi(onarda, 'cam', 'Onar')).toEqual({ sahne: 'Onar' });
-  expect(aletHedefi(onarda, 'cam', 'Parlat')).toEqual({ ileti: 'Sırası gelmedi: önce Onar' });
+  expect(aletHedefi(onarda, 'cam', 'Parlat')).toEqual({ ileti: 'Daha sırası gelmedi, önce Onar' });
   expect(aletHedefi(raftanSec(r, 'koruyucu-tilsim').durum, 'run', 'Run')).toEqual({ sahne: 'Run' });
   expect(aletHedefi(hazirla(kure), 'cam', 'Incele')).toEqual({ ileti: 'Kristal küre hazır: tepsiden al, müşteriye ver' });
 });

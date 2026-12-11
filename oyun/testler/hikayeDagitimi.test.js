@@ -41,7 +41,7 @@ it('raf dolunca (12 yuva) pencereden eşya alınmaz, ileti raftan seçmeye yönl
   expect(d.dukkan.raf.length).toBe(12);
   expect(d.dukkan.pencere.length).toBe(2);
   expect(penceredenAl(d)).toBe(d);
-  expect(tezgahIletisi(d)).toBe('Raf dolu: önce raftan bir eşya seç, sonra pencereden yenisini al');
+  expect(tezgahIletisi(d)).toBe('Raf dolu. Önce raftan bir eşya seç, sonra pencereden yenisini al.');
   d = raftanSec(d, d.dukkan.raf[0]).durum;
   expect(penceredenAl(d).dukkan.raf.length).toBe(12);
 });
