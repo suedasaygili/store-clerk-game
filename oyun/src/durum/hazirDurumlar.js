@@ -26,7 +26,7 @@ export const EKRANLAR = {
   doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', cati: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah',
   'alet-katalog': 'Tezgah',
   'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket',
-  run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah', 'yan-duvar': 'Tezgah', 'donen-musteri': 'Tezgah',
+  run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah', 'yan-duvar': 'Tezgah', 'donen-musteri': 'Tezgah', 'gun-sonu': 'Tezgah',
   sandik: 'Sandik', 'sandik-dolu': 'Sandik',
 };
 
@@ -79,6 +79,12 @@ export function hazirDurum(ekran, esya) {
   if (YUKSELTME_KISAYOLU[ekran]) {
     const d = hazirDurum(YUKSELTME_KISAYOLU[ekran], esya);
     return { ...d, dukkan: { ...d.dukkan, yukseltmeler: [ekran] } };
+  }
+  // Gün sonu özeti (2026-12-11): 3. gün yeni bitti, kart açık (sayılar örnek)
+  if (ekran === 'gun-sonu') {
+    const d = dalgaDurumu(4, () => 0.5, Date.now());
+    const donenler = [{ ad: 'Nirel', esya: 'iksir-sisesi' }, { ad: 'Borka', esya: 'koruyucu-tilsim' }];
+    return { ...d, dukkan: { ...d.dukkan, sikke: 38, gunSonu: { gun: 3, tamir: 5, sikke: 38, donenler } } };
   }
   // Dükkânı düzenle: dükkânın başı, bütün süsler alınmış (denemek için)
   if (ekran === 'duzenle') {

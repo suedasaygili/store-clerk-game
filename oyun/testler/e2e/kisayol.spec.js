@@ -66,7 +66,7 @@ test('kısayol düğmeleri ekranın içinde, açma düğmesinin üstünde, çak�
     return { kutular: s.kisayollar.map((k) => k.kutu), adlar: s.kisayollar.map((k) => k.ad), geri: s.kisayolDugmesi };
   });
   for (const ad of adlar) expect(typeof ad).toBe('string'); // her ekranın düğme adı var (undefined yazmasın)
-  expect(kutular.length).toBe(50); // 46 ekran (+ Halka, Bile, Miğfer, Kolye, Süpürge, Fener, Telefon, Düzenle, Arka oda, Evcil hayvan, Sahiplen, alet yükseltmesi 4, Paket, Rün 21, Ziyaretçi, Kazı kazan, Kristal hafıza, Üç şişe, Büyülü zar, Yüksek-alçak, İksir karıştır, Sikke çevir, Rün çarkı, Kedi kupası, Takas pazarlığı, Yıldız falı, Çatı katı, Gitar + koltuk, Yan duvar, Dönen müşteri, Sandık, Sandık dolu) + Dalga ‹, Dalga, Dalga ›
+  expect(kutular.length).toBe(51); // 47 ekran (+ Halka, Bile, Miğfer, Kolye, Süpürge, Fener, Telefon, Düzenle, Arka oda, Evcil hayvan, Sahiplen, alet yükseltmesi 4, Paket, Rün 21, Ziyaretçi, Kazı kazan, Kristal hafıza, Üç şişe, Büyülü zar, Yüksek-alçak, İksir karıştır, Sikke çevir, Rün çarkı, Kedi kupası, Takas pazarlığı, Yıldız falı, Çatı katı, Gitar + koltuk, Yan duvar, Dönen müşteri, Sandık, Sandık dolu, Gün sonu) + Dalga ‹, Dalga, Dalga ›
   for (const k of kutular) {
     expect(k.x).toBeGreaterThanOrEqual(0);
     expect(k.y).toBeGreaterThanOrEqual(108); // başlık ve zemin üst çubuğun (Arka oda ↻) altında kalsın

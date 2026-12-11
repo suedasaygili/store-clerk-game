@@ -91,3 +91,13 @@ test('mini oyun ve dükkân yazılarında fal kurabiyesi ve ": " zinciri yok', a
     }
   }
 });
+
+test('gün sonu kartının sözleri: yasak kalıp yok, en çok bir ünlem, ceza dili yok', async () => {
+  const { gunSonuSozu, donenYazisi } = await import('../src/tezgah/gunSonu.js');
+  const sozler = [...[0, 1, 2, 3, 5, 6, 20].map(gunSonuSozu), donenYazisi([])];
+  for (const s of sozler) {
+    for (const y of YASAK) expect(s).not.toMatch(y);
+    expect((s.match(/!/g) ?? []).length).toBeLessThanOrEqual(1);
+    expect(s).not.toMatch(/…/);
+  }
+});
