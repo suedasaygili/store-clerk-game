@@ -226,7 +226,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (YENI_CIZIMLER[e.cizim]) YENI_CIZIMLER[e.cizim].kucuk(et.context); else if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'pusula') pusulayiCiz(et.context); else if (e.cizim === 'hancer') hanceriCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.cizim === 'supurge') supurgeyiCiz(et.context); else if (e.cizim === 'fener') feneriCiz(et.context); else if (e.cizim === 'telefon') telefonuCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      esyaKucukBoya(et.context, e);
       et.refresh();
     }
     return anahtar;
@@ -691,3 +691,9 @@ const HATIRALAR = {
     px(CERCEVE, 4, -2, 2, 2);
   } },
 };
+
+/** Eşyanın küçük resmi (ESYA_KUCUK ölçüsünde, raf/tepsi çizimi); Sandık ekranı da kullanır. */
+export function esyaKucukBoya(c, e) {
+  if (YENI_CIZIMLER[e.cizim]) YENI_CIZIMLER[e.cizim].kucuk(c); else if (e.cizim === 'sise') siseyiCiz(c); else if (e.cizim === 'yuzuk') yuzuguCiz(c); else if (e.cizim === 'pelerin') pelerinCiz(c); else if (e.cizim === 'kalkan') kalkaniCiz(c); else if (e.cizim === 'pusula') pusulayiCiz(c); else if (e.cizim === 'hancer') hanceriCiz(c); else if (e.cizim === 'migfer') migferiCiz(c); else if (e.cizim === 'kolye') kolyeyiCiz(c); else if (e.cizim === 'supurge') supurgeyiCiz(c); else if (e.cizim === 'fener') feneriCiz(c); else if (e.cizim === 'telefon') telefonuCiz(c); else if (e.kure) kureyiCiz(c); else tilsimiCiz(c);
+}
+export const ESYA_KUCUK = ESYA;

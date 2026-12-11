@@ -28,7 +28,7 @@ import { sahiplenmeKartiKur } from '../pet/sahiplenmeKarti.js';
 import { odaAcikMi, odayiAc, odaIletisi, catiAcikMi, catiyiAc, catiIletisi } from '../dekor/oda.js';
 import { catiCiz } from './catiCiz.js';
 import { paketIletisi } from '../aletler/paket/paketKurallari.js';
-import { anahtarVarMi, sandigaTikla } from '../sandik/sandikKurallari.js';
+import { anahtarVarMi, sandigaTikla, sandiktaMi } from '../sandik/sandikKurallari.js';
 import { ziyaretciGorunurMu, teklifiReddet, oyunaBasla, miniOyunBul } from '../miniOyun/ziyaretciKurallari.js';
 import { teklifKartiKur } from '../miniOyun/teklifKarti.js';
 
@@ -616,6 +616,8 @@ export class TezgahSahnesi extends AletEkrani {
       return;
     }
     if (icinde(d, k.pencereEsyaKutusu)) {
+      const ilk = this.durum.dukkan.pencere[0];
+      if (sandiktaMi(this.durum.dukkan, ilk)) { this.ileti = `Önce sandıktaki ${esyaBul(ilk).ad} bitsin.`; this.paneliGuncelle(); return; }
       this.yenidenCiz(penceredenAl(this.durum));
       return;
     }

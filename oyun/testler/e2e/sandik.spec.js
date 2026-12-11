@@ -54,3 +54,32 @@ test('Orin 2. gelişinde Teslim panelinde "Hediye: sandık anahtarı"; teslimden
   expect((await durum(page)).dukkan.sandik?.anahtar).toBe(true);
   expect(hatalar).toEqual([]);
 });
+
+test('yarım iş: sandıktan tepsiye al, kaldığı yerden; geri sandığa koy, müşteri adıyla "sonra uğrarım" der', async ({ page }) => {
+  const hatalar = hataTopla(page);
+  await oyunuAc(page, '/?ekran=sandik-dolu');
+  await sahneyeGec(page, 'Sandik');
+  const yuva = await page.evaluate(() => window.__oyun.scene.getScene('Sandik').yuvalar[0]);
+  let p = await oyunNoktasi(page, { x: yuva.x + yuva.w / 2, y: yuva.y + yuva.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await sahneyeGec(page, 'Tezgah');
+  let d = await durum(page);
+  expect(d.esya.id).toBe('kristal-kure');
+  expect(d.gelen).toMatchObject({ alindi: true, basladi: true, sonSahne: 'Onar' });
+  expect(d.dukkan.sandik.esyalar).toEqual([]);
+  await bakisaGec(page, 'tezgah');
+  await tezgahKutusunaTikla(page, 'sandikKutusu');
+  await sahneyeGec(page, 'Sandik');
+  const koy = await page.evaluate(() => window.__oyun.scene.getScene('Sandik').dugmeKutulari.koy);
+  p = await oyunNoktasi(page, { x: koy.x + koy.w / 2, y: koy.y + koy.h / 2 });
+  await page.mouse.click(p.x, p.y);
+  await page.waitForFunction(() => window.__oyun.registry.get('durum').dukkan.sandik.esyalar.length === 1);
+  await page.waitForTimeout(200);
+  const ileti = await page.evaluate(() => window.__oyun.scene.getScene('Sandik').iletiYazisi.text);
+  d = await durum(page);
+  expect(ileti.startsWith(`${d.dukkan.sandik.esyalar[0].musteri.ad}: `)).toBe(true);
+  expect(d.esya).toBe(null);
+  const yazilar = await page.evaluate(() => window.__oyun.scene.getScene('Sandik').yuvaYazilari.map((y) => y.text));
+  expect(yazilar).toEqual(['Kristal küre', 'Boş', 'Boş']);
+  expect(hatalar).toEqual([]);
+});

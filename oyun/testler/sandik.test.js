@@ -58,3 +58,110 @@ describe('sandık: anahtar', () => {
     expect(anahtarVarMi(hazirDurum('sandik').dukkan)).toBe(true);
   });
 });
+
+// --- 2. adım: yarım eşyayı sandıkta saklama ---
+import { sandigaKoy, sandiktanAl, sandiktakiler, sandiktaMi, BEKLEME_SOZLERI, SANDIK_YUVA_SAYISI } from '../src/sandik/sandikKurallari.js';
+import { gelenGuncelle } from '../src/durum/oyunDurumu.js';
+import { ton } from '../src/veri/musteriTipleri.js';
+
+const anahtarli = (d) => ({ ...d, dukkan: { ...d.dukkan, sandik: { anahtar: true } } });
+/** Hikâyesiz dükkân, anahtarlı; küre tepside ve başlanmış (iki kusuru bulunmuş). */
+function kureBasladi() {
+  let d = anahtarli(baslangicDurumu(yeniDukkan(() => 0)));
+  d = hepsiniAl(d);
+  d = raftanSec(d, 'kristal-kure').durum;
+  return { ...gelenGuncelle(d, { basladi: true, sonSahne: 'Sabitle' }), adim: 3, bulunanlar: ['buyuk-catlak', 'dal-catlak'] };
+}
+
+describe('sandık: yarım eşya', () => {
+  test('başlanmış eşya sandığa girer: tepsi boşalır, iş durumu ve müşterisi saklanır, müşteri ton sözüyle ayrılır', () => {
+    const d = kureBasladi();
+    const musteri = d.dukkan.musteriler['kristal-kure'];
+    const { durum, ileti } = sandigaKoy(d);
+    expect(durum.esya).toBe(null);
+    expect(durum.gelen.alindi).toBe(false);
+    expect(durum.bakis).toBe('tezgah');
+    const [k] = sandiktakiler(durum.dukkan);
+    expect(k.esyaId).toBe('kristal-kure');
+    expect(k.musteri).toEqual(musteri);
+    expect(k.is.bulunanlar).toEqual(['buyuk-catlak', 'dal-catlak']);
+    expect(k.is.adim).toBe(3);
+    expect(ileti).toBe(BEKLEME_SOZLERI[ton(musteri.tip)]);
+    expect(sandiktaMi(durum.dukkan, 'kristal-kure')).toBe(true);
+    expect(durum.dukkan.sandik.anahtar).toBe(true);
+  });
+  test('her tonun bekleme sözü var', () => {
+    expect(Object.keys(BEKLEME_SOZLERI).sort()).toEqual(['gizemli', 'huysuz', 'neseli', 'resmi', 'telasli', 'utangac']);
+  });
+  test('sandıktan alınca kaldığı yerden sürer, müşterisi geri gelir', () => {
+    const konuldu = sandigaKoy(kureBasladi()).durum;
+    const musteri = sandiktakiler(konuldu.dukkan)[0].musteri;
+    const { durum, ileti } = sandiktanAl(konuldu, 0, 5000);
+    expect(ileti).toBe(null);
+    expect(durum.esya.id).toBe('kristal-kure');
+    expect(durum.gelen).toMatchObject({ alindi: true, basladi: true, hazir: false, sonSahne: 'Sabitle' });
+    expect(durum.adim).toBe(3);
+    expect(durum.bulunanlar).toEqual(['buyuk-catlak', 'dal-catlak']);
+    expect(durum.dukkan.musteriler['kristal-kure']).toEqual(musteri);
+    expect(durum.dukkan.gelis['kristal-kure']).toBe(5000); // sabır yeniden başlar
+    expect(sandiktakiler(durum.dukkan)).toEqual([]);
+  });
+  test('kilitler (ceza yok): anahtar yok, tepsi boş, başlanmamış, hazır, sandık dolu', () => {
+    const d = kureBasladi();
+    const anahtarsiz = { ...d, dukkan: { ...d.dukkan, sandik: undefined } };
+    expect(sandigaKoy(anahtarsiz)).toEqual({ durum: anahtarsiz, ileti: 'Kilitli. Anahtarı kimde acaba?' });
+    const bos = anahtarli(baslangicDurumu(yeniDukkan(() => 0)));
+    expect(sandigaKoy(bos)).toEqual({ durum: bos, ileti: 'Tepside eşya yok.' });
+    const baslanmamis = gelenGuncelle(d, { basladi: false });
+    expect(sandigaKoy(baslanmamis).ileti).toBe('Bu işe daha başlamadın, rafta bekleyebilir.');
+    const hazir = gelenGuncelle(d, { hazir: true });
+    expect(sandigaKoy(hazir).ileti).toBe('Bu iş bitti, müşterisine ver.');
+    expect(SANDIK_YUVA_SAYISI).toBe(3);
+    const dolu = { ...d, dukkan: { ...d.dukkan, sandik: { anahtar: true, esyalar: [1, 2, 3].map((i) => ({ esyaId: `x${i}`, musteri: {}, is: {} })) } } };
+    expect(sandigaKoy(dolu)).toEqual({ durum: dolu, ileti: 'Sandık dolu, önce birini bitir.' });
+  });
+  test('tepside başlanmış iş varken sandıktan alınmaz; başlanmamış eşya rafa döner', () => {
+    const konuldu = sandigaKoy(kureBasladi()).durum;
+    let d = raftanSec(konuldu, konuldu.dukkan.raf[0]).durum; // tılsım tepside, başlanmadı
+    const tilsim = d.esya.id;
+    const r = sandiktanAl(d, 0, 0);
+    expect(r.ileti).toBe(null);
+    expect(r.durum.esya.id).toBe('kristal-kure');
+    expect(r.durum.dukkan.raf).toContain(tilsim);
+    d = gelenGuncelle(d, { basladi: true });
+    expect(sandiktanAl(d, 0, 0)).toEqual({ durum: d, ileti: `Önce tepsideki ${d.esya.ad} bitsin ya da onu da sandığa koy.` });
+    expect(sandiktanAl(konuldu, 2, 0)).toEqual({ durum: konuldu, ileti: null }); // boş yuva: bir şey olmaz
+  });
+  test('sandıktaki eşya dalganın bitmesini engellemez; yeni dalgada aynı eşya sona kalır ve sandıktaki bitmeden alınmaz', () => {
+    let d = sandigaKoy(kureBasladi()).durum;
+    let dalga = 0;
+    while (!dalga) { // hikâyesiz: pencere ve raf boşalınca yeni dükkân gelir
+      const id = [...d.dukkan.raf, ...d.dukkan.pencere][0];
+      const once = d.dukkan;
+      d = teslim(d, id);
+      if (!once.pencere.length && once.raf.length === 1) dalga = 1;
+    }
+    expect(sandiktaMi(d.dukkan, 'kristal-kure')).toBe(true);
+    expect(d.dukkan.pencere.at(-1)).toBe('kristal-kure');
+    expect(d.dukkan.pencere.filter((id) => id === 'kristal-kure')).toHaveLength(1);
+    const sadeceKure = { ...d, dukkan: { ...d.dukkan, pencere: ['kristal-kure'], raf: [] } };
+    expect(penceredenAl(sadeceKure)).toBe(sadeceKure); // önce sandıktaki bitsin
+  });
+  test('Orin 2. gelişindeki küre sandıkta bekleyip sonraki dalgada teslim edilse de anahtarı verir', () => {
+    let d = hepsiniAl(anahtarli(dukkanDalga(3)));
+    d = gelenGuncelle(raftanSec(d, 'kristal-kure').durum, { basladi: true });
+    const konuldu = sandigaKoy(d).durum;
+    expect(sandiktakiler(konuldu.dukkan)[0].is.gelen.dalga).toBe(3);
+    const sonra = { ...konuldu, dukkan: { ...konuldu.dukkan, hikaye: { ...konuldu.dukkan.hikaye, dalga: 4 } } };
+    const alindi = sandiktanAl(sonra, 0, 0).durum;
+    const anahtarsiz = { ...alindi, dukkan: { ...alindi.dukkan, sandik: { ...alindi.dukkan.sandik, anahtar: false } } };
+    expect(anahtarVerilirMi(anahtarsiz)).toBe(true); // geldiği dalga (3) sayılır
+  });
+});
+
+test('kısayol ?ekran=sandik-dolu: sandıkta Onar\'a gelmiş küre, tepsi boş', () => {
+  expect(EKRANLAR['sandik-dolu']).toBe('Sandik');
+  const d = hazirDurum('sandik-dolu');
+  expect(d.esya).toBe(null);
+  expect(sandiktakiler(d.dukkan).map((k) => [k.esyaId, k.is.gelen.sonSahne])).toEqual([['kristal-kure', 'Onar']]);
+});
