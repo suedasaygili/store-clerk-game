@@ -31,7 +31,7 @@ test('Teslim açılınca adım 7, Geri yok / Pencereye dön › (açık), müşt
   expect(yazilar).toEqual([null, 'Pencereye dön ›']);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   expect(await sahne(page, 'ruh')).toBe('mutlu');
-  expect(await sahne(page, 'balonYazisi')).toBe('Kehanet doğru çıktı… Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!'); // kısayol müşterisi İnsan · Cadı (gizemli)
+  expect(await sahne(page, 'balonYazisi')).toBe('Ayla: Kehanet doğru çıktı… Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!'); // kısayol müşterisi İnsan · Cadı (gizemli)
   expect(await sahne(page, 'panelYazilari')).toEqual([
     'TESLİM', '✓ Kusurlar bulundu', '✓ Çatlaklar kapandı', '✓ Sızıntı mühürlendi', '✓ Küre pırıl pırıl', '✓ Ayak sağlam', 'Kalıcı iz:', '0', 'Ödeme:', '+10',
   ]);
@@ -41,7 +41,7 @@ test('Teslim açılınca adım 7, Geri yok / Pencereye dön › (açık), müşt
 test('kalıcı izler varsa müşteri gözlemlerini söyler', async ({ page }) => {
   await teslimeGit(page, ['catlak-buyudu', { tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }]);
   expect(await sahne(page, 'ruh')).toBe('uzgun');
-  expect(await sahne(page, 'balonYazisi')).toBe('Gölgeler bundan hoşlanmadı. Çatlak sıkılırken biraz büyümüş. Yüzeyde ince çizikler görüyorum.');
+  expect(await sahne(page, 'balonYazisi')).toBe('Ayla: Gölgeler bundan hoşlanmadı. Çatlak sıkılırken biraz büyümüş. Yüzeyde ince çizikler görüyorum.');
   expect((await sahne(page, 'panelYazilari')).slice(-3)).toEqual(['3', 'Ödeme:', '+3']); // üzgün müşteri de öder
 });
 
@@ -89,7 +89,7 @@ test('yazılar taşmıyor', async ({ page }) => {
 // Müşteri tipleri (Sueda): Teslim'de 12×12 yüz yerine eşyayı getiren müşterinin kendisi, ruh hâline göre ifadeyle
 test('Teslim: eşyayı getiren müşteri (kısayolda İnsan · Cadı) mutlu yüzle', async ({ page }) => {
   const hatalar = await teslimeGit(page);
-  expect(await sahne(page, 'musteriTipi')).toEqual({ tip: 'insan-cadi', varyant: 0 });
+  expect(await sahne(page, 'musteriTipi')).toMatchObject({ tip: 'insan-cadi', varyant: 0 }); // + ad (hatırlama)
   expect(await sahne(page, 'musteriIfadesi')).toBe('mutlu');
   expect(hatalar).toEqual([]);
 });

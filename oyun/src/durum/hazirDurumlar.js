@@ -25,7 +25,7 @@ export const EKRANLAR = {
   doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', cati: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah',
   'alet-katalog': 'Tezgah',
   'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket',
-  run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah', 'yan-duvar': 'Tezgah',
+  run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah', 'yan-duvar': 'Tezgah', 'donen-musteri': 'Tezgah',
 };
 
 /** Alet yükseltmesi kısayolları: yükseltme takılı, aletin kendi kısayoluyla aynı ekran ve eşya. */
@@ -123,6 +123,12 @@ export function hazirDurum(ekran, esya) {
     d = sahiplen(d, 'kedi', 'tekir').durum;
     const gelis = { ...d.dukkan.gelis, [d.dukkan.pencere[0]]: 0 };
     return { ...baslangicDurumu({ ...d.dukkan, sikke: 0, gelis }), bakis: 'oda' };
+  }
+  // Hatırlama (2026-12-11): küre tepside; onu geçen sefer iksir şişesini mutlu alan Nirel getirdi
+  if (ekran === 'donen-musteri') {
+    const d = hazirDurum('incele', esya);
+    const nirel = { tip: 'elf-okcu', varyant: 0, ad: 'Nirel', onceki: { esya: 'iksir-sisesi', ruh: 'mutlu', iz: 0, paket: false } };
+    return { ...d, bakis: 'tezgah', dukkan: { ...d.dukkan, musteriler: { ...d.dukkan.musteriler, 'kristal-kure': nirel } } };
   }
   // Diğer müşteriler pencerede bekler; bu eşya tepside
   const dukkan = { pencere: MUSTERILER.filter((e) => e.id !== esya.id).map((e) => e.id), raf: [], musteriler: yeniDukkan(() => 0).musteriler };

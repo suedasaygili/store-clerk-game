@@ -1,6 +1,7 @@
 import { test, expect } from 'vitest';
 import { EKRANLAR, hazirDurum, adrestenEkran, ekranEsyasi } from '../src/durum/hazirDurumlar.js';
 import { dalganinYeniEsyalari } from '../src/veri/yeniEsyalar.js';
+import { yeniDukkan } from '../src/tezgah/dukkan.js';
 import { yeniOyunDurumu } from '../src/durum/oyunDurumu.js';
 import { KRISTAL_KURE, MUSTERILER } from '../src/veri/esyalar.js';
 import { guvenliMi } from '../src/aletler/sabitle/sabitleKurallari.js';
@@ -11,12 +12,12 @@ import { ayakParcalari, ayakBittiMi } from '../src/aletler/ayak/ayakKurallari.js
 const TUM = KRISTAL_KURE.kusurlar.map((k) => k.id);
 
 test('ekran kısayolu (müşteri galerisi ve Dükkânı düzenle ve arka oda ve evcil hayvan dahil), sahne anahtarlarıyla', () => {
-  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', cati: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah', 'alet-katalog': 'Tezgah', 'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket', run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah', 'yan-duvar': 'Tezgah' });
+  expect(EKRANLAR).toEqual({ incele: 'Incele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Run', doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', cati: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah', 'alet-katalog': 'Tezgah', 'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket', run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah', 'yan-duvar': 'Tezgah', 'donen-musteri': 'Tezgah' });
 });
 
 test('İncele: yeni oyun gibi, yalnızca eşya tezgâhta alınmış', () => {
   expect(hazirDurum('incele', KRISTAL_KURE)).toEqual({
-    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: MUSTERILER.map((e) => e.id).filter((id) => id !== 'kristal-kure'), raf: [], musteriler: Object.fromEntries(MUSTERILER.map((e) => [e.id, { tip: 'insan-cadi', varyant: 0 }])) }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
+    ...yeniOyunDurumu(KRISTAL_KURE, { pencere: MUSTERILER.map((e) => e.id).filter((id) => id !== 'kristal-kure'), raf: [], musteriler: yeniDukkan(() => 0).musteriler }), gelen: { alindi: true, basladi: false, hazir: false, sonSahne: null },
   });
 });
 
@@ -113,7 +114,7 @@ test('Teslim kısayolu kristal küreyle hâlâ her adımı bitmiş sayar', () =>
 test('kısayol dükkânında müşteriler İnsan · Cadı', async () => {
   const { hazirDurum, ekranEsyasi } = await import('../src/durum/hazirDurumlar.js');
   const d = hazirDurum('teslim', ekranEsyasi('teslim'));
-  expect(d.dukkan.musteriler['kristal-kure']).toEqual({ tip: 'insan-cadi', varyant: 0 });
+  expect(d.dukkan.musteriler['kristal-kure']).toMatchObject({ tip: 'insan-cadi', varyant: 0 }); // + ad (hatırlama)
 });
 
 // "Dalga seç" kısayolu (Sueda, 2026-12-07): istenen dalgayı/özel müşteriyi beklemeden görmek için.
@@ -168,4 +169,14 @@ test('"?dalga=7" ya da "#dalga=7" → 7; yoksa ya da sayı değilse null', () =>
   expect(adrestenDalga('?dalga=abc', '')).toBeNull();
   expect(adrestenDalga('?ekran=parlat', '')).toBeNull();
   expect(adrestenDalga('?dalga=40', '')).toBe(SON_DALGA);
+});
+
+test('donen-musteri: küre tepside, onu geçen sefer mutlu ayrılan Nirel getirdi (hatırlama)', async () => {
+  const { fisSozu } = await import('../src/tezgah/dukkan.js');
+  const d = hazirDurum('donen-musteri', ekranEsyasi('donen-musteri'));
+  expect(EKRANLAR['donen-musteri']).toBe('Tezgah');
+  expect(d.esya.id).toBe('kristal-kure');
+  expect(d.bakis).toBe('tezgah');
+  expect(d.dukkan.musteriler['kristal-kure']).toMatchObject({ ad: 'Nirel', onceki: { ruh: 'mutlu' } });
+  expect(fisSozu(d)).toMatch(/^Nirel: Yine ben!/);
 });
