@@ -19,7 +19,7 @@ import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz, musteriDokusu } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
-import { satinAl, susDurumu, yukseltmeAl, yukseltmeDurumu, musteriOf, sabirsizMi, fisSozu, penceredekiSoz, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
+import { satinAl, susDurumu, yukseltmeAl, yukseltmeDurumu, musteriOf, sabirsizMi, fisSozu, penceredekiSoz, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi, gunSonuKapat } from './dukkan.js';
 import { GORUS, BAKIS, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas, odaDugmesiHedefi, odaDugmesiYazisi, catiDugmesiHedefi, catiDugmesiYazisi, bakisDugmesiHedefi, bakisDugmesiYazisi } from './bakis.js';
 import { odaCiz } from './odaCiz.js';
 import { petiKur } from '../pet/petSahnede.js';
@@ -30,6 +30,7 @@ import { catiCiz } from './catiCiz.js';
 import { paketIletisi } from '../aletler/paket/paketKurallari.js';
 import { ziyaretciGorunurMu, teklifiReddet, oyunaBasla, miniOyunBul } from '../miniOyun/ziyaretciKurallari.js';
 import { teklifKartiKur } from '../miniOyun/teklifKarti.js';
+import { gunSonuKartiKur } from './gunSonuKarti.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
@@ -141,6 +142,8 @@ export class TezgahSahnesi extends AletEkrani {
       oyna: () => { this.registry.set('durum', oyunaBasla(this.durum)); this.input.setDefaultCursor('default'); this.scene.start(miniOyunBul(dukkan.ziyaretci.oyun).sahne); },
       reddet: () => { const r = teklifiReddet(this.durum); this.yenidenCiz(r.durum, r.ileti); },
     });
+    // Gün sonu kartı (Sueda 2026-12-11): günün son teslimiyle dönünce açılır; kapatınca yeni gün başlar
+    this.gunSonu = gunSonuKartiKur(this, dukkan.gunSonu ?? null, () => this.yenidenCiz(gunSonuKapat(this.durum)));
     if (this.ziyaretciVar && this.dk.musteriKutusu) { // başının yanında oyun balonu
       const m = this.dk.musteriKutusu;
       this.ziyaretciBalonu = this.add.text(m.x + m.w - 8, m.y + 8, '♦ Oyun?', { fontFamily: YAZI, fontSize: '16px', color: '#2a1a10', backgroundColor: '#f4e9c8', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
@@ -167,10 +170,10 @@ export class TezgahSahnesi extends AletEkrani {
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
     this.input.keyboard?.on('keydown', (e) => { // sahiplenme kartı açıkken tuşlar isme gider
-      if (this.sahiplenme?.gorunur) return;
+      if (this.sahiplenme?.gorunur || this.gunSonu?.gorunur) return;
       const b = tusBakisi(e.key, this.bakis, catiAcikMi(this.durum.dukkan)); if (b) this.bak(b);
     });
-    this.input.on('wheel', (_p, _nesneler, _dx, dy) => { const b = tekerBakisi(dy, this.bakis, catiAcikMi(this.durum.dukkan)); if (b) this.bak(b); }); // Sueda: tekerlek de
+    this.input.on('wheel', (_p, _nesneler, _dx, dy) => { if (this.gunSonu?.gorunur) return; const b = tekerBakisi(dy, this.bakis, catiAcikMi(this.durum.dukkan)); if (b) this.bak(b); }); // Sueda: tekerlek de
   }
 
   /** Pencere balonunun yazısı (sözü ölçmek için de): pencerenin solunda, sağ kenarı çerçeveye yakın. */
@@ -578,7 +581,7 @@ export class TezgahSahnesi extends AletEkrani {
   }
 
   bas(p) {
-    if (this.kayiyor || this.kisayollar.some((k) => k.gorunur()) || this.katalogAcik || this.sahiplenme?.gorunur || this.teklif?.gorunur) return;
+    if (this.kayiyor || this.kisayollar.some((k) => k.gorunur()) || this.katalogAcik || this.sahiplenme?.gorunur || this.teklif?.gorunur || this.gunSonu?.gorunur) return;
     const d = this.dunyaNoktasi(p);
     if (!d) return; // şerit ya da adım çubuğu: dünyaya tıklama değil
     this.balonaBak(d); // telefonda müşteriye dokununca balon yine görünür

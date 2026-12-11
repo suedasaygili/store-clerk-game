@@ -1,5 +1,6 @@
 // Evcil hayvan kuralları (Sueda 2026-12-09): saf JS, Phaser içe aktarmaz (Vitest).
 // Tasarım: docs/superpowers/specs/2026-12-09-evcil-hayvan-design.md · Plan: docs/superpowers/plans/2026-12-09-evcil-hayvan.md
+import { kazancEkle } from '../tezgah/gunSonu.js';
 import { sabirsizMi } from '../tezgah/dukkan.js'; // döngüsel içe aktarma: yalnız çağrı anında kullanılır
 
 /** Sahiplenilebilecek türler ve renkleri (tasarım, Claude'un önerisi). */
@@ -144,7 +145,7 @@ export function buluntuAl(durum) {
   const n = dukkan.pet?.buluntu ?? 0;
   if (!n) return { durum, ileti: null };
   return {
-    durum: { ...durum, dukkan: { ...dukkan, sikke: (dukkan.sikke ?? 0) + n, pet: { ...dukkan.pet, buluntu: 0 } } },
+    durum: { ...durum, dukkan: kazancEkle({ ...dukkan, sikke: (dukkan.sikke ?? 0) + n, pet: { ...dukkan.pet, buluntu: 0 } }, n) }, // gün sonu da sayar
     ileti: `${petAdi(dukkan.pet)} yatağına +${n} sikke getirmiş`,
   };
 }

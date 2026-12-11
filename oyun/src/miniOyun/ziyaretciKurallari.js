@@ -1,6 +1,7 @@
 // Mini oyunlar (Sueda 2026-12-09): her dalgada eşya getirmeyen bir ziyaretçi oyun teklif eder. Phaser kullanmaz.
 // 12 oyun her oynayışta karışık sırayla dalgalara dağıtılır; yapılmamış oyunlar atlanır (yavaş yavaş eklenir).
 // Ceza yok: reddetmek, kaçırmak ya da kaybetmek sikke düşürmez. Tasarım docs/superpowers/specs/2026-12-09-mini-oyunlar-design.md
+import { kazancEkle } from '../tezgah/gunSonu.js';
 import { musteriSec } from '../veri/musteriTipleri.js';
 
 /** Liste docs/mini-oyunlar-listesi.md; sahne: oyunun Phaser sahnesi (yapılmışsa). */
@@ -69,10 +70,10 @@ export const oyunaBasla = (durum) => ziyaretciHali(durum, 'oynandi');
 
 /** Oyun bitti: sonuç 'kazandi' | 'berabere' | 'kaybetti' → sikke eklenir (kaybetmek düşürmez). */
 export function oduluVer(durum, sonuc) {
-  return { ...durum, dukkan: { ...durum.dukkan, sikke: (durum.dukkan.sikke ?? 0) + (ODUL[sonuc] ?? 0) } };
+  return sikkeEkle(durum, ODUL[sonuc] ?? 0);
 }
 
 /** Doğrudan sikke ekler (ödülü tablodan gelmeyen oyunlar için, ör. Sikke çevir). */
 export function sikkeEkle(durum, n) {
-  return { ...durum, dukkan: { ...durum.dukkan, sikke: (durum.dukkan.sikke ?? 0) + n } };
+  return { ...durum, dukkan: kazancEkle({ ...durum.dukkan, sikke: (durum.dukkan.sikke ?? 0) + n }, n) }; // gün sonu özeti de sayar
 }
