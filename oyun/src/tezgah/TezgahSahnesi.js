@@ -28,6 +28,7 @@ import { sahiplenmeKartiKur } from '../pet/sahiplenmeKarti.js';
 import { odaAcikMi, odayiAc, odaIletisi, catiAcikMi, catiyiAc, catiIletisi } from '../dekor/oda.js';
 import { catiCiz } from './catiCiz.js';
 import { paketIletisi } from '../aletler/paket/paketKurallari.js';
+import { anahtarVarMi, sandigaTikla, sandiktaMi, vitrinEngelleri } from '../sandik/sandikKurallari.js';
 import { ziyaretciGorunurMu, teklifiReddet, oyunaBasla, miniOyunBul } from '../miniOyun/ziyaretciKurallari.js';
 import { teklifKartiKur } from '../miniOyun/teklifKarti.js';
 
@@ -36,7 +37,7 @@ const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.
 const SERIT = { x: 16, y: GORUS.y + GORUS.h + 6, w: GENISLIK - 32, h: 40 };
 // Pencere balonu: pencerenin solundaki duvarda (sol raflar x 280'de biter), tavanın altından başlar
 const PENCERE_BALONU = { w: 184, ic: 10, bosluk: 14, y: 110, sure: 7000, ustunde: 1500 }; // sure: müşteri gelince kaç ms görünür
-const DUNYA_KUTULARI = ['pencereKutusu', 'pencereEsyaKutusu', 'gelenTepsisi', 'tepsiKutusu', 'hazirKutusu', 'fisKutusu', 'paketKutusu'];
+const DUNYA_KUTULARI = ['pencereKutusu', 'pencereEsyaKutusu', 'gelenTepsisi', 'tepsiKutusu', 'hazirKutusu', 'fisKutusu', 'paketKutusu', 'sandikKutusu', 'vitrinKutusu'];
 
 export class TezgahSahnesi extends AletEkrani {
   constructor() {
@@ -115,6 +116,8 @@ export class TezgahSahnesi extends AletEkrani {
       // Hediye paketi (yeni alet, 2026-12-09): alındıysa tezgâhta; paketli hazır eşya kutu olarak
       paketAleti: (dukkan.yukseltmeler ?? []).includes('hediye-paketi'),
       hazirPaketli: Boolean(this.alindi && this.hazir && this.durum.gelen.paket),
+      vitrin: dukkan.sandik?.vitrin ?? null, // pencerenin sağındaki rafta satılık tılsım (sandık 4. adım)
+      sandikAnahtarli: anahtarVarMi(dukkan), // sandık (2026-12-11): anahtar alınınca kilit açık çizilir
     });
     // Merdiven duvara yaslı: sol yan duvardaki süsler (2026-12-10) onun arkasında kalır
     for (const o of this.cati.onPlan) this.dunya.bringToTop(o);
@@ -163,7 +166,7 @@ export class TezgahSahnesi extends AletEkrani {
       const k = this.dk;
       this.balonaBak(d);
       const tiklanir = d && (icinde(d, k.hazirKutusu) || icinde(d, k.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(d, k.pencereKutusu))
-        || (this.ziyaretciVar && icinde(d, k.pencereKutusu)) || icinde(d, this.oda.acKutusu) || icinde(d, this.cati.merdivenKutusu) || (this.pet && (icinde(d, this.pet.kutu()) || icinde(d, this.pet.buluntuKutusu()))) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || icinde(d, k.paketKutusu) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
+        || (this.ziyaretciVar && icinde(d, k.pencereKutusu)) || icinde(d, this.oda.acKutusu) || icinde(d, this.cati.merdivenKutusu) || (this.pet && (icinde(d, this.pet.kutu()) || icinde(d, this.pet.buluntuKutusu()))) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || icinde(d, k.paketKutusu) || icinde(d, k.sandikKutusu) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
     });
     this.input.keyboard?.on('keydown', (e) => { // sahiplenme kartı açıkken tuşlar isme gider
@@ -436,6 +439,7 @@ export class TezgahSahnesi extends AletEkrani {
     return [
       ...Object.values(this.dk?.hatiraKutulari ?? {}).map((k) => ({ ...sanat(k), ad: 'hatıra' })),
       ...(this.dk?.rozetKutusu ? [{ ...sanat(this.dk.rozetKutusu), ad: 'rozet' }] : []),
+      ...vitrinEngelleri(this.durum.dukkan), // sandık açıksa vitrin rafı
     ];
   }
 
@@ -614,6 +618,8 @@ export class TezgahSahnesi extends AletEkrani {
       return;
     }
     if (icinde(d, k.pencereEsyaKutusu)) {
+      const ilk = this.durum.dukkan.pencere[0];
+      if (sandiktaMi(this.durum.dukkan, ilk)) { this.ileti = `Önce sandıktaki ${esyaBul(ilk).ad} bitsin.`; this.paneliGuncelle(); return; }
       this.yenidenCiz(penceredenAl(this.durum));
       return;
     }
@@ -622,6 +628,13 @@ export class TezgahSahnesi extends AletEkrani {
       const { durum, ileti } = raftanSec(this.durum, raftaki.id);
       if (ileti) { this.ileti = ileti; this.paneliGuncelle(); return; }
       this.yenidenCiz(durum); // eşya gelen tepsisine, kamera tezgâha iner
+      return;
+    }
+    if (icinde(d, k.sandikKutusu)) { // sandık (2026-12-11): kilitliyse ileti, anahtar varsa kendi ekranı
+      const hedef = sandigaTikla(this.durum.dukkan);
+      if (hedef.ileti) { this.ileti = hedef.ileti; this.paneliGuncelle(); return; }
+      this.input.setDefaultCursor('default');
+      this.scene.start(hedef.sahne);
       return;
     }
     if (icinde(d, k.paketKutusu)) { // hediye paketi: yalnız hazır eşyaya; paketliyse yine açılır (fiyonk görünür)

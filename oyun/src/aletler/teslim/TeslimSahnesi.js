@@ -12,6 +12,7 @@ import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali, PIKSEL } from '../ince
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
+import { anahtarVerilirMi, malzemeDususu, malzemeBul, vitrinOdemesi, tilsimBul } from '../../sandik/sandikKurallari.js';
 import { teslimEt, musteriOf, sabirsizMi, ozelSoz, teslimOdemesi, konusanAdi } from '../../tezgah/dukkan.js';
 import { sikkeKoy } from '../../tezgah/sikkeCiz.js';
 import { musteriyiBoya } from '../../musteri/musteriCiz.js';
@@ -214,6 +215,31 @@ export class TeslimSahnesi extends AletEkrani {
       const b = this.add.text(bolge.x, y, 'Bahşiş (paket):', { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu });
       const bs = this.add.text(b.x + b.width + 8, y + 3, `+${this.bahsis}`, { fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu });
       this.panelYazilari.push(b.text, bs.text);
+    }
+    // Sandık (2026-12-11): Orin 2. gelişinde anahtarı bırakır
+    if (anahtarVerilirMi(this.durum)) {
+      y += 32;
+      this.panelYazilari.push(this.add.text(bolge.x, y, 'Hediye: sandık anahtarı', { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu }).text);
+    }
+    // Sandık 4. adım: müşteri vitrindeki tılsımı da alır
+    this.vitrinOdemesi = vitrinOdemesi(this.durum);
+    if (this.vitrinOdemesi) {
+      y += 32;
+      const v = this.add.text(bolge.x, y, `${tilsimBul(this.durum.dukkan.sandik.vitrin).ad}:`, { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu });
+      const vs = this.add.text(v.x + v.width + 8, y + 3, `+${this.vitrinOdemesi}`, { fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu });
+      this.panelYazilari.push(v.text, vs.text);
+    }
+    // Sandık 3. adım: tamirden ara sıra malzeme artar (zar bu ekran açılınca bir kez atılır, teslimEt sandığa ekler)
+    if (this.durum.dusenMalzeme === undefined) {
+      const dusen = malzemeDususu(this.durum, Math.random());
+      this.registry.set('durum', { ...this.durum, dusenMalzeme: dusen && !dusen.dolu ? dusen.id : null, malzemeDolu: Boolean(dusen?.dolu) });
+      this.dusen = dusen;
+    } else this.dusen = this.durum.dusenMalzeme ? { id: this.durum.dusenMalzeme, dolu: false } : this.durum.malzemeDolu ? malzemeDususu(this.durum, 0) : null;
+    if (this.dusen) {
+      y += 32;
+      const ad = malzemeBul(this.dusen.id).ad;
+      const yazi = this.dusen.dolu ? `${ad} arttı, sandıkta yer yok` : `Artan: ${ad} (sandığa)`;
+      this.panelYazilari.push(this.add.text(bolge.x, y, yazi, { fontFamily: YAZI, fontSize: '18px', color: RENK.sizinti }).text);
     }
   }
 

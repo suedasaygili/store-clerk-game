@@ -6,6 +6,7 @@
 import Phaser from 'phaser';
 import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI } from '../ayarlar.js';
 import { PIKSEL } from '../aletler/incele/kureCiz.js';
+import { anahtarVarMi, vitrinEngelleri } from '../sandik/sandikKurallari.js';
 import { tezgahCiz } from '../tezgah/tezgahCiz.js';
 import { KOSELER } from '../tezgah/tezgahKurallari.js';
 import { GORUS } from '../tezgah/bakis.js';
@@ -56,11 +57,13 @@ export class DuzenleSahnesi extends Phaser.Scene {
     this.dk = tezgahCiz(this, this.dunya, KOSELER, {
       hatiralar: dukkan.hikaye?.hatiralar ?? [],
       sira: Math.max(0, dukkan.pencere.length - 1),
+      sandikAnahtarli: anahtarVarMi(dukkan), vitrin: dukkan.sandik?.vitrin ?? null, // vitrin rafı Düzenle'de de görünsün
     });
     // Engeller: hatıralar ve "+N" rozeti (pencerenin içi kuralda hep engel)
     this.engeller = [
       ...Object.values(this.dk.hatiraKutulari ?? {}).map((k) => ({ ...sanat(k), ad: 'hatıra' })),
       ...(this.dk.rozetKutusu ? [{ ...sanat(this.dk.rozetKutusu), ad: 'rozet' }] : []),
+      ...vitrinEngelleri(dukkan), // sandık açıksa vitrin rafı
     ];
     this.alanlariCiz();
     this.rafCizimi = this.add.graphics();

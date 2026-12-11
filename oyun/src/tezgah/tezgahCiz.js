@@ -5,6 +5,8 @@ import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { bayer } from '../aletler/incele/pikselSanat.js';
 import { musteriyiBoya, MUSTERI_BOYUT } from '../musteri/musteriCiz.js';
 import { SAYI } from '../ayarlar.js';
+import { sandikBoya, SANDIK_BOYUT, tilsimBoya } from '../sandik/sandikCiz.js';
+import { VITRIN_KUTUSU } from '../sandik/sandikKurallari.js';
 
 export const TEZGAH_RENK = {
   duvar: '#2a2440', harc: '#1c1730', tugla: '#332b4a',
@@ -47,6 +49,8 @@ const IGNE_YASTIGI = { x: 192, y: 196 }; // kâğıt ve kumaş köşesi: iğne y
 const PENSE = { x: 132, y: 234 }; // kuyumcu pensesi: rün köşesinin sağ altı (Taş yuvası)
 const AG_YERI = { x: 56, y: 208 }; // ateşböceği ağı: cam köşesinde huninin sağı (Işık, büyülü fener)
 const PAKET_YERI = { x: 204, y: 146 }; // hediye paketi (yeni alet): hazır tepsisinin sağında, tezgâh üstünde kutu + makara
+const VITRIN_YERI = { x: VITRIN_KUTUSU.x, y: VITRIN_KUTUSU.y + 11 }; // tılsım vitrini (sandık 4. adım): pencerenin sağında duvarda küçük raf; tılsım üstünde
+const SANDIK_YERI = { x: 272, y: 144 }; // sandık (2026-12-11): tezgâhın üst şeridinin sağ ucu, boş yer
 const SUNGER_YERI = { x: 118, y: 190 }; // sarı sünger: rün köşesinin ortası, kalemin altı (Sil, lanetli kolye)
 const RUN_KAYMA = { kalem: [21, 114], sise: [41, 110], tabla: [28, 116] };
 
@@ -146,8 +150,14 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   if (metalAcik) cekicAletleriniCiz(c);
   if (metalAcik) halkaAnahtariniCiz(c);
   if (metalAcik) bilegiTasiniCiz(c);
-  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [], yerlesim = {}, petTur, paketAleti = false, hazirPaketli = false } = esyalar;
+  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [], yerlesim = {}, petTur, paketAleti = false, hazirPaketli = false, sandikAnahtarli = false, vitrin = null } = esyalar;
   if (paketAleti) paketAletiniCiz(c);
+  sandikBoya(c, SANDIK_YERI.x, SANDIK_YERI.y, { anahtarli: sandikAnahtarli });
+  if (sandikAnahtarli) { // vitrin rafı: sandık açılınca duvarda belirir
+    nokta(c, R.golge, VITRIN_YERI.x + 1, VITRIN_YERI.y + 3, 16, 1);
+    nokta(c, R.cerceveKoyu, VITRIN_YERI.x, VITRIN_YERI.y, 16, 3); nokta(c, R.raf, VITRIN_YERI.x, VITRIN_YERI.y, 16, 2); nokta(c, R.rafAcik, VITRIN_YERI.x, VITRIN_YERI.y, 16, 1);
+    if (vitrin) tilsimBoya(c, vitrin, VITRIN_YERI.x + 3, VITRIN_YERI.y - 10);
+  }
   const fisEsyasi = tepsi ?? hazir;
   if (fisEsyasi) { // fiş kâğıdı (yazıları sahne ekler)
     nokta(c, R.golge, FIS.x + 1, FIS.y + 1, FIS.w, FIS.h);
@@ -223,7 +233,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
     const anahtar = `tezgah-esya-${e.id}`;
     if (!sahne.textures.exists(anahtar)) {
       const et = sahne.textures.createCanvas(anahtar, ESYA.w, ESYA.h);
-      if (YENI_CIZIMLER[e.cizim]) YENI_CIZIMLER[e.cizim].kucuk(et.context); else if (e.cizim === 'sise') siseyiCiz(et.context); else if (e.cizim === 'yuzuk') yuzuguCiz(et.context); else if (e.cizim === 'pelerin') pelerinCiz(et.context); else if (e.cizim === 'kalkan') kalkaniCiz(et.context); else if (e.cizim === 'pusula') pusulayiCiz(et.context); else if (e.cizim === 'hancer') hanceriCiz(et.context); else if (e.cizim === 'migfer') migferiCiz(et.context); else if (e.cizim === 'kolye') kolyeyiCiz(et.context); else if (e.cizim === 'supurge') supurgeyiCiz(et.context); else if (e.cizim === 'fener') feneriCiz(et.context); else if (e.cizim === 'telefon') telefonuCiz(et.context); else if (e.kure) kureyiCiz(et.context); else tilsimiCiz(et.context);
+      esyaKucukBoya(et.context, e);
       et.refresh();
     }
     return anahtar;
@@ -257,6 +267,8 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   api.hazirResmi = resimler.hazir ?? null;
   api.paketKutusu = paketAleti ? oyun({ x: PAKET_YERI.x, y: PAKET_YERI.y, w: 22, h: 12 }, 2) : null;
   api.fisKutusu = fisEsyasi ? oyun(FIS) : null;
+  api.sandikKutusu = oyun({ ...SANDIK_YERI, ...SANDIK_BOYUT }, 1);
+  api.vitrinKutusu = sandikAnahtarli && vitrin ? oyun({ x: VITRIN_YERI.x + 3, y: VITRIN_YERI.y - 10, w: 10, h: 10 }) : null;
   // Elde taşınan hazır eşya: ekrana sabit, fareyi izler (bakış değişince elde kalır); dünyaya eklenmez
   api.elResmi = hazir ? sahne.add.image(0, 0, dokuAnahtari(hazir)).setScale(PIKSEL).setDepth(6).setVisible(false) : null;
   const yuvaSayisi = RAF_SATIRLARI.length * RAF_YUVALARI.length;
@@ -687,3 +699,9 @@ const HATIRALAR = {
     px(CERCEVE, 4, -2, 2, 2);
   } },
 };
+
+/** Eşyanın küçük resmi (ESYA_KUCUK ölçüsünde, raf/tepsi çizimi); Sandık ekranı da kullanır. */
+export function esyaKucukBoya(c, e) {
+  if (YENI_CIZIMLER[e.cizim]) YENI_CIZIMLER[e.cizim].kucuk(c); else if (e.cizim === 'sise') siseyiCiz(c); else if (e.cizim === 'yuzuk') yuzuguCiz(c); else if (e.cizim === 'pelerin') pelerinCiz(c); else if (e.cizim === 'kalkan') kalkaniCiz(c); else if (e.cizim === 'pusula') pusulayiCiz(c); else if (e.cizim === 'hancer') hanceriCiz(c); else if (e.cizim === 'migfer') migferiCiz(c); else if (e.cizim === 'kolye') kolyeyiCiz(c); else if (e.cizim === 'supurge') supurgeyiCiz(c); else if (e.cizim === 'fener') feneriCiz(c); else if (e.cizim === 'telefon') telefonuCiz(c); else if (e.kure) kureyiCiz(c); else tilsimiCiz(c);
+}
+export const ESYA_KUCUK = ESYA;

@@ -1,6 +1,7 @@
 // Deneme kısayolları: bir ekranı, önceki adımlar bitmiş hâlde doğrudan açmak için hazır durumlar
 // (Sueda: "her seferinde baştan denemek yerine direkt konunun olduğu kısmı test edebilir miyim").
 import { yeniOyunDurumu, sabitleGuncelle, onarGuncelle, parlatGuncelle, ayakGuncelle, gelenGuncelle, doldurGuncelle, tasGuncelle, dikisGuncelle, cekicGuncelle, silGuncelle, isikGuncelle, runGuncelle, halkaGuncelle, bileGuncelle } from './oyunDurumu.js';
+import { sandigaKoy } from '../sandik/sandikKurallari.js';
 import { lanetHucreleri } from '../aletler/sil/silKurallari.js';
 import { cekicNoktaSayisi } from '../aletler/cekic/cekicKurallari.js';
 import { halkaSayisi } from '../aletler/halka/halkaKurallari.js';
@@ -26,6 +27,7 @@ export const EKRANLAR = {
   'alet-katalog': 'Tezgah',
   'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket',
   run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah', 'yan-duvar': 'Tezgah', 'donen-musteri': 'Tezgah',
+  sandik: 'Sandik', 'sandik-dolu': 'Sandik',
 };
 
 /** Alet yükseltmesi kısayolları: yükseltme takılı, aletin kendi kısayoluyla aynı ekran ve eşya. */
@@ -98,6 +100,14 @@ export function hazirDurum(ekran, esya) {
     return gelenGuncelle({ ...d, dukkan: { ...d.dukkan, yukseltmeler: ['hediye-paketi'] } }, { hazir: true });
   }
   // Alet yükseltmesi (2026-12-09): dükkânın başı, üç yükseltmeyi de almaya yetecek sikke
+  // Sandık (2026-12-11): dükkânın başı, sandığın anahtarı alınmış
+  if (ekran === 'sandik') return baslangicDurumu({ ...yeniDukkan(() => 0), sandik: { anahtar: true } });
+  // Sandıkta yarım iş (2. adım): küre Onar'a kadar gelmiş, sandığa konmuş; tepsi boş, müşteriler pencerede
+  if (ekran === 'sandik-dolu') {
+    const d = gelenGuncelle(hazirDurum('onar', KRISTAL_KURE), { basladi: true, sonSahne: 'Onar' });
+    const malzemeler = { 'kristal-tozu': 3, 'run-tozu': 3, 'ay-ipligi': 3, 'ejder-pulu': 3 }; // birleştirmeyi denemeye yetecek
+    return sandigaKoy({ ...d, dukkan: { ...d.dukkan, sandik: { anahtar: true, malzemeler } } }).durum;
+  }
   if (ekran === 'alet-katalog') return baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 200 });
   // Arka oda (Oturum 24): oda kapalı, açmaya ve bir zemin süsü almaya yetecek sikke, bakış odada
   if (ekran === 'oda') return { ...baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 300 }), bakis: 'oda' };
