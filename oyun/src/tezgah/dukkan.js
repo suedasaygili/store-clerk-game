@@ -90,6 +90,9 @@ export function fisSozu(durum) {
   return musteri.ad ? `${musteri.ad}: ${soz}` : soz; // hatırlama: müşterinin adı
 }
 
+/** Pencerede eşyasını uzatan müşterinin balondaki sözü (fişteki sözün aynısı); eşya yoksa null. */
+export const penceredekiSoz = (durum, esyaId) => (esyaId && esyaBul(esyaId) ? fisSozu({ ...durum, esya: esyaBul(esyaId) }) : null);
+
 /** Eşyayı getiren müşterinin adı (özel müşteride kendi adı); eski kayıtta ad yoksa null. */
 export function konusanAdi(durum) {
   const m = musteriOf(durum, durum.esya?.id);

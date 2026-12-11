@@ -19,7 +19,7 @@ import { kisayollariKur } from '../sahneler/kisayollar.js';
 import { esyaBul } from '../veri/esyalar.js';
 import { tezgahCiz, musteriDokusu } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
-import { satinAl, susDurumu, yukseltmeAl, yukseltmeDurumu, musteriOf, sabirsizMi, fisSozu, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
+import { satinAl, susDurumu, yukseltmeAl, yukseltmeDurumu, musteriOf, sabirsizMi, fisSozu, penceredekiSoz, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi } from './dukkan.js';
 import { GORUS, BAKIS, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas, odaDugmesiHedefi, odaDugmesiYazisi, catiDugmesiHedefi, catiDugmesiYazisi, bakisDugmesiHedefi, bakisDugmesiYazisi } from './bakis.js';
 import { odaCiz } from './odaCiz.js';
 import { petiKur } from '../pet/petSahnede.js';
@@ -34,6 +34,8 @@ import { teklifKartiKur } from '../miniOyun/teklifKarti.js';
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
 const SERIT = { x: 16, y: GORUS.y + GORUS.h + 6, w: GENISLIK - 32, h: 40 };
+// Pencere balonu: pencerenin solundaki duvarda (sol raflar x 280'de biter), tavanın altından başlar
+const PENCERE_BALONU = { w: 184, ic: 10, bosluk: 14, y: 110, sure: 7000, ustunde: 1500 }; // sure: müşteri gelince kaç ms görünür
 const DUNYA_KUTULARI = ['pencereKutusu', 'pencereEsyaKutusu', 'gelenTepsisi', 'tepsiKutusu', 'hazirKutusu', 'fisKutusu', 'paketKutusu'];
 
 export class TezgahSahnesi extends AletEkrani {
@@ -144,6 +146,9 @@ export class TezgahSahnesi extends AletEkrani {
       this.ziyaretciBalonu = this.add.text(m.x + m.w - 8, m.y + 8, '♦ Oyun?', { fontFamily: YAZI, fontSize: '16px', color: '#2a1a10', backgroundColor: '#f4e9c8', padding: { x: 8, y: 4 } }).setOrigin(0, 1);
       this.dunya.add(this.ziyaretciBalonu);
     }
+    // Pencere balonu (Sueda 2026-12-11): eşyasını uzatan müşterinin sözü pencerenin solunda, duvarda
+    this.pencereBalonu = null;
+    if (!sahibiBekliyor && penceredeki && this.dk.musteriKutusu) this.pencereBalonunuKur(penceredekiSoz(this.durum, penceredeki));
     this.kartiGuncelle();
     // Fareyle etrafa bakma (Sueda): yeniden çizimde yan bakış korunur; başka ekrandan gelince ortadan başlar
     this.fareX = veri.oncekiFareX ?? null;
@@ -156,6 +161,7 @@ export class TezgahSahnesi extends AletEkrani {
       if (this.eldeki) this.elResmi.setPosition(p.x, p.y);
       const d = this.dunyaNoktasi(p);
       const k = this.dk;
+      this.balonaBak(d);
       const tiklanir = d && (icinde(d, k.hazirKutusu) || icinde(d, k.pencereEsyaKutusu) || (this.alindi && this.hazir && icinde(d, k.pencereKutusu))
         || (this.ziyaretciVar && icinde(d, k.pencereKutusu)) || icinde(d, this.oda.acKutusu) || icinde(d, this.cati.merdivenKutusu) || (this.pet && (icinde(d, this.pet.kutu()) || icinde(d, this.pet.buluntuKutusu()))) || k.aletKutulari.some((a) => icinde(d, a.kutu)) || icinde(d, k.paketKutusu) || k.rafKutulari.some((r) => icinde(d, r.kutu)) || k.koseKutulari.some((r) => icinde(d, r.kutu)));
       this.input.setDefaultCursor(tiklanir ? 'pointer' : 'default');
@@ -165,6 +171,56 @@ export class TezgahSahnesi extends AletEkrani {
       const b = tusBakisi(e.key, this.bakis, catiAcikMi(this.durum.dukkan)); if (b) this.bak(b);
     });
     this.input.on('wheel', (_p, _nesneler, _dx, dy) => { const b = tekerBakisi(dy, this.bakis, catiAcikMi(this.durum.dukkan)); if (b) this.bak(b); }); // Sueda: tekerlek de
+  }
+
+  /** Pencere balonunun yazısı (sözü ölçmek için de): pencerenin solunda, sağ kenarı çerçeveye yakın. */
+  pencereBalonuYazisi(soz) {
+    const p = this.dk.pencereKutusu;
+    return this.add.text(p.x - PENCERE_BALONU.bosluk - PENCERE_BALONU.w + PENCERE_BALONU.ic, PENCERE_BALONU.y + PENCERE_BALONU.ic, soz, {
+      fontFamily: YAZI, fontSize: '14px', color: RENK.fisYazi, wordWrap: { width: PENCERE_BALONU.w - 2 * PENCERE_BALONU.ic }, lineSpacing: 2,
+    });
+  }
+
+  /** Balonun kutusu (dünya koordinatı), çizmeden; testler en uzun sözü ölçer. */
+  pencereBalonuOlc(soz) {
+    const t = this.pencereBalonuYazisi(soz);
+    const k = { x: t.x - PENCERE_BALONU.ic, y: PENCERE_BALONU.y, w: PENCERE_BALONU.w, h: t.height + 2 * PENCERE_BALONU.ic };
+    t.destroy();
+    return k;
+  }
+
+  pencereBalonunuKur(soz) {
+    if (!soz) return;
+    const yazi = this.pencereBalonuYazisi(soz);
+    const k = { x: yazi.x - PENCERE_BALONU.ic, y: PENCERE_BALONU.y, w: PENCERE_BALONU.w, h: yazi.height + 2 * PENCERE_BALONU.ic };
+    const g = this.add.graphics();
+    g.fillStyle(sayiRenk(RENK.fisBaslik)).fillRoundedRect(k.x - 3, k.y - 3, k.w + 6, k.h + 6, 6);
+    g.fillStyle(sayiRenk(RENK.fisZemin)).fillRoundedRect(k.x, k.y, k.w, k.h, 6);
+    const ky = k.y + 28; // kuyruk müşterinin yüzüne doğru (sağa)
+    g.fillStyle(sayiRenk(RENK.fisBaslik)).fillTriangle(k.x + k.w, ky - 10, k.x + k.w, ky + 10, k.x + k.w + PENCERE_BALONU.bosluk + 2, ky);
+    g.fillStyle(sayiRenk(RENK.fisZemin)).fillTriangle(k.x + k.w - 2, ky - 7, k.x + k.w - 2, ky + 7, k.x + k.w + PENCERE_BALONU.bosluk - 3, ky);
+    this.balonKabi = this.add.container(0, 0, [g, yazi]);
+    this.dunya.add(this.balonKabi);
+    // Duvardaki süs ve hatıraları sürekli kapatmasın: müşteri yeni gelince birkaç saniye, sonra fareyle üstüne gelince
+    const ilkKez = this.registry.get('pencereBalonuGosterilen') !== this.penceredeki;
+    this.registry.set('pencereBalonuGosterilen', this.penceredeki);
+    this.pencereBalonuBitis = ilkKez ? Date.now() + PENCERE_BALONU.sure : 0;
+    this.balonKabi.setAlpha(ilkKez ? 1 : 0);
+    this.pencereBalonu = { yazi: yazi.text, kutu: k, gorunur: ilkKez };
+  }
+
+  /** Fare (ya da telefonda parmak) müşterinin üstündeyse balon biraz daha görünür kalır. */
+  balonaBak(d) {
+    if (this.pencereBalonu && d && icinde(d, this.dk.musteriKutusu)) this.pencereBalonuBitis = Math.max(this.pencereBalonuBitis, Date.now() + PENCERE_BALONU.ustunde);
+  }
+
+  /** Balon görünürlüğü: süre dolunca yavaşça söner, fare müşterinin üstündeyse görünür. */
+  pencereBalonunuGuncelle(dt) {
+    if (!this.pencereBalonu) return;
+    const gorunur = Date.now() < this.pencereBalonuBitis;
+    this.pencereBalonu.gorunur = gorunur;
+    const a = this.balonKabi.alpha;
+    this.balonKabi.setAlpha(a + ((gorunur ? 1 : 0) - a) * Math.min(1, dt / 120));
   }
 
   /** Tezgâhtaki müşteri fişi: gelen tepsisinin yanında kâğıt (panel kalktı). */
@@ -458,6 +514,7 @@ export class TezgahSahnesi extends AletEkrani {
   update(_zaman, dt) {
     if (!this.dk) return;
     this.pet?.guncelle(dt);
+    this.pencereBalonunuGuncelle(dt);
     // Sabır: saniyede bir bakılır; yüz değiştiyse yalnız müşteri dokusu değişir
     this.sabirSayaci += dt;
     if (this.sabirSayaci >= 1000) {
@@ -524,6 +581,7 @@ export class TezgahSahnesi extends AletEkrani {
     if (this.kayiyor || this.kisayollar.some((k) => k.gorunur()) || this.katalogAcik || this.sahiplenme?.gorunur || this.teklif?.gorunur) return;
     const d = this.dunyaNoktasi(p);
     if (!d) return; // şerit ya da adım çubuğu: dünyaya tıklama değil
+    this.balonaBak(d); // telefonda müşteriye dokununca balon yine görünür
     const k = this.dk;
     if (this.pet && icinde(d, this.pet.buluntuKutusu())) { // yataktaki sikkeyi al (Görev 7)
       const { durum, ileti } = buluntuAl(this.durum);
