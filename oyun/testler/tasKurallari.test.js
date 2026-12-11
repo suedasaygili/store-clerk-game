@@ -64,7 +64,7 @@ describe('durum ve teslim', () => {
   });
   it('eğri taşı müşteri fark eder', () => {
     const t = musteriTepkisi([{ tur: 'egri' }], { mutluSoz: 'x' });
-    expect(t.sozler).toContain('Taş biraz eğri duruyor.');
+    expect(t.sozler).toContain('Taş biraz eğri oturmuş.');
   });
 });
 

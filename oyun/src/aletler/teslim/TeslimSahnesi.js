@@ -156,7 +156,7 @@ export class TeslimSahnesi extends AletEkrani {
     this.musteriTitizligi = titizlik(tip);
     this.musteriTonu = ton(tip);
     this.musteriSabirsiz = sabirsizMi(this.durum, this.durum.esya?.id);
-    const tepki = musteriTepkisi(this.durum.hasarlar, this.durum.esya, this.musteriTitizligi, this.musteriTonu, this.musteriSabirsiz);
+    const tepki = musteriTepkisi(this.durum.hasarlar, this.durum.esya, this.musteriTitizligi, this.musteriTonu, this.musteriSabirsiz, musteriOf(this.durum, this.durum.esya?.id).varyant ?? 0);
     this.ruh = tepki.ruh;
     this.balonYazisi = [...tepki.sozler, ozelSoz(this.durum)].filter(Boolean).join(' '); // özel müşteri sözü sonda
     const kutu = { x: alan.x + 16, y: alan.y + 12, w: alan.w - 32, h: 0 };

@@ -37,5 +37,5 @@ it('kısayol ?ekran=supurge Dikiş’i süpürgeyle açar; kâğıt köşesi Dik
 
 it('Teslim: gevşek bağ süpürgeye göre söylenir; pelerin eski cümlesini korur', () => {
   expect(musteriTepkisi([{ tur: 'gevsek' }], UCAN_SUPURGE).sozler).toContain('Bağlardan biri gevşek, bir çalı sallanıyor.');
-  expect(musteriTepkisi([{ tur: 'gevsek' }], BUYULU_PELERIN).sozler).toContain('Dikişlerden biri gevşek duruyor.');
+  expect(musteriTepkisi([{ tur: 'gevsek' }], BUYULU_PELERIN).sozler).toContain('Bir dikiş gevşek kalmış.');
 });

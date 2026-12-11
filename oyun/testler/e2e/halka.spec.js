@@ -132,6 +132,6 @@ test('Teslim: hizalı pusula, mutlu söz; çizik varsa müşteri fark eder', asy
     o.scene.getScene('Teslim').scene.restart();
   });
   await page.waitForTimeout(150);
-  expect(await t('balonYazisi')).toContain('Pusulanın kasası çizilmiş.');
+  expect(await t('balonYazisi')).toContain('Kasası çizilmiş ama.');
   expect(hatalar).toEqual([]);
 });

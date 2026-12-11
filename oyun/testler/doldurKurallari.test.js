@@ -57,7 +57,7 @@ describe('durum', () => {
 test('Teslim: taşma izi müşterinin gözünden kaçmaz', () => {
   const t = musteriTepkisi([{ tur: 'tasma' }], IKSIR_SISESI);
   expect(t.ruh).toBe('memnun');
-  expect(t.sozler).toContain('Şişenin dışı biraz yapış yapış.');
+  expect(t.sozler).toContain('Şişenin dışı yapış yapış olmuş.');
 });
 
 // Sueda: "%91'e geldi ama hazır tepsisine geçemiyorum" → bandın üstü ile taşma arası çıkışsız kalıyordu.

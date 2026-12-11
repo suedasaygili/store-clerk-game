@@ -121,6 +121,6 @@ test('Teslim: taşlı yüzük, mutlu söz ve iki satır; eğriyse müşteri fark
   });
   await page.waitForTimeout(150);
   expect(await t('ruh')).toBe('memnun');
-  expect(await t('balonYazisi')).toContain('Taş biraz eğri duruyor.');
+  expect(await t('balonYazisi')).toContain('Taş biraz eğri oturmuş.');
   expect(hatalar).toEqual([]);
 });

@@ -3,22 +3,22 @@ import { KRISTAL_KURE, KORUYUCU_TILSIM } from '../src/veri/esyalar.js';
 import { musteriTepkisi, teslimSatirlari } from '../src/aletler/teslim/teslimKurallari.js';
 
 test('hasar yoksa müşteri mutlu, tek cümle', () => {
-  expect(musteriTepkisi([], KRISTAL_KURE)).toEqual({ ruh: 'mutlu', sozler: ['Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!'] });
+  expect(musteriTepkisi([], KRISTAL_KURE)).toEqual({ ruh: 'mutlu', sozler: ['Gelecek yine net görünüyor. Yarın yağmur yağacakmış, bak.'] });
 });
 
 test('1–2 iz: memnun, her iz türü için bir gözlem', () => {
   const t = musteriTepkisi([{ tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }]);
-  expect(t).toEqual({ ruh: 'memnun', sozler: ['Güzel olmuş, teşekkürler. Ama…', 'Yüzeyde ince çizikler görüyorum.'] });
+  expect(t).toEqual({ ruh: 'memnun', sozler: ['Olmuş, sağ ol. Yalnız…', 'Üstünde ince çizikler var.'] });
 });
 
 test('3+ iz: üzgün, gözlemler sabit sırada (çatlak, yanık, çizik)', () => {
   const t = musteriTepkisi([{ tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'asiri-isi', boylam: 0, enlem: 0 }, 'catlak-buyudu']);
   expect(t.ruh).toBe('uzgun');
   expect(t.sozler).toEqual([
-    'Hmm… Berrak ama pek iç açıcı değil.',
-    'Çatlak sıkılırken biraz büyümüş.',
+    'Hmm. Pek içime sinmedi.',
+    'Çatlak biraz büyümüş sanki.',
     'Camda küçük bir yanık izi var.',
-    'Yüzeyde ince çizikler görüyorum.',
+    'Üstünde ince çizikler var.',
   ]);
 });
 
@@ -30,7 +30,7 @@ test('teslim satırları: beş adım ✓ ve kalıcı iz sayısı', () => {
 });
 
 test('tılsım: mutlu söz ve teslim satırları eşyanın kendisinden', () => {
-  expect(musteriTepkisi([], KORUYUCU_TILSIM)).toEqual({ ruh: 'mutlu', sozler: ['Rünler yine parlıyor! Kendimi şimdiden güvende hissediyorum.'] });
+  expect(musteriTepkisi([], KORUYUCU_TILSIM)).toEqual({ ruh: 'mutlu', sozler: ['Rünler yine parlıyor. Bu gece rahat uyurum.'] });
   expect(teslimSatirlari([], KORUYUCU_TILSIM)).toEqual({ adimlar: ['✓ Koruma rünü yandı', '✓ Işık rünü yandı', '✓ Bağ rünü yandı'], izSayisi: 0 });
 });
 
@@ -55,20 +55,20 @@ test('normal müşteri eski kural: 2 iz memnun, 3 üzgün', () => {
 // Konuşma tonu (3. adım): ana cümleler tondan, gözlemler aynı
 test('ton: huysuz memnun, gizemli üzgün, telaşlı mutlu', () => {
   const m = musteriTepkisi([{ tur: 'cizik', boylam: 0, enlem: 0 }], KRISTAL_KURE, 'normal', 'huysuz');
-  expect(m).toEqual({ ruh: 'memnun', sozler: ['İdare eder. Ama…', 'Yüzeyde ince çizikler görüyorum.'] });
-  expect(musteriTepkisi(iz(3), KRISTAL_KURE, 'normal', 'gizemli').sozler[0]).toBe('Gölgeler bundan hoşlanmadı.');
-  expect(musteriTepkisi([], KRISTAL_KURE, 'normal', 'telasli').sozler).toEqual([`Harika, hemen gidiyorum! ${KRISTAL_KURE.mutluSoz}`]);
+  expect(m).toEqual({ ruh: 'memnun', sozler: ['İdare eder. Ama…', 'Üstünde ince çizikler var.'] });
+  expect(musteriTepkisi(iz(3), KRISTAL_KURE, 'normal', 'gizemli').sozler[0]).toBe('Hm. Bunu konuşmayalım.');
+  expect(musteriTepkisi([], KRISTAL_KURE, 'normal', 'telasli').sozler).toEqual([`Süper, koşuyorum! ${KRISTAL_KURE.mutluSoz}`]);
 });
 
 test('ton verilmezse eski cümleler', () => {
-  expect(musteriTepkisi(iz(1), KRISTAL_KURE).sozler[0]).toBe('Güzel olmuş, teşekkürler. Ama…');
+  expect(musteriTepkisi(iz(1), KRISTAL_KURE).sozler[0]).toBe('Olmuş, sağ ol. Yalnız…');
 });
 
-test('sabırsız müşteri: ilk cümle "Nihayet… " ile başlar, ruh değişmez', () => {
+test('sabırsız müşteri: ilk cümle "Epey bekledim. " ile başlar, ruh değişmez', () => {
   const t = musteriTepkisi(iz(1), KRISTAL_KURE, 'normal', 'huysuz', true);
   expect(t.ruh).toBe('memnun');
-  expect(t.sozler).toEqual(['Nihayet… İdare eder. Ama…', 'Yüzeyde ince çizikler görüyorum.']);
-  expect(musteriTepkisi([], KRISTAL_KURE, 'normal', 'neseli', false).sozler[0].startsWith('Oleey!')).toBe(true);
+  expect(t.sozler).toEqual(['Epey bekledim. İdare eder. Ama…', 'Üstünde ince çizikler var.']);
+  expect(musteriTepkisi([], KRISTAL_KURE, 'normal', 'neseli', false).sozler[0].startsWith('Ayy, bayıldım!')).toBe(true);
 });
 
 // Altın sikke (Sueda, 2026-12-07): ödeme teslim kalitesine (müşterinin ruh hâline) göre; hep bir şey kazandırır

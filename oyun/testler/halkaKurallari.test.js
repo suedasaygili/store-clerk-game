@@ -60,6 +60,6 @@ describe('birak', () => {
     expect(halkaBittiMi(h([0, -100], [0]))).toBe(false);
   });
   it('kasa çiziğini müşteri fark eder', () => {
-    expect(musteriTepkisi([{ tur: 'kasa-cizik', halka: 0 }], { mutluSoz: 'x' }).sozler).toContain('Pusulanın kasası çizilmiş.');
+    expect(musteriTepkisi([{ tur: 'kasa-cizik', halka: 0 }], { mutluSoz: 'x' }).sozler).toContain('Kasası çizilmiş ama.');
   });
 });

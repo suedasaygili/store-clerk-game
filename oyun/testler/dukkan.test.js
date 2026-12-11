@@ -158,14 +158,14 @@ test('müşterisi kayıtlı olmayan eşya varsayılan müşteriyle gelir', () =>
   expect(musteriOf({ dukkan: { pencere: [], raf: [], musteriler: {} } }, 'x')).toEqual(VARSAYILAN_MUSTERI);
 });
 
-test('fiş sözü: ton başı + eşyanın sözü + getiren müşterinin titizlik cümlesi', async () => {
+test('fiş sözü: ton başı + eşyanın sözü + getiren müşterinin titizlik cümlesi (tırnaksız, tek ağız)', async () => {
   const { fisSozu } = await import('../src/tezgah/dukkan.js');
   const d = (tip) => ({ esya: KRISTAL_KURE, dukkan: { pencere: [], raf: [], musteriler: { 'kristal-kure': { tip, varyant: 0 } } } });
-  expect(fisSozu(d('insan-soylu'))).toBe(`İyi günler, usta. ${KRISTAL_KURE.musteriSozu} İz istemem, lütfen dikkatli ol!`);
-  expect(fisSozu(d('insan-demirci'))).toBe(`Hıh. ${KRISTAL_KURE.musteriSozu} İz istemem, lütfen dikkatli ol!`);
-  expect(fisSozu(d('insan-gezgin'))).toBe(`Merhaba merhaba! ${KRISTAL_KURE.musteriSozu} Ufak bir iz dert değil.`);
-  expect(fisSozu(d('insan-cadi'))).toBe(`Kader beni buraya getirdi… ${KRISTAL_KURE.musteriSozu}`);
-  expect(fisSozu({ esya: KRISTAL_KURE, dukkan: { pencere: [], raf: [] } })).toBe(`Merhaba merhaba! ${KRISTAL_KURE.musteriSozu} Ufak bir iz dert değil.`);
+  expect(fisSozu(d('insan-soylu'))).toBe(`İyi günler. Size bir işim düştü. Düşürdüm, artık geleceği bulanık gösteriyor. Bir çizik bile olmasın, ona göre.`);
+  expect(fisSozu(d('insan-demirci'))).toBe(`Hıh. Düşürdüm, artık geleceği bulanık gösteriyor. Bir çizik bile olmasın, ona göre.`);
+  expect(fisSozu(d('insan-gezgin'))).toBe(`Selaaam! Düşürdüm, artık geleceği bulanık gösteriyor. Biraz iz kalsa da olur, takılmam.`);
+  expect(fisSozu(d('insan-cadi'))).toBe(`Kimse görmeden halledelim. Düşürdüm, artık geleceği bulanık gösteriyor.`);
+  expect(fisSozu({ esya: KRISTAL_KURE, dukkan: { pencere: [], raf: [] } })).toBe(`Selaaam! Düşürdüm, artık geleceği bulanık gösteriyor. Biraz iz kalsa da olur, takılmam.`);
 });
 
 test('sabır: müşteri pencereye geldiği an bekleyiş başlar; süresi dolunca sabırsız', async () => {

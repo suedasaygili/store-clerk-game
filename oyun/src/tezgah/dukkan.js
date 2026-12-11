@@ -82,8 +82,10 @@ export function fisSozu(durum) {
   const musteri = musteriOf(durum, durum.esya.id);
   const tz = titizlikSozu(titizlik(musteri.tip));
   const oz = ozelZiyaret(durum, durum.esya.id);
-  if (oz) return [oz.o.fisSozleri[oz.sira], tz].filter(Boolean).join(' ');
-  return [tonSozleri(ton(musteri.tip)).fisBasi, durum.esya.musteriSozu, tz].filter(Boolean).join(' ');
+  // Tırnaksız: hepsi aynı müşterinin ağzından (Sueda 2026-12-11, ortada tırnak "birleştirilmiş" gibi duruyordu)
+  const birlestir = (...parcalar) => parcalar.filter(Boolean).join(' ').replaceAll('"', '');
+  if (oz) return birlestir(oz.o.fisSozleri[oz.sira], tz);
+  return birlestir(tonSozleri(ton(musteri.tip), musteri.varyant ?? 0).fisBasi, durum.esya.musteriSozu, tz);
 }
 
 /** Tepsi boş, müşteriler pencerede. */

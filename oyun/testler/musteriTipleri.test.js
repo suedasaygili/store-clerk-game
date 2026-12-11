@@ -66,8 +66,8 @@ describe('titizlik', async () => {
 
 test('titizlik sözü: titiz ve rahat bir cümle ekler, normal eklemez', async () => {
   const { titizlikSozu } = await import('../src/veri/musteriTipleri.js');
-  expect(titizlikSozu('titiz')).toBe('İz istemem, lütfen dikkatli ol!');
-  expect(titizlikSozu('rahat')).toBe('Ufak bir iz dert değil.');
+  expect(titizlikSozu('titiz')).toBe('Bir çizik bile olmasın, ona göre.');
+  expect(titizlikSozu('rahat')).toBe('Biraz iz kalsa da olur, takılmam.');
   expect(titizlikSozu('normal')).toBe(null);
 });
 
@@ -91,7 +91,7 @@ describe('konuşma tonu', async () => {
     expect(Object.keys(say).length).toBe(6);
   });
   test('tonun sözleri', () => {
-    expect(tonSozleri('huysuz')).toEqual({ fisBasi: 'Hıh.', mutluBasi: 'Hıh, iyi iş.', memnun: 'İdare eder. Ama…', uzgun: 'Bu mu yani? Hiç beğenmedim.' });
+    expect(tonSozleri('huysuz')).toEqual({ fisBasi: 'Hıh.', mutluBasi: 'Hıh. İyi olmuş.', memnun: 'İdare eder. Ama…', uzgun: 'Bu mu yani?' });
     for (const t of TONLAR) expect(Object.keys(tonSozleri(t))).toEqual(['fisBasi', 'mutluBasi', 'memnun', 'uzgun']);
   });
 });

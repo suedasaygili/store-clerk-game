@@ -1,0 +1,46 @@
+// Dil denetimi (Sueda 2026-12-11: "çok AI hissettiriyor"): müşteri konuşmalarında yapay kalıplar olmasın.
+// Rehber: docs/yazim-rehberi.md
+import { test, expect } from 'vitest';
+import { TONLAR, tonSozleri, titizlikSozu } from '../src/veri/musteriTipleri.js';
+import { OZEL_MUSTERILER } from '../src/veri/ozelMusteriler.js';
+import * as esyalar from '../src/veri/esyalar.js';
+import { YENI_ESYALAR } from '../src/veri/yeniEsyalar.js';
+
+const YASAK = [
+  /kader/i, /yıldızlar/i, /gölgeler/i, /kehanet doğru/i, /takdire şayan/i, /tatmin edici/i,
+  /beklentimin altında/i, /hissediyorum/i, /hizmetinizde/i, /hep aydınlık/i, /uğur getirsin/i, /oleey/i,
+];
+
+const tumEsyalar = () => [...Object.values(esyalar), ...YENI_ESYALAR]
+  .flatMap((d) => (Array.isArray(d) ? d : [d]))
+  .filter((e) => e && typeof e === 'object' && typeof e.musteriSozu === 'string');
+
+function tumSozler() {
+  const s = [];
+  for (const t of TONLAR) for (const v of [0, 1, 2]) s.push(...Object.values(tonSozleri(t, v)));
+  s.push(titizlikSozu('titiz'), titizlikSozu('rahat'));
+  for (const o of OZEL_MUSTERILER) s.push(...o.fisSozleri, ...o.teslimSozleri.filter(Boolean), o.hatiraSozu);
+  for (const e of tumEsyalar()) s.push(e.musteriSozu, e.mutluSoz);
+  return s;
+}
+
+test('eşya listesi bulundu', () => expect(tumEsyalar().length).toBeGreaterThan(20));
+
+test('yapay/şatafatlı kalıplar yok', () => {
+  for (const s of tumSozler()) for (const y of YASAK) expect(s, s).not.toMatch(y);
+});
+
+test('üç nokta seyrek: bir sözde en çok bir "…"', () => {
+  for (const s of tumSozler()) expect((s.match(/…/g) ?? []).length, s).toBeLessThanOrEqual(1);
+});
+
+test('her ton 3 varyant; varyantların fiş başları farklı', () => {
+  for (const t of TONLAR) {
+    const basla = [0, 1, 2].map((v) => tonSozleri(t, v).fisBasi);
+    expect(new Set(basla).size, t).toBe(3);
+  }
+});
+
+test('özel müşterilerin ziyaretleri aynı kelimeyle başlamaz ("Yine ben" kalıbı yok)', () => {
+  for (const o of OZEL_MUSTERILER) for (const s of o.fisSozleri) expect(s, s).not.toMatch(/^"Yine/);
+});

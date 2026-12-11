@@ -108,7 +108,7 @@ test('Teslim: dikilmiş pelerin, mutlu söz ve iki satır; gevşekse müşteri f
     o.scene.getScene('Teslim').scene.restart();
   });
   await page.waitForTimeout(150);
-  expect(await t('balonYazisi')).toContain('Dikişlerden biri gevşek duruyor.');
+  expect(await t('balonYazisi')).toContain('Bir dikiş gevşek kalmış.');
   expect(hatalar).toEqual([]);
 });
 

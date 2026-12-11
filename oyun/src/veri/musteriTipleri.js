@@ -114,7 +114,7 @@ export function titizlik(tipId) {
 }
 
 /** Müşteri titizliğini fişteki sözüyle belli eder (Sueda: "sözünden anlaşılsın"); normalde cümle yok. */
-export const titizlikSozu = (t) => ({ titiz: 'İz istemem, lütfen dikkatli ol!', rahat: 'Ufak bir iz dert değil.' }[t] ?? null);
+export const titizlikSozu = (t) => ({ titiz: 'Bir çizik bile olmasın, ona göre.', rahat: 'Biraz iz kalsa da olur, takılmam.' }[t] ?? null);
 
 // --- Konuşma tonu (3. adım): fiş ve Teslim cümlelerinin başı tondan. Meslekten gelir; hayalet ve ork türü ezer. ---
 export const TONLAR = ['neseli', 'resmi', 'huysuz', 'gizemli', 'utangac', 'telasli'];
@@ -133,18 +133,48 @@ export function ton(tipId) {
   return TUR_TONU[tip.tur] ?? MESLEK_TONU[tip.meslek];
 }
 
+// Sueda 2026-12-11 ("çok AI hissettiriyor"): her ton 3 varyantla konuşur; müşteri görünüş varyantı (0-2) hangisini
+// söyleyeceğini seçer, böylece aynı müşteri hep aynı ağızla konuşur. Kurallar: docs/yazim-rehberi.md
+// Resmi müşteri "siz" der, öbürleri "sen". Utangaç da "siz" der (çekingen).
 const TON_SOZLERI = {
-  neseli: { fisBasi: 'Merhaba merhaba!', mutluBasi: 'Oleey!', memnun: 'Fena değil, sağ ol! Ama…', uzgun: 'Eh… Olsun, yine de sağ ol.' },
-  resmi: { fisBasi: 'İyi günler, usta.', mutluBasi: 'Takdire şayan.', memnun: 'Tatmin edici. Yalnız…', uzgun: 'Beklentimin altında, açıkçası.' },
-  huysuz: { fisBasi: 'Hıh.', mutluBasi: 'Hıh, iyi iş.', memnun: 'İdare eder. Ama…', uzgun: 'Bu mu yani? Hiç beğenmedim.' },
-  gizemli: { fisBasi: 'Kader beni buraya getirdi…', mutluBasi: 'Kehanet doğru çıktı…', memnun: 'Yıldızlar razı… ama…', uzgun: 'Gölgeler bundan hoşlanmadı.' },
-  utangac: { fisBasi: 'Şey… rahatsız etmiyorum umarım…', mutluBasi: 'Ah… çok güzel olmuş…', memnun: 'T-teşekkürler… ama şey…', uzgun: 'Ş-şey… sorun değil… galiba.' },
-  telasli: { fisBasi: 'Çabuk, çabuk, vaktim yok!', mutluBasi: 'Harika, hemen gidiyorum!', memnun: 'Tamam tamam, olur! Ama…', uzgun: 'Off, olmamış ama koşmam lazım!' },
+  neseli: [
+    { fisBasi: 'Selaaam!', mutluBasi: 'Ayy, bayıldım!', memnun: 'Olmuş olmuş! Yalnız şuna bak:', uzgun: 'Hmm, böyle mi olacaktı? Neyse, sağ ol.' },
+    { fisBasi: 'Merhaba! Ay, dükkân ne şirinmiş.', mutluBasi: 'Oha, yepyeni olmuş!', memnun: 'Güzel! Bi tek şu var:', uzgun: 'Eh, idare ederiz artık.' },
+    { fisBasi: 'Kolay gelsin! Bir işim var da.', mutluBasi: 'İşte bu!', memnun: 'Fena değil ha! Ama bak:', uzgun: 'Olsun ya, sen uğraştın.' },
+  ],
+  resmi: [
+    { fisBasi: 'İyi günler. Size bir işim düştü.', mutluBasi: 'Kusursuz olmuş, tebrik ederim.', memnun: 'İyi olmuş. Yalnız bir şey gözüme çarptı:', uzgun: 'Açıkçası daha iyisini beklerdim.' },
+    { fisBasi: 'İyi akşamlar, usta. Vaktiniz var mı?', mutluBasi: 'Elinize sağlık.', memnun: 'Fena olmamış. Ancak şunu söylemeliyim:', uzgun: 'Peki. Ödeyeyim de gideyim.' },
+    { fisBasi: 'Merhaba. Sizi bana tavsiye ettiler.', mutluBasi: 'Tam istediğim gibi.', memnun: 'Teşekkür ederim. Sadece şu var:', uzgun: 'Hımm. Neyse, olan oldu.' },
+  ],
+  huysuz: [
+    { fisBasi: 'Hıh.', mutluBasi: 'Hıh. İyi olmuş.', memnun: 'İdare eder. Ama…', uzgun: 'Bu mu yani?' },
+    { fisBasi: 'Al şunu.', mutluBasi: 'Bak sen. Becermişsin.', memnun: 'Olmuş sayılır. Şuna bak ama:', uzgun: 'Ben yapsam daha iyi yapardım.' },
+    { fisBasi: 'İki dükkân beceremedi. Bakalım sen.', mutluBasi: 'Tamam, kabul. Güzel.', memnun: 'Eh. Görmedim sanma:', uzgun: 'Hıh. Bir de para veriyorum.' },
+  ],
+  gizemli: [
+    { fisBasi: 'Kimse görmeden halledelim.', mutluBasi: 'Hm. Tam olması gerektiği gibi.', memnun: 'Hm. Neredeyse.', uzgun: 'Hm. Bunu konuşmayalım.' },
+    { fisBasi: 'Nereden bulduğumu sorma.', mutluBasi: 'Kimseye söyleme ama harika.', memnun: 'Olmuş. Bir şey hariç:', uzgun: 'Neyse. Gecem zaten kötüydü.' },
+    { fisBasi: 'Bunu ay doğmadan getirmem gerekiyordu.', mutluBasi: 'Biliyordum. Doğru dükkân.', memnun: 'Kötü değil. Ama bak:', uzgun: 'Bunu da unuturuz.' },
+  ],
+  utangac: [
+    { fisBasi: 'Şey… rahatsız etmiyorum, değil mi?', mutluBasi: 'Aa, çok güzel olmuş.', memnun: 'Teşekkürler! Bir de şey vardı:', uzgun: 'Sorun değil… galiba.' },
+    { fisBasi: 'Ş-şunu yapabilir misiniz acaba?', mutluBasi: 'Gerçekten mi? Yeni gibi!', memnun: 'Güzel olmuş. Sadece küçük bir şey:', uzgun: 'Olsun, olsun. Önemli değil.' },
+    { fisBasi: 'Kapatıyor muydunuz? Hemen bırakıp gideyim.', mutluBasi: 'Aaa. Çok teşekkür ederim.', memnun: 'Sorun değil ama şunu fark ettim:', uzgun: 'Ben yine de teşekkür ederim.' },
+  ],
+  telasli: [
+    { fisBasi: 'Hızlı olur mu? Çok işim var!', mutluBasi: 'Süper, koşuyorum!', memnun: 'Tamam tamam, olur! Yalnız…', uzgun: 'Of, olmamış. Vaktim yok, alıyorum.' },
+    { fisBasi: 'Kusura bakma, acelem var!', mutluBasi: 'Tamamdır, yetiştim!', memnun: 'İyi, iyi. Bir şey ama:', uzgun: 'Neyse, idare eder. Koşmam lazım.' },
+    { fisBasi: 'Yetişmem lazım, sen bunu bir hallet!', mutluBasi: 'Harika, sağ ol, bay bay!', memnun: 'Olur bu! Sadece…', uzgun: 'Boş ver, gidiyorum.' },
+  ],
 };
-/** Tonun sözleri { fisBasi, mutluBasi, memnun, uzgun }; bilinmeyen ton → neşeli. */
-export const tonSozleri = (t) => TON_SOZLERI[t] ?? TON_SOZLERI.neseli;
+/** Tonun sözleri { fisBasi, mutluBasi, memnun, uzgun }; varyant müşterinin görünüş varyantı (0-2). Bilinmeyen ton → neşeli. */
+export const tonSozleri = (t, varyant = 0) => {
+  const v = TON_SOZLERI[t] ?? TON_SOZLERI.neseli;
+  return v[((varyant % v.length) + v.length) % v.length];
+};
 
-// --- Sabır (6. adım): uzun bekleyen sabırsızlanır (yüz + "Nihayet…"); ceza yok. Meslekten taban, tür kaydırır. ---
+// --- Sabır (6. adım): uzun bekleyen sabırsızlanır (yüz + "Epey bekledim."); ceza yok. Meslekten taban, tür kaydırır. ---
 export const SABIRLAR = ['kisa', 'orta', 'uzun'];
 export const SABIR_SURESI = { kisa: 120000, orta: 240000, uzun: 360000 }; // ms
 const KISA_SABIRLI = new Set(['postaci', 'simyaci', 'soylu', 'tuccar']);

@@ -145,7 +145,7 @@ test('Teslim: dolu şişe, mutlu söz ve üç satır; taşırılmışsa müşter
   });
   await page.waitForTimeout(150);
   expect(await t('ruh')).toBe('memnun');
-  expect(await t('balonYazisi')).toContain('Şişenin dışı biraz yapış yapış.');
+  expect(await t('balonYazisi')).toContain('Şişenin dışı yapış yapış olmuş.');
 });
 
 test('Sueda: bandın üstünde (%91) bırakınca takılı kalmaz: fazlası taşar, 1 iz, İleri açılır', async ({ page }) => {

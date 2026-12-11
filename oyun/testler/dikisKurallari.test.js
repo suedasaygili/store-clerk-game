@@ -61,6 +61,6 @@ describe('durum ve teslim', () => {
     expect(d.dikis.iplik).toBe(false);
   });
   it('gevşek dikişi müşteri fark eder', () => {
-    expect(musteriTepkisi([{ tur: 'gevsek' }], { mutluSoz: 'x' }).sozler).toContain('Dikişlerden biri gevşek duruyor.');
+    expect(musteriTepkisi([{ tur: 'gevsek' }], { mutluSoz: 'x' }).sozler).toContain('Bir dikiş gevşek kalmış.');
   });
 });
