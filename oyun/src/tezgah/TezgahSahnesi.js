@@ -28,7 +28,7 @@ import { sahiplenmeKartiKur } from '../pet/sahiplenmeKarti.js';
 import { odaAcikMi, odayiAc, odaIletisi, catiAcikMi, catiyiAc, catiIletisi } from '../dekor/oda.js';
 import { catiCiz } from './catiCiz.js';
 import { paketIletisi } from '../aletler/paket/paketKurallari.js';
-import { anahtarVarMi, sandigaTikla, sandiktaMi } from '../sandik/sandikKurallari.js';
+import { anahtarVarMi, sandigaTikla, sandiktaMi, vitrinEngelleri } from '../sandik/sandikKurallari.js';
 import { ziyaretciGorunurMu, teklifiReddet, oyunaBasla, miniOyunBul } from '../miniOyun/ziyaretciKurallari.js';
 import { teklifKartiKur } from '../miniOyun/teklifKarti.js';
 
@@ -439,6 +439,7 @@ export class TezgahSahnesi extends AletEkrani {
     return [
       ...Object.values(this.dk?.hatiraKutulari ?? {}).map((k) => ({ ...sanat(k), ad: 'hatıra' })),
       ...(this.dk?.rozetKutusu ? [{ ...sanat(this.dk.rozetKutusu), ad: 'rozet' }] : []),
+      ...vitrinEngelleri(this.durum.dukkan), // sandık açıksa vitrin rafı
     ];
   }
 

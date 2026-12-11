@@ -15,7 +15,7 @@ import { bosYerBul, yerlesikKutular, rafYuzeyleri, raftakiler } from '../dekor/y
 import { odaAlanlari, alanlariBirlestir } from '../dekor/oda.js';
 import { yeniDalgaPeti, teslimSonrasi } from '../pet/petKurallari.js';
 import { dalganinYeniEsyalari } from '../veri/yeniEsyalar.js';
-import { anahtarVerilirMi, anahtariVer, ANAHTAR_SOZU, isinDalgasi, sandiktaMi, sandiktakileriSonaAl, malzemeEkle, vitrinOdemesi } from '../sandik/sandikKurallari.js';
+import { anahtarVerilirMi, anahtariVer, ANAHTAR_SOZU, isinDalgasi, sandiktaMi, sandiktakileriSonaAl, malzemeEkle, vitrinOdemesi, VITRIN_KUTUSU } from '../sandik/sandikKurallari.js';
 import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 import { adlariVer, teslimKaydi, defteriGuncelle, geriGelenleriSec, hatirlamaSozu, ozelHatirlamaEki } from '../musteri/hatirlama.js';
 
@@ -146,9 +146,11 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum) + teslimBahsisi(durum) + vitrinOdemesi(durum); // + vitrindeki tılsım (sandık) // paketliyse bahşiş (hediye paketi)
   const pet = teslimSonrasi(durum.dukkan.pet, rastgele); // evcil hayvan arada yatağına sikke bırakır (Görev 7)
   const defter = defteriGuncelle(durum.dukkan.defter ?? [], teslimKaydi(durum)); // hatırlama: iş deftere yazılır
-  let sandik = malzemeEkle(anahtarVerilirMi(durum) ? anahtariVer(durum.dukkan) : durum.dukkan, durum.dusenMalzeme).sandik;
+  const anahtarGeldi = anahtarVerilirMi(durum);
+  const yerlesim = anahtarGeldi ? vitrinYeriniAc(durum.dukkan) : durum.dukkan.yerlesim; // raf yerindeki süs kenara
+  let sandik = malzemeEkle(anahtarGeldi ? anahtariVer(durum.dukkan) : durum.dukkan, durum.dusenMalzeme).sandik;
   if (sandik?.vitrin) sandik = { ...sandik, vitrin: null }; // müşteri tılsımı aldı // Orin 2. gelişinde anahtar; Teslim'in çektiği malzeme
-  if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke, defter, ...(pet ? { pet } : {}), ...(sandik ? { sandik } : {}) });
+  if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke, defter, ...(pet ? { pet } : {}), ...(sandik ? { sandik } : {}), ...(yerlesim ? { yerlesim } : {}) });
   const yeni = yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined);
   const oyunSirasi = durum.dukkan.oyunSirasi ?? yeni.oyunSirasi; // sıra oynayış boyunca aynı kalır; ziyaretçi o sıradan
   const ziyaretci = yeniZiyaretci({ ...yeni, oyunSirasi }, rastgele);
@@ -156,7 +158,7 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   const korunan = hikaye?.kehanet ? [MUSTERILER[0].id] : [];
   const musteriler = geriGelenleriSec(yeni.musteriler, korunan, defter, rastgele);
   const yeniPencere = sandik ? sandiktakileriSonaAl(yeni.pencere, { sandik }) : yeni.pencere; // sandıktakiyle aynı eşya sona
-  return baslangicDurumu({ ...yeni, pencere: yeniPencere, musteriler, defter, oyunSirasi, ziyaretci, sikke, susler: durum.dukkan.susler ?? [], yukseltmeler: durum.dukkan.yukseltmeler ?? [], yerlesim: durum.dukkan.yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(sandik ? { sandik } : {}), ...(pet ? { pet: yeniDalgaPeti(pet) } : {}), ...(durum.dukkan.petBekliyor ? { petBekliyor: true } : {}) });
+  return baslangicDurumu({ ...yeni, pencere: yeniPencere, musteriler, defter, oyunSirasi, ziyaretci, sikke, susler: durum.dukkan.susler ?? [], yukseltmeler: durum.dukkan.yukseltmeler ?? [], yerlesim: yerlesim ?? {}, genisleme: durum.dukkan.genisleme ?? 0, ...(sandik ? { sandik } : {}), ...(pet ? { pet: yeniDalgaPeti(pet) } : {}), ...(durum.dukkan.petBekliyor ? { petBekliyor: true } : {}) });
 }
 
 /** Süs kataloğunda bir süsün hâli: 'alindi' | 'yakinda' (konacağı alan henüz yok) | 'alinabilir' | 'pahali'. */
@@ -234,6 +236,21 @@ export function kutudanCikar(durum, id, { engeller = [] } = {}) {
   const konum = bosYer(durum.dukkan, sus, engeller);
   if (!konum) return { durum, ileti: `${sus.ad} için dükkânda yer yok` };
   return { durum: { ...durum, dukkan: { ...durum.dukkan, yerlesim: { ...(durum.dukkan.yerlesim ?? {}), [id]: konum } } }, ileti: null };
+}
+
+/**
+ * Sandık anahtarı gelince vitrin rafının yerindeki duvar süsü boş bir yere taşınır; yer yoksa kutuya girer.
+ * Hatıra ve rozet engeli burada bilinmez (sahne çizer); süs onların üstüne düşerse Düzenle'de taşınabilir.
+ */
+function vitrinYeriniAc(dukkan) {
+  const kesisir = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  let yerlesim = { ...(dukkan.yerlesim ?? {}) };
+  for (const k of yerlesikKutular(dukkan, susOlcusu).filter((k) => kesisir(k, VITRIN_KUTUSU))) {
+    delete yerlesim[k.id];
+    const konum = bosYer({ ...dukkan, yerlesim }, susBul(k.id), [VITRIN_KUTUSU]);
+    if (konum) yerlesim = { ...yerlesim, [k.id]: { ...konum, ...(dukkan.yerlesim[k.id].yon ? { yon: dukkan.yerlesim[k.id].yon } : {}) } };
+  }
+  return yerlesim;
 }
 
 /** Süsün ölçüsü (sanat pikseli); yon verilirse döndürülmüş görünümünkü. */

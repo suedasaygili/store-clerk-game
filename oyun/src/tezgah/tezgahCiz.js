@@ -6,6 +6,7 @@ import { bayer } from '../aletler/incele/pikselSanat.js';
 import { musteriyiBoya, MUSTERI_BOYUT } from '../musteri/musteriCiz.js';
 import { SAYI } from '../ayarlar.js';
 import { sandikBoya, SANDIK_BOYUT, tilsimBoya } from '../sandik/sandikCiz.js';
+import { VITRIN_KUTUSU } from '../sandik/sandikKurallari.js';
 
 export const TEZGAH_RENK = {
   duvar: '#2a2440', harc: '#1c1730', tugla: '#332b4a',
@@ -48,7 +49,7 @@ const IGNE_YASTIGI = { x: 192, y: 196 }; // kâğıt ve kumaş köşesi: iğne y
 const PENSE = { x: 132, y: 234 }; // kuyumcu pensesi: rün köşesinin sağ altı (Taş yuvası)
 const AG_YERI = { x: 56, y: 208 }; // ateşböceği ağı: cam köşesinde huninin sağı (Işık, büyülü fener)
 const PAKET_YERI = { x: 204, y: 146 }; // hediye paketi (yeni alet): hazır tepsisinin sağında, tezgâh üstünde kutu + makara
-const VITRIN_YERI = { x: 213, y: 114 }; // tılsım vitrini (sandık 4. adım): pencerenin sağında duvarda küçük raf; tılsım üstünde
+const VITRIN_YERI = { x: VITRIN_KUTUSU.x, y: VITRIN_KUTUSU.y + 11 }; // tılsım vitrini (sandık 4. adım): pencerenin sağında duvarda küçük raf; tılsım üstünde
 const SANDIK_YERI = { x: 272, y: 144 }; // sandık (2026-12-11): tezgâhın üst şeridinin sağ ucu, boş yer
 const SUNGER_YERI = { x: 118, y: 190 }; // sarı sünger: rün köşesinin ortası, kalemin altı (Sil, lanetli kolye)
 const RUN_KAYMA = { kalem: [21, 114], sise: [41, 110], tabla: [28, 116] };

@@ -173,3 +173,8 @@ export function vitrindenAl(dukkan) {
 
 /** Teslimde müşteri vitrindeki tılsımı alır: ödemeye eklenecek sikke (yoksa 0). */
 export const vitrinOdemesi = (durum) => tilsimBul(durum.dukkan?.sandik?.vitrin)?.deger ?? 0;
+
+/** Vitrin rafı ve üstündeki tılsımın yeri (sanat pikseli): pencerenin sağında duvarda. Süsler buraya konmaz. */
+export const VITRIN_KUTUSU = { x: 213, y: 103, w: 16, h: 15, ad: 'vitrin' };
+/** Süs yerleştirmede engel: sandık açıksa vitrin rafı (Sueda: "Pencerenin orada dekorasyon varsa?"). */
+export const vitrinEngelleri = (dukkan) => (anahtarVarMi(dukkan) ? [VITRIN_KUTUSU] : []);

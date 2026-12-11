@@ -254,3 +254,34 @@ describe('sandık: birleştirme ve vitrin', () => {
     expect(d.dukkan.sandik.vitrin).toBe(null);
   });
 });
+
+// --- Sueda 2026-12-11: "Pencerenin orada dekorasyon varsa?" ---
+import { VITRIN_KUTUSU, vitrinEngelleri } from '../src/sandik/sandikKurallari.js';
+import { susOlcusu } from '../src/tezgah/dukkan.js';
+import { yerlesebilirMi } from '../src/dekor/yerlesimKurallari.js';
+import { susBul } from '../src/veri/susler.js';
+
+const kesisir = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+describe('sandık: vitrin rafı ve duvar süsleri', () => {
+  test('anahtar varsa vitrin rafı süse engel, yoksa değil', () => {
+    expect(vitrinEngelleri(yeniDukkan(() => 0))).toEqual([]);
+    expect(vitrinEngelleri({ ...yeniDukkan(() => 0), sandik: { anahtar: true } })).toEqual([VITRIN_KUTUSU]);
+    const sus = susBul('tek-mum');
+    const konum = { x: VITRIN_KUTUSU.x, y: VITRIN_KUTUSU.y };
+    expect(yerlesebilirMi(sus, konum, { engeller: [] }).tamam).toBe(true); // engel yokken oraya konabiliyor
+    expect(yerlesebilirMi(sus, konum, { engeller: [VITRIN_KUTUSU] }).tamam).toBe(false);
+  });
+  test('anahtar gelince raf yerindeki süs boş bir yere taşınır (kaybolmaz, rafı kapatmaz)', () => {
+    const sus = susBul('tek-mum');
+    const konum = { x: VITRIN_KUTUSU.x, y: VITRIN_KUTUSU.y };
+    let d = dukkanDalga(3);
+    d = { ...d, dukkan: { ...d.dukkan, susler: ['tek-mum'], yerlesim: { 'tek-mum': konum } } };
+    d = teslim(d, 'kristal-kure');
+    expect(anahtarVarMi(d.dukkan)).toBe(true);
+    const yeni = d.dukkan.yerlesim['tek-mum'];
+    expect(yeni).toBeTruthy();
+    expect(kesisir({ ...yeni, ...susOlcusu('tek-mum') }, VITRIN_KUTUSU)).toBe(false);
+    expect(sus).toBeTruthy();
+  });
+});
