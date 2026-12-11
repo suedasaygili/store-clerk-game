@@ -34,7 +34,7 @@ export class PaketSahnesi extends AletEkrani {
     this.yol = null;
     this.cizim = paketCiz(this, alan, this.durum.esya);
     this.cizim.paketiCiz(this.paket);
-    this.aletYazisi = this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Makaraya tıkla · Kurdeleyi kutunun bir kenarından öbürüne çek', {
+    this.aletYazisi = this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Makarayı al, kurdeleyi kutunun bir ucundan öbürüne çek', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -52,7 +52,7 @@ export class PaketSahnesi extends AletEkrani {
     const pk = this.paket;
     if (pk.yatay && pk.dikey && !pk.fiyonk) return this.kaydet(fiyonkBagla(pk, a)); // fiyonk elde kurdele olsun olmasın
     if (paketBittiMi(pk)) return;
-    if (this.eldeki !== 'kurdele') { this.ileti = 'Önce kurdele makarasına tıkla'; this.paneliGuncelle(); return; }
+    if (this.eldeki !== 'kurdele') { this.ileti = 'Önce kurdele makarasını al'; this.paneliGuncelle(); return; }
     this.yol = [a];
   }
 
@@ -114,10 +114,10 @@ export class PaketSahnesi extends AletEkrani {
     [['Yatay kurdele', pk.yatay], ['Dikey kurdele', pk.dikey], ['Fiyonk', pk.fiyonk]].forEach(([ad, tamam], i) => {
       this.satirYazilari[i].setText(`${tamam ? '✓' : '…'} ${ad}`).setColor(tamam ? '#cfe8d8' : '#cfc6dc');
     });
-    const varsayilan = this.bittiMi() ? 'Paket hazır: hazır tepsisine koy, müşteri bahşiş verir'
-      : pk.yatay && pk.dikey ? 'Kurdeleler tamam: ortaya tıkla, fiyonk bağla'
-      : this.eldeki === 'kurdele' ? 'Basılı tut: kurdeleyi kutunun bir kenarından öbürüne çek · Makaraya tıkla: bırak'
-      : 'Kurdele makarasına tıkla, sonra kutunun üstünden çek';
+    const varsayilan = this.bittiMi() ? 'Paket hazır! Hazır tepsisine koy, müşteri bahşiş bırakır.'
+      : pk.yatay && pk.dikey ? 'Kurdeleler tamam. Ortaya tıkla, fiyonk bağla.'
+      : this.eldeki === 'kurdele' ? 'Basılı tutup kurdeleyi kutunun bir ucundan öbürüne çek. Bırakmak için makaraya tıkla.'
+      : 'Makarayı al, kurdeleyi kutunun üstünden çek';
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan));
   }
 

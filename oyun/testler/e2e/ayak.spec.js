@@ -49,7 +49,7 @@ test('Ayak açılınca adım 6, İleri kapalı, ‹ Parlat / Hazır tepsisine �
   expect(yazilar).toEqual(['‹ Parlat', 'Hazır tepsisine ›']);
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').tutkalBasligi.text)).toBe('TUTKAL');
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').yuzdeYazisi.text)).toBe('%0');
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').iletiYazisi.text)).toBe('Tutkal kalemine tıkla, sonra çatlağın üstünden geç');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').iletiYazisi.text)).toBe('Tutkal kalemini al, çatlağın üstünden geç');
   expect(hatalar).toEqual([]);
 });
 
@@ -109,7 +109,7 @@ test('her kolun üstünden basılı geçince çatlak dolar: %100, tutkal görün
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').yuzdeYazisi.text)).toBe('%100');
   expect(await gorunenRenk(page, oyunda(PARCALAR[0]))).toEqual(TUTKAL.split(',').map(Number));
   expect(await sahne(page, 'ileriAcik')).toBe(true);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').iletiYazisi.text)).toBe('Ayak sağlam: hazır tepsisine koy');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Ayak').iletiYazisi.text)).toBe('Ayak sapasağlam! Hazır tepsisine koyabilirsin.');
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Tezgah');
   await page.waitForTimeout(80);

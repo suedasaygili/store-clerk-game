@@ -216,7 +216,7 @@ test('gevşek bırakınca küre 40° kayar, sıkılmaz', async ({ page }) => {
   expect(d.sabitle.sikildi).toBe(false);
   expect(d.sabitle.aci).toBeCloseTo((once + 40) % 360, 5);
   expect(await sahne(page, 'guc')).toBe(0);
-  expect(await sahne(page, 'ileti')).toBe('Gevşek: küre kaydı');
+  expect(await sahne(page, 'ileti')).toBe('Gevşek kaldı, küre kaydı');
 });
 
 test('fazla sıkınca çatlak kalıcı büyür (hasar kaydedilir), sıkılmaz; ikinci kez yine büyür', async ({ page }) => {
@@ -226,7 +226,7 @@ test('fazla sıkınca çatlak kalıcı büyür (hasar kaydedilir), sıkılmaz; i
   expect(d.hasarlar).toEqual(['catlak-buyudu']);
   expect(d.sabitle.sikildi).toBe(false);
   expect(await sahne(page, 'guc')).toBe(0);
-  expect(await sahne(page, 'ileti')).toBe('Fazla sıktın: çatlak büyüdü');
+  expect(await sahne(page, 'ileti')).toBe('Fazla sıktın, çatlak büyüdü');
   await koluCek(page, 180);
   d = await durum(page);
   expect(d.hasarlar).toEqual(['catlak-buyudu', 'catlak-buyudu']);

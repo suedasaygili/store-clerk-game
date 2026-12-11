@@ -61,7 +61,7 @@ test('Büyülü oklar: ?ekran=oklar Bile açar, okları al, 6 bölüm bile, Haz�
   const hatalar = await ac(page, 'oklar', 'Bile');
   expect((await durum(page)).esya.id).toBe('buyulu-oklar');
   expect(await sahneden(page, 'Bile', 'boy')).toBe(72 * 4);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Bile').iletiYazisi.text)).toBe('Oklara tıkla (al)');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Bile').iletiYazisi.text)).toBe('Okları al');
   await tikla(page, orta(await sahneden(page, 'Bile', 'hancerKutusu')));
   expect(await sahneden(page, 'Bile', 'eldeki')).toBe('hancer');
   await surt(page, 22, 1260);
@@ -97,7 +97,7 @@ test('Çağırma çanı: ?ekran=can Çekiç açar, 4 göçük + 3 çatlak noktas
   expect(await hepsineVur(page)).toBe(7);
   expect((await durum(page)).cekic.duzelenler).toHaveLength(7);
   expect((await durum(page)).hasarlar).toEqual([]);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').iletiYazisi.text)).toBe('Çan düzeldi: hazır tepsisine koy');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').iletiYazisi.text)).toBe('Çan düzeldi! Hazır tepsisine koyabilirsin.');
   const t = await hazirVeTeslim(page, 'Cekic', 'teslim-can-ust');
   expect(await t('balonYazisi')).toContain('Dınnn!');
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Göçük düzeldi', '✓ Çatlak kapandı', '✓ Çan yine berrak çalıyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
@@ -109,7 +109,7 @@ test('İksir kazanı: ?ekran=kazan Çekiç açar, 5 göçük + 3 delik noktası,
   expect((await durum(page)).esya.id).toBe('iksir-kazani');
   expect(await hepsineVur(page)).toBe(8);
   expect((await durum(page)).cekic.duzelenler).toHaveLength(8);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').iletiYazisi.text)).toBe('Dip sağlam, delik yamandı: hazır tepsisine koy');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').iletiYazisi.text)).toBe('Dip sağlam, delik yamandı! Hazır tepsisine koyabilirsin.');
   const t = await hazirVeTeslim(page, 'Cekic', 'teslim-kazan-ust');
   expect(await t('balonYazisi')).toContain('Tek damla sızmıyor!');
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Dipteki göçük düzeldi', '✓ Delik yamandı', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
@@ -156,10 +156,10 @@ test('Büyü eldiveni: ?ekran=eldiven Halka açar, 3 eklem sırayla, sıra ileti
   expect(await sahneden(page, 'Halka', 'panelSatirlari')).toEqual(['İşaret eklemi 75°', 'Orta eklem 140°', 'Yüzük eklemi 110°']);
   const p = await halkaNoktasi(page, 2, 0); // sırası gelmemiş halka
   await page.mouse.click(p.x, p.y);
-  expect(await sahneden(page, 'Halka', 'ileti')).toBe('Eklemler sırayla: önce soldakini hizala');
+  expect(await sahneden(page, 'Halka', 'ileti')).toBe('Eklemler sırayla, önce soldakini hizala');
   expect(await halkalariHizala(page)).toBe(3);
   expect((await durum(page)).hasarlar).toEqual([]);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Eklemler tıkır tıkır: hazır tepsisine koy');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Eklemler tıkır tıkır! Hazır tepsisine koyabilirsin.');
   const t = await hazirVeTeslim(page, 'Halka', 'teslim-eldiven-zemin');
   expect(await t('balonYazisi')).toContain('Parmaklarım tıkır tıkır!');
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Üç eklem halkası hizalandı', '✓ Parmaklar rahat oynuyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
@@ -171,7 +171,7 @@ test('Minyatür şato: ?ekran=sato Halka açar, iki dişli sırayla oturur, Tesl
   expect((await durum(page)).esya.id).toBe('minyatur-sato');
   expect(await sahneden(page, 'Halka', 'panelSatirlari')).toEqual(['Kapı dişlisi 120°', 'Kule dişlisi 150°']);
   expect(await halkalariHizala(page)).toBe(2);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Kapı açık, kule dik: hazır tepsisine koy');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Kapı açık, kule dik! Hazır tepsisine koyabilirsin.');
   const t = await hazirVeTeslim(page, 'Halka', 'teslim-sato-zemin');
   expect(await t('balonYazisi')).toContain('kule dimdik!');
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Kapı dişlisi oturdu', '✓ Kule dişlisi oturdu', '✓ Kapı açılıyor, kule dik', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
@@ -183,7 +183,7 @@ test('Müzik kutusu: ?ekran=muzik Halka açar, üç dişli sırayla oturur, Tesl
   expect((await durum(page)).esya.id).toBe('muzik-kutusu');
   expect(await sahneden(page, 'Halka', 'panelSatirlari')).toEqual(['Silindir dişlisi 100°', 'Ara dişli 70°', 'Yay çarkı 135°']);
   expect(await halkalariHizala(page)).toBe(3);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Melodi doğru çalıyor: hazır tepsisine koy');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Melodi doğru çalıyor! Hazır tepsisine koyabilirsin.');
   const t = await hazirVeTeslim(page, 'Halka', 'teslim-muzik-zemin');
   expect(await t('balonYazisi')).toContain('ninnisi!');
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Silindir dişlisi oturdu', '✓ Ara dişli ve yay çarkı oturdu', '✓ Melodi doğru çalıyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
@@ -210,7 +210,7 @@ test('Büyülü zırh: ?ekran=zirh Çekiç (5 + 3 nokta), İleri Sil’e, pas si
   const hatalar = await ac(page, 'zirh', 'Cekic');
   expect((await durum(page)).esya.id).toBe('buyulu-zirh');
   expect(await hepsineVur(page)).toBe(8);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').iletiYazisi.text)).toBe('Göçükler düzeldi: sıra pas lekesinde');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').iletiYazisi.text)).toBe('Göçükler düzeldi! Sıra pas lekesinde.');
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Cekic').dugmeler.ileri.yazi.text)).not.toBe('Hazır tepsisine ›');
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Sil');
@@ -219,7 +219,7 @@ test('Büyülü zırh: ?ekran=zirh Çekiç (5 + 3 nokta), İleri Sil’e, pas si
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Sil').baslik.text)).toBe('PAS LEKESİ');
   expect(String(await gorunenRenk(page, await sahneden(page, 'Sil', 'lanetPikseli')))).toBe('160,82,42'); // #a0522a
   await lekeyiOv(page, zirh);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Sil').iletiYazisi.text)).toBe('Pas silindi: hazır tepsisine koy');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Sil').iletiYazisi.text)).toBe('Pas silindi! Hazır tepsisine koyabilirsin.');
   const t = await hazirVeTeslim(page, 'Sil', 'teslim-zirh-ust');
   expect(await t('balonYazisi')).toContain('Pırıl pırıl, dimdik!');
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Göğüs göçüğü düzeldi', '✓ Omuz göçüğü düzeldi', '✓ Pas silindi', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
@@ -260,11 +260,11 @@ test('Büyülü kılıç: ?ekran=kilic Bile (kılıç), İleri Rün’e, Tiwaz +
   const hatalar = await ac(page, 'kilic', 'Bile');
   expect((await durum(page)).esya.id).toBe('buyulu-kilic');
   expect(await sahneden(page, 'Bile', 'boy')).toBe(100 * 4);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Bile').iletiYazisi.text)).toBe('Kılıca tıkla (al)');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Bile').iletiYazisi.text)).toBe('Kılıcı al');
   await tikla(page, orta(await sahneden(page, 'Bile', 'hancerKutusu')));
   await surt(page, 22, 1200);
   expect((await durum(page)).bile.bilenen).toBe(6);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Bile').iletiYazisi.text)).toBe('Ağız keskin: sıra rünlerde');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Bile').iletiYazisi.text)).toBe('Ağız keskin! Sıra rünlerde.');
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Run');
   await page.waitForTimeout(100);
@@ -296,7 +296,7 @@ test('Işınlanma kolyesi: ?ekran=isinlanma Halka (dış, sonra iç), İleri Rü
   await page.mouse.click(p.x, p.y);
   expect(await sahneden(page, 'Halka', 'ileti')).toBe('Önce dış halkayı hizala');
   expect(await halkalariHizala(page)).toBe(2);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Halkalar oturdu: sıra Raidho rününde');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Halkalar oturdu! Sıra Raidho rününde.');
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Run');
   await page.waitForTimeout(100);
@@ -313,7 +313,7 @@ test('Cep boyutu: ?ekran=cep Halka (üç girdap dıştan içe), İleri Rün’e,
   expect((await durum(page)).esya.id).toBe('cep-boyutu');
   expect(await sahneden(page, 'Halka', 'panelSatirlari')).toEqual(['Dış girdap 70°', 'Orta girdap 120°', 'İç girdap 160°']);
   expect(await halkalariHizala(page)).toBe(3);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Girdap sakinledi: sıra Perthro rününde');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Halka').iletiYazisi.text)).toBe('Girdap sakinledi! Sıra Perthro rününde.');
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Run');
   await page.waitForTimeout(100);

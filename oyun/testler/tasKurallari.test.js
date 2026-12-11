@@ -27,7 +27,7 @@ describe('tirnakKapat', () => {
   });
   it('ikinci tırnak komşuysa taş eğri oturur (kalıcı iz), tırnak yine kapanır', () => {
     expect(tirnakKapat(yuvada([0]), 1)).toEqual({
-      tas: yuvada([0, 1]), hasar: { tur: 'egri' }, ileti: 'Taş eğri oturdu: tırnaklar karşılıklı kapatılmalıydı',
+      tas: yuvada([0, 1]), hasar: { tur: 'egri' }, ileti: 'Taş eğri oturdu, tırnakları karşılıklı kapatmak lazımdı',
     });
     expect(tirnakKapat(yuvada([0]), 3).hasar).toEqual({ tur: 'egri' });
   });

@@ -107,6 +107,6 @@ test('?ekran=ipek-bez: Parlat ekranında ipek bez yazısı ve açık renk bez', 
     const s = window.__oyun.scene.getScene('Parlat');
     return { yazi: s.aletYazisi.text, artis: s.bezAyari.surtunmeArtis, ipek: s.textures.exists('parlat-bez-ipek') };
   });
-  expect(r).toEqual({ yazi: 'Kavanoz: tıkla, serp · ★ İpek bez: basılı tut, ov', artis: 0.0015, ipek: true });
+  expect(r).toEqual({ yazi: 'Kavanozla toz serp, ★ ipek bezle basılı tutup ov', artis: 0.0015, ipek: true });
   expect(hatalar).toEqual([]);
 });

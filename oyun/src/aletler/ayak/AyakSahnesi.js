@@ -39,7 +39,7 @@ export class AyakSahnesi extends AletEkrani {
     this.ayak = ayakCiz(this, alan, kure, kusur);
     this.ayak.dolanlariCiz(this.parcalar, this.dolanlar);
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Tutkal kalemi: basılı tut, çatlağı izle', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Tutkal kalemiyle çatlağın üstünden geç', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -130,9 +130,9 @@ export class AyakSahnesi extends AletEkrani {
     const oran = ayakIlerleme(this.dolanlar, this.parcalar);
     this.yuzdeYazisi.setText(yuzde(oran));
     this.dolgu.width = this.cubuk.w * oran;
-    const varsayilan = this.bittiMi() ? 'Ayak sağlam: hazır tepsisine koy'
-      : this.eldeki === 'kalem' ? 'Basılı tut: çatlağın üstünden geç · Keçeye tıkla: kalemi bırak'
-      : 'Tutkal kalemine tıkla, sonra çatlağın üstünden geç';
+    const varsayilan = this.bittiMi() ? 'Ayak sapasağlam! Hazır tepsisine koyabilirsin.'
+      : this.eldeki === 'kalem' ? 'Basılı tutup çatlağın üstünden geç. Kalemi bırakmak için keçeye tıkla.'
+      : 'Tutkal kalemini al, çatlağın üstünden geç';
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan));
   }
 

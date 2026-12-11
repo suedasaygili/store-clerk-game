@@ -1,5 +1,5 @@
 // Çekiç ekranı: Büyülü kalkanın göçüğü, kenarındaki 6 noktaya doğru güçte vurarak düzeltilir.
-// Çekice tıkla (al); bir noktaya basılı tut: güç dolar; yeşil bantta bırak. Hafif vuruş düzeltmez (ceza yok),
+// Çekici al; bir noktaya basılı tut: güç dolar; yeşil bantta bırak. Hafif vuruş düzeltmez (ceza yok),
 // sert vuruş düzeltir ama kalıcı çekiç izi bırakır. Gerçek süre (rawDelta, en çok 100 ms) kullanılır.
 import Phaser from 'phaser';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
@@ -26,7 +26,7 @@ export class CekicSahnesi extends AletEkrani {
   get izler() { return this.durum.hasarlar.filter((h) => h.tur === 'cekic-izi').length; }
   /** Eşyanın kendi yazıları (yeni eşyalar `esya.cekic.metin`'de verir; yoksa kalkanınkiler). */
   get metin() {
-    return { ipucu: 'Çekici al · Noktaya basılı tut, yeşil bantta bırak', bitti: 'Göçük düzeldi: hazır tepsisine koy', ...this.durum.esya.cekic?.metin };
+    return { ipucu: 'Çekici al, sarı noktaya basılı tut, güç yeşile gelince bırak', bitti: 'Göçük düzeldi! Hazır tepsisine koyabilirsin.', ...this.durum.esya.cekic?.metin };
   }
   get cekicKutusu() { return ortaKutu(this.cizim.cekic, CEKIC_BOY.w * PIKSEL, CEKIC_BOY.h * PIKSEL + 16); }
 
@@ -161,9 +161,9 @@ export class CekicSahnesi extends AletEkrani {
     this.dolgu.width = this.cubuk.w * this.guc;
     this.durumYazisi.setText(`Düzelen nokta: ${this.cekicDurumu.duzelenler.length}/${this.noktaKutulari.length}`);
     const varsayilan = this.bittiMi() ? this.metin.bitti
-      : this.hedef !== null ? 'Güç doluyor: yeşil bantta bırak'
-      : this.eldeki !== 'cekic' ? 'Çekice tıkla (al)'
-      : 'Sarı noktaya basılı tut, yeşil bantta bırak';
+      : this.hedef !== null ? 'Güç doluyor, yeşile gelince bırak'
+      : this.eldeki !== 'cekic' ? 'Çekici al'
+      : 'Sarı noktaya basılı tut, yeşile gelince bırak';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }
 

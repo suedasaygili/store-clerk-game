@@ -85,7 +85,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ✅ İksir şişesi + Doldur (Sueda beğendi, 2026-12-06): huniyi ağza tak (koni ağızda, boru boyunda), kaba basılı tut, yeşil bantta (%80-90) bırak; bandın üstünde bırakmak/taşırmak kalıcı leke. Kısayol `?ekran=doldur`.
 - **Dekorasyon, süsler, müşteri tipleri, ton** (Oturum 8-20): ✅ ortak kurallar, Dükkânı düzenle, süs fiyatı 16/32/64/128 (❌ 20/45/90/160), raf+Kutu, 7 kategori, müşteri tipleri, 6 ton; tam satırlar `arsiv-11-oturum-23.md` sonunda.
 - **Titizlik** (2. mekanik): oyuncu sözden anlar (titiz "İz istemem, lütfen dikkatli ol!", rahat "Ufak bir iz dert değil."); Teslim eşikleri rahat 2/4, normal 0/2, titiz 0/1 ✅.
-- ✅ **Yazım rehberi** (Sueda 2026-12-11 "konuşmalar iyi olmuş"): konuşur gibi, somut, ton başına 3 varyant, fiş tırnaksız; `docs/yazim-rehberi.md`, denetim `dilDenetimi.test.js`.
+- ✅ **Yazım rehberi** (Sueda 2026-12-11 "konuşmalar iyi olmuş"): konuşur gibi, somut, ton başına 3 varyant, fiş tırnaksız; 🧪 alet ipuçları (2. adım); `docs/yazim-rehberi.md`, denetim `dilDenetimi.test.js`.
 - **Evcil hayvan** (Sueda 2026-12-09): çoğunlukla ortamı canlandırır + arada yardım (sabırsız müşteriyi oyalar, yatağa sikke bırakır); tür kedi/köpek/kurbağa sahiplenirken seçilir; örnekler `pet-ornekler/` yalnız ilham.
 - **Zemin süsleri 4 yönlü** (PR 36): yeni zemin eşyası ön/sağ/arka/sol çizimiyle gelir (`DONUS_CIZIM` ya da `HER_YANDAN_AYNI`).
 - **Müşteri hatırlaması** (Sueda kartta seçti 2026-12-11: herkese isim, bazıları geri gelir): türe göre ad, teslim deftere yazılır, yeni dalgada yer başına %25 defterden biri döner ve geçen tamiri anar; yalnız söz, ödeme aynı. Tasarım `2026-12-11-musteri-hatirlama-design.md`.
@@ -166,7 +166,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Hatırlama: `src/musteri/hatirlama.js` (ISIMLER, adlariVer, teslimKaydi, defteriGuncelle, geriGelenleriSec, hatirlamaSozu, ozelHatirlamaEki); `dukkan.defter`; `dukkan.js` `konusanAdi`; testler `hatirlama.test.js`, `e2e/hatirlama.spec.js`.
 - Telefon: `src/telefon/telefon.js` (`telefonKabugunuKur`: stil, #yanCevir, ilk dokunuşta `tamEkranIste`), main.js'te çağrılır; pet ismi gizli `#petAdi` input; testler `telefon.test.js`, `e2e/dokunmatik.spec.js`.
 - Yazılar: `musteriTipleri.js` `TON_SOZLERI` (ton × 3, `tonSozleri(ton, varyant)`), fiş `dukkan.js` `fisSozu`, hatırlama `musteri/hatirlama.js`; denetim `testler/dilDenetimi.test.js`.
-- Son test sayıları (Oturum 29): Vitest 928/928; e2e hatırlama/teslim/kısayol/tezgâh/müşteri/eşya akışı ve 9 alet dosyası 155/155; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
+- Son test sayıları (Oturum 30): Vitest 935/935, tam e2e yeşil (yeniRun/yeniMetal 4 test yalnız 30 sn sınırında; `--timeout 120000` ile geçer); önceki (Oturum 29): Vitest 928/928; e2e hatırlama/teslim/kısayol/tezgâh/müşteri/eşya akışı ve 9 alet dosyası 155/155; tam Playwright koşulmadı (Oturum 24b: 438/444, yeniRun/yeniMetal 30 sn sınırı, main'de de).
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
@@ -179,5 +179,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Sıradaki adım: Sueda `?ekran=donen-musteri` ile dener, adları ve sözleri beğenmezse söyler.
 
 ### 2026-12-11 — Oturum 30: Samimi yazılar (dal `claude/project-thread-mt9bgh`, PR 45)
-- 1. adım müşteri konuşmaları ✅ (6 ton × 3 ağız, özel müşteriler, teslim, fiş tırnaksız); hatırlama sözlerindeki "Yine ben" tekrarı çeşitlendi.
-- Sıradaki adım: 2. adım alet ipuçları, sonra 3. adım mini oyun/Katalog/Düzenle yazıları.
+- 1. adım müşteri konuşmaları ✅; 2. adım alet + 39 eşyanın ipuçları ("(al)", "X: Y · Z" zinciri, ": hazır tepsisine koy" gitti); hatırlamada "Yine ben" çeşitlendi.
+- Sıradaki adım: Sueda ipuçlarını dener; sonra 3. adım mini oyun/Katalog/Düzenle/evcil hayvan yazıları.

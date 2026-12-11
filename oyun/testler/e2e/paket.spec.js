@@ -51,7 +51,7 @@ test('tam paket: makara, yatay ve dikey kurdele, ortaya fiyonk → İleri açıl
   expect(d.gelen.paket).toBe(true);
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Paket').ileriAcik)).toBe(true);
   const yazilar = await page.evaluate(() => window.__oyun.scene.getScene('Paket').panelYazilari());
-  expect(yazilar).toEqual(['HEDİYE PAKETİ', '✓ Yatay kurdele', '✓ Dikey kurdele', '✓ Fiyonk', 'Paket hazır: hazır tepsisine koy, müşteri bahşiş verir']);
+  expect(yazilar).toEqual(['HEDİYE PAKETİ', '✓ Yatay kurdele', '✓ Dikey kurdele', '✓ Fiyonk', 'Paket hazır! Hazır tepsisine koy, müşteri bahşiş bırakır.']);
   expect(hatalar).toEqual([]);
 });
 
@@ -60,11 +60,11 @@ test('makarasız çekmek bir şey yapmaz, ileti makarayı söyler; kısa çekiş
   await ac(page);
   await surukle(page, oyun(K.x - 16, o.y), oyun(K.x + K.w + 16, o.y));
   expect((await durum(page)).gelen.paketIs).toBeUndefined();
-  expect((await page.evaluate(() => window.__oyun.scene.getScene('Paket').panelYazilari())).at(-1)).toBe('Önce kurdele makarasına tıkla');
+  expect((await page.evaluate(() => window.__oyun.scene.getScene('Paket').panelYazilari())).at(-1)).toBe('Önce kurdele makarasını al');
   await tikla(page, await makara(page));
   await surukle(page, oyun(K.x - 16, o.y), oyun(o.x, o.y));
   expect((await durum(page)).gelen.paketIs).toBeUndefined();
-  expect((await page.evaluate(() => window.__oyun.scene.getScene('Paket').panelYazilari())).at(-1)).toBe('Kurdeleyi kutunun bir kenarından öbür kenarına çek');
+  expect((await page.evaluate(() => window.__oyun.scene.getScene('Paket').panelYazilari())).at(-1)).toBe('Kurdeleyi kutunun bir ucundan öbür ucuna çek');
   expect(hatalar).toEqual([]);
 });
 
@@ -108,7 +108,7 @@ test('Tezgâh: paket alınmışken eşya hazır değilse pakete tıklamak ileti 
   await tezgahKutusunaTikla(page, 'paketKutusu');
   await page.waitForTimeout(100);
   expect(await page.evaluate(() => window.__oyun.scene.getScenes(true)[0].scene.key)).toBe('Tezgah');
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').ileti)).toBe('Önce eşyayı bitir: paket hazır eşyaya yapılır');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').ileti)).toBe('Önce eşyayı bitir, paket bitmiş eşyaya yapılır');
   expect(hatalar).toEqual([]);
 });
 

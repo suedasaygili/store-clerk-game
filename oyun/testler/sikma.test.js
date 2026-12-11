@@ -9,7 +9,7 @@ const durum = (aci = 95) => sabitleGuncelle(yeniOyunDurumu(KRISTAL_KURE), { aci,
 test('sabitler ve iletiler', () => {
   expect(KAYMA).toBe(40);
   expect(SIKMA_ILETILERI).toEqual({
-    dogru: 'Sağlam tutuyor', gevsek: 'Gevşek: küre kaydı', fazla: 'Fazla sıktın: çatlak büyüdü',
+    dogru: 'Sağlam tutuyor', gevsek: 'Gevşek kaldı, küre kaydı', fazla: 'Fazla sıktın, çatlak büyüdü',
   });
 });
 

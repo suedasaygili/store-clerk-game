@@ -38,7 +38,7 @@ test('zikzak bağlanınca hazır, ileti çalıdan söz eder; Teslim süpürgeyi 
   const delikler = await sahne(page, 'delikKutulari');
   for (const k of delikler) await tikla(page, orta(k));
   expect(await sahne(page, 'ileriAcik')).toBe(true);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Dikis').iletiYazisi.text)).toBe('Çalılar bağlandı: hazır tepsisine koy');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Dikis').iletiYazisi.text)).toBe('Çalılar bağlandı! Hazır tepsisine koyabilirsin.');
   await page.evaluate(() => window.__oyun.scene.getScene('Dikis').scene.start('Teslim'));
   await sahneyeGec(page, 'Teslim');
   await page.waitForTimeout(150);

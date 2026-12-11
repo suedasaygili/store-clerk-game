@@ -38,7 +38,7 @@ export class SilSahnesi extends AletEkrani {
     this.cizim = silCiz(this, alan, this.durum.esya, this.hucreler, { ozel: YENI_CIZIMLER[this.durum.esya.cizim]?.sil, olcek: this.sungerAyari.yaricap / SIL.yaricap }); // yeni eşyanın gövdesi
     this.cizim.lanetiCiz(this.asinma);
 
-    const ipucu = this.durum.esya.silIpucu ?? 'Süngeri al · Lanet rününün üstünde basılı tutup ov';
+    const ipucu = this.durum.esya.silIpucu ?? 'Süngeri al, lanet rününün üstünde basılı tutup ov';
     this.aletYazisi = this.add.text(alan.x + 16, alan.y + alan.h - 16, this.buyukSunger ? `★ Büyük sünger · ${ipucu}` : ipucu, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
@@ -111,9 +111,9 @@ export class SilSahnesi extends AletEkrani {
     const oran = silIlerleme(this.asinma, this.hucreler);
     this.yuzdeYazisi.setText(yuzde(oran));
     this.dolgu.width = this.cubuk.w * oran;
-    const varsayilan = this.bittiMi() ? (this.durum.esya.bittiSozu ?? 'Lanet silindi: sıra Huzur rününde')
-      : this.eldeki === 'sunger' ? `Basılı tut ve ov: ${this.durum.esya.lekeRenk ? 'leke' : 'rün'} soldukça siliniyor · Keçeye tıkla: süngeri bırak`
-      : `Süngere tıkla, sonra ${this.durum.esya.silNe ?? (this.durum.esya.lekeRenk ? 'lekeyi' : 'lanet rününü')} ov`;
+    const varsayilan = this.bittiMi() ? (this.durum.esya.bittiSozu ?? 'Lanet silindi! Sıra huzur rününde.')
+      : this.eldeki === 'sunger' ? `Basılı tutup ov, ${this.durum.esya.lekeRenk ? 'leke' : 'rün'} soldukça siliniyor. Süngeri bırakmak için keçeye tıkla.`
+      : `Süngeri al, ${this.durum.esya.silNe ?? (this.durum.esya.lekeRenk ? 'lekeyi' : 'lanet rününü')} ov`;
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan));
   }
 

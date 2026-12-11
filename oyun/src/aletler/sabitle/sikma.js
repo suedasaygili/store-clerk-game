@@ -5,8 +5,8 @@ import { sabitleGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
 export const KAYMA = 40; // gevşek bırakınca küre bu kadar derece kayar
 export const SIKMA_ILETILERI = {
   dogru: 'Sağlam tutuyor',
-  gevsek: 'Gevşek: küre kaydı',
-  fazla: 'Fazla sıktın: çatlak büyüdü',
+  gevsek: 'Gevşek kaldı, küre kaydı',
+  fazla: 'Fazla sıktın, çatlak büyüdü',
 };
 
 /** Güç 0 → { durum (aynı), sonuc: null }. Aksi halde yeni durum ve 'dogru' | 'gevsek' | 'fazla'. */

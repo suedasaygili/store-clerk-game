@@ -53,3 +53,24 @@ test('geri gelen müşterinin hatırlama sözleri aynı kelimeyle başlamaz', as
   expect(new Set(ilkKelimeler).size, sozler.join(' | ')).toBe(sozler.length);
   for (const s of sozler) for (const y of YASAK) expect(s).not.toMatch(y);
 });
+
+// 2. adım: alet ipuçları. Kaynak metni taranır (ipuçları sahnelerde, Phaser'sız yüklenemez).
+test('alet ve eşya ipuçlarında "(al)", "X: Y · Z: W" zinciri ve ": hazır tepsisine koy" yok', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const dosyalar = [
+    ...fs.readdirSync('src/aletler', { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => path.join('src/aletler', f)),
+    ...fs.readdirSync('src/veri/yeniEsyalar').map((f) => path.join('src/veri/yeniEsyalar', f)),
+    'src/veri/esyalar.js',
+  ];
+  expect(dosyalar.length).toBeGreaterThan(20);
+  for (const f of dosyalar) {
+    const metin = fs.readFileSync(f, 'utf8');
+    const yazilar = metin.match(/'[^'\n]*'|`[^`\n]*`/g) ?? [];
+    for (const y of yazilar) {
+      expect(y, `${f}: ${y}`).not.toMatch(/\(al\)/);
+      expect(y, `${f}: ${y}`).not.toMatch(/[a-zçğıöşü] · [A-ZÇĞİÖŞÜa-zçğıöşü]/);
+      expect(y, `${f}: ${y}`).not.toMatch(/: hazır tepsisine koy/);
+    }
+  }
+});

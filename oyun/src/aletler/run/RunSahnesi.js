@@ -96,8 +96,8 @@ export class RunSahnesi extends AletEkrani {
     const yeni = runSur(this.dolanlar, this.parcalar, this.onceki, a, { baslatabilir: this.baslatabilir, ayar: this.kalemAyari });
     this.onceki = a;
     if (yeni.length === this.dolanlar.length) {
-      if (!this.baslatabilir && yeniCizgiMi(this.dolanlar, this.parcalar)) this.ileti = 'Çizgi tamam: kalemi kaldır, parlayan noktaya bas';
-      else if (yanlisYerdeMi(this.dolanlar, this.parcalar, a, this.kalemAyari)) this.ileti = 'Parlayan noktadan başla: rünler sırayla çizilir';
+      if (!this.baslatabilir && yeniCizgiMi(this.dolanlar, this.parcalar)) this.ileti = 'Bu çizgi tamam. Kalemi kaldır, parlayan noktaya bas.';
+      else if (yanlisYerdeMi(this.dolanlar, this.parcalar, a, this.kalemAyari)) this.ileti = 'Parlayan noktadan başla, rünler sırayla çizilir';
       else return;
       this.paneliGuncelle();
       return;
@@ -157,9 +157,9 @@ export class RunSahnesi extends AletEkrani {
     runSatirlari(this.dolanlar, this.parcalar, this.runler).forEach((s, i) => {
       this.satirYazilari[i].setText(`${s.bitti ? '✓' : '…'} ${s.ad} rünü`).setColor(s.bitti ? '#cfe8d8' : '#cfc6dc');
     });
-    const varsayilan = this.bittiMi() ? 'Rünler yeniden parlıyor: hazır tepsisine koy'
-      : this.eldeki === 'kalem' ? 'Basılı tut: parlayan noktadan başla, çizgiyi izle · Keçeye tıkla: kalemi bırak'
-      : 'Rün kalemine tıkla, sonra parlayan noktadan başla';
+    const varsayilan = this.bittiMi() ? 'Rünler yine parlıyor! Hazır tepsisine koyabilirsin.'
+      : this.eldeki === 'kalem' ? 'Parlayan noktadan başlayıp çizgiyi izle. Kalemi bırakmak için keçeye tıkla.'
+      : 'Rün kalemini al, parlayan noktadan başla';
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan));
   }
 

@@ -54,7 +54,7 @@ test('hafif vuruş düzeltmez; bantta düzeltir; sert vuruş çekiç izi bırak�
   expect(await sahne(page, 'eldeki')).toBe('cekic');
   await vur(page, 0, 0);
   expect((await durum(page)).cekic.duzelenler).toEqual([]);
-  expect(await sahne(page, 'ileti')).toBe('Hafif kaldı: biraz daha uzun tut');
+  expect(await sahne(page, 'ileti')).toBe('Hafif kaldı, biraz daha uzun tut');
   await vur(page, 0, 0.5);
   expect((await durum(page)).cekic.duzelenler).toEqual([0]);
   expect((await durum(page)).hasarlar).toEqual([]);
@@ -62,7 +62,7 @@ test('hafif vuruş düzeltmez; bantta düzeltir; sert vuruş çekiç izi bırak�
   const d = await durum(page);
   expect(d.cekic.duzelenler).toEqual([0, 1]);
   expect(d.hasarlar).toEqual([{ tur: 'cekic-izi' }]);
-  expect(await sahne(page, 'ileti')).toBe('Çok sert: göçük düzeldi ama çekiç izi kaldı');
+  expect(await sahne(page, 'ileti')).toBe('Fazla sert vurdun, göçük düzeldi ama iz kaldı');
 });
 
 test('altı nokta düzelince İleri hazır tepsisine götürür', async ({ page }) => {
@@ -96,7 +96,7 @@ test('Teslim: düzelmiş kalkan, mutlu söz; çekiç izi varsa müşteri fark ed
   await sahneyeGec(page, 'Teslim');
   await page.waitForTimeout(100);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
-  expect(await t('balonYazisi')).toContain('Pürüzsüz! Ejderha nefesine bile hazırım.'); // başta müşterinin tonu olabilir
+  expect(await t('balonYazisi')).toContain('Dümdüz olmuş. Gelsin ejderha!'); // başta müşterinin tonu olabilir
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Göçük düzeldi', '✓ Kalkan yine yuvarlak', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(await page.evaluate(() => window.__oyun.textures.exists('teslim-cekic-zemin'))).toBe(true);
   await page.evaluate(() => {

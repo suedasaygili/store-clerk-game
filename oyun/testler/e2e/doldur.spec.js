@@ -100,7 +100,7 @@ test('taşırınca bir kalıcı iz, seviye 0,88, akış kendiliğinden durur (ba
   expect(d.hasarlar).toEqual([{ tur: 'tasma' }]);
   expect(d.doldur.seviye).toBe(0.88);
   expect(await sahne(page, 'dokuyor')).toBe(false);
-  expect(await sahne(page, 'ileti')).toBe('İksir taştı! Kabı bırak, şişenin dışı lekelendi');
+  expect(await sahne(page, 'ileti')).toBe('İksir taştı! Kabı bırak, şişenin dışı lekelendi.');
   await page.mouse.up();
   expect(await sahne(page, 'ileriAcik')).toBe(true);
 });
@@ -158,7 +158,7 @@ test('Sueda: bandın üstünde (%91) bırakınca takılı kalmaz: fazlası taşa
   expect(d.hasarlar).toEqual([{ tur: 'tasma' }]);
   expect(d.doldur.seviye).toBe(0.88);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
-  expect(await sahne(page, 'ileti')).toBe('Fazla doldu: biraz taştı, şişenin dışı lekelendi');
+  expect(await sahne(page, 'ileti')).toBe('Fazla doldu, biraz taştı. Şişenin dışı lekelendi.');
 });
 
 test('Sueda: takılı huni şişenin içinde görünür (boru boyunda, huni ağız halkasına oturur)', async ({ page }) => {

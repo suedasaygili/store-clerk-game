@@ -48,7 +48,7 @@ export class SabitleSahnesi extends AletEkrani {
     this.kiskac.pedleriGoster(this.sabitle.pedler);
     this.kiskac.kol.ciz(this.guc);
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Küreyi çevir · Pedleri tak · Kolu aşağı çek', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Küreyi çevir, pedleri tak, kolu aşağı çek', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1);
 
@@ -190,7 +190,7 @@ export class SabitleSahnesi extends AletEkrani {
     // Ceza yok, yönlendirme var: son olayın iletisi yoksa sıradaki adımı söyler.
     if (!this.ileti) {
       const { neden } = kolCekilebilirMi({ guvenli: this.guvenli, pedler, sikildi });
-      this.ileti = neden ?? 'Kolu aşağı çek: yeşil alanda bırak';
+      this.ileti = neden ?? 'Kolu aşağı çek, yeşilde bırak';
     }
     if (sikildi && this.ileti === 'Küre zaten sıkıldı') this.ileti = 'Sağlam tutuyor';
     this.iletiYazisi.setText(this.ileti);

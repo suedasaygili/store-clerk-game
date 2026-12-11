@@ -31,24 +31,24 @@ function gectiMi(yol, ek, k) {
 export function kurdeleCek(paket, yol, k = PAKET.kutu) {
   if (!yol?.length) return { paket, ileti: null };
   const yon = gectiMi(yol, 'x', k) ? 'yatay' : gectiMi(yol, 'y', k) ? 'dikey' : null;
-  if (!yon) return { paket, ileti: 'Kurdeleyi kutunun bir kenarından öbür kenarına çek' };
-  if (paket[yon]) return { paket, ileti: yon === 'yatay' ? 'Yatay kurdele bağlı: şimdi yukarıdan aşağı çek' : 'Dikey kurdele bağlı: şimdi soldan sağa çek' };
+  if (!yon) return { paket, ileti: 'Kurdeleyi kutunun bir ucundan öbür ucuna çek' };
+  if (paket[yon]) return { paket, ileti: yon === 'yatay' ? 'Yatay kurdele bağlandı. Şimdi yukarıdan aşağı çek.' : 'Dikey kurdele bağlandı. Şimdi soldan sağa çek.' };
   const yeni = { ...paket, [yon]: true };
-  if (yeni.yatay && yeni.dikey) return { paket: yeni, ileti: 'Kurdeleler tamam: ortaya tıkla, fiyonk bağla' };
-  return { paket: yeni, ileti: yon === 'yatay' ? 'Yatay kurdele tamam: şimdi yukarıdan aşağı çek' : 'Dikey kurdele tamam: şimdi soldan sağa çek' };
+  if (yeni.yatay && yeni.dikey) return { paket: yeni, ileti: 'Kurdeleler tamam. Ortaya tıkla, fiyonk bağla.' };
+  return { paket: yeni, ileti: yon === 'yatay' ? 'Yatay kurdele tamam. Şimdi yukarıdan aşağı çek.' : 'Dikey kurdele tamam. Şimdi soldan sağa çek.' };
 }
 
 /** Ortaya (kurdelelerin kesiştiği yere) tıklayınca fiyonk; kurdeleler bitmeden ya da uzakta ileti. -> { paket, ileti } */
 export function fiyonkBagla(paket, nokta, k = PAKET.kutu) {
-  if (!paket.yatay || !paket.dikey) return { paket, ileti: 'Önce kurdeleyi iki yönde çek' };
+  if (!paket.yatay || !paket.dikey) return { paket, ileti: 'Önce kurdeleyi iki yönde de çek' };
   const o = kutuOrtasi(k);
-  if (Math.hypot(nokta.x - o.x, nokta.y - o.y) > PAKET.fiyonkYaricap) return { paket, ileti: 'Fiyonk kurdelelerin kesiştiği yere bağlanır' };
+  if (Math.hypot(nokta.x - o.x, nokta.y - o.y) > PAKET.fiyonkYaricap) return { paket, ileti: 'Fiyonk, kurdelelerin kesiştiği yere bağlanır' };
   return { paket: { ...paket, fiyonk: true }, ileti: null };
 }
 
 /** Tezgâhta paket aletine tıklanınca: açılamıyorsa yönlendiren ileti, açılabiliyorsa null (ceza yok). */
 export function paketIletisi(durum) {
-  if (!durum.esya || !durum.gelen?.alindi) return 'Paket hazır eşyaya yapılır: önce raftan bir eşya seç';
-  if (!durum.gelen.hazir) return 'Önce eşyayı bitir: paket hazır eşyaya yapılır';
+  if (!durum.esya || !durum.gelen?.alindi) return 'Paket bitmiş eşyaya yapılır. Önce raftan bir eşya seç.';
+  if (!durum.gelen.hazir) return 'Önce eşyayı bitir, paket bitmiş eşyaya yapılır';
   return null;
 }

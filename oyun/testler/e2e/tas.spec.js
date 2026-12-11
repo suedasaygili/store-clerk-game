@@ -67,7 +67,7 @@ test('yan yana kapatınca taş eğri oturur: bir kalıcı iz, yine de bitirilebi
   await tirnaga(page, 0);
   await tirnaga(page, 1);
   expect((await durum(page)).hasarlar).toEqual([{ tur: 'egri' }]);
-  expect(await sahne(page, 'ileti')).toBe('Taş eğri oturdu: tırnaklar karşılıklı kapatılmalıydı');
+  expect(await sahne(page, 'ileti')).toBe('Taş eğri oturdu, tırnakları karşılıklı kapatmak lazımdı');
   await tirnaga(page, 2);
   await tirnaga(page, 3);
   await tirnaga(page, 3); // kapalıya yeniden tıklamak bir şey değiştirmez

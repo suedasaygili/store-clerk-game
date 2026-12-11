@@ -31,11 +31,7 @@ test('Teslim açılınca adım 7, Geri yok / Pencereye dön › (açık), müşt
   expect(yazilar).toEqual([null, 'Pencereye dön ›']);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   expect(await sahne(page, 'ruh')).toBe('mutlu');
-<<<<<<< HEAD
-  expect(await sahne(page, 'balonYazisi')).toBe('Hm. Tam olması gerektiği gibi. Gelecek yine net görünüyor. Yarın yağmur yağacakmış, bak.'); // kısayol müşterisi İnsan · Cadı (gizemli)
-=======
-  expect(await sahne(page, 'balonYazisi')).toBe('Ayla: Kehanet doğru çıktı… Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!'); // kısayol müşterisi İnsan · Cadı (gizemli)
->>>>>>> origin/main
+  expect(await sahne(page, 'balonYazisi')).toBe('Ayla: Hm. Tam olması gerektiği gibi. Gelecek yine net görünüyor. Yarın yağmur yağacakmış, bak.'); // kısayol müşterisi İnsan · Cadı (gizemli)
   expect(await sahne(page, 'panelYazilari')).toEqual([
     'TESLİM', '✓ Kusurlar bulundu', '✓ Çatlaklar kapandı', '✓ Sızıntı mühürlendi', '✓ Küre pırıl pırıl', '✓ Ayak sağlam', 'Kalıcı iz:', '0', 'Ödeme:', '+10',
   ]);
@@ -45,11 +41,7 @@ test('Teslim açılınca adım 7, Geri yok / Pencereye dön › (açık), müşt
 test('kalıcı izler varsa müşteri gözlemlerini söyler', async ({ page }) => {
   await teslimeGit(page, ['catlak-buyudu', { tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }]);
   expect(await sahne(page, 'ruh')).toBe('uzgun');
-<<<<<<< HEAD
-  expect(await sahne(page, 'balonYazisi')).toBe('Hm. Bunu konuşmayalım. Çatlak biraz büyümüş sanki. Üstünde ince çizikler var.');
-=======
-  expect(await sahne(page, 'balonYazisi')).toBe('Ayla: Gölgeler bundan hoşlanmadı. Çatlak sıkılırken biraz büyümüş. Yüzeyde ince çizikler görüyorum.');
->>>>>>> origin/main
+  expect(await sahne(page, 'balonYazisi')).toBe('Ayla: Hm. Bunu konuşmayalım. Çatlak biraz büyümüş sanki. Üstünde ince çizikler var.');
   expect((await sahne(page, 'panelYazilari')).slice(-3)).toEqual(['3', 'Ödeme:', '+3']); // üzgün müşteri de öder
 });
 

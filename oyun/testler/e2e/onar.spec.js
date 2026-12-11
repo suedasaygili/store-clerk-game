@@ -260,7 +260,7 @@ test('aşırı ısı: alevin yerinde kalıcı yeni çatlak açılır, ısı soğ
   const izler = d.hasarlar.filter((h) => typeof h === 'object' && h.tur === 'asiri-isi');
   expect(izler).toHaveLength(1);
   expect(await sahne(page, 'isi')).toBeLessThan(0.4);
-  expect(await sahne(page, 'ileti')).toBe('Fazla ısındı: yeni bir çatlak açıldı');
+  expect(await sahne(page, 'ileti')).toBe('Fazla ısındı, yeni bir çatlak açıldı');
   await page.mouse.up();
   await fareyiGotur(page, { x: PANEL.x + 100, y: 300 }); // alev gizlensin
   const px = (v) => Math.floor(v / PIKSEL) * PIKSEL + PIKSEL / 2;
@@ -283,7 +283,7 @@ test('dal çatlak arkadayken parça bırakılamaz, ileti gevşetip çevirmeyi s�
   expect(await sahne(page, 'ileti')).toBe('Parçayı dal çatlağın üstüne bırak');
   await tikla(page, { x: ALAN.x + KURE.x, y: ALAN.y + KURE.y });
   expect((await durum(page)).onar.parcaTakili).toBe(false);
-  expect(await sahne(page, 'ileti')).toBe('Dal çatlak önde değil: kıskacı gevşet ve çevir');
+  expect(await sahne(page, 'ileti')).toBe('Dal çatlak arkada kaldı. Kıskacı gevşet, küreyi çevir.');
 });
 
 test('takılan cam parçası dal çatlağın üstünde görünür', async ({ page }) => {
@@ -375,13 +375,13 @@ test('tam akış: gevşet → çevir → yeniden sık → parça tak → dal ça
   await tepsiyeTikla(page);
   await tikla(page, ekranda(DAL, aci));
   expect((await durum(page)).onar.parcaTakili).toBe(true);
-  expect(await sahne(page, 'ileti')).toBe('Parça takıldı: şimdi alevle kaynat');
+  expect(await sahne(page, 'ileti')).toBe('Parça yerinde. Şimdi alevle kaynat.');
 
   await isiyiDondur(page, 0.55);
   await catlagiGez(page, DAL);
   expect(await satir(page, 2)).toBe('✓ Dal çatlak kapandı');
   expect(await sahne(page, 'ileriAcik')).toBe(true);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').iletiYazisi.text)).toBe('Çatlaklar kapandı: Parlat’a geç');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Onar').iletiYazisi.text)).toBe('Çatlaklar kapandı! Sıra parlatmada.');
   await page.screenshot({ path: 'testler/e2e/ciktilar/onar-bitti.png' });
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Parlat');

@@ -130,7 +130,7 @@ test('Sueda: berraklık tam, mühür tamam, yalnız hafif toz kaldıysa İleri a
   await parlataGit(page, { parlat: { berraklik: hepsi(0.95), muhur: 1, toz: hepsi(0.2) } });
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   expect(await sahne(page, 'sonKontrolYazilari')).toContain('✓ Kürede toz yok');
-  expect(await ileti(page)).toBe('Küre pırıl pırıl: sıra ayakta');
+  expect(await ileti(page)).toBe('Küre pırıl pırıl! Sıra ayakta.');
 });
 
 test('küre ayağında duruyor (pirinç beşik çizili)', async ({ page }) => {
@@ -282,7 +282,7 @@ test('tozsuz yeri ovmak değiştirmez ve yönlendirir', async ({ page }) => {
   await aletAl(page, 'bez');
   await basiliYol(page, [{ x: merkez.x - 80, y: merkez.y }, { x: merkez.x + 80, y: merkez.y }]);
   expect((await parlatD(page)).berraklik['b-15e15']).toBe(0.2);
-  expect(await ileti(page)).toBe('Önce bu yere toz serp');
+  expect(await ileti(page)).toBe('Önce buraya biraz toz serp');
 });
 
 test('bez basılıyken alandan çıkınca ovma biter; basılı geri gelmek ovmaz', async ({ page }) => {
@@ -317,7 +317,7 @@ test('sürtünme 1\'i aşınca kalıcı çizik: hasar, ileti, ekranda çizik; On
     s.surtunme = { 'b-15e15': 1.01 };
   });
   await expect.poll(async () => (await durum(page)).hasarlar).toEqual([{ tur: 'cizik', boylam: -15, enlem: 15 }]);
-  expect(await ileti(page)).toBe('Fazla ovdun: yüzey çizildi');
+  expect(await ileti(page)).toBe('Fazla ovdun, yüzey çizildi');
   expect(await sahne(page, 'surtunme')).toEqual({ 'b-15e15': 0 });
   const y = bolgeYeri('b-15e15', 0);
   const sp = sanat(Math.floor((y.x - ALAN.x) / PIKSEL), Math.floor((y.y - ALAN.y) / PIKSEL));
@@ -373,7 +373,7 @@ test('Onar’a gidip gelince berraklık, toz ve açı korunur; sürtünme sıfı
 test('berraklık tamken sızıntı mühürlenip kalan toz silinince İleri açılır ve Ayak’a geçer', async ({ page }) => {
   await parlataGit(page, { parlat: { berraklik: hepsi(0.95), aci: 30 } });
   expect(await sahne(page, 'ileriAcik')).toBe(false);
-  expect(await ileti(page)).toBe('Mor sızıntı hâlâ açık: tozla ov');
+  expect(await ileti(page)).toBe('Mor sızıntı hâlâ açık, tozla ov');
   const yer = kusurKonumu(SIZINTI, 30, KURE);
   const sz = { x: ALAN.x + yer.x, y: ALAN.y + yer.y };
   // sızıntının üstünde, uzakta bir yere de toz serpilir (ovulmadan kalacak)
@@ -390,13 +390,13 @@ test('berraklık tamken sızıntı mühürlenip kalan toz silinince İleri açı
   // Sueda (C): kalan toz silinmeden teslim edilemez
   expect(await sahne(page, 'ileriAcik')).toBe(false);
   expect(await sahne(page, 'sonKontrolYazilari')).toContain('… Kalan tozu sil');
-  expect(await ileti(page)).toBe('Kalan tozu sil: bezle hafifçe ov');
+  expect(await ileti(page)).toBe('Kalan tozu bezle hafifçe sil');
   await page.evaluate(() => { window.__oyun.scene.getScene('Parlat').surtunmeDonduruldu = true; });
   await basiliYol(page, [{ x: uzak.x - 70, y: uzak.y }, { x: uzak.x + 70, y: uzak.y }, { x: uzak.x - 70, y: uzak.y }, { x: uzak.x + 70, y: uzak.y }]);
   expect(Object.values((await parlatD(page)).toz).every((v) => v === 0)).toBe(true);
   expect(await sahne(page, 'sonKontrolYazilari')).toContain('✓ Kürede toz yok');
   expect(await sahne(page, 'ileriAcik')).toBe(true);
-  expect(await ileti(page)).toBe('Küre pırıl pırıl: sıra ayakta');
+  expect(await ileti(page)).toBe('Küre pırıl pırıl! Sıra ayakta.');
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Ayak');
 });

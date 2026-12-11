@@ -9,8 +9,8 @@ export const SON_DELIK = DELIKLER.length - 1;
 /** Pelerin deliklerinin yeri (sanat pikseli): yırtık x=100, iki yanında. */
 export const PELERIN_YERLERI = DELIKLER.map((d) => ({ x: d.yan === 'sol' ? 93 : 107, y: 44 + d.sira * 13 }));
 const PELERIN = {
-  delikler: PELERIN_YERLERI, basla: 'Dikişe sol üstteki ilk delikten başla', yon: 'Dikiş karşı tarafa, bir aşağıya geçmeli',
-  iplikGecti: 'İplik geçti: sol üstteki parlayan delikten başla', sira: 'sol, sağ, sol…',
+  delikler: PELERIN_YERLERI, basla: 'Sol üstteki ilk delikten başla', yon: 'Karşı tarafa, bir alttaki deliğe geç',
+  iplikGecti: 'İplik geçti. Sol üstte parlayan delikten başla.', sira: 'sol, sağ, sol…',
 };
 
 /**
@@ -20,8 +20,8 @@ const PELERIN = {
 export function esyaDikisi(esya) {
   if (!esya?.dikis?.delikler) return PELERIN;
   return {
-    basla: 'Dikişe parlayan ilk delikten başla', yon: 'Dikiş karşı tarafa, sıradaki deliğe geçmeli',
-    iplikGecti: 'İplik geçti: parlayan delikten başla', sira: 'bir yan, öbür yan…', ...esya.dikis,
+    basla: 'Parlayan ilk delikten başla', yon: 'Karşı taraftaki sıradaki deliğe geç',
+    iplikGecti: 'İplik geçti. Parlayan delikten başla.', sira: 'bir yan, öbür yan…', ...esya.dikis,
   };
 }
 
@@ -37,7 +37,7 @@ export function dik(dikis, h, sekil = PELERIN) {
   const fark = h - son;
   if (fark <= 0 || fark % 2 === 0) return { dikis, hasar: null, ileti: sekil.yon };
   const yeni = { ...dikis, dikilenler: [...dikilenler, h] };
-  if (fark > 1) return { dikis: yeni, hasar: { tur: 'gevsek' }, ileti: 'Bir delik atlandı: dikiş gevşek kaldı' };
+  if (fark > 1) return { dikis: yeni, hasar: { tur: 'gevsek' }, ileti: 'Bir delik atlandı, dikiş gevşek kaldı' };
   return { dikis: yeni, hasar: null, ileti: null };
 }
 

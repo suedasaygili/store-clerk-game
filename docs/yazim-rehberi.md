@@ -25,7 +25,12 @@ müşteri konuşmalarını `testler/dilDenetimi.test.js` denetler.
 7. **Ard arda ziyaretler aynı kelimeyle başlamaz** ("Yine ben" ×8 vardı).
 8. **Fiş tek ağızdan.** Fişteki ton başı + eşya sözü + titizlik tek konuşma; ortada tırnak yok.
 
+## Alet ipuçları (2. adım)
+9. **Mekaniği arayüz öğretir, ama insan gibi.** Kısa, fiille başlayan tek cümle: "Kaba basılı tut, seviye yeşile gelince bırak."
+10. **"X: Y · Z: W" zinciri yok.** İki iş varsa iki kısa cümle: "Basılı tutup tozlu yeri ov. Bezi bırakmak için keçeye tıkla."
+11. **"(al)", "tıkla (al)" yok.** "Çekici al", "Makarayı al".
+12. **Bitti iletisi küçük bir sevinç + sıradaki iş:** "Göçük düzeldi! Hazır tepsisine koyabilirsin."
+13. **Beceri hatası sakin anlatılır, suçlamaz:** "Fazla sıktın, çatlak büyüdü." (ne oldu + sonucu, virgülle)
+
 ## Sıradaki adımlar
-- 2. adım: alet ipuçları (ör. "Basılı tut: tozlu yeri ov · Keçeye tıkla: bezi bırak"); kısa, fiille başlayan, iki nokta
-  zinciri az.
-- 3. adım: mini oyunlar, Katalog, Düzenle, evcil hayvan iletileri.
+- 3. adım: mini oyunlar, Katalog, Düzenle, evcil hayvan, tezgâh iletileri.

@@ -66,13 +66,13 @@ test('yatık açı ilerletmez; doğru açı biler; dik açı çentik açar', asy
   expect(await sahne(page, 'eldeki')).toBe('hancer');
   await surt(page, 8, 200);
   expect((await durum(page)).bile).toMatchObject({ bilenen: 0, yol: 0 });
-  expect(await sahne(page, 'ileti')).toBe('Çok yatık: ağız taşa değmiyor');
+  expect(await sahne(page, 'ileti')).toBe('Fazla yatık, ağız taşa değmiyor');
   await surt(page, 22, 220);
   expect((await durum(page)).bile.bilenen).toBe(1);
   expect((await durum(page)).hasarlar).toEqual([]);
   await surt(page, 40, 60);
   expect((await durum(page)).hasarlar).toEqual([{ tur: 'centik' }]);
-  expect(await sahne(page, 'ileti')).toBe('Çok dik: ağızda çentik açıldı');
+  expect(await sahne(page, 'ileti')).toBe('Fazla dik tuttun, ağızda çentik açıldı');
 });
 
 test('6 bölüm bilenince İleri hazır tepsisine götürür', async ({ page }) => {
@@ -107,7 +107,7 @@ test('Teslim: bilenmiş hançer, mutlu söz; çentik varsa müşteri fark eder',
   await sahneyeGec(page, 'Teslim');
   await page.waitForTimeout(100);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
-  expect(await t('balonYazisi')).toContain('Jilet gibi! Ay ışığını bile keser.');
+  expect(await t('balonYazisi')).toContain('Jilet gibi olmuş.');
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ Ağız bilendi', '✓ Uç yeniden sivri', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(await page.evaluate(() => window.__oyun.textures.exists('teslim-bile-hancer'))).toBe(true);
   await page.evaluate(() => {

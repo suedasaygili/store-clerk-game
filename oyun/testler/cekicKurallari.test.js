@@ -18,7 +18,7 @@ describe('güç', () => {
 
 describe('vur', () => {
   it('hafif vuruş düzeltmez, ileti yönlendirir (ceza yok)', () => {
-    expect(vur(c(), 0, 0.3)).toEqual({ cekic: c(), hasar: null, ileti: 'Hafif kaldı: biraz daha uzun tut' });
+    expect(vur(c(), 0, 0.3)).toEqual({ cekic: c(), hasar: null, ileti: 'Hafif kaldı, biraz daha uzun tut' });
   });
   it('bantta vuruş noktayı düzeltir', () => {
     expect(vur(c(), 2, 0.5)).toEqual({ cekic: c([2]), hasar: null, ileti: null });
@@ -26,10 +26,10 @@ describe('vur', () => {
     expect(vur(c(), 1, 0.7).hasar).toBe(null);
   });
   it('sert vuruş düzeltir ama kalıcı çekiç izi bırakır', () => {
-    expect(vur(c(), 3, 0.9)).toEqual({ cekic: c([3]), hasar: { tur: 'cekic-izi' }, ileti: 'Çok sert: göçük düzeldi ama çekiç izi kaldı' });
+    expect(vur(c(), 3, 0.9)).toEqual({ cekic: c([3]), hasar: { tur: 'cekic-izi' }, ileti: 'Fazla sert vurdun, göçük düzeldi ama iz kaldı' });
   });
   it('düzelmiş noktaya vurmak bir şey değiştirmez (sert de olsa iz yok)', () => {
-    expect(vur(c([1]), 1, 0.95)).toEqual({ cekic: c([1]), hasar: null, ileti: 'Bu nokta düzeldi, başka noktaya vur' });
+    expect(vur(c([1]), 1, 0.95)).toEqual({ cekic: c([1]), hasar: null, ileti: 'Bu nokta tamam, sıradakine vur' });
   });
 });
 

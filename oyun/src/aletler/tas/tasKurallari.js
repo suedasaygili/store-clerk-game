@@ -12,7 +12,7 @@ export function tirnakKapat(tas, i) {
   if (tas.kapali.includes(i)) return { tas, hasar: null, ileti: null };
   const yeni = { ...tas, kapali: [...tas.kapali, i] };
   const egri = tas.kapali.length === 1 && i !== karsisi(tas.kapali[0]);
-  if (egri) return { tas: yeni, hasar: { tur: 'egri' }, ileti: 'Taş eğri oturdu: tırnaklar karşılıklı kapatılmalıydı' };
+  if (egri) return { tas: yeni, hasar: { tur: 'egri' }, ileti: 'Taş eğri oturdu, tırnakları karşılıklı kapatmak lazımdı' };
   return { tas: yeni, hasar: null, ileti: null };
 }
 
