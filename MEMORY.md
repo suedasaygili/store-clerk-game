@@ -87,6 +87,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Evcil hayvan** (Sueda 2026-12-09): çoğunlukla ortamı canlandırır + arada yardım (sabırsız müşteriyi oyalar, yatağa sikke bırakır); tür kedi/köpek/kurbağa sahiplenirken seçilir; örnekler `pet-ornekler/` yalnız ilham.
 - **Zemin süsleri 4 yönlü** (PR 36): yeni zemin eşyası ön/sağ/arka/sol çizimiyle gelir (`DONUS_CIZIM` ya da `HER_YANDAN_AYNI`).
 - **Müşteri hatırlaması** (Sueda kartta seçti 2026-12-11: herkese isim, bazıları geri gelir): türe göre ad, teslim deftere yazılır, yeni dalgada yer başına %25 defterden biri döner ve geçen tamiri anar; yalnız söz, ödeme aynı. Tasarım `2026-12-11-musteri-hatirlama-design.md`.
+- **Pencere balonu** (Sueda 2026-12-11 "penceredeyken de balonda yazsın"): eşyasını uzatan müşterinin fiş sözü pencerenin solunda balonda; ilk gelişte 7 sn, sonra fare/parmak müşterinin üstündeyken (duvardaki süsleri kapatmasın, Claude'un kararı).
 - **Altın sikke** (para 1. adım, Sueda kartta seçti 2026-12-07): ödeme ruh hâlinden mutlu 10 / memnun 6 / üzgün 3 (kayıp yok); Teslim panelinde "Ödeme: +N", Tezgâh'ta sağ üstte sayaç. Tasarım `docs/superpowers/specs/2026-12-07-altin-sikke-design.md`.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
@@ -126,6 +127,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Dokunmatik e2e: `page.touchscreen.tap` pointermove üretmez (kaydırma hatası yeşil yandı); parmak kaydırmayı CDP `Input.dispatchTouchEvent` ile yap. Ekran klavyesi = `page.keyboard.insertText`.
 - Yayın önbelleği: Pages dosyaları 10 dk önbellekte; yayın artık `src-<commit>/` klasörüne gider, giriş kartı "Sürüm abc1234" gösterir: Sueda'nın gördüğü sürümü önce buradan doğrula.
 - Yan duvar süsü sıkışık çizilir (bazı pikseller ekrana düşmez): e2e renk denetiminde `egikTestNoktasi` kullan, `test` pikseline körü körüne bakma.
+- Tezgâh'ta `dk.*Kutusu` dünya koordinatı; ekran = `scene.ek(k)` (üst çubuk 72 px kaydırır), e2e fare hareketinde `ek` kullan.
 - Fiş kâğıdı dar (Tezgâh): fişe yazı eklerken en kötü birleşimi (en uzun ad + baş + titizlik, her eşya) e2e'de ölç (`hatirlama.spec.js`); özel müşteri sözleri zaten uzun.
 - Telefon denetimi: `npm run e2e:dokunmatik` bütün e2e'yi parmakla koşar (hover, sağ tık, teker yok). Fareye özgü kırmızılar beklenir (bakma, teker, sağ tık, incele.spec, 30 sn zincirleri).
 **Phaser / tarayıcı**: dersler (maske, `scene.start` verisi, tekerlek, `snapshotPixel`, favicon, Vitest'te Phaser yok…) `docs/hafiza/arsiv-6-sabah-kararlari.md` sonunda.
@@ -177,4 +179,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-11 — Oturum 29: Müşteri hatırlaması (dal `claude/project-thread-l7heqw`)
 - Herkese türüne göre ad; teslim deftere yazılır, yeni dalgada bazıları geri gelip geçen tamiri anar; özel müşteriler Teslim'de anar. Köpek ve kurbağa ✅.
-- Sıradaki adım: Sueda `?ekran=donen-musteri` ile dener, adları ve sözleri beğenmezse söyler.
+- Ek: pencere balonu (PR 47).
+- Sıradaki adım: Sueda `?ekran=donen-musteri` ve pencere balonunu dener, adları ve sözleri beğenmezse söyler.

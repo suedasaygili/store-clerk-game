@@ -272,3 +272,14 @@ test('hatırlama: özel müşteri tekrar ziyaretinde Teslim’de geçen tamire g
   expect(ozelSoz(yod(KORUYUCU_TILSIM, dukkan([])))).toBe('Fena değil. Gerçekten fena değil.');
   expect(fisSozu(yod(KORUYUCU_TILSIM, dukkan([kayit])))).not.toMatch(/Geçen sefer biraz iz/);
 });
+
+// --- Pencere balonu (Sueda 2026-12-11: "müşterilerin söyledikleri penceredeyken de bir balonda yazsın") ---
+import { penceredekiSoz } from '../src/tezgah/dukkan.js';
+
+test('pencere balonu: penceredeki müşterinin sözü, fişteki sözle aynı; pencere boşsa yok', () => {
+  const d = baslangicDurumu(yeniDukkan(() => 0, 0));
+  const id = d.dukkan.pencere[0];
+  expect(penceredekiSoz(d, id)).toBe(fisSozu({ ...d, esya: esyaBul(id) }));
+  expect(penceredekiSoz(d, id)).toMatch(/^Ayla: /);
+  expect(penceredekiSoz(d, null)).toBe(null);
+});
