@@ -25,7 +25,7 @@ export const EKRANLAR = {
   doldur: 'Doldur', tas: 'Tas', dikis: 'Dikis', cekic: 'Cekic', migfer: 'Cekic', kolye: 'Sil', supurge: 'Dikis', fener: 'Isik', telefon: 'Sil', halka: 'Halka', bile: 'Bile', musteriler: 'Galeri', duzenle: 'Duzenle', oda: 'Tezgah', cati: 'Tezgah', pet: 'Tezgah', sahiplen: 'Tezgah',
   'alet-katalog': 'Tezgah',
   'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket',
-  run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah',
+  run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah', 'yan-duvar': 'Tezgah',
 };
 
 /** Alet yükseltmesi kısayolları: yükseltme takılı, aletin kendi kısayoluyla aynı ekran ve eşya. */
@@ -107,6 +107,13 @@ export function hazirDurum(ekran, esya) {
     let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 9999, genisleme: 1 });
     for (const id of ['seytan-koltuk', 'hayalet-koltuk', 'frankenstein-koltuk', 'goz-koltuk', 'gitar-simsek', 'gitar-akustik']) d = satinAl(d, id).durum;
     return { ...baslangicDurumu({ ...d.dukkan, sikke: 4 * 64 }), bakis: 'oda' };
+  }
+  // Yan duvarlar (2026-12-10): oda ve çatı açık; dört yan duvarın her birinde süs (sağ duvarda raf + kuzgun), bakış odada
+  if (ekran === 'yan-duvar') {
+    let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 9999, genisleme: 2 });
+    const yerler = { 'gitar-simsek': { x: 1048, y: 24 }, 'gitar-akustik': { x: 1104, y: 24 }, 'duvar-rafi': { x: 1132, y: 60 }, kuzgun: { x: 1140, y: 45 }, 'vitray-ay': { x: 1220, y: -84 }, 'gitar-yildiz': { x: 1340, y: -84 } };
+    for (const id of Object.keys(yerler)) d = satinAl(d, id).durum;
+    return { ...baslangicDurumu({ ...d.dukkan, sikke: 200, yerlesim: { ...d.dukkan.yerlesim, ...yerler } }), bakis: 'oda' };
   }
   // Evcil hayvan (2026-12-09): oda açık, yatak ve kap odada, kedi gelmiş; pencerede sabırsız müşteri (oyalama denemesi)
   if (ekran === 'pet' || ekran === 'sahiplen') {
