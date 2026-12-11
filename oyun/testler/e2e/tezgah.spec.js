@@ -17,7 +17,7 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
   const hatalar = [];
   page.on('pageerror', (e) => hatalar.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') hatalar.push(m.text()); });
-  await oyunuAc(page);
+  await oyunuAc(page, '/?dalga=1'); // rehbersiz 1. gün: düz ileti (yeni oyunda Orin konuşur, testler/e2e/rehber.spec.js)
   const d = await durum(page);
   expect(d.esya).toBe(null);
   expect(d.dukkan).toMatchObject({ pencere: DALGA1, raf: [] });
@@ -32,7 +32,7 @@ test('Tezgâh: müşteri pencerede eşyasını uzatıyor, raf ve tepsi boş, İl
 });
 
 test('penceredeki eşyaya tıklayınca rafa konur, sıradaki müşteri gelir; hepsi alınınca pencere boş', async ({ page }) => {
-  await oyunuAc(page);
+  await oyunuAc(page, '/?dalga=1'); // rehbersiz 1. gün: düz ileti (yeni oyunda Orin konuşur, testler/e2e/rehber.spec.js)
   await penceredenAl(page);
   expect((await durum(page)).dukkan).toMatchObject({ pencere: DALGA1.slice(1), raf: ['kristal-kure'] });
   for (let k = 1; k < DALGA1.length; k++) await penceredenAl(page);
@@ -56,7 +56,7 @@ test('raftaki tılsım bronz, küre açık mavi görünür', async ({ page }) =>
 });
 
 test('raftan seçilen eşya gelen tepsisine geçer; kendi köşesine tıklayınca işi açılır (Sueda: istasyona tıklayıp gir)', async ({ page }) => {
-  await oyunuAc(page);
+  await oyunuAc(page, '/?dalga=1'); // rehbersiz 1. gün: düz ileti (yeni oyunda Orin konuşur, testler/e2e/rehber.spec.js)
   await esyayiAl(page, 'koruyucu-tilsim');
   const d = await durum(page);
   expect(d.esya.id).toBe('koruyucu-tilsim');
@@ -143,7 +143,7 @@ test('Geri dönüp gelince eşya tepside kalır', async ({ page }) => {
 });
 
 test('yazılar taşmıyor', async ({ page }) => {
-  await oyunuAc(page);
+  await oyunuAc(page, '/?dalga=1'); // rehbersiz: düz ileti (Orin'in sözü rehber.spec.js'te ölçülür)
   const kutular = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').children.list
     .filter((c) => c.type === 'Text' && c.text).map((c) => { const b = c.getBounds(); return { t: c.text, x: b.x, r: b.right }; }));
   for (const k of kutular) expect(k.r, k.t).toBeLessThanOrEqual(GENISLIK);
