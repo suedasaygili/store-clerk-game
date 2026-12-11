@@ -11,7 +11,7 @@ import { ayakParcalari } from '../aletler/ayak/ayakKurallari.js';
 import { BOLGELER } from '../aletler/parlat/parlatKurallari.js';
 import { catlakParcalari, onarilacaklar } from '../aletler/onar/onarKurallari.js';
 import { KRISTAL_KURE, KORUYUCU_TILSIM, IKSIR_SISESI, BUYULU_YUZUK, BUYULU_PELERIN, BUYULU_KALKAN, BUYULU_MIGFER, LANETLI_KOLYE, UCAN_SUPURGE, BUYULU_FENER, TUHAF_TELEFON, BUYULU_PUSULA, BUYULU_HANCER, MUSTERILER } from '../veri/esyalar.js';
-import { yeniDukkan, baslangicDurumu, satinAl, yeniHikaye, penceredenAl } from '../tezgah/dukkan.js';
+import { yeniDukkan, baslangicDurumu, satinAl, yeniHikaye, penceredenAl, raftanSec, hazirla } from '../tezgah/dukkan.js';
 import { OZEL_MUSTERILER, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 import { YENI_KISAYOLLAR } from '../veri/yeniEsyalar.js';
 import { musteriSec } from '../veri/musteriTipleri.js';
@@ -27,7 +27,7 @@ export const EKRANLAR = {
   'alet-katalog': 'Tezgah',
   'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket',
   run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah', 'yan-duvar': 'Tezgah', 'donen-musteri': 'Tezgah', 'gun-sonu': 'Tezgah',
-  sandik: 'Sandik', 'sandik-dolu': 'Sandik',
+  sandik: 'Sandik', 'sandik-dolu': 'Sandik', rehber: 'Tezgah', 'rehber-hazir': 'Tezgah',
 };
 
 /** Alet yükseltmesi kısayolları: yükseltme takılı, aletin kendi kısayoluyla aynı ekran ve eşya. */
@@ -79,6 +79,12 @@ export function hazirDurum(ekran, esya) {
   if (YUKSELTME_KISAYOLU[ekran]) {
     const d = hazirDurum(YUKSELTME_KISAYOLU[ekran], esya);
     return { ...d, dukkan: { ...d.dukkan, yukseltmeler: [ekran] } };
+  }
+  // İlk gün rehberi (2026-12-11): gerçek yeni oyun; rehber-hazir: Orin'in küresi bitmiş, hazır tepsisinde, tezgâha bakılıyor
+  if (ekran === 'rehber') return baslangicDurumu();
+  if (ekran === 'rehber-hazir') {
+    const d = raftanSec(penceredenAl(baslangicDurumu()), KRISTAL_KURE.id).durum;
+    return hazirla(gelenGuncelle(d, { basladi: true, sonSahne: 'Ayak', enIleri: 'Ayak' }));
   }
   // Gün sonu özeti (2026-12-11): 3. gün yeni bitti, kart açık (sayılar örnek)
   if (ekran === 'gun-sonu') {

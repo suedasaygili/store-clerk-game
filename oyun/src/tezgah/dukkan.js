@@ -19,6 +19,7 @@ import { anahtarVerilirMi, anahtariVer, ANAHTAR_SOZU, isinDalgasi, sandiktaMi, s
 import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 import { adlariVer, teslimKaydi, defteriGuncelle, geriGelenleriSec, hatirlamaSozu, ozelHatirlamaEki } from '../musteri/hatirlama.js';
 import { yeniGun, gunuIsle } from './gunSonu.js';
+import { REHBER_ESYASI, rehberAcikMi, rehberiKapat } from '../rehber/rehberKurallari.js';
 
 const koseAdi = (id) => KOSELER.find((k) => k.id === id).ad.toLocaleLowerCase('tr');
 
@@ -107,7 +108,8 @@ export function konusanAdi(durum) {
 const defterKaydi = (dukkan, { ozel }) => (dukkan?.defter ?? []).find((k) => k.ozel === ozel) ?? null;
 
 /** Tepsi boş, müşteriler pencerede. */
-export const baslangicDurumu = (dukkan = yeniDukkan(Math.random, Date.now(), yeniHikaye())) => yeniOyunDurumu(null, dukkan);
+// İlk gün rehberi (2026-12-11): yalnız gerçekten yeni oyunda (varsayılan) açılır; Orin'in küresi teslim edilince kapanır.
+export const baslangicDurumu = (dukkan = { ...yeniDukkan(Math.random, Date.now(), yeniHikaye()), rehber: true }) => yeniOyunDurumu(null, dukkan);
 
 /** Rafta yer: iki yanda 3 satır × 2 yuva (tezgahCiz RAF_SATIRLARI × RAF_YUVALARI). */
 export const RAF_YUVA_SAYISI = 12;
@@ -138,6 +140,11 @@ export function raftanSec(durum, id) {
 
 /** Eşya müşteriye verildi: tepsi boşalır; pencere ve raf da boşsa yeni müşteriler gelir. */
 export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
+  const sonra = teslimEtIc(durum, rastgele, simdi);
+  return durum.esya?.id === REHBER_ESYASI && rehberAcikMi(sonra) ? rehberiKapat(sonra) : sonra; // Orin'in küresi: ilk gün rehberi biter
+}
+
+function teslimEtIc(durum, rastgele, simdi) {
   const { pencere, raf } = durum.dukkan;
   let { hikaye } = durum.dukkan;
   const oz = hikaye && durum.esya ? ozelZiyaret(durum, durum.esya.id) : null;

@@ -32,6 +32,7 @@ import { anahtarVarMi, sandigaTikla, sandiktaMi, vitrinEngelleri } from '../sand
 import { ziyaretciGorunurMu, teklifiReddet, oyunaBasla, miniOyunBul } from '../miniOyun/ziyaretciKurallari.js';
 import { teklifKartiKur } from '../miniOyun/teklifKarti.js';
 import { gunSonuKartiKur } from './gunSonuKarti.js';
+import { rehberAdimi, rehberAcikMi, rehberiKapat } from '../rehber/rehberKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 const icinde = (p, k) => k && p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h;
@@ -130,6 +131,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.elResmi = this.dk.elResmi;
     this.fisiKur();
     this.tepsiEtiketleriniKur();
+    this.koseTabelalariniKur();
     this.eldeki = null; // elde taşınan hazır eşyanın kimliği
     this.seridiKur();
     this.sikkeSayaciniKur();
@@ -250,6 +252,22 @@ export class TezgahSahnesi extends AletEkrani {
       return { yazi, t };
     });
   }
+
+  /** Köşe tabelaları (Sueda 2026-12-11: "tezgâhlara isim yazmalıyız"): her köşenin üst kenarında, ortada ahşap tabela. */
+  koseTabelalariniKur() {
+    this.tabelalar = this.dk.koseKutulari.map((kose, i) => {
+      const k = kose.kutu;
+      const t = this.add.text(k.x + k.w / 2, k.y + 4 + 9, KOSELER[i].ad, { fontFamily: YAZI, fontSize: '14px', color: '#f4e9c8' }).setOrigin(0.5);
+      const kutu = { x: t.x - t.width / 2 - 8, y: k.y + 4, w: t.width + 16, h: 18 };
+      const g = this.add.graphics();
+      g.fillStyle(0x3b2516).fillRoundedRect(kutu.x - 1, kutu.y - 1, kutu.w + 2, kutu.h + 3, 3);
+      g.fillStyle(0x6b4424).fillRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 3);
+      this.dunya.add([g, t]);
+      return { yazi: KOSELER[i].ad, kutu };
+    });
+  }
+
+  get koseTabelalari() { return (this.tabelalar ?? []).map((t) => ({ yazi: t.yazi, kutu: this.ek(t.kutu) })); }
 
   get tepsiEtiketleri() {
     const { scrollX, scrollY } = this.cameras.main;
@@ -487,6 +505,8 @@ export class TezgahSahnesi extends AletEkrani {
     this.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true })
       .on('pointerup', () => this.bak(bakisDugmesiHedefi(this.bakis)));
 
+    this.rehberiKur();
+
     if (playtestMi()) { // playtest: deneme kısayolları yok; Katalog bakış düğmesinin hemen solunda
       this.kisayolDugmesi = { x: kutu.x, y: kutu.y, w: 0, h: kutu.h };
       this.kisayollar = [];
@@ -495,6 +515,59 @@ export class TezgahSahnesi extends AletEkrani {
       this.kisayollar = kisayollariKur(this, { x: GENISLIK - 930, alt: SERIT.y - 24, w: 900 }, this.kisayolDugmesi, 7, { zemin: true });
     }
     this.paneliGuncelle();
+  }
+
+  /**
+   * İlk gün rehberi (2026-12-11): Orin'in sözü şeritteki iletinin yerinde, sağında "Rehberi geç ›"; tıklanacak yerde
+   * yanıp sönen altın çerçeve (ui kamerasında; kameralar kurulmadan eklenir). Hiçbir tıklamayı kilitlemez.
+   */
+  rehberiKur() {
+    this.rehberCercevesi = this.add.graphics().setDepth(30);
+    this.rehberZamani = 0;
+    if (!rehberAcikMi(this.durum)) { this.rehber = { bilgi: () => ({ gorunur: false }) }; return; }
+    const gec = this.add.text(SERIT.x + 600, SERIT.y + SERIT.h / 2, 'Rehberi geç ›', { fontFamily: YAZI, fontSize: '14px', color: RENK.bekleyenYazi }).setOrigin(1, 0.5);
+    const gecKutusu = { x: gec.x - gec.width - 6, y: SERIT.y + 4, w: gec.width + 12, h: SERIT.h - 8 };
+    this.add.zone(gecKutusu.x, gecKutusu.y, gecKutusu.w, gecKutusu.h).setOrigin(0).setInteractive({ useHandCursor: true })
+      .on('pointerup', () => { if (!this.kayiyor && !this.gunSonu?.gorunur) this.yenidenCiz(rehberiKapat(this.durum)); });
+    this.rehber = {
+      gecKutusu,
+      bilgi: () => {
+        const a = this.rehberAdimi();
+        return { gorunur: Boolean(a), soz: a?.soz ?? null, hedef: a?.hedef ?? null, cerceve: this.rehberCerceveKutusu ?? null, gecKutusu, yazi: this.iletiYazisi.text, yaziSag: this.iletiYazisi.x + this.iletiYazisi.width };
+      },
+    };
+  }
+
+  rehberAdimi() { return rehberAdimi(this.durum, { eldeki: Boolean(this.eldeki) }); }
+
+  /** Rehberin gösterdiği yerin o anki ekran kutusu; yoksa null. */
+  rehberHedefKutusu(hedef) {
+    if (!hedef) return null;
+    if (hedef === 'bakisDugmesi') return this.bakisDugmesi.kutu;
+    if (hedef === 'pencereEsya') return this.pencereEsyaKutusu;
+    if (hedef === 'hazir') return this.hazirKutusu;
+    if (hedef === 'pencere') return this.pencereKutusu;
+    if (hedef.startsWith('raf:')) return this.rafKutulari.find((r) => r.id === hedef.slice(4))?.kutu ?? null;
+    if (hedef.startsWith('alet:')) return this.aletKutulari.find((a) => a.sahne === hedef.slice(5))?.kutu ?? null;
+    return null;
+  }
+
+  /** Her karede: çerçeve hedefin üstünde, yavaşça yanıp söner; kayarken ya da bir kart açıkken gizli. */
+  rehberCercevesiniGuncelle(dt) {
+    const g = this.rehberCercevesi;
+    if (!g) return;
+    g.clear();
+    this.rehberCerceveKutusu = null;
+    const kapali = this.kayiyor || this.katalogAcik || this.gunSonu?.gorunur || this.sahiplenme?.gorunur || this.teklif?.gorunur || this.kisayollar?.some((k) => k.gorunur());
+    const a = rehberAcikMi(this.durum) && !kapali ? this.rehberAdimi() : null;
+    const k = this.rehberHedefKutusu(a?.hedef);
+    if (!k) return;
+    this.rehberZamani += dt;
+    const p = 6;
+    const c = { x: k.x - p, y: k.y - p, w: k.w + 2 * p, h: k.h + 2 * p };
+    this.rehberCerceveKutusu = c;
+    const alfa = 0.55 + 0.45 * Math.sin(this.rehberZamani / 260);
+    g.lineStyle(3, sayiRenk(RENK.vurgu), alfa).strokeRoundedRect(c.x, c.y, c.w, c.h, 6);
   }
 
   /** Ana kamera dünyayı görüş alanında gösterir; ui kamerası sabit parçaları (çubuk, şerit, eldeki eşya). */
@@ -521,6 +594,7 @@ export class TezgahSahnesi extends AletEkrani {
   update(_zaman, dt) {
     if (!this.dk) return;
     this.pet?.guncelle(dt);
+    this.rehberCercevesiniGuncelle(dt);
     this.pencereBalonunuGuncelle(dt);
     // Sabır: saniyede bir bakılır; yüz değiştiyse yalnız müşteri dokusu değişir
     this.sabirSayaci += dt;
@@ -680,7 +754,8 @@ export class TezgahSahnesi extends AletEkrani {
 
   paneliGuncelle() {
     const varsayilan = this.bakis === 'cati' ? catiIletisi() : this.bakis === 'oda' ? odaIletisi(this.durum.dukkan) : tezgahIletisi(this.durum, Boolean(this.eldeki)); // ziyaretçiyi balonu gösterir
-    this.iletiYazisi.setText(this.ileti ?? varsayilan);
+    const orin = ['pencere', 'tezgah'].includes(this.bakis) ? this.rehberAdimi() : null; // ilk gün rehberi: Orin konuşur
+    this.iletiYazisi.setText(this.ileti ?? (orin ? `Orin: ${orin.soz}` : varsayilan)).setColor(!this.ileti && orin ? RENK.vurgu : '#cfc6dc');
     const { kutu, g, yazi } = this.bakisDugmesi;
     g.clear().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);
     yazi.setText(bakisDugmesiYazisi(this.bakis));

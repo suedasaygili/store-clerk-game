@@ -8,6 +8,7 @@ import { PANEL_IC, dugmeKutulari } from './duzen.js';
 import { adimaGec, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { GORUS } from '../tezgah/bakis.js';
 import { hazirla, fisSozu, bakisaGec } from '../tezgah/dukkan.js';
+import { rehberSahneSozu } from '../rehber/rehberKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
@@ -71,7 +72,24 @@ export class AletEkrani extends Phaser.Scene {
 
     this.calismaAlaniniKur(ALAN);
     this.bilgiPaneliniKur({ x: PANEL_IC.x, y: fisAlti + 18, w: PANEL_IC.w });
+    this.rehberiKur();
     this.ileriyiGuncelle();
+  }
+
+  /** İlk gün rehberi (2026-12-11): Orin'in bu aletteki sözü, üst çubukta adımların sağında, ⌂ Tezgâh'ın solunda. */
+  rehberiKur() {
+    const soz = rehberSahneSozu(this.durum, this.scene.key);
+    if (!soz) { this.rehber = null; return; }
+    const sag = (this.dugmeler.tezgah?.kutu.x ?? GENISLIK - 16) - 12;
+    const k = { x: Math.max(this.adimCubuguSonu + 20, ALAN.w), y: 8, h: 50 };
+    k.w = sag - k.x;
+    const g = this.add.graphics();
+    g.fillStyle(sayiRenk(RENK.fisZemin)).fillRoundedRect(k.x, k.y, k.w, k.h, 4);
+    const ad = this.add.text(k.x + 10, k.y + 6, 'Orin', { fontFamily: YAZI, fontSize: '13px', fontStyle: 'bold', color: RENK.fisBaslik });
+    const yazi = this.add.text(ad.x + ad.width + 8, k.y + 6, soz, {
+      fontFamily: YAZI, fontSize: '14px', color: RENK.fisYazi, wordWrap: { width: k.x + k.w - 10 - (ad.x + ad.width + 8) }, lineSpacing: 2,
+    });
+    this.rehber = { kutu: k, bilgi: () => ({ gorunur: true, soz, kutu: k, tasiyor: yazi.y + yazi.height > k.y + k.h }) };
   }
 
   get durum() { return this.registry.get('durum'); }
@@ -116,6 +134,7 @@ export class AletEkrani extends Phaser.Scene {
         x = ok.x + ok.width + 8;
       }
     });
+    this.adimCubuguSonu = x;
   }
 
   /** Müşteri fişini çizer, fişin alt kenarının y'sini döner. */
