@@ -15,7 +15,7 @@ import { bosYerBul, yerlesikKutular, rafYuzeyleri, raftakiler } from '../dekor/y
 import { odaAlanlari, alanlariBirlestir } from '../dekor/oda.js';
 import { yeniDalgaPeti, teslimSonrasi } from '../pet/petKurallari.js';
 import { dalganinYeniEsyalari } from '../veri/yeniEsyalar.js';
-import { anahtarVerilirMi, anahtariVer, ANAHTAR_SOZU, isinDalgasi, sandiktaMi, sandiktakileriSonaAl } from '../sandik/sandikKurallari.js';
+import { anahtarVerilirMi, anahtariVer, ANAHTAR_SOZU, isinDalgasi, sandiktaMi, sandiktakileriSonaAl, malzemeEkle } from '../sandik/sandikKurallari.js';
 import { ozelBul, ozelMusterisi, dalganinOzelleri, ziyaretSirasi } from '../veri/ozelMusteriler.js';
 import { adlariVer, teslimKaydi, defteriGuncelle, geriGelenleriSec, hatirlamaSozu, ozelHatirlamaEki } from '../musteri/hatirlama.js';
 
@@ -146,7 +146,7 @@ export function teslimEt(durum, rastgele = Math.random, simdi = Date.now()) {
   const sikke = (durum.dukkan.sikke ?? 0) + teslimOdemesi(durum) + teslimBahsisi(durum); // paketliyse bahşiş (hediye paketi)
   const pet = teslimSonrasi(durum.dukkan.pet, rastgele); // evcil hayvan arada yatağına sikke bırakır (Görev 7)
   const defter = defteriGuncelle(durum.dukkan.defter ?? [], teslimKaydi(durum)); // hatırlama: iş deftere yazılır
-  const sandik = (anahtarVerilirMi(durum) ? anahtariVer(durum.dukkan) : durum.dukkan).sandik; // Orin 2. gelişinde anahtar (sandık)
+  const sandik = malzemeEkle(anahtarVerilirMi(durum) ? anahtariVer(durum.dukkan) : durum.dukkan, durum.dusenMalzeme).sandik; // Orin 2. gelişinde anahtar; Teslim'in çektiği malzeme
   if (pencere.length || raf.length) return baslangicDurumu({ ...durum.dukkan, ...(hikaye ? { hikaye } : {}), sikke, defter, ...(pet ? { pet } : {}), ...(sandik ? { sandik } : {}) });
   const yeni = yeniDukkan(rastgele, simdi, hikaye ? { ...hikaye, dalga: hikaye.dalga + 1 } : undefined);
   const oyunSirasi = durum.dukkan.oyunSirasi ?? yeni.oyunSirasi; // sıra oynayış boyunca aynı kalır; ziyaretçi o sıradan

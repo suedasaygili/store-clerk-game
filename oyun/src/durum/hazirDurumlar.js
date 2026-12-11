@@ -105,7 +105,8 @@ export function hazirDurum(ekran, esya) {
   // Sandıkta yarım iş (2. adım): küre Onar'a kadar gelmiş, sandığa konmuş; tepsi boş, müşteriler pencerede
   if (ekran === 'sandik-dolu') {
     const d = gelenGuncelle(hazirDurum('onar', KRISTAL_KURE), { basladi: true, sonSahne: 'Onar' });
-    return sandigaKoy({ ...d, dukkan: { ...d.dukkan, sandik: { anahtar: true } } }).durum;
+    const malzemeler = { 'kristal-tozu': 3, 'run-tozu': 3, 'ay-ipligi': 3, 'ejder-pulu': 3 }; // birleştirmeyi denemeye yetecek
+    return sandigaKoy({ ...d, dukkan: { ...d.dukkan, sandik: { anahtar: true, malzemeler } } }).durum;
   }
   if (ekran === 'alet-katalog') return baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 200 });
   // Arka oda (Oturum 24): oda kapalı, açmaya ve bir zemin süsü almaya yetecek sikke, bakış odada

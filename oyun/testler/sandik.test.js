@@ -164,4 +164,40 @@ test('kısayol ?ekran=sandik-dolu: sandıkta Onar\'a gelmiş küre, tepsi boş',
   const d = hazirDurum('sandik-dolu');
   expect(d.esya).toBe(null);
   expect(sandiktakiler(d.dukkan).map((k) => [k.esyaId, k.is.gelen.sonSahne])).toEqual([['kristal-kure', 'Onar']]);
+  expect(d.dukkan.sandik.malzemeler).toEqual({ 'kristal-tozu': 3, 'run-tozu': 3, 'ay-ipligi': 3, 'ejder-pulu': 3 });
+});
+
+// --- 3. adım: malzeme düşmesi ---
+import { MALZEMELER, DUSME_OLASILIGI, MALZEME_EN_COK, malzemeDususu, malzemeSayisi } from '../src/sandik/sandikKurallari.js';
+import { esyaBul } from '../src/veri/esyalar.js';
+
+describe('sandık: malzemeler', () => {
+  test('dört malzeme, her tamir köşesine bir; %30, en çok 9', () => {
+    expect(MALZEMELER.map((m) => [m.id, m.ad, m.kose])).toEqual([
+      ['kristal-tozu', 'Kristal tozu', 'cam'], ['run-tozu', 'Rün tozu', 'run'], ['ay-ipligi', 'Ay ipliği', 'kagit'], ['ejder-pulu', 'Ejder pulu', 'mekanik'],
+    ]);
+    expect(DUSME_OLASILIGI).toBe(0.3);
+    expect(MALZEME_EN_COK).toBe(9);
+  });
+  test('anahtar varsa zar < 0,3 iken eşyanın köşesinin malzemesi düşer; değilse yok', () => {
+    const d = { ...kureBasladi(), gelen: { alindi: true, basladi: true, hazir: true } };
+    expect(malzemeDususu(d, 0.29)).toEqual({ id: 'kristal-tozu', dolu: false });
+    expect(malzemeDususu(d, 0.3)).toBe(null);
+    const tilsim = { ...d, esya: esyaBul('koruyucu-tilsim') };
+    expect(malzemeDususu(tilsim, 0)).toEqual({ id: 'run-tozu', dolu: false });
+    const anahtarsiz = { ...d, dukkan: { ...d.dukkan, sandik: undefined } };
+    expect(malzemeDususu(anahtarsiz, 0)).toBe(null);
+    const dolu = { ...d, dukkan: { ...d.dukkan, sandik: { anahtar: true, malzemeler: { 'kristal-tozu': 9 } } } };
+    expect(malzemeDususu(dolu, 0)).toEqual({ id: 'kristal-tozu', dolu: true });
+  });
+  test('teslimde Teslim ekranının çektiği malzeme sandığa eklenir; dolu ya da yoksa değişmez', () => {
+    const hazir = { ...kureBasladi(), gelen: { alindi: true, basladi: true, hazir: true } };
+    let d = teslimEt({ ...hazir, dusenMalzeme: 'kristal-tozu' }, () => 0, 0);
+    expect(malzemeSayisi(d.dukkan, 'kristal-tozu')).toBe(1);
+    expect(d.dusenMalzeme).toBeUndefined();
+    d = teslimEt(hazir, () => 0, 0);
+    expect(malzemeSayisi(d.dukkan, 'kristal-tozu')).toBe(0);
+    const dolu = { ...hazir, dusenMalzeme: 'kristal-tozu', dukkan: { ...hazir.dukkan, sandik: { anahtar: true, malzemeler: { 'kristal-tozu': 9 } } } };
+    expect(malzemeSayisi(teslimEt(dolu, () => 0, 0).dukkan, 'kristal-tozu')).toBe(9);
+  });
 });

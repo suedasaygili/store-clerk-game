@@ -86,3 +86,35 @@ export function sandiktanAl(durum, i, simdi = Date.now()) {
 export function sandiktakileriSonaAl(pencere, dukkan) {
   return [...pencere.filter((id) => !sandiktaMi(dukkan, id)), ...pencere.filter((id) => sandiktaMi(dukkan, id))];
 }
+
+// --- 3. adım: tamirden artan malzemeler ---
+/** Her tamir köşesine bir malzeme (Claude'un önerisi, Sueda onayladı 2026-12-11). */
+export const MALZEMELER = [
+  { id: 'kristal-tozu', ad: 'Kristal tozu', kose: 'cam' },
+  { id: 'run-tozu', ad: 'Rün tozu', kose: 'run' },
+  { id: 'ay-ipligi', ad: 'Ay ipliği', kose: 'kagit' },
+  { id: 'ejder-pulu', ad: 'Ejder pulu', kose: 'mekanik' },
+];
+export const DUSME_OLASILIGI = 0.3;
+export const MALZEME_EN_COK = 9;
+export const malzemeBul = (id) => MALZEMELER.find((m) => m.id === id) ?? null;
+export const malzemeSayisi = (dukkan, id) => dukkan?.sandik?.malzemeler?.[id] ?? 0;
+
+/**
+ * Teslimde malzeme düşer mi? Anahtar varsa ve zar < %30 ise eşyanın köşesinin malzemesi (iş kalitesinden bağımsız, ceza yok).
+ * -> { id, dolu } | null. dolu: o malzemeden 9 var, sandığa girmez.
+ */
+export function malzemeDususu(durum, zar) {
+  const { esya, dukkan } = durum;
+  if (!esya || !anahtarVarMi(dukkan) || zar >= DUSME_OLASILIGI) return null;
+  const m = MALZEMELER.find((x) => x.kose === esya.kose);
+  if (!m) return null;
+  return { id: m.id, dolu: malzemeSayisi(dukkan, m.id) >= MALZEME_EN_COK };
+}
+
+/** Malzemeyi sandığa ekle (en çok 9). */
+export function malzemeEkle(dukkan, id) {
+  if (!id || malzemeSayisi(dukkan, id) >= MALZEME_EN_COK) return dukkan;
+  const malzemeler = { ...(dukkan.sandik?.malzemeler ?? {}), [id]: malzemeSayisi(dukkan, id) + 1 };
+  return { ...dukkan, sandik: { ...(dukkan.sandik ?? {}), malzemeler } };
+}

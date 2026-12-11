@@ -57,3 +57,26 @@ export function acikSandikBoya(c, x, y, w, h) {
   const lx = x + Math.floor(w / 2) - 5; // ön yüzde açık kilit plakası
   nokta(c, R.kontur, lx, on + 2, 10, 10); nokta(c, R.altin, lx + 1, on + 3, 8, 8); nokta(c, R.altinAcik, lx + 1, on + 3, 8, 1); nokta(c, R.altinKoyu, lx + 4, on + 6, 2, 3);
 }
+
+/** Malzeme simgesi, 10 × 10 sanat pikseli: kristal tozu (mavi kristal yığını), rün tozu (mor ışıltılı torba),
+ * ay ipliği (gümüş yumak), ejder pulu (yeşil pul). */
+export const MALZEME_BOYUT = 10;
+export function malzemeBoya(c, id, x = 0, y = 0) {
+  const k = R.kontur;
+  if (id === 'kristal-tozu') {
+    nokta(c, k, x + 1, y + 6, 8, 4); nokta(c, '#7ab8e8', x + 2, y + 7, 6, 2); nokta(c, '#c8e8ff', x + 3, y + 7, 2, 1);
+    nokta(c, k, x + 3, y + 2, 3, 5); nokta(c, '#9ad0f8', x + 4, y + 3, 1, 4); nokta(c, '#ffffff', x + 4, y + 3, 1, 1);
+    nokta(c, k, x + 6, y + 4, 2, 3); nokta(c, '#7ab8e8', x + 6, y + 5, 1, 2);
+  } else if (id === 'run-tozu') {
+    nokta(c, k, x + 2, y + 3, 6, 7); nokta(c, '#7a4ab8', x + 3, y + 4, 4, 5); nokta(c, '#a878e0', x + 3, y + 4, 4, 1);
+    nokta(c, k, x + 3, y + 1, 4, 2); nokta(c, '#c8a060', x + 4, y + 2, 2, 1); // bağ
+    nokta(c, '#f0d8ff', x + 5, y + 6, 1, 1); nokta(c, '#f0d8ff', x + 8, y + 2, 1, 1); nokta(c, '#f0d8ff', x + 1, y + 1, 1, 1);
+  } else if (id === 'ay-ipligi') {
+    nokta(c, k, x + 2, y + 2, 6, 7); nokta(c, k, x + 1, y + 3, 8, 5);
+    nokta(c, '#c8d0e0', x + 2, y + 3, 6, 5); nokta(c, '#eef2ff', x + 3, y + 3, 3, 1); nokta(c, '#8a94b0', x + 2, y + 5, 6, 1); nokta(c, '#8a94b0', x + 4, y + 7, 3, 1);
+    nokta(c, '#c8d0e0', x + 8, y + 8, 2, 1); // sarkan uç
+  } else if (id === 'ejder-pulu') {
+    nokta(c, k, x + 2, y + 1, 6, 8); nokta(c, k, x + 1, y + 2, 8, 5); nokta(c, k, x + 4, y + 9, 2, 1);
+    nokta(c, '#3aa868', x + 2, y + 2, 6, 6); nokta(c, '#6ad898', x + 3, y + 2, 3, 2); nokta(c, '#2a7848', x + 5, y + 5, 3, 3); nokta(c, '#2a7848', x + 4, y + 8, 2, 1);
+  }
+}

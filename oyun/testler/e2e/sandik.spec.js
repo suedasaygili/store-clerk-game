@@ -83,3 +83,28 @@ test('yarım iş: sandıktan tepsiye al, kaldığı yerden; geri sandığa koy, 
   expect(yazilar).toEqual(['Kristal küre', 'Boş', 'Boş']);
   expect(hatalar).toEqual([]);
 });
+
+test('malzeme: Teslim panelinde "Artan: Kristal tozu (sandığa)", teslimden sonra sandıkta 1', async ({ page }) => {
+  const hatalar = hataTopla(page);
+  await oyunuAc(page, '/?ekran=teslim');
+  await sahneyeGec(page, 'Teslim');
+  await page.evaluate(() => { // anahtar var, zar düşürdü
+    const d = window.__oyun.registry.get('durum');
+    window.__oyun.registry.set('durum', { ...d, dusenMalzeme: 'kristal-tozu', dukkan: { ...d.dukkan, sandik: { anahtar: true } } });
+    window.__oyun.scene.getScene('Teslim').scene.restart();
+  });
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Teslim').panelYazilari)).toContain('Artan: Kristal tozu (sandığa)');
+  await dugmeyeTikla(page, 'ileri');
+  await sahneyeGec(page, 'Tezgah');
+  expect((await durum(page)).dukkan.sandik.malzemeler).toEqual({ 'kristal-tozu': 1 });
+  expect(hatalar).toEqual([]);
+});
+
+test('anahtarsız Teslim: malzeme satırı çıkmaz', async ({ page }) => {
+  await oyunuAc(page, '/?ekran=teslim');
+  await sahneyeGec(page, 'Teslim');
+  await page.waitForTimeout(200);
+  const panel = await page.evaluate(() => window.__oyun.scene.getScene('Teslim').panelYazilari);
+  expect(panel.some((y) => y.startsWith('Artan'))).toBe(false);
+});

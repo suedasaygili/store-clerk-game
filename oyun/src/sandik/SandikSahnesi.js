@@ -5,8 +5,9 @@ import Phaser from 'phaser';
 import { ALAN, PANEL, RENK, YAZI } from '../ayarlar.js';
 import { dugmeKutulari, PANEL_IC } from '../kalip/duzen.js';
 import { bakisaGec } from '../tezgah/dukkan.js';
-import { acikSandikBoya } from './sandikCiz.js';
-import { sandigaKoy, sandiktanAl, sandiktakiler, SANDIK_YUVA_SAYISI } from './sandikKurallari.js';
+import { acikSandikBoya, malzemeBoya, MALZEME_BOYUT } from './sandikCiz.js';
+import { sandigaKoy, sandiktanAl, sandiktakiler, SANDIK_YUVA_SAYISI, MALZEMELER, malzemeSayisi, MALZEME_EN_COK } from './sandikKurallari.js';
+import { SAYI } from '../ayarlar.js';
 import { esyaKucukBoya, ESYA_KUCUK } from '../tezgah/tezgahCiz.js';
 import { esyaBul } from '../veri/esyalar.js';
 
@@ -63,8 +64,23 @@ export class SandikSahnesi extends Phaser.Scene {
     // Sağ panel: malzemeler
     this.add.graphics().fillStyle(sayiRenk(RENK.panel)).fillRect(PANEL.x, PANEL.y, PANEL.w, PANEL.h);
     this.add.text(PANEL_IC.x, PANEL_IC.y, 'MALZEMELER', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
-    this.malzemeYazisi = this.add.text(PANEL_IC.x, PANEL_IC.y + 34, 'Henüz malzeme yok. Tamirden sonra ara sıra bir şey artar, buraya gelir.', {
-      fontFamily: YAZI, fontSize: '17px', color: RENK.bittiYazi, wordWrap: { width: PANEL_IC.w },
+    this.malzemeYazisi = this.add.text(PANEL_IC.x, PANEL_IC.y + 30, 'Tamirden sonra ara sıra bir şey artar, buraya gelir.', {
+      fontFamily: YAZI, fontSize: '15px', color: RENK.bekleyenYazi, wordWrap: { width: PANEL_IC.w },
+    });
+    // Her malzeme: simge (×4), ad, sayı (en çok 9)
+    this.malzemeSatirlari = MALZEMELER.map((m, i) => {
+      const y = PANEL_IC.y + 76 + i * 56;
+      const ad = `sandik-malzeme-${m.id}`;
+      if (!this.textures.exists(ad)) {
+        const t = this.textures.createCanvas(ad, MALZEME_BOYUT, MALZEME_BOYUT);
+        malzemeBoya(t.context, m.id);
+        t.refresh();
+      }
+      const n = malzemeSayisi(this.durum.dukkan, m.id);
+      this.add.image(PANEL_IC.x, y, ad).setOrigin(0).setScale(4).setAlpha(n ? 1 : 0.35);
+      this.add.text(PANEL_IC.x + 56, y + 10, m.ad, { fontFamily: YAZI, fontSize: '18px', color: n ? RENK.yazi : RENK.bekleyenYazi });
+      const sayi = this.add.text(PANEL_IC.x + 260, y + 13, `${n}/${MALZEME_EN_COK}`, { fontFamily: SAYI, fontSize: '14px', color: n ? RENK.vurgu : RENK.bekleyenYazi });
+      return { id: m.id, sayi: sayi.text };
     });
 
     // Alt: ileti + "Tepsideki işi sakla" (Geri/İleri yerinde, tam genişlik)
