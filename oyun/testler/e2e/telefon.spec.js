@@ -44,7 +44,7 @@ test('süngerle ovunca leke silinir; ileti ekrandan söz eder, Teslim telefonun 
   await tikla(page, orta(await sahne(page, 'sungerKutusu')));
   await hepsiniOv(page, 3); // uçtaki parçalar her geçişte yarım ovulur
   expect(await sahne(page, 'ileriAcik')).toBe(true);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Sil').iletiYazisi.text)).toBe('Ekran tertemiz: hazır tepsisine koy');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Sil').iletiYazisi.text)).toBe('Ekran tertemiz! Hazır tepsisine koyabilirsin.');
   await page.evaluate(() => window.__oyun.scene.getScene('Sil').scene.start('Teslim'));
   await sahneyeGec(page, 'Teslim');
   await page.waitForTimeout(150);

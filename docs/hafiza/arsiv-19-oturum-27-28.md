@@ -14,3 +14,9 @@
 - Oda ve çatının yan duvarları Düzenle'de süslenir (perspektifli çizim, aynı yerleşim kuralları); Tezgâh'ta da görünür; kısayol `?ekran=yan-duvar`.
 - Düzeltme (2026-12-11): Sueda'nın isteğiyle oda yan duvarları uzadı (arka duvar daraldı); merdivenin arkasında da süs yeri açıldı.
 - Sıradaki adım: Sueda `?ekran=yan-duvar` ile dener; sonra önceki bekleyenler.
+
+## Oturum 28 günlüğü
+### 2026-12-11 — Oturum 28: Mini oyunlar denendi (dal `claude/project-thread-vjwyvx`)
+- Kazı kazan zaten yapılmıştı (testler 4/4, Vitest 914/914); Sueda 12 mini oyunu denedi, beğendi; yeni oda gerekmez.
+- Sıradaki adım: Sueda yeni işi seçer; bekleyen 🧪 denemeler sürer.
+

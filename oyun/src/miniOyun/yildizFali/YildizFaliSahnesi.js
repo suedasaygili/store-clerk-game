@@ -8,7 +8,7 @@ import { bakisaGec } from '../../tezgah/dukkan.js';
 import { sikkeKoy } from '../../tezgah/sikkeCiz.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
-const SONUC_YAZISI = { kazandi: 'Kazandın! Yıldızlar sana gülümsüyor', berabere: 'Berabere: fal yarım okundu', kaybetti: 'Bulutlar falı örttü' };
+const SONUC_YAZISI = { kazandi: 'Kazandın! Fal tamamen tuttu.', berabere: 'Berabere, falın yarısı tuttu', kaybetti: 'Olmadı, fal tutmadı' };
 const YILDIZ = ['...y...', '...y...', '..yYy..', 'yyYWYyy', '..yYy..', '...y...', '...y...'];
 
 function yildizDokusu(sahne) {

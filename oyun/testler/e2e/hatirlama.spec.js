@@ -8,7 +8,7 @@ test('hatırlama: geri gelen müşterinin fişi adıyla başlar ve geçen tamiri
   await page.waitForFunction(() => window.__oyun?.scene.getScene('Tezgah')?.fisYazilari);
   const fis = await sahne(page, 'fisYazilari');
   expect(fis[0]).toBe('Kristal küre');
-  expect(fis[1]).toMatch(/^Nirel: Yine ben! İksir şişesi hâlâ pırıl pırıl\./);
+  expect(fis[1]).toMatch(/^Nirel: Ben geldim! İksir şişesi hâlâ pırıl pırıl\./);
   const sigiyor = await page.evaluate(() => {
     const s = window.__oyun.scene.getScene('Tezgah');
     const k = s.dk.fisKutusu;
@@ -37,13 +37,13 @@ test('hatırlama: en uzun ad + en uzun baş + titizlik cümlesi bile her eşyan�
     const sinir = k.y + k.h - sozYazisi.y;
     const sonuc = [];
     for (const e of [...MUSTERILER, ...OZEL_ESYALAR, ...YENI_ESYALAR]) {
-      olc.setText([`${ad}: ${bas}`, e.musteriSozu, 'İz istemem, lütfen dikkatli ol!'].filter(Boolean).join(' '));
+      olc.setText([`${ad}: ${bas}`, e.musteriSozu, 'Bir çizik bile olmasın, ona göre.'].filter(Boolean).join(' '));
       if (olc.height > sinir) sonuc.push(`${e.id} ${olc.height}>${sinir}`);
     }
     // Özel müşteriler: kendi sözü + titizlik (ad öneki ve hatırlama eki fişte yok, Teslim balonunda)
     const { OZEL_MUSTERILER } = await import('/src/veri/ozelMusteriler.js');
     for (const o of OZEL_MUSTERILER) o.fisSozleri.forEach((soz, i) => {
-      olc.setText([soz, 'İz istemem, lütfen dikkatli ol!'].join(' '));
+      olc.setText([soz, 'Bir çizik bile olmasın, ona göre.'].join(' '));
       if (olc.height > sinir) sonuc.push(`${o.id} ${i + 1}. ziyaret ${olc.height}>${sinir}`);
     });
     olc.destroy();

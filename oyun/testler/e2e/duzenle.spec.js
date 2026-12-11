@@ -35,7 +35,7 @@ test('açılır: kısayolun süsleri ve alanlar görünür, konsol temiz', async
   const alanlar = await s(page, 'alanKutulari');
   expect(alanlar.duvar).toHaveLength(2);
   expect(alanlar.yuzey).toHaveLength(1);
-  expect(await s(page, 'iletiYazisi')).toContain('Süsü sürükle');
+  expect(await s(page, 'iletiYazisi')).toContain('rafa sürükle');
   expect(await s(page, 'kutudakiler')).toEqual([]);
   expect(hatalar).toEqual([]);
 });
@@ -99,7 +99,7 @@ test('Tezgâh şeridindeki Düzenle düğmesi ekranı açar; süs yoksa ileti Ka
   await sahneyeGec(page, 'Tezgah');
   await duzenleDugmesineBas(page);
   expect(await s(page, 'susKutulari')).toEqual({});
-  expect(await s(page, 'iletiYazisi')).toBe('Henüz süs yok: Katalog\'dan sikkeyle al');
+  expect(await s(page, 'iletiYazisi')).toBe('Henüz süs yok. Katalog\'dan sikkeyle alabilirsin.');
 });
 
 test('Katalog\'dan alınan süs Düzenle\'de görünür ve taşınabilir', async ({ page }) => {

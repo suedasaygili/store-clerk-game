@@ -73,12 +73,12 @@ test('aynı tarafa dikmek yönlendirir; delik atlamak gevşek iz bırakır, sır
   await delige(page, 0);
   await delige(page, 2);
   expect((await durum(page)).dikis.dikilenler).toEqual([0]);
-  expect(await sahne(page, 'ileti')).toBe('Dikiş karşı tarafa, bir aşağıya geçmeli');
+  expect(await sahne(page, 'ileti')).toBe('Karşı tarafa, bir alttaki deliğe geç');
   await delige(page, 3);
   const d = await durum(page);
   expect(d.dikis.dikilenler).toEqual([0, 3]);
   expect(d.hasarlar).toEqual([{ tur: 'gevsek' }]);
-  expect(await sahne(page, 'ileti')).toBe('Bir delik atlandı: dikiş gevşek kaldı');
+  expect(await sahne(page, 'ileti')).toBe('Bir delik atlandı, dikiş gevşek kaldı');
   for (const i of [4, 5, 6, 7, 8, 9]) await delige(page, i);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   expect((await durum(page)).hasarlar).toEqual([{ tur: 'gevsek' }]);
@@ -108,7 +108,7 @@ test('Teslim: dikilmiş pelerin, mutlu söz ve iki satır; gevşekse müşteri f
     o.scene.getScene('Teslim').scene.restart();
   });
   await page.waitForTimeout(150);
-  expect(await t('balonYazisi')).toContain('Dikişlerden biri gevşek duruyor.');
+  expect(await t('balonYazisi')).toContain('Bir dikiş gevşek kalmış.');
   expect(hatalar).toEqual([]);
 });
 

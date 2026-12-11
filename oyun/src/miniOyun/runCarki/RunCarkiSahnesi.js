@@ -101,7 +101,7 @@ export class RunCarkiSahnesi extends Phaser.Scene {
     let y = ALAN.y + 24;
     this.add.text(x, y, 'KURAL', { fontFamily: YAZI, fontSize: '15px', color: RENK.vurgu }).setLetterSpacing(1);
     y += 30;
-    this.add.text(x, y, 'Çevir, sonra Durdur: çark bir buçuk tur daha dönüp durur. Okun gösterdiği sikke senin. ↻ bir çevirme daha verir.', { fontFamily: YAZI, fontSize: '17px', color: '#cfc6dc', wordWrap: { width: PANEL.w - 48 }, lineSpacing: 4 });
+    this.add.text(x, y, 'Çevir, sonra Durdur. Çark bir buçuk tur daha dönüp durur, okun gösterdiği sikke senin. ↻ bir çevirme daha verir.', { fontFamily: YAZI, fontSize: '17px', color: '#cfc6dc', wordWrap: { width: PANEL.w - 48 }, lineSpacing: 4 });
     y += 100;
     this.cevirmeYazisi = this.add.text(x, y, '', { fontFamily: YAZI, fontSize: '18px', color: '#cfc6dc' });
     y += 40;

@@ -173,12 +173,12 @@ describe('eşyaya göre dikiş kuralı', () => {
   });
   it('yeni eşyada iletiler "sol üst" / "aşağı" demez (yırtık her yönde)', () => {
     const yay = esyaDikisi(bul('buyu-kitabi'));
-    expect(dik({ iplik: true, dikilenler: [] }, 1, yay).ileti).toBe('Dikişe parlayan ilk delikten başla');
-    expect(dik({ iplik: true, dikilenler: [0] }, 2, yay).ileti).toBe('Dikiş karşı tarafa, sıradaki deliğe geçmeli');
+    expect(dik({ iplik: true, dikilenler: [] }, 1, yay).ileti).toBe('Parlayan ilk delikten başla');
+    expect(dik({ iplik: true, dikilenler: [0] }, 2, yay).ileti).toBe('Karşı taraftaki sıradaki deliğe geç');
   });
   it('pelerinde (eşya dikişi yok) eski kural aynen', () => {
     expect(esyaDikisi({ id: 'buyulu-pelerin' }).delikler).toHaveLength(10);
-    expect(dik({ iplik: true, dikilenler: [] }, 1).ileti).toBe('Dikişe sol üstteki ilk delikten başla');
+    expect(dik({ iplik: true, dikilenler: [] }, 1).ileti).toBe('Sol üstteki ilk delikten başla');
   });
   it('gevşek dikiş her eşyada kendi cümlesiyle söylenir', () => {
     const sozler = ESYALAR.map((e) => musteriTepkisi([{ tur: 'gevsek' }], e).sozler.at(-1));

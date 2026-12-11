@@ -133,7 +133,7 @@ export function sahiplenmeKartiKur(sahne, acik, sahiplen) {
     const yeni = adHarfiEkle(api.ad, e.key);
     if (yeni !== api.ad) { api.ad = yeni; imlec = true; adiYaz(); }
   });
-  ekle(sahne.add.text(P.x + 24, P.y + P.h - 34, 'Seçim kalıcı: dükkânın tek hayvanı olur.', { fontFamily: YAZI, fontSize: '15px', color: RENK.bekleyenYazi }));
+  ekle(sahne.add.text(P.x + 24, P.y + P.h - 34, 'Bu seçim kalıcı, dükkânın tek hayvanı o olacak.', { fontFamily: YAZI, fontSize: '15px', color: RENK.bekleyenYazi }));
 
   renkleriKur();
   api.parcalar = parcalar;

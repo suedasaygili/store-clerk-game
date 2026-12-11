@@ -13,13 +13,13 @@ export const bileBittiMi = ({ bilenen }) => bilenen >= BILE.bolum;
 /** bile: { yol, bilenen, cizildi }; dx: yatay hareket (px); aci: derece → { bile, hasar, ileti } */
 export function surt(bile, dx, aci) {
   if (bileBittiMi(bile)) return { bile, hasar: null, ileti: 'Ağız bilendi' };
-  if (aci < BILE.bant.alt - 1e-9) return { bile, hasar: null, ileti: 'Çok yatık: ağız taşa değmiyor' };
+  if (aci < BILE.bant.alt - 1e-9) return { bile, hasar: null, ileti: 'Fazla yatık, ağız taşa değmiyor' };
   let yeni = { ...bile, yol: bile.yol + Math.abs(dx) };
   let hasar = null;
   let ileti = null;
   if (aci > BILE.bant.ust + 1e-9 && !bile.cizildi) {
     hasar = { tur: 'centik' };
-    ileti = 'Çok dik: ağızda çentik açıldı';
+    ileti = 'Fazla dik tuttun, ağızda çentik açıldı';
     yeni.cizildi = true;
   }
   if (darbeBitti(yeni)) yeni = { yol: 0, bilenen: yeni.bilenen + 1, cizildi: false };

@@ -16,13 +16,13 @@ const sirasiGeldiMi = (halka, i) => i === 0 || halka.kilitli.includes(i - 1);
 
 /** i. halkayı `aci`ya çevir; hiz: derece/saniye; hasarlar: şimdiye kadarki kalıcı izler → { halka, hasar, ileti } */
 export function dondur(halka, i, aci, hiz, hasarlar) {
-  if (halka.kilitli.includes(i)) return { halka, hasar: null, ileti: 'Bu halka yerine oturdu' };
+  if (halka.kilitli.includes(i)) return { halka, hasar: null, ileti: 'Bu halka oturdu' };
   if (!sirasiGeldiMi(halka, i)) return { halka, hasar: null, ileti: 'Önce dış halkayı hizala' };
   const acilar = halka.acilar.map((a, k) => (k === i ? aci : a));
   const yeni = { ...halka, acilar };
   const ciziliMi = hasarlar.some((h) => h.tur === 'kasa-cizik' && h.halka === i);
   if (hiz > HALKA.hizSiniri && !ciziliMi) {
-    return { halka: yeni, hasar: { tur: 'kasa-cizik', halka: i }, ileti: 'Çok hızlı çevirdin: halka kasayı çizdi' };
+    return { halka: yeni, hasar: { tur: 'kasa-cizik', halka: i }, ileti: 'Fazla hızlı çevirdin, halka kasayı çizdi' };
   }
   return { halka: yeni, hasar: null, ileti: null };
 }
@@ -31,7 +31,7 @@ export function dondur(halka, i, aci, hiz, hasarlar) {
 export function birak(halka, i) {
   if (halka.kilitli.includes(i)) return { halka, ileti: null };
   if (!sirasiGeldiMi(halka, i)) return { halka, ileti: 'Önce dış halkayı hizala' };
-  if (!hizaliMi(halka.acilar[i])) return { halka, ileti: 'Biraz daha: işaret çentiğe gelmeli' };
+  if (!hizaliMi(halka.acilar[i])) return { halka, ileti: 'Biraz daha, işaret çentiğe gelmedi' };
   return {
     halka: { acilar: halka.acilar.map((a, k) => (k === i ? 0 : a)), kilitli: [...halka.kilitli, i] },
     ileti: null,

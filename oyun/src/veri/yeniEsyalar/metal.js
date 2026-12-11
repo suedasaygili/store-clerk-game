@@ -18,7 +18,7 @@ export const BUYULU_OKLAR = {
   kisayollar: { oklar: 'Bile' },
   bile: {
     centikler: [67, 62, 64], // dik açı çentikleri: alttaki okun ucunda (doku pikseli x)
-    metin: { ipucu: 'Okları al · Taşın üstünde basılı tutup sür · Yükseklik = açı', al: 'Oklara tıkla (al)', bitti: 'Uçlar sivri: hazır tepsisine koy' },
+    metin: { ipucu: 'Okları al, taşın üstünde sürt. Ne kadar yukarıda tutarsan o kadar dik.', al: 'Okları al', bitti: 'Uçlar sivri! Hazır tepsisine koyabilirsin.' },
   },
 };
 
@@ -42,7 +42,7 @@ export const CAGIRMA_CANI = {
       { tur: 'gocuk', cx: 84, cy: 58, r: 9, nokta: 4, aci0: 45 }, // sol yanda göçük
       { tur: 'catlak', yol: [[116, 90], [120, 78], [114, 66], [120, 54]] }, // ağızdan yukarı çatlak: 3 parça
     ],
-    metin: { ipucu: 'Çekici al · Göçüğün kenarına ve çatlağa basılı tut, yeşil bantta bırak', bitti: 'Çan düzeldi: hazır tepsisine koy' },
+    metin: { ipucu: 'Çekici al, göçüğün kenarına ve çatlağa basılı tut, güç yeşile gelince bırak', bitti: 'Çan düzeldi! Hazır tepsisine koyabilirsin.' },
   },
 };
 
@@ -65,7 +65,7 @@ export const IKSIR_KAZANI = {
       { tur: 'gocuk', cx: 80, cy: 82, r: 8, nokta: 5, aci0: 0 }, // dipte, solda göçük
       { tur: 'delik', cx: 120, cy: 80, r: 6, nokta: 3, aci0: 60 }, // sağda delik: kenarı düzelince yama
     ],
-    metin: { ipucu: 'Çekici al · Göçüğün ve deliğin kenarına basılı tut, yeşil bantta bırak', bitti: 'Dip sağlam, delik yamandı: hazır tepsisine koy' },
+    metin: { ipucu: 'Çekici al, göçüğün ve deliğin kenarına basılı tut, güç yeşile gelince bırak', bitti: 'Dip sağlam, delik yamandı! Hazır tepsisine koyabilirsin.' },
   },
 };
 
@@ -94,8 +94,8 @@ export const BUYU_ELDIVENI = {
       { ad: 'Yüzük eklemi', cx: 138, cy: 62, ic: 7, dis: 13, baslangic: 110, hedef: 0, renk: CELIK },
     ],
     metin: {
-      ipucu: 'Eklem halkasını sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'Eklemler tıkır tıkır: hazır tepsisine koy',
-      ilk: 'Soldaki eklem halkasını tut, işaretini parmak yönündeki çentiğe çevir', sonra: 'Sıradaki eklemi çevir', sira: 'Eklemler sırayla: önce soldakini hizala',
+      ipucu: 'Eklem halkasını sürükleyip çevir, işaret çentiğe gelince bırak', bitti: 'Eklemler tıkır tıkır! Hazır tepsisine koyabilirsin.',
+      ilk: 'Soldaki eklem halkasını tut, işaretini parmak yönündeki çentiğe çevir', sonra: 'Sıradaki eklemi çevir', sira: 'Eklemler sırayla, önce soldakini hizala',
     },
   },
 };
@@ -123,7 +123,7 @@ export const MINYATUR_SATO = {
       { ad: 'Kule dişlisi', cx: 159, cy: 80, ic: 4, dis: 9, disli: 8, baslangic: 150, hedef: 90, renk: CELIK },
     ],
     metin: {
-      ipucu: 'Dişliyi sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'Kapı açık, kule dik: hazır tepsisine koy',
+      ipucu: 'Dişliyi sürükleyip çevir, işaret çentiğe gelince bırak', bitti: 'Kapı açık, kule dik! Hazır tepsisine koyabilirsin.',
       ilk: 'Kapı dişlisini tut, işaretini üstteki çentiğe çevir', sonra: 'Şimdi kule dişlisini sağdaki çentiğe çevir', sira: 'Önce kapı dişlisini hizala',
     },
   },
@@ -151,8 +151,8 @@ export const MUZIK_KUTUSU = {
       { ad: 'Yay çarkı', cx: 150, cy: 110, ic: 5, dis: 10, disli: 10, baslangic: 135, hedef: 180, renk: PIRINC },
     ],
     metin: {
-      ipucu: 'Dişliyi sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'Melodi doğru çalıyor: hazır tepsisine koy',
-      ilk: 'Silindir dişlisini tut, işaretini sağdaki çentiğe çevir', sonra: 'Sıradaki dişliyi kendi çentiğine çevir', sira: 'Dişliler sırayla: önce silindir dişlisi',
+      ipucu: 'Dişliyi sürükleyip çevir, işaret çentiğe gelince bırak', bitti: 'Melodi doğru çalıyor! Hazır tepsisine koyabilirsin.',
+      ilk: 'Silindir dişlisini tut, işaretini sağdaki çentiğe çevir', sonra: 'Sıradaki dişliyi kendi çentiğine çevir', sira: 'Dişliler sırayla, önce silindir dişlisi',
     },
   },
 };
@@ -177,11 +177,11 @@ export const BUYULU_ZIRH = {
       { tur: 'gocuk', cx: 72, cy: 66, r: 10, nokta: 5, aci0: 30 }, // sol göğüs: büyük göçük
       { tur: 'gocuk', cx: 142, cy: 30, r: 6, nokta: 3, aci0: 90 }, // sağ omuz: küçük göçük
     ],
-    metin: { ipucu: 'Çekici al · Göçüklerin kenarına basılı tut, yeşil bantta bırak', bitti: 'Göçükler düzeldi: sıra pas lekesinde' },
+    metin: { ipucu: 'Çekici al, göçüklerin kenarına basılı tut, güç yeşile gelince bırak', bitti: 'Göçükler düzeldi! Sıra pas lekesinde.' },
   },
-  bittiSozu: 'Pas silindi: hazır tepsisine koy',
+  bittiSozu: 'Pas silindi! Hazır tepsisine koyabilirsin.',
   silBaslik: 'PAS LEKESİ',
-  silIpucu: 'Süngeri al · Pasın üstünde basılı tutup ov',
+  silIpucu: 'Süngeri al, pasın üstünde basılı tutup ov',
   lekeRenk: { lanet: '#a0522a', lanetGolge: '#5a2a14', soluk: '#c88a5a', izi: '#d8c0a8' },
   // Pas: zırhın sağ alt yanında iki kollu leke (Sil kuralları aynı; lanet alanını kullanır)
   lanet: { orta: { x: 500, y: 380 }, olcek: 44, cizgiler: [[[-0.8, -1.4], [0.9, -1.1]], [[-0.6, -0.2], [1, 0.2], [0.1, 1.3], [-0.8, 1.6]]] },
@@ -205,7 +205,7 @@ export const BUYULU_KILIC = {
   kisayollar: { kilic: 'Bile', 'kilic-run': 'Run' },
   bile: {
     centikler: [58, 76, 44], // dik açı çentikleri (doku pikseli x)
-    metin: { ipucu: 'Kılıcı al · Taşın üstünde basılı tutup sür · Yükseklik = açı', al: 'Kılıca tıkla (al)', bitti: 'Ağız keskin: sıra rünlerde' },
+    metin: { ipucu: 'Kılıcı al, taşın üstünde sürt. Ne kadar yukarıda tutarsan o kadar dik.', al: 'Kılıcı al', bitti: 'Ağız keskin! Sıra rünlerde.' },
   },
   // Tiwaz (17, savaşçı, "ok doğruyu gösterir") ve Kenaz (6, ışık): ağzın ortasında yan yana
   runler: [
@@ -239,7 +239,7 @@ export const ISINLANMA_KOLYESI = {
       { ad: 'İç halka', cx: 100, cy: 80, ic: 15, dis: 21, baslangic: -95, hedef: 0, renk: GOK },
     ],
     metin: {
-      ipucu: 'Halkayı sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'Halkalar oturdu: sıra Raidho rününde',
+      ipucu: 'Halkayı sürükleyip çevir, işaret çentiğe gelince bırak', bitti: 'Halkalar oturdu! Sıra Raidho rününde.',
       ilk: 'Dış halkayı tut, işaretini sağdaki çentiğe çevir', sonra: 'Şimdi iç halkayı üstteki çentiğe çevir', sira: 'Önce dış halkayı hizala',
     },
   },
@@ -269,8 +269,8 @@ export const CEP_BOYUTU = {
       { ad: 'İç girdap', cx: 100, cy: 84, ic: 5, dis: 11, baslangic: 160, hedef: 0, renk: MOR },
     ],
     metin: {
-      ipucu: 'Girdap halkasını sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'Girdap sakinledi: sıra Perthro rününde',
-      ilk: 'Dış girdap halkasını tut, işaretini sol alttaki çentiğe çevir', sonra: 'Sıradaki (daha içteki) halkayı çevir', sira: 'Girdap dıştan içe: önce dış halkayı hizala',
+      ipucu: 'Girdap halkasını sürükleyip çevir, işaret çentiğe gelince bırak', bitti: 'Girdap sakinledi! Sıra Perthro rününde.',
+      ilk: 'Dış girdap halkasını tut, işaretini sol alttaki çentiğe çevir', sonra: 'Sıradaki (daha içteki) halkayı çevir', sira: 'Girdap dıştan içe, önce dış halkayı hizala',
     },
   },
   // Perthro (14, saklı şeyler, "kupadaki sır"): kesenin önüne işlenir

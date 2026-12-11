@@ -79,10 +79,11 @@ describe('özel müşteriler: gelir', () => {
     for (const o of OZEL_MUSTERILER) {
       o.dalgalar.forEach((dalga, i) => {
         const esya = esyaBul(o.esya);
-        expect(fisSozu({ esya, dukkan: yeniDukkan(() => 0, 0, hikaye(dalga)) }).startsWith(o.fisSozleri[i])).toBe(true);
+        expect(fisSozu({ esya, dukkan: yeniDukkan(() => 0, 0, hikaye(dalga)) }).startsWith(o.fisSozleri[i].replaceAll('"', ''))).toBe(true);
       });
     }
-    expect(fisSozu({ esya: KRISTAL_KURE, dukkan: yeniDukkan(() => 0, 0, yeniHikaye()) })).toBe(`${YASLI_ORIN.fisSozleri[0]} İz istemem, lütfen dikkatli ol!`);
+    expect(fisSozu({ esya: KRISTAL_KURE, dukkan: yeniDukkan(() => 0, 0, yeniHikaye()) })).not.toContain('"');
+    expect(fisSozu({ esya: KRISTAL_KURE, dukkan: yeniDukkan(() => 0, 0, yeniHikaye()) })).toBe(`${YASLI_ORIN.fisSozleri[0].replaceAll('"', '')} Bir çizik bile olmasın, ona göre.`);
   });
 });
 
@@ -90,7 +91,7 @@ describe('özel müşteriler: Teslim sözü, kehanet, hatıra', () => {
   test('Orin: Teslim balonuna kehanet; dalga bitince kehanet kürenin müşterisi olur', () => {
     let d = baslangicDurumu(yeniDukkan(() => 0.5, 0, yeniHikaye()));
     const { kehanet } = d.dukkan.hikaye;
-    expect(ozelSoz({ ...d, esya: KRISTAL_KURE }).startsWith('Kürede yakında gelecek birini görüyorum: bir ')).toBe(true);
+    expect(ozelSoz({ ...d, esya: KRISTAL_KURE }).startsWith('Kürede biri var. Bir ')).toBe(true);
     d = dalgayiBitir(d);
     expect(d.dukkan.hikaye).toMatchObject({ dalga: 2, kehanet: null });
     expect(d.dukkan.musteriler['kristal-kure']).toMatchObject(kehanet); // + ad
@@ -98,7 +99,7 @@ describe('özel müşteriler: Teslim sözü, kehanet, hatıra', () => {
   });
   test('kehanet sözü tipin adını küçük harfle söyler; sıradan müşteride özel söz yok', () => {
     const dk = { ...yeniDukkan(() => 0, 0, yeniHikaye()), hikaye: { ...yeniHikaye(), kehanet: { tip: 'cuce-demirci', varyant: 0 } } };
-    expect(ozelSoz({ esya: KRISTAL_KURE, dukkan: dk })).toBe('Kürede yakında gelecek birini görüyorum: bir cüce demirci.');
+    expect(ozelSoz({ esya: KRISTAL_KURE, dukkan: dk })).toBe('Kürede biri var. Bir cüce demirci. Yakında pencerene gelir.');
     expect(ozelSoz({ esya: KORUYUCU_TILSIM, dukkan: dk })).toBe(null);
   });
   test('diğerleri: ziyarete göre Teslim sözü', () => {

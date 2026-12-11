@@ -49,7 +49,7 @@ test('Rün açılınca adım 2/3, ‹ Gelen / Hazır tepsisine › kapalı, RÜN
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Run').panelYazilari())).toEqual([
     'RÜNLER', '… Koruma rünü', '… Işık rünü', '… Bağ rünü', '%0',
   ]);
-  expect(await ileti(page)).toBe('Rün kalemine tıkla, sonra parlayan noktadan başla');
+  expect(await ileti(page)).toBe('Rün kalemini al, parlayan noktadan başla');
   expect(hatalar).toEqual([]);
 });
 
@@ -109,7 +109,7 @@ test('başka rüne gitmek "parlayan noktadan başla" der', async ({ page }) => {
   const bag = cizgi(5);
   await basiliYol(page, kose(bag).slice(0, 4));
   expect((await durum(page)).run.dolanlar).toEqual([]);
-  expect(await ileti(page)).toBe('Parlayan noktadan başla: rünler sırayla çizilir');
+  expect(await ileti(page)).toBe('Parlayan noktadan başla, rünler sırayla çizilir');
 });
 
 test('kalem kaldırılınca ilerleme kalır, kalan yerden devam edilir', async ({ page }) => {
@@ -149,7 +149,7 @@ test('bütün çizgiler çizilince rünler tamam; Hazır tepsisine › eşyayı 
   expect(await page.evaluate(() => window.__oyun.scene.getScene('Run').panelYazilari())).toEqual([
     'RÜNLER', '✓ Koruma rünü', '✓ Işık rünü', '✓ Bağ rünü', '%100',
   ]);
-  expect(await ileti(page)).toBe('Rünler yeniden parlıyor: hazır tepsisine koy');
+  expect(await ileti(page)).toBe('Rünler yine parlıyor! Hazır tepsisine koyabilirsin.');
   await dugmeyeTikla(page, 'ileri');
   await sahneyeGec(page, 'Tezgah');
   expect((await durum(page)).gelen.hazir).toBe(true);
@@ -189,7 +189,7 @@ test('çizgi bitince aynı basışta sonraki çizgiye geçilmez; ileti kalemi ka
   const c1 = cizgi(1);
   await basiliYol(page, [...kose(c0), c1[0], ...kose(c1).slice(1)]);
   expect((await durum(page)).run.dolanlar.length).toBe(c0.length);
-  expect(await ileti(page)).toBe('Çizgi tamam: kalemi kaldır, parlayan noktaya bas');
+  expect(await ileti(page)).toBe('Bu çizgi tamam. Kalemi kaldır, parlayan noktaya bas.');
   await basiliYol(page, kose(c1));
   expect((await durum(page)).run.dolanlar.length).toBe(c0.length + c1.length);
 });

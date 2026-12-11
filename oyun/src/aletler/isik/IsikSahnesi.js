@@ -38,7 +38,7 @@ export class IsikSahnesi extends AletEkrani {
     this.cizim.feneriCiz(this.isik.fenerde.length);
     this.bocekleriYerlestir();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Ağı al · Uçan böceğe tıkla · Fenere tıkla: böceği bırak', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Ağı al, uçan böceği yakala, fenere bırak', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -66,13 +66,13 @@ export class IsikSahnesi extends AletEkrani {
     if (kutuIcinde(p, this.agKutusu) && !(this.eldeki === 'ag' && kutuIcinde(p, this.fenerKutusu))) {
       if (this.eldeki === 'bos') return this.eldekiDegistir('ag');
       if (this.isik.agda === null) return this.eldekiDegistir('bos');
-      return this.iletiVer('Önce böceği fenere bırak');
+      return this.iletiVer('Önce elindeki böceği fenere bırak');
     }
     if (this.eldeki === 'bos') return this.iletiVer('Önce ağı al');
     if (kutuIcinde(p, this.fenerKutusu) && this.isik.agda !== null) return this.guncelle(feneriBirak(this.isik));
     const i = yakalanacakBocek(this.isik, alanda(p), this.zaman);
     if (i !== null) return this.guncelle(bocekYakala(this.isik, i));
-    return this.iletiVer(this.isik.agda !== null ? 'Böcek ağda: fenere tıkla, bırak' : 'Iskaladın: böceğin üstüne tıkla');
+    return this.iletiVer(this.isik.agda !== null ? 'Yakaladın! Fenere götür, bırak.' : 'Kaçtı! Tam böceğin üstüne tıkla.');
   }
 
   guncelle(yeni) {
@@ -119,8 +119,8 @@ export class IsikSahnesi extends AletEkrani {
     this.sayiYazisi.setText(`${n}/${FENER.bocekSayisi}`);
     this.dolgu.width = (this.cubuk.w * n) / FENER.bocekSayisi;
     const varsayilan = this.bittiMi() ? (this.durum.esya.bittiSozu ?? 'Fener doldu')
-      : this.eldeki === 'ag' ? (this.isik.agda !== null ? 'Böcek ağda: fenere tıkla, bırak' : 'Uçan bir böceğe tıkla · Ağın yerine tıkla: bırak')
-      : 'Ağa tıkla (al), sonra uçan ateşböceklerini yakala';
+      : this.eldeki === 'ag' ? (this.isik.agda !== null ? 'Yakaladın! Fenere götür, bırak.' : 'Uçan bir böceğe tıkla. Ağı bırakmak için yerine tıkla.')
+      : 'Ağı al, uçan ateşböceklerini yakala';
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan));
   }
 

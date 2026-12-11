@@ -44,7 +44,7 @@ export class TasSahnesi extends AletEkrani {
     this.ileti = null;
     this.yerlestir();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, this.tekTas ? 'Taşı yuvaya oturt · Tırnakları karşılıklı kapat' : 'Taşları sırayla yuvalarına oturt · Tırnakları karşılıklı kapat', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, this.tekTas ? 'Taşı yuvaya oturt, tırnakları karşılıklı kapat' : 'Taşları sırayla yuvalarına oturt, tırnakları karşılıklı kapat', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -80,7 +80,7 @@ export class TasSahnesi extends AletEkrani {
       if (kutuIcinde(p, this.yuvaKutusu)) { // taş yuvaya oturur
         this.tasMasada = null;
         this.registry.set('durum', tasGuncelle(this.durum, { yuvada: true }));
-        this.ileti = 'Taş yuvada: tırnaklara tıkla, karşılıklı kapat';
+        this.ileti = 'Taş yuvada. Tırnakları karşılıklı kapat.';
       } else { // keçeye tıkla: taş oraya bırakılır
         this.tasMasada = { x: p.x, y: p.y };
         this.ileti = null;
@@ -101,7 +101,7 @@ export class TasSahnesi extends AletEkrani {
       if (sonraki !== yeni) { // bir taş yerinde: sıradaki taş masaya gelir
         this.tasMasada = null;
         this.yuvayiKur();
-        this.ileti = ileti ?? `Bir taş yerinde: sıradaki taşı al (${sonraki.biten.length}/${this.duzen.yuvalar.length})`;
+        this.ileti = ileti ?? `Bir taş oturdu. Sıradakini al (${sonraki.biten.length}/${this.duzen.yuvalar.length})`;
       }
       return this.yenile();
     }
@@ -111,7 +111,7 @@ export class TasSahnesi extends AletEkrani {
         this.registry.set('durum', tasGuncelle(this.durum, { yuvada: false }));
       }
       this.eldeki = 'tas';
-      this.ileti = `Taşı ${this.yerAdi} yuvasına tıkla`;
+      this.ileti = `Taşı ${this.yerAdi} yuvasına götür`;
       this.cizim.tasResmi.setPosition(p.x, p.y);
       this.yenile();
     }
@@ -142,10 +142,10 @@ export class TasSahnesi extends AletEkrani {
     const n = this.duzen.yuvalar.length;
     const sira = n > 1 ? ` (${Math.min(this.siradaki + 1, n)}/${n})` : '';
     this.durumYazisi.setText(`Taş${sira}: ${yer}\nTırnaklar: ${kapali.length}/${TIRNAKLAR.length} kapalı`);
-    const varsayilan = this.bittiMi() ? (this.durum.esya.tasYuvasi?.bittiSozu ?? 'Taş yerinde: hazır tepsisine koy')
-      : this.eldeki === 'tas' ? `Taşı ${this.yerAdi} yuvasına tıkla`
-      : !yuvada ? `Taşa tıkla, sonra ${this.yerAdi} yuvasına`
-      : 'Tırnaklara tıkla: karşılıklı kapat';
+    const varsayilan = this.bittiMi() ? (this.durum.esya.tasYuvasi?.bittiSozu ?? 'Taş yerinde! Hazır tepsisine koyabilirsin.')
+      : this.eldeki === 'tas' ? `Taşı ${this.yerAdi} yuvasına götür`
+      : !yuvada ? `Taşı al, ${this.yerAdi} yuvasına oturt`
+      : 'Tırnaklara tıklayıp karşılıklı kapat';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }
 

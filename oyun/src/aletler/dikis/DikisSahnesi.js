@@ -1,5 +1,5 @@
 // Dikiş (iğne + iplik makarası) ekranı: Büyülü pelerinin yırtığı zikzak dikilir.
-// İğneye tıkla (al), makaraya tıkla (iplik geçer); deliklere sırayla tıkla: Sol 1, Sağ 1, Sol 2 … Sağ 5.
+// İğneyi al, makaraya tıkla (iplik geçer); deliklere sırayla tıkla: Sol 1, Sağ 1, Sol 2 … Sağ 5.
 // Hazırlık eksik ya da yön yanlışsa dikmez, ileti yönlendirir (ceza yok); karşı tarafta delik atlamak gevşek dikiş bırakır.
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, ALAN } from '../../ayarlar.js';
@@ -48,7 +48,7 @@ export class DikisSahnesi extends AletEkrani {
     this.gevsekler = []; // gevşek dikişlerin sırası (çizim için); durumda yalnız iz sayısı tutulur
     this.yenile();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, `İğneye iplik geçir · Zikzak dik: ${this.sekil.sira}`, {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, `İğneye iplik geçir, zikzak dik (${this.sekil.sira})`, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -81,7 +81,7 @@ export class DikisSahnesi extends AletEkrani {
     }
     if (kutuIcinde(p, this.igneKutusu)) {
       this.eldeki = 'igne';
-      this.ileti = this.dikis.iplik ? null : 'İğneyi makaraya tıkla: iplik geçsin';
+      this.ileti = this.dikis.iplik ? null : 'İğneyi makaraya götür, iplik geçsin';
       this.cizim.igne.setPosition(p.x + 30, p.y);
       this.yenile();
     }
@@ -108,10 +108,10 @@ export class DikisSahnesi extends AletEkrani {
   paneliGuncelle() {
     if (!this.iletiYazisi) return;
     this.durumYazisi.setText(`İplik: ${this.dikis.iplik ? 'geçti' : 'yok'}\nDikiş: ${dikisSayisi(this.dikis)}/${this.sekil.delikler.length - 1}`);
-    const varsayilan = this.bittiMi() ? (this.durum.esya.bittiSozu ?? 'Yırtık dikildi: hazır tepsisine koy')
-      : this.eldeki !== 'igne' ? 'İğneye tıkla (al)'
-      : !this.dikis.iplik ? 'İğneyi makaraya tıkla: iplik geçsin'
-      : `Deliklere sırayla tıkla: ${this.sekil.sira}`;
+    const varsayilan = this.bittiMi() ? (this.durum.esya.bittiSozu ?? 'Yırtık dikildi! Hazır tepsisine koyabilirsin.')
+      : this.eldeki !== 'igne' ? 'İğneyi al'
+      : !this.dikis.iplik ? 'İğneyi makaraya götür, iplik geçsin'
+      : `Deliklere sırayla tıkla (${this.sekil.sira})`;
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }
 

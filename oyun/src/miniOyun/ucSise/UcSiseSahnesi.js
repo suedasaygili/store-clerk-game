@@ -9,7 +9,7 @@ import { bakisaGec } from '../../tezgah/dukkan.js';
 import { sikkeKoy } from '../../tezgah/sikkeCiz.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
-const SONUC_YAZISI = { kazandi: 'Kazandın! Gözün keskin', berabere: 'Berabere: bir kez buldun', kaybetti: 'İksir hep kaçtı' };
+const SONUC_YAZISI = { kazandi: 'Kazandın! Gözün keskin', berabere: 'Berabere, bir kez buldun', kaybetti: 'İksir hep kaçtı' };
 
 export class UcSiseSahnesi extends Phaser.Scene {
   constructor() { super('UcSise'); }

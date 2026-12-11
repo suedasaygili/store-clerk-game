@@ -5,7 +5,7 @@ import { yeniOyunDurumu, dikisGuncelle } from '../src/durum/oyunDurumu.js';
 import { musteriTepkisi } from '../src/aletler/teslim/teslimKurallari.js';
 
 const iplikli = (dikilenler = []) => ({ iplik: true, dikilenler });
-const YON = 'Dikiş karşı tarafa, bir aşağıya geçmeli';
+const YON = 'Karşı tarafa, bir alttaki deliğe geç';
 
 describe('delikler', () => {
   it('10 delik zikzak sırasıyla: Sol 1, Sağ 1, Sol 2 … Sağ 5', () => {
@@ -23,7 +23,7 @@ describe('dik', () => {
   });
   it('ilk dikiş sol üstteki delikten başlar', () => {
     expect(dik(iplikli(), 0)).toEqual({ dikis: iplikli([0]), hasar: null, ileti: null });
-    expect(dik(iplikli(), 1)).toEqual({ dikis: iplikli(), hasar: null, ileti: 'Dikişe sol üstteki ilk delikten başla' });
+    expect(dik(iplikli(), 1)).toEqual({ dikis: iplikli(), hasar: null, ileti: 'Sol üstteki ilk delikten başla' });
   });
   it('karşı taraftaki bir sonraki delik: iz yok', () => {
     expect(dik(iplikli([0]), 1)).toEqual({ dikis: iplikli([0, 1]), hasar: null, ileti: null });
@@ -36,7 +36,7 @@ describe('dik', () => {
   });
   it('karşı tarafta delik atlamak: gevşek dikiş (kalıcı iz), sıra oradan sürer', () => {
     expect(dik(iplikli([0]), 3)).toEqual({
-      dikis: iplikli([0, 3]), hasar: { tur: 'gevsek' }, ileti: 'Bir delik atlandı: dikiş gevşek kaldı',
+      dikis: iplikli([0, 3]), hasar: { tur: 'gevsek' }, ileti: 'Bir delik atlandı, dikiş gevşek kaldı',
     });
     expect(dik(iplikli([0, 3]), 4)).toEqual({ dikis: iplikli([0, 3, 4]), hasar: null, ileti: null });
   });
@@ -61,6 +61,6 @@ describe('durum ve teslim', () => {
     expect(d.dikis.iplik).toBe(false);
   });
   it('gevşek dikişi müşteri fark eder', () => {
-    expect(musteriTepkisi([{ tur: 'gevsek' }], { mutluSoz: 'x' }).sozler).toContain('Dikişlerden biri gevşek duruyor.');
+    expect(musteriTepkisi([{ tur: 'gevsek' }], { mutluSoz: 'x' }).sozler).toContain('Bir dikiş gevşek kalmış.');
   });
 });

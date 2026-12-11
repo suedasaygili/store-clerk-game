@@ -31,7 +31,7 @@ test('Teslim açılınca adım 7, Geri yok / Pencereye dön › (açık), müşt
   expect(yazilar).toEqual([null, 'Pencereye dön ›']);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
   expect(await sahne(page, 'ruh')).toBe('mutlu');
-  expect(await sahne(page, 'balonYazisi')).toBe('Ayla: Kehanet doğru çıktı… Vay! Gelecek yine berrak görünüyor. Ellerine sağlık!'); // kısayol müşterisi İnsan · Cadı (gizemli)
+  expect(await sahne(page, 'balonYazisi')).toBe('Ayla: Hm. Tam olması gerektiği gibi. Gelecek yine net görünüyor. Yarın yağmur yağacakmış, bak.'); // kısayol müşterisi İnsan · Cadı (gizemli)
   expect(await sahne(page, 'panelYazilari')).toEqual([
     'TESLİM', '✓ Kusurlar bulundu', '✓ Çatlaklar kapandı', '✓ Sızıntı mühürlendi', '✓ Küre pırıl pırıl', '✓ Ayak sağlam', 'Kalıcı iz:', '0', 'Ödeme:', '+10',
   ]);
@@ -41,7 +41,7 @@ test('Teslim açılınca adım 7, Geri yok / Pencereye dön › (açık), müşt
 test('kalıcı izler varsa müşteri gözlemlerini söyler', async ({ page }) => {
   await teslimeGit(page, ['catlak-buyudu', { tur: 'cizik', boylam: 0, enlem: 0 }, { tur: 'cizik', boylam: 30, enlem: 0 }]);
   expect(await sahne(page, 'ruh')).toBe('uzgun');
-  expect(await sahne(page, 'balonYazisi')).toBe('Ayla: Gölgeler bundan hoşlanmadı. Çatlak sıkılırken biraz büyümüş. Yüzeyde ince çizikler görüyorum.');
+  expect(await sahne(page, 'balonYazisi')).toBe('Ayla: Hm. Bunu konuşmayalım. Çatlak biraz büyümüş sanki. Üstünde ince çizikler var.');
   expect((await sahne(page, 'panelYazilari')).slice(-3)).toEqual(['3', 'Ödeme:', '+3']); // üzgün müşteri de öder
 });
 
@@ -160,13 +160,13 @@ test('ton: huysuz müşteri (İnsan · Demirci) 1 izde "İdare eder" der', async
   expect((await sahne(page, 'balonYazisi')).startsWith('İdare eder. Ama…')).toBe(true);
 });
 
-test('ton: kaydı olmayan müşteri neşeli, mutlu cümlesi "Oleey!" ile başlar', async ({ page }) => {
+test('ton: kaydı olmayan müşteri neşeli, mutlu cümlesi "Ayy, bayıldım!" ile başlar', async ({ page }) => {
   await musteriyleTeslim(page, null, []);
   expect(await sahne(page, 'musteriTonu')).toBe('neseli');
-  expect((await sahne(page, 'balonYazisi')).startsWith('Oleey!')).toBe(true);
+  expect((await sahne(page, 'balonYazisi')).startsWith('Ayy, bayıldım!')).toBe(true);
 });
 
-test('sabır: 10 dk önce gelen postacı Teslim\'de "Nihayet…" der; 3 dk önce gelen gezgin demez', async ({ page }) => {
+test('sabır: 10 dk önce gelen postacı Teslim\'de "Epey bekledim." der; 3 dk önce gelen gezgin demez', async ({ page }) => {
   await teslimeGit(page);
   const kur = (m, dk) => page.evaluate(({ m, dk }) => {
     const s = window.__oyun.scene.getScene('Teslim');
@@ -177,7 +177,7 @@ test('sabır: 10 dk önce gelen postacı Teslim\'de "Nihayet…" der; 3 dk önce
   await kur({ tip: 'insan-postaci', varyant: 0 }, 10);
   await page.waitForTimeout(200);
   expect(await sahne(page, 'musteriSabirsiz')).toBe(true);
-  expect((await sahne(page, 'balonYazisi')).startsWith('Nihayet… Harika, hemen gidiyorum!')).toBe(true);
+  expect((await sahne(page, 'balonYazisi')).startsWith('Epey bekledim. Süper, koşuyorum!')).toBe(true);
   expect(await sahne(page, 'ruh')).toBe('mutlu'); // ceza yok
   await kur({ tip: 'insan-gezgin', varyant: 0 }, 3);
   await page.waitForTimeout(200);
@@ -193,5 +193,5 @@ test('Yaşlı Orin: Teslim balonunun sonunda kehanet', async ({ page }) => {
     s.scene.restart();
   });
   await page.waitForTimeout(200);
-  expect((await sahne(page, 'balonYazisi')).endsWith('Kürede yakında gelecek birini görüyorum: bir cüce demirci.')).toBe(true);
+  expect((await sahne(page, 'balonYazisi')).endsWith('Kürede biri var. Bir cüce demirci. Yakında pencerene gelir.')).toBe(true);
 });

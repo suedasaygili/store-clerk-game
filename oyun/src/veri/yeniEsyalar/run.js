@@ -100,9 +100,9 @@ export const ASA = {
   alanlar: [{ x: 32, y: 200, w: 728, h: 184 }],
   runRenk: { oyuk: '#58341e', oyukGolge: '#b07442' },
   silBaslik: 'KURUM İZİ',
-  silIpucu: 'Süngeri al · Kurumun üstünde basılı tutup ov',
+  silIpucu: 'Süngeri al, kurumun üstünde basılı tutup ov',
   silNe: 'kurumu',
-  bittiSozu: 'Kurum silindi: sıra uçtaki rünlerde',
+  bittiSozu: 'Kurum silindi! Sıra uçtaki rünlerde.',
   lekeRenk: { lanet: '#2a2420', lanetGolge: '#16120e', soluk: '#4e443a', izi: '#6e5e4c' },
   // Kurum: gövde boyunca dalgalı is ve üstünde kısa bir leke (rünlerin üstünü örter)
   lanet: { orta: { x: 452, y: 288 }, olcek: 64, cizgiler: [[[-1.4, -0.1], [-1, 0.3], [-0.55, -0.3], [-0.1, 0.3], [0.35, -0.3], [0.8, 0.3], [1.2, -0.1]], [[-0.4, -0.55], [0.6, -0.5]]] },
@@ -128,9 +128,9 @@ export const BUYULU_AYNA = {
   alanlar: [{ x: 136, y: 152, w: 608, h: 304 }],
   runRenk: { oyuk: '#3c7cb4', oyukGolge: '#d6f4ff' },
   silBaslik: 'KARA YANSIMA',
-  silIpucu: 'Süngeri al · Camdaki kara çatlağın üstünde basılı tutup ov',
+  silIpucu: 'Süngeri al, camdaki kara çatlağın üstünde basılı tutup ov',
   silNe: 'kara çatlağı',
-  bittiSozu: 'Kara yansıma silindi: sıra şafak rününde',
+  bittiSozu: 'Kara yansıma silindi! Sıra şafak rününde.',
   lekeRenk: { lanet: '#1e1a2e', lanetGolge: '#0c0a14', soluk: '#4a4a6a', izi: '#9ab8d0' },
   // Kara çatlak: camın ortasından üç kola ayrılan kırık çizgi (gerçek çatlak değil, büyü: silinince cam sağlam)
   lanet: { orta: { x: 336, y: 304 }, olcek: 100, cizgiler: [[[-0.9, -0.6], [-0.4, -0.2], [-0.1, -0.5], [0.3, 0], [0.8, -0.3]], [[-0.4, -0.2], [-0.5, 0.6]], [[0.3, 0], [0.5, 0.7]]] },
@@ -153,9 +153,9 @@ export const DONUSUM_MASKESI = {
   alanlar: [{ x: 164, y: 96, w: 472, h: 440 }],
   runRenk: { oyuk: '#bea482', oyukGolge: '#fff8e6' },
   silBaslik: 'YARIM BÜYÜ',
-  silIpucu: 'Süngeri al · Alındaki mor büyünün üstünde basılı tutup ov',
+  silIpucu: 'Süngeri al, alındaki mor büyünün üstünde basılı tutup ov',
   silNe: 'yarım kalan büyüyü',
-  bittiSozu: 'Yarım büyü silindi: sıra dönüşüm rününde',
+  bittiSozu: 'Yarım büyü silindi! Sıra dönüşüm rününde.',
   // Yarım büyü: alında dalgalı mor iz (rünün yerini örter)
   lanet: { orta: { x: 400, y: 224 }, olcek: 40, cizgiler: [[[-2.5, -0.6], [-1.5, 0.4], [-0.5, -0.6], [0.5, 0.4], [1.5, -0.6], [2.5, 0.4]], [[-1.2, 0.9], [1.2, 0.9]]] },
   runler: [{ ad: 'Dönüşüm', orta: { x: 400, y: 232 }, olcek: 40, cizgiler: [[[-0.8, 1], [-0.8, -1]], [[-0.8, -1], [0, -0.2], [0.8, -1]], [[0.8, -1], [0.8, 1]]] }], // Ehwaz
@@ -177,7 +177,7 @@ export const DEGNEK = {
   alanlar: [{ x: 32, y: 208, w: 672, h: 192 }],
   runRenk: { oyuk: '#58341e', oyukGolge: '#b07442' },
   // Taş yuvası (sanat pikseli): uçtaki halkanın ortası; tırnaklar taşın köşelerinde halkaya değer
-  tasYuvasi: { yuvalar: [{ cx: 152, cy: 78 }], tas: { w: 22, h: 22, malzeme: 'camMor' }, ne: 'değneğin', bittiSozu: 'Taş yerinde: sıra saptaki ründe' },
+  tasYuvasi: { yuvalar: [{ cx: 152, cy: 78 }], tas: { w: 22, h: 22, malzeme: 'camMor' }, ne: 'değneğin', bittiSozu: 'Taş yerinde! Sıra saptaki ründe.' },
   runler: [{ ad: 'Porsuk', orta: { x: 288, y: 304 }, olcek: 34, cizgiler: [[[0, -1], [0, 1]], [[0, -1], [0.45, -0.6]], [[0, 1], [-0.45, 0.6]]] }], // Eihwaz
 };
 
@@ -196,7 +196,7 @@ export const BUYULU_MUSKA = {
   kisayollar: { muska: 'Tas', 'muska-run': 'Run' },
   alanlar: [{ x: 160, y: 88, w: 480, h: 456 }],
   runRenk: { oyuk: '#a4621e', oyukGolge: '#ffe278' },
-  tasYuvasi: { yuvalar: [{ cx: 100, cy: 76 }], tas: { w: 20, h: 24, malzeme: 'camYesil' }, ne: 'muskanın', bittiSozu: 'Taş yerinde: sıra alttaki ründe' },
+  tasYuvasi: { yuvalar: [{ cx: 100, cy: 76 }], tas: { w: 20, h: 24, malzeme: 'camYesil' }, ne: 'muskanın', bittiSozu: 'Taş yerinde! Sıra alttaki ründe.' },
   runler: [{ ad: 'Şifa', orta: { x: 400, y: 448 }, olcek: 40, cizgiler: [[[-0.5, -1], [-0.5, 1]], [[-0.5, -1], [0.55, -0.5], [-0.5, 0]], [[-0.5, 0], [0.55, 0.5], [-0.5, 1]]] }], // Berkano
 };
 
@@ -215,7 +215,7 @@ export const RUH_BAGI_YUZUGU = {
   kisayollar: { 'ruh-yuzugu': 'Tas', 'ruh-yuzugu-run': 'Run' },
   alanlar: [{ x: 216, y: 96, w: 368, h: 424 }],
   runRenk: { oyuk: '#687088', oyukGolge: '#e6ecf5' },
-  tasYuvasi: { yuvalar: [{ cx: 100, cy: 40 }], tas: { w: 18, h: 18, malzeme: 'camgobegi' }, ne: 'yüzüğün', bittiSozu: 'Taş yerinde: sıra halkadaki ründe' },
+  tasYuvasi: { yuvalar: [{ cx: 100, cy: 40 }], tas: { w: 18, h: 18, malzeme: 'camgobegi' }, ne: 'yüzüğün', bittiSozu: 'Taş yerinde! Sıra halkadaki ründe.' },
   runler: [{ ad: 'Can bağı', orta: { x: 400, y: 464 }, olcek: 28, cizgiler: [[[-0.6, -1], [0.6, 1]], [[0.6, -1], [-0.6, 1]]] }], // Gebo
 };
 
@@ -239,7 +239,7 @@ export const BUYULU_BILEZIK = {
     saglam: [{ cx: 100, cy: 28 }, { cx: 144, cy: 72 }],
     tas: { w: 16, h: 14, malzeme: 'camMavi' },
     ne: 'bileziğin',
-    bittiSozu: 'Dört taş da yerinde: hazır tepsisine koy',
+    bittiSozu: 'Dört taş da yerinde! Hazır tepsisine koyabilirsin.',
   },
 };
 

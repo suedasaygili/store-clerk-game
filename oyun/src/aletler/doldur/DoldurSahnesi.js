@@ -53,7 +53,7 @@ export class DoldurSahnesi extends AletEkrani {
     this.huniyiYerlestir();
     this.kabiYerlestir();
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Huniyi şişenin ağzına tak · Kaba basılı tut: dök', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, 'Huniyi şişenin ağzına tak, sonra kaba basılı tutup dök', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -94,7 +94,7 @@ export class DoldurSahnesi extends AletEkrani {
         this.eldeki = 'bos';
         this.huniMasada = null;
         this.registry.set('durum', doldurGuncelle(this.durum, { huni: true }));
-        this.ileti = 'Huni takıldı: kaba basılı tut, iksiri dök';
+        this.ileti = 'Huni yerinde. Kaba basılı tut, iksiri dök.';
       } else { // keçeye tıkla: huni tıklanan yere bırakılır
         this.eldeki = 'bos';
         this.huniMasada = { x: p.x, y: p.y };
@@ -108,7 +108,7 @@ export class DoldurSahnesi extends AletEkrani {
     if (kutuIcinde(p, this.huniKutusu)) { // huniyi al (takılıysa çıkar)
       this.eldeki = 'huni';
       if (this.doldur.huni) this.registry.set('durum', doldurGuncelle(this.durum, { huni: false }));
-      this.ileti = 'Huniyi şişenin ağzına tıkla';
+      this.ileti = 'Huniyi şişenin ağzına götür';
       this.huniyiYerlestir(p);
       this.yenile();
       return;
@@ -141,7 +141,7 @@ export class DoldurSahnesi extends AletEkrani {
     const { seviye, tasti } = birakinca(this.doldur.seviye);
     if (tasti) { // bandın üstünde bırakıldı: fazlası taşar (beceri hatası, kalıcı iz)
       this.registry.set('durum', hasarEkle(doldurGuncelle(this.durum, { seviye }), { tur: 'tasma' }));
-      this.ileti = 'Fazla doldu: biraz taştı, şişenin dışı lekelendi';
+      this.ileti = 'Fazla doldu, biraz taştı. Şişenin dışı lekelendi.';
       this.secenek.sise.seviye = seviye;
       this.kureResmi.ciz(0);
       this.lekeyiCiz();
@@ -159,7 +159,7 @@ export class DoldurSahnesi extends AletEkrani {
     if (tasti) { // beceri hatası: kalıcı leke; kap kendiliğinden doğrulur
       d = hasarEkle(d, { tur: 'tasma' });
       this.dokuyor = false;
-      this.ileti = 'İksir taştı! Kabı bırak, şişenin dışı lekelendi';
+      this.ileti = 'İksir taştı! Kabı bırak, şişenin dışı lekelendi.';
       this.kabiYerlestir();
       this.lekeyiCiz();
     }
@@ -212,10 +212,10 @@ export class DoldurSahnesi extends AletEkrani {
     this.yuzdeYazisi.setText(yuzde(seviye));
     this.dolgu.width = this.cubuk.w * seviye;
     this.isaretci.x = this.cubuk.x + this.cubuk.w * seviye;
-    const varsayilan = this.bittiMi() ? 'Şişe doldu: hazır tepsisine koy'
-      : !this.doldur.huni ? 'Huniye tıkla, sonra şişenin ağzına'
-      : seviye > DOLDUR.bant.ust ? 'Bandın üstünde: bırakırsan fazlası taşar'
-      : 'Kaba basılı tut: seviye yeşil banda gelince bırak';
+    const varsayilan = this.bittiMi() ? 'Şişe doldu! Hazır tepsisine koyabilirsin.'
+      : !this.doldur.huni ? 'Huniyi al, şişenin ağzına tak'
+      : seviye > DOLDUR.bant.ust ? 'Yeşili geçti, şimdi bırakırsan fazlası taşar'
+      : 'Kaba basılı tut, seviye yeşile gelince bırak';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }
 

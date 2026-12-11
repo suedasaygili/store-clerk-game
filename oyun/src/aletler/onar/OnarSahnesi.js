@@ -66,8 +66,8 @@ export class OnarSahnesi extends AletEkrani {
     this.gevsetDugmesiniKur(alan);
     this.kureyiCiz();
 
-    const ipucu = this.eksikParcali ? 'Basılı tut: alevle ısıt · Tepsiye tıkla, sonra dal çatlağa: parça tak'
-      : 'Basılı tut: alevle ısıt · Arkadaki çatlak için kıskacı gevşet, çevir';
+    const ipucu = this.eksikParcali ? 'Basılı tutup alevle ısıt. Eksik parça için tepsiye, sonra dal çatlağa tıkla.'
+      : 'Basılı tutup alevle ısıt. Arkadaki çatlak için kıskacı gevşet, küreyi çevir.';
     this.add.text(alan.x + 16, alan.y + alan.h - 16, ipucu, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
@@ -102,7 +102,7 @@ export class OnarSahnesi extends AletEkrani {
       const yer = ekrandanKureye(this.alevNoktasi, this.sabitle.aci, this.kure);
       if (yer) this.registry.set('durum', hasarEkle(this.durum, { tur: 'asiri-isi', ...yer }));
       this.isi = 0;
-      this.ileti = 'Fazla ısındı: yeni bir çatlak açıldı';
+      this.ileti = 'Fazla ısındı, yeni bir çatlak açıldı';
       this.kureyiCiz();
     }
     if (this.alevNoktasi) this.onar.alev.goster({ x: this.alevNoktasi.x + ALAN.x, y: this.alevNoktasi.y + ALAN.y }, isiBolgesi(this.isi));
@@ -190,7 +190,7 @@ export class OnarSahnesi extends AletEkrani {
     this.registry.set('durum', sabitleGuncelle(this.durum, { sikildi: false }));
     this.guc = 0;
     this.kiskac.kol.ciz(0);
-    this.ileti = 'Kıskaç gevşedi: küreyi çevir, sonra kolu yeşil alanda bırak';
+    this.ileti = 'Kıskaç gevşedi. Küreyi çevir, sonra kolu yeşilde bırak.';
     this.gevsetDugmesiniCiz();
     this.yenile();
   }
@@ -205,7 +205,7 @@ export class OnarSahnesi extends AletEkrani {
   koluTut(p) {
     const { olur, neden } = kolCekilebilirMi({ guvenli: this.guvenli, ...this.sabitle });
     if (!olur) {
-      this.ileti = this.sabitle.sikildi ? 'Küre zaten sıkı: çevirmek için önce kıskacı gevşet' : neden;
+      this.ileti = this.sabitle.sikildi ? 'Küre sıkı. Çevirmek için önce kıskacı gevşet.' : neden;
       this.paneliGuncelle();
       return;
     }
@@ -255,14 +255,14 @@ export class OnarSahnesi extends AletEkrani {
       this.masaDolu = false;
       this.onar.tutulanParca.goster(null);
       this.registry.set('durum', onarGuncelle(this.durum, { parcaTakili: true }));
-      this.ileti = 'Parça takıldı: şimdi alevle kaynat';
+      this.ileti = 'Parça yerinde. Şimdi alevle kaynat.';
       this.yenile();
       return true;
     }
     // Ceza yok: parça maşada kalır, ne yapılacağı söylenir.
     this.ileti = kusurKonumu(dal, aci, this.kure).gorunur
       ? 'Parçayı dal çatlağın üstüne bırak'
-      : 'Dal çatlak önde değil: kıskacı gevşet ve çevir';
+      : 'Dal çatlak arkada kaldı. Kıskacı gevşet, küreyi çevir.';
     this.paneliGuncelle();
     return false;
   }
@@ -357,9 +357,9 @@ export class OnarSahnesi extends AletEkrani {
     this.ilerlemeYazilari = [this.ilerlemeBasligi.text, ...satirlar];
     this.isaretci.setX(this.cubuk.x + this.cubuk.w * this.isi);
     const { sikildi, pedler } = this.sabitle;
-    const varsayilan = this.bittiMi() ? 'Çatlaklar kapandı: Parlat’a geç'
-      : sikildi ? 'Basılı tut: alevi çatlağın üstünde gezdir'
-      : kolCekilebilirMi({ guvenli: this.guvenli, pedler, sikildi }).neden ?? 'Kolu aşağı çek: yeşil alanda bırak';
+    const varsayilan = this.bittiMi() ? 'Çatlaklar kapandı! Sıra parlatmada.'
+      : sikildi ? 'Basılı tutup alevi çatlağın üstünde gezdir'
+      : kolCekilebilirMi({ guvenli: this.guvenli, pedler, sikildi }).neden ?? 'Kolu aşağı çek, yeşilde bırak';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }
 

@@ -178,5 +178,5 @@ test('donen-musteri: küre tepside, onu geçen sefer mutlu ayrılan Nirel getird
   expect(d.esya.id).toBe('kristal-kure');
   expect(d.bakis).toBe('tezgah');
   expect(d.dukkan.musteriler['kristal-kure']).toMatchObject({ ad: 'Nirel', onceki: { ruh: 'mutlu' } });
-  expect(fisSozu(d)).toMatch(/^Nirel: Yine ben!/);
+  expect(fisSozu(d)).toMatch(/^Nirel: Ben geldim!/);
 });

@@ -149,7 +149,7 @@ import { odaIletisi } from '../src/dekor/oda.js';
 import { hazirDurum, EKRANLAR } from '../src/durum/hazirDurumlar.js';
 
 test('odadaki ileti: kapalıyken tabelaya yönlendirir, açıkken Katalog ve Düzenle\'ye', () => {
-  expect(odaIletisi(dukkanli().dukkan)).toContain('tabelaya tıkla');
+  expect(odaIletisi(dukkanli().dukkan)).toContain('Tabelaya tıkla');
   expect(odaIletisi(acik().dukkan)).toContain('Düzenle');
 });
 

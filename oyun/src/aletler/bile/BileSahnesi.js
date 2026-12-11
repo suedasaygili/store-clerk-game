@@ -25,7 +25,7 @@ export class BileSahnesi extends AletEkrani {
   get hancerKutusu() { return { x: this.dinlenme.x - this.boy, y: this.dinlenme.y - 40, w: this.boy, h: 56 }; }
   /** Eşyanın kendi yazıları (yeni eşyalar `esya.bile.metin`'de verir; yoksa hançerinkiler). */
   get metin() {
-    return { ipucu: 'Hançeri al · Taşın üstünde basılı tutup sür · Yükseklik = açı', al: 'Hançere tıkla (al)', bitti: 'Uç yeniden sivri: hazır tepsisine koy', ...this.durum.esya.bile?.metin };
+    return { ipucu: 'Hançeri al, taşın üstünde sürt. Ne kadar yukarıda tutarsan o kadar dik.', al: 'Hançeri al', bitti: 'Uç yine sivri! Hazır tepsisine koyabilirsin.', ...this.durum.esya.bile?.metin };
   }
 
   calismaAlaniniKur(alan) {
@@ -99,7 +99,7 @@ export class BileSahnesi extends AletEkrani {
           if (hasar) d = hasarEkle(d, hasar);
           this.registry.set('durum', d);
           if (ileti || hasar) this.ileti = ileti;
-          else if (this.ileti === 'Çok yatık: ağız taşa değmiyor') this.ileti = null;
+          else if (this.ileti === 'Fazla yatık, ağız taşa değmiyor') this.ileti = null;
         }
       }
     } else {
@@ -159,8 +159,8 @@ export class BileSahnesi extends AletEkrani {
     this.bolumYazisi.setText(`${this.bile.bilenen}/${BILE.bolum}`);
     const varsayilan = this.bittiMi() ? this.metin.bitti
       : this.eldeki !== 'hancer' ? this.metin.al
-      : this.basili ? 'Sürt: açıyı yeşil bantta tut'
-      : 'Taşın üstünde basılı tut, sağa sola sürt';
+      : this.basili ? 'Sürtmeye devam, açıyı yeşilde tut'
+      : 'Taşın üstünde basılı tutup sağa sola sürt';
     this.iletiYazisi.setText(this.ileti ?? varsayilan);
   }
 

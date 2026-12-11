@@ -132,17 +132,17 @@ test('galeri: Tezgâh’taki "Müşteriler ›" kısayolu açar, "Tezgâha dön 
 });
 
 // Titizlik: müşteri fişteki sözüyle belli eder (Sueda: "sözünden anlaşılsın")
-test('titiz müşterinin fişinde "İz istemem, lütfen dikkatli ol!" (Tezgâh fişi ve İncele fişi)', async ({ page }) => {
+test('titiz müşterinin fişinde "Bir çizik bile olmasın, ona göre." (Tezgâh fişi ve İncele fişi)', async ({ page }) => {
   const { esyayiAl, koseyeGir, sahneyeGec } = await import('./yardimci.js');
   await oyunuAc(page);
   await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, musteriler: { ...durum.dukkan.musteriler, 'kristal-kure': { tip: 'insan-soylu', varyant: 0 } } } };`);
   await esyayiAl(page);
   const tezgahFisi = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').fisYazilari);
-  expect(tezgahFisi[1].endsWith('İz istemem, lütfen dikkatli ol!')).toBe(true);
+  expect(tezgahFisi[1].endsWith('Bir çizik bile olmasın, ona göre.')).toBe(true);
   await koseyeGir(page);
   await sahneyeGec(page, 'Incele');
   const inceleFisi = await page.evaluate(() => window.__oyun.scene.getScene('Incele').fisYazilari);
-  expect(inceleFisi[2].endsWith('İz istemem, lütfen dikkatli ol!')).toBe(true);
+  expect(inceleFisi[2].endsWith('Bir çizik bile olmasın, ona göre.')).toBe(true);
 });
 
 test('normal ve gizemli müşteri (İnsan · Cadı): fişte yalnız ton başı + eşyanın sözü', async ({ page }) => {
@@ -151,7 +151,7 @@ test('normal ve gizemli müşteri (İnsan · Cadı): fişte yalnız ton başı +
   await durumuKur(page, `return { ...durum, dukkan: { ...durum.dukkan, musteriler: { ...durum.dukkan.musteriler, 'kristal-kure': { tip: 'insan-cadi', varyant: 0 } } } };`);
   await esyayiAl(page);
   const fis = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').fisYazilari);
-  expect(fis[1]).toBe('Kader beni buraya getirdi… "Düşürdüm, artık geleceği bulanık gösteriyor."');
+  expect(fis[1]).toBe('Kimse görmeden halledelim. Düşürdüm, artık geleceği bulanık gösteriyor.');
 });
 
 test('sabır: penceredeki müşteri süresi dolunca sabırsız yüz; kayıtsız müşteri normal', async ({ page }) => {
@@ -176,7 +176,7 @@ test('Yaşlı Orin: oyun başında kürenin müşterisi o; fişte kendi sözü, 
   expect(await page.evaluate(() => window.__oyun.textures.exists('musteri-insan-buyucu-2-yasli-orin-normal'))).toBe(true);
   await esyayiAl(page);
   const fis = await page.evaluate(() => window.__oyun.scene.getScene('Tezgah').fisYazilari);
-  expect(fis[1].startsWith('"Ben Orin.')).toBe(true);
+  expect(fis[1].startsWith('Adım Orin.')).toBe(true);
 });
 
 const TUM_HATIRALAR = ['yildiz-haritasi', 'nal', 'gumus-tuy', 'bakir-para', 'supurge', 'ejderha-pulu', 'solgun-gul', 'posta-pulu', 'arma', 'telefon'];

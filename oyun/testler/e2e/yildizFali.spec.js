@@ -50,7 +50,7 @@ test('kediyi tam çiz, Tamam: kazandı +12 bir kez; Tezgâha dön', async ({ pag
   for (const i of KEDI_YOLU) await yildiz(page, i);
   await dugme(page, 'tamam');
   const r = await bilgi(page);
-  expect([r.o.hal, r.cizgi, r.ileti, r.odul, r.sikke]).toEqual(['bitti', 'Doğru: 5 / 5\nYanlış: 0', 'Kazandın! Yıldızlar sana gülümsüyor', '+12', 32]);
+  expect([r.o.hal, r.cizgi, r.ileti, r.odul, r.sikke]).toEqual(['bitti', 'Doğru: 5 / 5\nYanlış: 0', 'Kazandın! Fal tamamen tuttu.', '+12', 32]);
   await yildiz(page, 6);
   expect((await bilgi(page)).o.cizilen.length).toBe(5);
   await dugme(page, 'tamam');

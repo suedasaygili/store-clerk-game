@@ -19,14 +19,14 @@ describe('açı', () => {
 
 describe('surt', () => {
   it('yatık açı (15°’den az) ilerletmez, ileti yönlendirir', () => {
-    expect(surt(b(), 50, 14.9)).toEqual({ bile: b(), hasar: null, ileti: 'Çok yatık: ağız taşa değmiyor' });
+    expect(surt(b(), 50, 14.9)).toEqual({ bile: b(), hasar: null, ileti: 'Fazla yatık, ağız taşa değmiyor' });
   });
   it('bantta yol birikir; 200 px bir bölüm biler, yol sıfırlanır', () => {
     expect(surt(b(), 120, 15)).toEqual({ bile: b(120), hasar: null, ileti: null });
     expect(surt(b(120), -90, 30)).toEqual({ bile: b(0, 1), hasar: null, ileti: null });
   });
   it('dik açı (30°’den fazla) biler ama darbede bir kez kalıcı çentik açar', () => {
-    expect(surt(b(), 50, 31)).toEqual({ bile: b(50, 0, true), hasar: { tur: 'centik' }, ileti: 'Çok dik: ağızda çentik açıldı' });
+    expect(surt(b(), 50, 31)).toEqual({ bile: b(50, 0, true), hasar: { tur: 'centik' }, ileti: 'Fazla dik tuttun, ağızda çentik açıldı' });
     expect(surt(b(50, 0, true), 50, 40)).toEqual({ bile: b(100, 0, true), hasar: null, ileti: null });
     expect(surt(b(180, 2, true), 30, 40)).toEqual({ bile: b(0, 3, false), hasar: null, ileti: null }); // darbe bitti: yeni darbe
   });

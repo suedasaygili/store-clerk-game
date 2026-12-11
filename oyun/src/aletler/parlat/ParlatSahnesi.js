@@ -65,7 +65,7 @@ export class ParlatSahnesi extends AletEkrani {
     this.kusurKatmani = kusurTuvali(this, alan, 'parlat-kusurlar');
     this.kureyiCiz();
 
-    this.aletYazisi = this.add.text(alan.x + 16, alan.y + alan.h - 16, `Kavanoz: tıkla, serp · ${this.ipekBez ? '★ İpek bez' : 'Bez'}: basılı tut, ov`, {
+    this.aletYazisi = this.add.text(alan.x + 16, alan.y + alan.h - 16, `Kavanozla toz serp, ${this.ipekBez ? '★ ipek bezle' : 'bezle'} basılı tutup ov`, {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1).setDepth(4);
 
@@ -91,7 +91,7 @@ export class ParlatSahnesi extends AletEkrani {
       }
       this.registry.set('durum', d);
       this.surtunme = { ...this.surtunme, ...Object.fromEntries(cizilen.map((id) => [id, 0])) };
-      this.ileti = 'Fazla ovdun: yüzey çizildi';
+      this.ileti = 'Fazla ovdun, yüzey çizildi';
       this.kureyiCiz();
       this.paneliGuncelle();
     }
@@ -147,8 +147,8 @@ export class ParlatSahnesi extends AletEkrani {
       this.onceki = a;
       this.surtunme = s.surtunme;
       if (s.parlat !== this.parlatDurumu) this.parlatiKaydet(s.parlat);
-      if (s.tozsuzDokundu) this.ileti = 'Önce bu yere toz serp';
-      else if (this.ileti === 'Önce bu yere toz serp') this.ileti = null;
+      if (s.tozsuzDokundu) this.ileti = 'Önce buraya biraz toz serp';
+      else if (this.ileti === 'Önce buraya biraz toz serp') this.ileti = null;
       this.paneliGuncelle();
     } else if (this.surukleniyor) {
       if (!kureUstundeMi(a, this.kure)) { this.surukleniyor = false; return; } // yalnızca küre üstünden çevrilir
@@ -260,12 +260,12 @@ export class ParlatSahnesi extends AletEkrani {
     const ort = ortalamaBerraklik(p);
     this.yuzdeYazisi.setText(yuzde(ort));
     this.dolgu.width = this.cubuk.w * ort;
-    const varsayilan = this.bittiMi() ? (metin.bitti ?? 'Küre pırıl pırıl: sıra ayakta')
-      : ort >= PARLAT.hedef && p.muhur >= 1 && tozKaldiMi(p) ? 'Kalan tozu sil: bezle hafifçe ov'
-      : ort >= PARLAT.hedef ? (metin.acik ?? 'Mor sızıntı hâlâ açık: tozla ov')
-      : this.eldeki === 'kavanoz' ? 'Küreye tıkla: toz serp'
-      : this.eldeki === 'bez' ? 'Basılı tut: tozlu yeri ov · Keçeye tıkla: bezi bırak'
-      : 'Kavanoza tıkla, sonra küreye: toz serp · Küreyi sürükle: çevir';
+    const varsayilan = this.bittiMi() ? (metin.bitti ?? 'Küre pırıl pırıl! Sıra ayakta.')
+      : ort >= PARLAT.hedef && p.muhur >= 1 && tozKaldiMi(p) ? 'Kalan tozu bezle hafifçe sil'
+      : ort >= PARLAT.hedef ? (metin.acik ?? 'Mor sızıntı hâlâ açık, tozla ov')
+      : this.eldeki === 'kavanoz' ? 'Küreye tıkla, toz serp'
+      : this.eldeki === 'bez' ? 'Basılı tutup tozlu yeri ov. Bezi bırakmak için keçeye tıkla.'
+      : 'Kavanozu al, küreye toz serp. Küreyi sürükleyerek çevirebilirsin.';
     this.iletiYazisi.setText(this.bittiMi() ? varsayilan : (this.ileti ?? varsayilan)); // bitince eski uyarı kalmaz
   }
 

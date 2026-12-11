@@ -61,12 +61,12 @@ test('ağla böcek yakalanır, fenere bırakılınca fener ışır; 5 böcekte �
   }
   expect((await durum(page)).isik.fenerde).toHaveLength(5);
   expect(await sahne(page, 'ileriAcik')).toBe(true);
-  expect(await page.evaluate(() => window.__oyun.scene.getScene('Isik').iletiYazisi.text)).toBe('Fener doldu: hazır tepsisine koy');
+  expect(await page.evaluate(() => window.__oyun.scene.getScene('Isik').iletiYazisi.text)).toBe('Fener doldu! Hazır tepsisine koyabilirsin.');
   await page.evaluate(() => window.__oyun.scene.getScene('Isik').scene.start('Teslim'));
   await sahneyeGec(page, 'Teslim');
   await page.waitForTimeout(150);
   const t = (a) => page.evaluate((x) => window.__oyun.scene.getScene('Teslim')[x], a);
-  expect(await t('balonYazisi')).toContain('Fenerim pırıl pırıl!');
+  expect(await t('balonYazisi')).toContain('Fener yandı.');
   expect(await t('panelYazilari')).toEqual(['TESLİM', '✓ 5 ateşböceği fenerde', '✓ Fener yine yanıyor', 'Kalıcı iz:', '0', 'Ödeme:', '+10']);
   expect(await page.evaluate(() => window.__oyun.textures.exists('teslim-isik-fener'))).toBe(true);
   expect(hatalar).toEqual([]);
@@ -78,7 +78,7 @@ test('ıska: böcekten uzağa tıklamak yakalamaz, ileti söyler; ağın yerine 
   await tikla(page, ag);
   await tikla(page, { x: 30, y: 600 }); // alanın sol altı: böcekler oraya inmez
   expect((await durum(page)).isik.agda).toBe(null);
-  expect(await sahne(page, 'ileti')).toBe('Iskaladın: böceğin üstüne tıkla');
+  expect(await sahne(page, 'ileti')).toBe('Kaçtı! Tam böceğin üstüne tıkla.');
   await tikla(page, ag);
   expect(await sahne(page, 'eldeki')).toBe('bos');
 });

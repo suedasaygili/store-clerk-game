@@ -101,7 +101,7 @@ test('Kristal parçaları: Onar’da maşayla kopan parça yerine takılır', as
   await page.mouse.click(p.x, p.y);
   await page.waitForTimeout(80);
   expect((await durum(page)).onar.parcaTakili).toBe(true);
-  expect(await sahneDegeri(page, 'Onar', 'ileti')).toBe('Parça takıldı: şimdi alevle kaynat');
+  expect(await sahneDegeri(page, 'Onar', 'ileti')).toBe('Parça yerinde. Şimdi alevle kaynat.');
 });
 
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

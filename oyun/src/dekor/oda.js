@@ -108,11 +108,11 @@ export function catiyiAc(durum) {
   if (!odaAcikMi(dukkan)) return { durum, ileti: 'Önce arka odayı aç' };
   const sikke = dukkan.sikke ?? 0;
   if (sikke < CATI_FIYATI) return { durum, ileti: `Çatı katı için ${CATI_FIYATI - sikke} sikke daha lazım` };
-  return { durum: { ...durum, dukkan: { ...dukkan, sikke: sikke - CATI_FIYATI, genisleme: 2 } }, ileti: 'Çatı katı açıldı: merdivenden çık, yeni süsler için yer var' };
+  return { durum: { ...durum, dukkan: { ...dukkan, sikke: sikke - CATI_FIYATI, genisleme: 2 } }, ileti: 'Çatı katı açıldı! Merdivenden çık, yeni süslere yer var.' };
 }
 
 /** Çatıya bakarken alt şeritteki ileti. */
-export const catiIletisi = () => 'Çatı katı: Katalog\'dan süs al; Düzenle ile diz';
+export const catiIletisi = () => 'Çatı katı boş. Katalog\'dan süs al, Düzenle ile diz.';
 
 /** Odayı sikkeyle aç (ceza yok: yetmezse durum aynı, ileti ne kadar lazım olduğunu söyler). -> { durum, ileti } */
 export function odayiAc(durum) {
@@ -120,13 +120,13 @@ export function odayiAc(durum) {
   if (odaAcikMi(dukkan)) return { durum, ileti: 'Arka oda zaten açık' };
   const sikke = dukkan.sikke ?? 0;
   if (sikke < ODA_FIYATI) return { durum, ileti: `Arka oda için ${ODA_FIYATI - sikke} sikke daha lazım` };
-  return { durum: { ...durum, dukkan: { ...dukkan, sikke: sikke - ODA_FIYATI, genisleme: 1 } }, ileti: 'Arka oda açıldı: zemine koltuk, dolap, sandık konabilir' };
+  return { durum: { ...durum, dukkan: { ...dukkan, sikke: sikke - ODA_FIYATI, genisleme: 1 } }, ileti: 'Arka oda açıldı! Zemine koltuk, dolap, sandık koyabilirsin.' };
 }
 
 /** Odaya bakarken alt şeritteki ileti (oyuncunun ne yapabileceği). */
 export const odaIletisi = (dukkan) => (odaAcikMi(dukkan)
-  ? 'Arka oda: Katalog\'dan koltuk, dolap, sandık al; Düzenle ile diz'
-  : `Arka oda kapalı: tabelaya tıkla, ${ODA_FIYATI} sikkeyle aç`);
+  ? 'Arka oda boş. Katalog\'dan koltuk, dolap, sandık al, Düzenle ile diz.'
+  : `Arka oda kapalı. Tabelaya tıkla, ${ODA_FIYATI} sikkeye açılır.`);
 
 /**
  * Süslerin çizim sırası: önce zemin dışındakiler (duvar, tavan, tezgâh; verildiği sırayla), sonra zemindekiler arkadan öne

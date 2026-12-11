@@ -12,14 +12,14 @@ export const YASLI_ORIN = {
   esya: 'kristal-kure',
   dalgalar: [1, 3, 5],
   fisSozleri: [
-    '"Ben Orin. Bu küre yüz yıldır benimle… Düşürdüm, artık geleceği bulanık gösteriyor."',
-    '"Yine ben, evlat. Küre bu sefer kendi kendine çatladı… Bir uyarı mı acaba?"',
-    '"Son kez geldim. Bu küreyi bir kez daha onar, sonra sana bir şey vereceğim."',
+    '"Adım Orin. Bu küre yüz yıldır benimle, dün elimden kaydı. Şimdi her şeyi bulanık gösteriyor."',
+    '"Hatırladın mı beni, evlat? Küre bu sefer kendi kendine çatladı. Hayra alamet değil."',
+    '"Bu son gelişim. Küreyi bir kez daha onar, sana vereceğim bir şey var."',
   ],
   kehanet: true, // son ziyaret dışında Teslim sözü kehanettir
-  kehanetSozu: (tipAdi) => `Kürede yakında gelecek birini görüyorum: bir ${tipAdi}.`,
+  kehanetSozu: (tipAdi) => `Kürede biri var. Bir ${tipAdi}. Yakında pencerene gelir.`,
   teslimSozleri: [null, null, null],
-  hatiraSozu: 'Bu yıldız haritası artık senin. Dükkânın hep aydınlık olsun.',
+  hatiraSozu: 'Bu yıldız haritasını gençken çizmiştim. Artık sende dursun.',
   hatira: 'yildiz-haritasi',
 };
 
@@ -31,8 +31,8 @@ export const GRIMSA = {
   esya: 'koruyucu-tilsim',
   dalgalar: [2, 4, 6],
   fisSozleri: [
-    '"Komşu dükkândan Grimsa. Bakalım ellerin ne kadar hünerli. Tılsımın rünleri soldu."',
-    '"Yine ben. Geçen sefer fena değildi… Bu kez rünler daha derin sönmüş."',
+    '"Ben Grimsa, yan dükkân. Tılsımın rünleri soldu. Bakalım ne kadar becerikli çıkacaksın."',
+    '"Geçen seferki fena değildi, itiraf edeyim. Bu sefer rünler iyice sönmüş ama."',
     '"Son sınav, usta. Bunu da yaparsan şapka çıkarırım."',
   ],
   teslimSozleri: ['Hıh. Fena değil… ama ben daha iyisini yapardım.', 'Fena değil. Gerçekten fena değil.', null],
@@ -48,12 +48,12 @@ export const LIRAEL = {
   esya: 'kristal-kure',
   dalgalar: [7, 9, 11],
   fisSozleri: [
-    '"Kardeşimi arıyorum… Son gördüğümde bu küreye bakıyordu. Onarırsan belki bir iz görürüm."',
+    '"Kardeşimi arıyorum. Kaybolmadan önce hep bu küreye bakardı. Onarırsan belki bir iz bulurum."',
     '"Kürede bir orman gördüm, kuzeyde. Bir kez daha bakmam lazım."',
     '"Onu buldum! Kardeşim de geldi, dışarıda bekliyor. Son kez onarır mısın?"',
   ],
-  teslimSozleri: ['Kürede… bir ok görüyorum. Onun okuydu bu!', 'Kuzey ormanı… evet, oraya gidiyorum.', null],
-  hatiraSozu: 'Bu tüyü kardeşimle birlikte sana bırakıyoruz. Teşekkürler, usta.',
+  teslimSozleri: ['Kürede bir ok var. Onun oku bu, tanırım!', 'Kuzey ormanı… evet, oraya gidiyorum.', null],
+  hatiraSozu: 'Kardeşim bu tüyü sana getirmemi istedi. İkimizden.',
   hatira: 'gumus-tuy',
 };
 
@@ -65,12 +65,12 @@ export const PIP = {
   esya: 'koruyucu-tilsim',
   dalgalar: [8, 10, 12],
   fisSozleri: [
-    '"Pip derler bana! Çöplükte buldum bunu. Tamir et, satarım, kâr yarı yarıya… şaka şaka!"',
-    '"Yine Pip! Pazarda takas ettim. Senin elin değince fiyatı ikiye katlanıyor."',
+    '"Pip derler bana! Çöplükte buldum bunu. Sen tamir et, ben satarım, kâr yarı yarıya. Şaka şaka!"',
+    '"Pip geldi! Bunu pazarda takas ettim. Senin elin değince fiyatı ikiye katlanıyor."',
     '"Son malım bu, sonra kendi dükkânımı açacağım. Sen de ilk müşterim olursun!"',
   ],
   teslimSozleri: ['Harika! Bunu iki gümüşe satarım.', 'Satıldı bile! Alan sana selam söyledi.', null],
-  hatiraSozu: 'Bu benim ilk kazandığım bakır para. Uğur getirsin!',
+  hatiraSozu: 'İlk kazandığım bakır para bu. Sakın harcama, uğurludur!',
   hatira: 'bakir-para',
 };
 
@@ -82,12 +82,12 @@ export const MORLA_TEYZE = {
   esya: 'ucan-supurge', // kendi eşyası (Oturum 17)
   dalgalar: [2, 5, 8],
   fisSozleri: [
-    '"Morla Teyze derler bana. Süpürgem yere çakıldı, çalıları döküldü… Mırmır, in pencereden!"',
-    '"Yine düştüm, evlat. Bu sefer baca yüzünden. Süpürgem yan yan uçuyor."',
+    '"Morla Teyze derler bana. Süpürgem yere çakıldı, çalıları döküldü. Mırmır, in pencereden!"',
+    '"Bir daha düştüm, evlat. Bu sefer suç bacada, ben bir şey yapmadım. Süpürge yan yan uçuyor."',
     '"Yeni süpürge aldım! Bu eskisini son bir kez bağla, vedalaşalım."',
   ],
   teslimSozleri: ['Mırmır da beğendi, bak kuyruğunu sallıyor.', 'Bacaya bir daha çarpmam artık!', null],
-  hatiraSozu: 'Bu eski süpürge artık sende kalsın. Duvarına as, uğur getirir.',
+  hatiraSozu: 'Eski süpürgem sende kalsın. Duvara as, bakarsın gece kendi kendine uçar.',
   hatira: 'supurge',
 };
 
@@ -99,8 +99,8 @@ export const SER_TUYLU = {
   esya: 'buyulu-kalkan',
   dalgalar: [3, 6, 9],
   fisSozleri: [
-    '"Ser Tüylü, hizmetinizde! Ejderhadan… şey, stratejik geri çekilirken kalkanım göçtü."',
-    '"Yine ben. Aynı ejderha, aynı kalkan, aynı göçük. Bu sefer kaçmadım, hızlı yürüdüm."',
+    '"Ben Ser Tüylü! Ejderhadan… şey, stratejik geri çekilirken kalkanım göçtü."',
+    '"Aynı ejderha, aynı kalkan, aynı göçük. Ama bu sefer kaçmadım. Hızlı yürüdüm."',
     '"Ejderhayı yendim! Kalkan bu kez kaçarken değil, savaşırken göçtü. Son bir kez onar."',
   ],
   teslimSozleri: ['Bu kalkanla yarın yine… stratejik geri çekilirim.', 'Ejderha bu kalkanı görünce bir düşünür artık!', null],
@@ -115,7 +115,7 @@ export const SOLUK_HANIM = {
   musteri: { tip: 'hayalet-soylu', varyant: 0 }, // boynunda inci kolye
   esya: 'lanetli-kolye', // kendi eşyası (Oturum 17)
   dalgalar: [6],
-  fisSozleri: ['"Yüz yıl önce bu kolyeyi takardım… Biri üstüne ters bir rün kazıdı. Lanetini silersen huzur bulurum."'],
+  fisSozleri: ['"Yüz yıl önce bu kolyeyi takardım. Biri üstüne ters bir rün kazımış. Onu silersen belki rahat ederim."'],
   teslimSozleri: [null],
   hatiraSozu: 'Teşekkürler… Artık gidebilirim. Bu gül senin olsun.',
   hatira: 'solgun-gul',
@@ -130,7 +130,7 @@ export const MIRNAV = {
   dalgalar: [4, 7, 10],
   fisSozleri: [
     '"Miyav, posta! Gece turunda fenerim söndü. Çabuk olur mu, mektuplar bekler!"',
-    '"Yine Mırnav! Fener yine karardı, ateşböcekleri kaçmış. Sana da bir mektup var: \'Dükkânın çok güzel.\' İmza yok."',
+    '"Mırnav, posta! Fener gene karardı, ateşböcekleri kaçmış. Sana da bir mektup var: \'Dükkânın çok güzel.\' İmza yok."',
     '"Son turum bu, emekli oluyorum! Fenerimi bir kez daha yakar mısın?"',
   ],
   teslimSozleri: ['Miyav! Tam zamanında, mektuplar beklemez.', 'Sağ ol! Senin mektuplarını hep önce getiririm.', null],
@@ -147,11 +147,11 @@ export const BAY_TAK = {
   dalgalar: [4, 8, 12],
   sonsuzSabir: true,
   fisSozleri: [
-    '"Kemikçi Bay Tak. Unutulmuş kalenin son muhafızı. Miğferimin tepesi göçmüş. Acele etme, ben beklerim."',
-    '"Yine geldim. Kaleye kimse saldırmadı… ama miğfer kafamdan düştü. Kemiklerim gibi."',
+    '"Kemikçi Bay Tak. Unutulmuş kalenin son muhafızıyım. Miğferin tepesi göçtü. Acele etme, bekleriz."',
+    '"Kaleye kimse saldırmadı. Miğfer kendi kendine düştü. Yaşlılık, ne yapalım."',
     '"Kale müze olacakmış. Miğferim son kez düzelsin, sonra vitrine konacak."',
   ],
-  teslimSozleri: ['Tıpkı yeni gibi. Kale gururlandı.', 'Kemik kemiğe, miğfer başa. Teşekkürler.', null],
+  teslimSozleri: ['Yeni gibi. Kale de sevinir.', 'Kemik kemiğe, miğfer başa. Teşekkürler.', null],
   hatiraSozu: 'Kalenin armasını sana bırakıyorum. Artık burayı da ben korurum.',
   hatira: 'arma',
 };
@@ -165,7 +165,7 @@ export const YABANCI = {
   dalgalar: [7, 9, 11],
   fisSozleri: [
     '"Şey… merhaba. Bir anda buraya düştüm. Telefonumun ekranına tuhaf bir leke bulaştı, silebilir misin?"',
-    '"Yine ben. Telefonu kimse tamir edemiyor ama ekranında bazen evimin ışıkları yanıyor…"',
+    '"Bu telefonu burada kimse tanımıyor. Ama ekranında bazen evimin ışıkları yanıyor."',
     '"Sanırım eve dönüyorum! Telefonumun ekranını son kez siler misin?"',
   ],
   teslimSozleri: ['Tertemiz… ama burada hiç çekmiyor. Yine de sağ ol.', 'Ekranda bir an evim göründü… eve bir yol var!', null],

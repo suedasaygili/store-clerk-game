@@ -88,19 +88,19 @@ export function geriGelenleriSec(musteriler, korunan = [], defter = [], rastgele
   return yeni;
 }
 
-// --- Sözler (doğal, kısa; Claude'un taslağı) ---
+// --- Sözler (doğal, kısa; ilk kelimeler farklı, docs/yazim-rehberi.md kural 7) ---
 const kucuk = (s) => s.toLocaleLowerCase('tr');
 
 /** Geri gelen müşterinin fişteki ilk sözü (ton başı kadar kısa, fiş kâğıdına sığsın): geçen seferki eşya ve ruh hâline göre. */
 export function hatirlamaSozu(onceki) {
   if (!onceki) return null;
   const ad = esyaBul(onceki.esya)?.ad ?? 'Eşyam';
-  if (onceki.paket && onceki.ruh !== 'uzgun') return 'Yine ben! O kurdeleyi hâlâ saklıyorum.';
+  if (onceki.paket && onceki.ruh !== 'uzgun') return 'Beni hatırladın mı? O kurdeleyi hâlâ saklıyorum.';
   return {
-    mutlu: `Yine ben! ${ad} hâlâ pırıl pırıl.`,
-    memnun: `Yine ben. ${ad} iyi gidiyor.`,
-    uzgun: 'Yine ben. Geçen sefer biraz iz kalmıştı, olsun.',
-  }[onceki.ruh] ?? 'Yine ben, hatırladın mı?';
+    mutlu: `Ben geldim! ${ad} hâlâ pırıl pırıl.`,
+    memnun: `Tanıdın mı? ${ad} iyi gidiyor.`,
+    uzgun: 'Geçen sefer iz kalmıştı ama yine sana geldim.',
+  }[onceki.ruh] ?? 'Selam, ben yine geldim.';
 }
 
 /** Özel müşterinin tekrar ziyaretinde, Teslim'de geçen tamire göre kısa ek. */

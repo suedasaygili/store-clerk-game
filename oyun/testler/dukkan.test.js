@@ -66,9 +66,9 @@ test('teslim: tepsi boşalır, raftaki eşyalar kalır; pencere ve raf boşsa ye
 
 test('tezgâh iletisi duruma göre yönlendirir', () => {
   const b = baslangicDurumu();
-  expect(tezgahIletisi(b)).toBe('Müşteri pencerede bekliyor: uzattığı eşyaya tıkla, eşya rafa konur');
+  expect(tezgahIletisi(b)).toBe('Müşteri pencerede bekliyor. Uzattığı eşyaya tıkla, rafa konsun.');
   const r = hepsiRafta();
-  expect(tezgahIletisi(r)).toBe('Raftan bir eşya seç: gelen tepsisine konur');
+  expect(tezgahIletisi(r)).toBe('Raftan bir eşya seç, gelen tepsisine konsun');
   expect(tezgahIletisi(raftanSec(r, 'kristal-kure').durum)).toBe('Kristal küre gelen tepsisinde: cam ve kristal köşesine tıkla');
   expect(tezgahIletisi(raftanSec(r, 'koruyucu-tilsim').durum)).toBe('Koruyucu tılsım gelen tepsisinde: büyü ve rün köşesine tıkla');
   expect(tezgahIletisi(hazirla(raftanSec(r, 'koruyucu-tilsim').durum))).toBe('Koruyucu tılsım hazır: tepsiden al, müşteriye ver');
@@ -99,13 +99,13 @@ test('Sueda: alete tıklayınca o aletin ekranı açılır; sırası gelmemiş a
   const r = hepsiRafta();
   const kure = raftanSec(r, 'kristal-kure').durum;
   expect(aletHedefi(kure, 'cam', 'Incele')).toEqual({ sahne: 'Incele' });
-  expect(aletHedefi(kure, 'cam', 'Sabitle')).toEqual({ ileti: 'Sırası gelmedi: önce İncele' });
+  expect(aletHedefi(kure, 'cam', 'Sabitle')).toEqual({ ileti: 'Daha sırası gelmedi, önce İncele' });
   expect(aletHedefi(kure, 'run', 'Run')).toEqual({ ileti: 'Kristal küre cam ve kristal köşesinde onarılır' });
   // Onar'a kadar gelinmiş: önceki aletler ve Onar açılır, Parlat açılmaz
   const onarda = gelenGuncelle(kure, { basladi: true, sonSahne: 'Incele', enIleri: 'Onar' });
   expect(aletHedefi(onarda, 'cam', 'Sabitle')).toEqual({ sahne: 'Sabitle' });
   expect(aletHedefi(onarda, 'cam', 'Onar')).toEqual({ sahne: 'Onar' });
-  expect(aletHedefi(onarda, 'cam', 'Parlat')).toEqual({ ileti: 'Sırası gelmedi: önce Onar' });
+  expect(aletHedefi(onarda, 'cam', 'Parlat')).toEqual({ ileti: 'Daha sırası gelmedi, önce Onar' });
   expect(aletHedefi(raftanSec(r, 'koruyucu-tilsim').durum, 'run', 'Run')).toEqual({ sahne: 'Run' });
   expect(aletHedefi(hazirla(kure), 'cam', 'Incele')).toEqual({ ileti: 'Kristal küre hazır: tepsiden al, müşteriye ver' });
 });
@@ -158,14 +158,14 @@ test('müşterisi kayıtlı olmayan eşya varsayılan müşteriyle gelir', () =>
   expect(musteriOf({ dukkan: { pencere: [], raf: [], musteriler: {} } }, 'x')).toEqual(VARSAYILAN_MUSTERI);
 });
 
-test('fiş sözü: ton başı + eşyanın sözü + getiren müşterinin titizlik cümlesi', async () => {
+test('fiş sözü: ton başı + eşyanın sözü + getiren müşterinin titizlik cümlesi (tırnaksız, tek ağız)', async () => {
   const { fisSozu } = await import('../src/tezgah/dukkan.js');
   const d = (tip) => ({ esya: KRISTAL_KURE, dukkan: { pencere: [], raf: [], musteriler: { 'kristal-kure': { tip, varyant: 0 } } } });
-  expect(fisSozu(d('insan-soylu'))).toBe(`İyi günler, usta. ${KRISTAL_KURE.musteriSozu} İz istemem, lütfen dikkatli ol!`);
-  expect(fisSozu(d('insan-demirci'))).toBe(`Hıh. ${KRISTAL_KURE.musteriSozu} İz istemem, lütfen dikkatli ol!`);
-  expect(fisSozu(d('insan-gezgin'))).toBe(`Merhaba merhaba! ${KRISTAL_KURE.musteriSozu} Ufak bir iz dert değil.`);
-  expect(fisSozu(d('insan-cadi'))).toBe(`Kader beni buraya getirdi… ${KRISTAL_KURE.musteriSozu}`);
-  expect(fisSozu({ esya: KRISTAL_KURE, dukkan: { pencere: [], raf: [] } })).toBe(`Merhaba merhaba! ${KRISTAL_KURE.musteriSozu} Ufak bir iz dert değil.`);
+  expect(fisSozu(d('insan-soylu'))).toBe(`İyi günler. Size bir işim düştü. Düşürdüm, artık geleceği bulanık gösteriyor. Bir çizik bile olmasın, ona göre.`);
+  expect(fisSozu(d('insan-demirci'))).toBe(`Hıh. Düşürdüm, artık geleceği bulanık gösteriyor. Bir çizik bile olmasın, ona göre.`);
+  expect(fisSozu(d('insan-gezgin'))).toBe(`Selaaam! Düşürdüm, artık geleceği bulanık gösteriyor. Biraz iz kalsa da olur, takılmam.`);
+  expect(fisSozu(d('insan-cadi'))).toBe(`Kimse görmeden halledelim. Düşürdüm, artık geleceği bulanık gösteriyor.`);
+  expect(fisSozu({ esya: KRISTAL_KURE, dukkan: { pencere: [], raf: [] } })).toBe(`Selaaam! Düşürdüm, artık geleceği bulanık gösteriyor. Biraz iz kalsa da olur, takılmam.`);
 });
 
 test('sabır: müşteri pencereye geldiği an bekleyiş başlar; süresi dolunca sabırsız', async () => {
@@ -258,8 +258,8 @@ test('hatırlama: fiş sözü müşterinin adıyla başlar; geri gelen geçen ta
   expect(konusanAdi(d)).toBe('Nirel');
   expect(fisSozu(d)).toMatch(/^Nirel: /);
   const donen = yod(KRISTAL_KURE, { pencere: [], raf: [], musteriler: { 'kristal-kure': { ...musteri, onceki: { esya: 'iksir-sisesi', ruh: 'mutlu', iz: 0, paket: true } } } });
-  expect(fisSozu(donen)).toMatch(/^Nirel: Yine ben! O kurdeleyi/);
-  expect(fisSozu({ ...donen, dukkan: { ...donen.dukkan, musteriler: { 'kristal-kure': { ...musteri, onceki: { esya: 'iksir-sisesi', ruh: 'mutlu', iz: 0, paket: false } } } } })).toMatch(/^Nirel: Yine ben! İksir şişesi hâlâ pırıl pırıl\./);
+  expect(fisSozu(donen)).toMatch(/^Nirel: Beni hatırladın mı\? O kurdeleyi/);
+  expect(fisSozu({ ...donen, dukkan: { ...donen.dukkan, musteriler: { 'kristal-kure': { ...musteri, onceki: { esya: 'iksir-sisesi', ruh: 'mutlu', iz: 0, paket: false } } } } })).toMatch(/^Nirel: Ben geldim! İksir şişesi hâlâ pırıl pırıl\./);
   const adsiz = yod(KRISTAL_KURE, { pencere: [], raf: [], musteriler: { 'kristal-kure': { tip: 'elf-okcu', varyant: 0 } } });
   expect(fisSozu(adsiz)).not.toMatch(/^[^ ]+: /); // eski kayıt: ad yoksa önek de yok
 });

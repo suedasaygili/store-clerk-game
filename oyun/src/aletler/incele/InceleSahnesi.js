@@ -55,7 +55,7 @@ export class InceleSahnesi extends AletEkrani {
     this.dokunmaOfseti = OFSET;
     this.kipDugmeleriniKur(alan);
 
-    this.add.text(alan.x + 16, alan.y + alan.h - 16, this.kipDugmeleri ? 'Büyüteç: parmağını gezdir · Çevir: küreyi tutup çek' : 'Büyüteci gezdir · Küreyi tutup çekerek çevir', {
+    this.add.text(alan.x + 16, alan.y + alan.h - 16, this.kipDugmeleri ? 'Parmağınla büyüteci gezdir, küreyi tutup çekerek çevir' : 'Büyüteci gezdir, küreyi tutup çekerek çevir', {
       fontFamily: YAZI, fontSize: '15px', color: '#cfc6dc', backgroundColor: '#120f1ccc', padding: { x: 10, y: 6 },
     }).setOrigin(0, 1);
 

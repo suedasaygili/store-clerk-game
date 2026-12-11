@@ -21,8 +21,8 @@ export class HalkaSahnesi extends AletEkrani {
   /** Eşyanın kendi yazıları (yeni eşyalar `esya.halka.metin`'de verir; yoksa pusulanınkiler). */
   get metin() {
     return {
-      ipucu: 'Halkayı sürükleyip çevir · İşaret çentiğe gelince bırak', bitti: 'İğne kuzeyi gösteriyor: hazır tepsisine koy',
-      ilk: 'Dış halkayı tut, işaretini kuzey çentiğine çevir', sonra: 'Şimdi iç halkayı çevir', sira: 'Önce dış halkayı hizala',
+      ipucu: 'Halkayı sürükleyip çevir, işaret çentiğe gelince bırak', bitti: 'İğne kuzeyi gösteriyor! Hazır tepsisine koyabilirsin.',
+      ilk: 'Dış halkayı tutup işareti kuzey çentiğine çevir', sonra: 'Şimdi iç halkayı çevir', sira: 'Önce dış halkayı hizala',
       ...this.durum.esya.halka?.metin,
     };
   }
@@ -72,7 +72,7 @@ export class HalkaSahnesi extends AletEkrani {
     if (!alanIcindeMi(p, ALAN)) return;
     const i = this.halkaAltinda(p);
     if (i === null) return;
-    if (this.halka.kilitli.includes(i)) { this.ileti = 'Bu halka yerine oturdu'; return this.yenile(); }
+    if (this.halka.kilitli.includes(i)) { this.ileti = 'Bu halka oturdu'; return this.yenile(); }
     if (i > 0 && !this.halka.kilitli.includes(i - 1)) { this.ileti = this.metin.sira; return this.yenile(); }
     this.surukleme = { i, aci: this.kutupsal(p, i).aci, zaman: performance.now() };
     this.ileti = null;
@@ -152,7 +152,7 @@ export class HalkaSahnesi extends AletEkrani {
       s.deger.setFontFamily(yerinde ? YAZI : SAYI);
     });
     const varsayilan = this.bittiMi() ? this.metin.bitti
-      : this.surukleme ? 'Yavaşça çevir: işaret altın çentiğe gelince bırak'
+      : this.surukleme ? 'Yavaşça çevir, işaret altın çentiğe gelince bırak'
       : !kilitli.includes(0) ? this.metin.ilk
       : this.metin.sonra;
     this.iletiYazisi.setText(this.ileti ?? varsayilan);

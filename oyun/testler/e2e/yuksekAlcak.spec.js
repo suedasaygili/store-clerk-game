@@ -51,7 +51,7 @@ test('6 tahmin, 5 doğru: kazandı, +12 bir kez; düğmeler kapanır; Tezgâha d
   for (const ad of ['yuksek', 'alcak', 'yuksek', 'yuksek', 'alcak', 'alcak']) await dugme(page, ad);
   const r = await bilgi(page);
   expect([r.tahmin, r.dogru, r.odul, r.sikke]).toEqual(['6 / 6', '5', '+12', 32]);
-  expect(r.ileti).toBe('12 geldi: olmadı · Kazandın! Fal seni seviyor');
+  expect(r.ileti).toBe('12 geldi: olmadı · Kazandın! Hepsini bildin.');
   await dugme(page, 'yuksek');
   expect((await bilgi(page)).sikke).toBe(32);
   expect((await bilgi(page)).buyuk).toBe('12');

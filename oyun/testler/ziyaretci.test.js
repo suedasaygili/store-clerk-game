@@ -72,7 +72,7 @@ test('reddet: gider, ileti; oyna: oynandı; ödül sikkeye eklenir (kaybetmek d�
   const d = HEPSI.reduce((x) => penceredenAl(x), baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 5 }));
   const r = teklifiReddet(d);
   expect(r.durum.dukkan.ziyaretci.hal).toBe('gitti');
-  expect(r.ileti).toBe('Ziyaretçi el salladı: başka zaman uğrayacak');
+  expect(r.ileti).toBe('Ziyaretçi el salladı, başka zaman uğrar');
   expect(ziyaretciGorunurMu(r.durum)).toBe(false);
   const o = oyunaBasla(d);
   expect(o.dukkan.ziyaretci.hal).toBe('oynandi');

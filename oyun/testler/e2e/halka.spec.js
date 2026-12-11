@@ -56,7 +56,7 @@ test('dış halka sürükleyince döner; uzakta bırakınca yerinde kalır, ilet
   expect((await acilar(page))[0]).toBeGreaterThanOrEqual(66);
   expect((await acilar(page))[0]).toBeLessThanOrEqual(74);
   expect((await durum(page)).halka.kilitli).toEqual([]);
-  expect(await sahne(page, 'ileti')).toBe('Biraz daha: işaret çentiğe gelmeli');
+  expect(await sahne(page, 'ileti')).toBe('Biraz daha, işaret çentiğe gelmedi');
   expect((await durum(page)).hasarlar).toEqual([]);
 });
 
@@ -88,7 +88,7 @@ test('çok hızlı çevirmek kasayı çizer (kalıcı), bir kez', async ({ page 
   await ac(page);
   await cevir(page, 0, 130, -90, { adim: 90, bekle: 0 });
   expect((await durum(page)).hasarlar).toEqual([{ tur: 'kasa-cizik', halka: 0 }]);
-  expect(await sahne(page, 'ileti')).toBe('Çok hızlı çevirdin: halka kasayı çizdi');
+  expect(await sahne(page, 'ileti')).toBe('Fazla hızlı çevirdin, halka kasayı çizdi');
   await cevir(page, 0, 40, 90, { adim: 90, bekle: 0 });
   expect((await durum(page)).hasarlar).toHaveLength(1);
 });
@@ -132,6 +132,6 @@ test('Teslim: hizalı pusula, mutlu söz; çizik varsa müşteri fark eder', asy
     o.scene.getScene('Teslim').scene.restart();
   });
   await page.waitForTimeout(150);
-  expect(await t('balonYazisi')).toContain('Pusulanın kasası çizilmiş.');
+  expect(await t('balonYazisi')).toContain('Kasası çizilmiş ama.');
   expect(hatalar).toEqual([]);
 });

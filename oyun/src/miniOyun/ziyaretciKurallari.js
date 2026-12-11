@@ -62,7 +62,7 @@ export function ziyaretciGorunurMu(durum) {
 const ziyaretciHali = (durum, hal) => ({ ...durum, dukkan: { ...durum.dukkan, ziyaretci: { ...durum.dukkan.ziyaretci, hal } } });
 
 /** "Şimdi değil": ziyaretçi gider (bedeli yok). -> { durum, ileti } */
-export const teklifiReddet = (durum) => ({ durum: ziyaretciHali(durum, 'gitti'), ileti: 'Ziyaretçi el salladı: başka zaman uğrayacak' });
+export const teklifiReddet = (durum) => ({ durum: ziyaretciHali(durum, 'gitti'), ileti: 'Ziyaretçi el salladı, başka zaman uğrar' });
 
 /** "Oyna": oyun açılır; ziyaretçi bu dalgada bir kez oynar. */
 export const oyunaBasla = (durum) => ziyaretciHali(durum, 'oynandi');

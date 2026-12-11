@@ -50,7 +50,7 @@ export const DEGERLI_TAS = {
   ],
   parlatMetni: {
     onceki: '✓ Çizikler bulundu (İncele)', muhurlu: '✓ Çizikler silindi', muhurleniyor: '… Çizikler siliniyor',
-    acik: 'Çizikler hâlâ duruyor: tozla ov', bitti: 'Taş ışıl ışıl: hazır tepsisine koy',
+    acik: 'Çizikler hâlâ duruyor, tozla ov', bitti: 'Taş ışıl ışıl! Hazır tepsisine koyabilirsin.',
   },
 };
 
@@ -92,7 +92,7 @@ export const BAGLAMA_KRISTALI = {
   ],
   parlatMetni: {
     onceki: '✓ Bağ çatlağı kaynadı (Onar)', muhurlu: '✓ Sönük yüz silindi', muhurleniyor: '… Sönük yüz siliniyor',
-    acik: 'Sönük yüz hâlâ duruyor: tozla ov', bitti: 'Kristal ışıl ışıl: hazır tepsisine koy',
+    acik: 'Sönük yüz hâlâ duruyor, tozla ov', bitti: 'Kristal ışıl ışıl! Hazır tepsisine koyabilirsin.',
   },
 };
 
@@ -104,7 +104,7 @@ export const MUREKKEP_SISESI = {
   kose: 'cam',
   cizim: 'murekkep-sise',
   musteriSozu: '"Mürekkep kurudu, kalem yazmıyor."',
-  mutluSoz: 'Kalem yine kendi kendine yazıyor! Teşekkürler.',
+  mutluSoz: 'Kalem yine kendi kendine yazıyor. Az önce senin adını yazdı!',
   teslimSatirlari: ['✓ Kuru tortu bulundu', '✓ Kuru kabuk bulundu', '✓ Mürekkep tazelendi'],
   akis: akis(INCELE, ['Doldur', 'Doldur']),
   kisayollar: { 'murekkep-incele': 'Incele', 'murekkep-doldur': 'Doldur' },
@@ -124,7 +124,7 @@ export const SIMYA_SISESI = {
   kose: 'cam',
   cizim: 'simya-sise',
   musteriSozu: '"İçindeki karışım bulandı."',
-  mutluSoz: 'Yemyeşil ve pırıl pırıl! Deneyime dönebilirim.',
+  mutluSoz: 'Yemyeşil olmuş. Hadi, deneye dönüyorum!',
   teslimSatirlari: ['✓ Bulanıklık silindi', '✓ Cam berrak', '✓ Taze karışım dolduruldu'],
   akis: akis(['Parlat', 'Parlat'], ['Doldur', 'Doldur']),
   kisayollar: { 'simya-parlat': 'Parlat', 'simya-doldur': 'Doldur' },
@@ -135,7 +135,7 @@ export const SIMYA_SISESI = {
   ],
   parlatMetni: {
     onceki: null, muhurlu: '✓ Bulanıklık silindi', muhurleniyor: '… Bulanıklık siliniyor',
-    acik: 'Cam hâlâ bulanık: tozla ov', bitti: 'Cam berrak: sıra karışımda',
+    acik: 'Cam hâlâ bulanık, tozla ov', bitti: 'Cam berrak! Sıra karışımda.',
   },
 };
 
@@ -159,7 +159,7 @@ export const SISEDE_ANI = {
   ],
   parlatMetni: {
     onceki: null, muhurlu: '✓ Pus silindi', muhurleniyor: '… Pus siliniyor',
-    acik: 'Cam hâlâ puslu: tozla ov', bitti: 'Cam berrak: sıra anıyı tazelemekte',
+    acik: 'Cam hâlâ puslu, tozla ov', bitti: 'Cam berrak! Sıra anıyı tazelemekte.',
   },
 };
 
@@ -194,7 +194,7 @@ export const PERI_KANADI = {
   musteriSozu: '"Kanat soldu, kavanoz sızdırıyor."',
   mutluSoz: 'Kanatlar yine pembe pembe! Kavanoz da kupkuru.',
   teslimSatirlari: ['✓ Sızıntılar kaynadı', '✓ Kanat ışık topladı', '✓ Renkler geri geldi'],
-  bittiSozu: 'Kanat ışıl ışıl: hazır tepsisine koy',
+  bittiSozu: 'Kanat ışıl ışıl! Hazır tepsisine koyabilirsin.',
   akis: akis(SABITLE, ONAR, ISIK),
   kisayollar: { 'peri-sabitle': 'Sabitle', 'peri-onar': 'Onar', 'peri-isik': 'Isik' },
   kure: { x: 420, y: 264, r: 140 },
@@ -214,7 +214,7 @@ export const YAKALANMIS_YILDIZ = {
   musteriSozu: '"Yıldız sönüyor."',
   mutluSoz: 'Gözümü kamaştırıyor! Geceleri lamba bile yakmam.',
   teslimSatirlari: ['✓ Işık kaçıran çatlaklar kaynadı', '✓ Yıldız ışıkla beslendi', '✓ Yıldız parlıyor'],
-  bittiSozu: 'Yıldız parlıyor: hazır tepsisine koy',
+  bittiSozu: 'Yıldız parlıyor! Hazır tepsisine koyabilirsin.',
   akis: akis(SABITLE, ONAR, ISIK),
   kisayollar: { 'yildiz-sabitle': 'Sabitle', 'yildiz-onar': 'Onar', 'yildiz-isik': 'Isik' },
   kure: { x: 420, y: 252, r: 136 },

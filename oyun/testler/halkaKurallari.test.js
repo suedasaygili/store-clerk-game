@@ -34,10 +34,10 @@ describe('dondur', () => {
     expect(dondur(h([0, -100], [0]), 1, -50, 100, []).halka).toEqual(h([0, -50], [0]));
   });
   it('kilitli halka dönmez', () => {
-    expect(dondur(h([0, -100], [0]), 0, 40, 100, [])).toEqual({ halka: h([0, -100], [0]), hasar: null, ileti: 'Bu halka yerine oturdu' });
+    expect(dondur(h([0, -100], [0]), 0, 40, 100, [])).toEqual({ halka: h([0, -100], [0]), hasar: null, ileti: 'Bu halka oturdu' });
   });
   it('çok hızlı çevirmek kasayı çizer (kalıcı), halka yine döner; halka başına bir çizik', () => {
-    expect(dondur(h(), 0, 60, 541, [])).toEqual({ halka: h([60, -100]), hasar: { tur: 'kasa-cizik', halka: 0 }, ileti: 'Çok hızlı çevirdin: halka kasayı çizdi' });
+    expect(dondur(h(), 0, 60, 541, [])).toEqual({ halka: h([60, -100]), hasar: { tur: 'kasa-cizik', halka: 0 }, ileti: 'Fazla hızlı çevirdin, halka kasayı çizdi' });
     expect(dondur(h(), 0, 60, 540, []).hasar).toBe(null);
     expect(dondur(h(), 0, 60, 900, [{ tur: 'kasa-cizik', halka: 0 }])).toEqual({ halka: h([60, -100]), hasar: null, ileti: null });
     expect(dondur(h([0, -100], [0]), 1, 0, 900, [{ tur: 'kasa-cizik', halka: 0 }]).hasar).toEqual({ tur: 'kasa-cizik', halka: 1 });
@@ -50,7 +50,7 @@ describe('birak', () => {
     expect(birak(h([0, 358], [0]), 1)).toEqual({ halka: h([0, 0], [0, 1]), ileti: null });
   });
   it('uzaksa olduğu yerde kalır, ileti yönlendirir', () => {
-    expect(birak(h([20, -100]), 0)).toEqual({ halka: h([20, -100]), ileti: 'Biraz daha: işaret çentiğe gelmeli' });
+    expect(birak(h([20, -100]), 0)).toEqual({ halka: h([20, -100]), ileti: 'Biraz daha, işaret çentiğe gelmedi' });
   });
   it('iç halka dış halkadan önce kilitlenmez', () => {
     expect(birak(h([130, 2]), 1)).toEqual({ halka: h([130, 2]), ileti: 'Önce dış halkayı hizala' });
@@ -60,6 +60,6 @@ describe('birak', () => {
     expect(halkaBittiMi(h([0, -100], [0]))).toBe(false);
   });
   it('kasa çiziğini müşteri fark eder', () => {
-    expect(musteriTepkisi([{ tur: 'kasa-cizik', halka: 0 }], { mutluSoz: 'x' }).sozler).toContain('Pusulanın kasası çizilmiş.');
+    expect(musteriTepkisi([{ tur: 'kasa-cizik', halka: 0 }], { mutluSoz: 'x' }).sozler).toContain('Kasası çizilmiş ama.');
   });
 });
