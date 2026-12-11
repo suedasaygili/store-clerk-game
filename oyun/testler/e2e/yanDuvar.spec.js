@@ -50,8 +50,8 @@ test('?ekran=yan-duvar: odanın yan duvarlarındaki süsler perspektifle, ekran�
   for (const id of ['gitar-simsek', 'gitar-akustik', 'duvar-rafi', 'kuzgun']) {
     const k = kutular[id];
     expect(k.x >= 0 && k.x + k.w <= 1320, id).toBe(true);
-    expect(k.x < 160 || k.x >= 1160, `${id} yan duvarda (ekranın kenarında)`).toBe(true);
-    if (id !== 'gitar-simsek') expect(await gorunenRenk(page, k.test), id).toEqual(rgb(testRengi(id))); // şimşek merdivenin arkasında
+    expect(k.x + k.w <= 280 || k.x >= 1040, `${id} yan duvarda (ekranın kenarında)`).toBe(true);
+    expect(await gorunenRenk(page, k.test), id).toEqual(rgb(testRengi(id)));
   }
   expect(kutular['gitar-akustik'].w).toBeLessThan(17 * 4); // yandan sıkışık görünür
   expect(hatalar).toEqual([]);
@@ -66,19 +66,25 @@ test('Düzenle: süs yan duvardan arka duvara, oradan öbür yan duvara taşın�
   let y = (await durum(page)).dukkan.yerlesim['gitar-akustik'];
   expect(y.x).toBeGreaterThan(442);
   expect(y.x).toBeLessThan(688);
-  // sol yan duvarda şimşek gitar var, yanına sığmaz: kırmızı gölge, ileti nedenini söyler, arka duvarda kalır
+  // sol yan duvara, şimşek gitarın önüne (merdivenin arkası; uzun duvar, Sueda 2026-12-11)
+  g = await surukle(page, 'gitar-akustik', { x: 150, y: 72 + 200 });
+  expect(g).toMatchObject({ id: 'gitar-akustik', tamam: true });
+  y = (await durum(page)).dukkan.yerlesim['gitar-akustik'];
+  expect(y.x).toBeGreaterThanOrEqual(1000);
+  expect(y.x + 17).toBeLessThanOrEqual(1048); // şimşeğin önünde
+  // şimşeğin üstüne bırakmak olmaz: ileti nedenini söyler, yerinde kalır
   const once = y;
-  g = await surukle(page, 'gitar-akustik', { x: 100, y: 72 + 150 });
+  const sim = (await sahne(page, 'Duzenle', 'susKutulari'))['gitar-simsek'];
+  g = await surukle(page, 'gitar-akustik', sim.test);
   expect(g).toMatchObject({ id: 'gitar-akustik', tamam: false });
-  expect(g.x).toBeGreaterThanOrEqual(1000); // gölge sol yan duvarda önerildi
   expect(await sahne(page, 'Duzenle', 'iletiYazisi')).toBe('Başka bir süsün üstüne gelir');
   expect((await durum(page)).dukkan.yerlesim['gitar-akustik']).toEqual(once);
   // sağ yan duvara geri: ekranın sağ kenarına
-  g = await surukle(page, 'gitar-akustik', { x: 1250, y: 72 + 100 });
+  g = await surukle(page, 'gitar-akustik', { x: 1080, y: 72 + 120 });
   expect(g).toMatchObject({ id: 'gitar-akustik', tamam: true });
   y = (await durum(page)).dukkan.yerlesim['gitar-akustik'];
   expect(y.x).toBeGreaterThanOrEqual(1100);
-  expect(y.x).toBeLessThan(1140);
+  expect(y.x).toBeLessThan(1176);
   expect(await sahne(page, 'Duzenle', 'iletiYazisi')).toBe('Konuldu');
   // Tezgâh'ta da yan duvarda çizilir
   await page.evaluate(() => window.__oyun.scene.getScene('Duzenle').scene.start('Tezgah', {}));
@@ -86,7 +92,7 @@ test('Düzenle: süs yan duvardan arka duvara, oradan öbür yan duvara taşın�
   await page.waitForFunction(() => window.__oyun.scene.getScene('Tezgah')?.susKutulari?.['gitar-akustik']);
   await page.waitForTimeout(100);
   const k = (await sahne(page, 'Tezgah', 'susKutulari'))['gitar-akustik'];
-  expect(k.x).toBeGreaterThan(1160);
+  expect(k.x).toBeGreaterThanOrEqual(1040);
   expect(hatalar).toEqual([]);
 });
 

@@ -13,7 +13,7 @@ test('oda alanları yalnız oda açıkken; sabitler tasarımdaki gibi', () => {
   expect(ODA_FIYATI).toBe(60);
   expect(ODA).toEqual({ x: 400, y: 0, w: 330, h: 130 });
   expect([ZEMIN_ARKA, ZEMIN_ON, DERINLIK_ARASI]).toEqual([84, 124, 8]);
-  expect(ODA_ALANLARI.zemin).toEqual([{ x: 442, y: 1, w: 246, h: 123, taban: 84 }]);
+  expect(ODA_ALANLARI.zemin).toEqual([{ x: 472, y: 1, w: 186, h: 123, taban: 84 }]); // Sueda 2026-12-11: yan duvarlar uzun, arka duvar dar
   expect(odaAcikMi(dukkanli().dukkan)).toBe(false);
   expect(odaAlanlari(dukkanli().dukkan)).toEqual({});
   expect(odaAcikMi(acik().dukkan)).toBe(true);
@@ -21,7 +21,7 @@ test('oda alanları yalnız oda açıkken; sabitler tasarımdaki gibi', () => {
 });
 
 test('tek kaçış noktalı oda (Sueda: "perspektif kayık, yanlara duvar"): arka duvar ortada, kaçış noktası onun içinde göz hizasında; süs alanları arka duvarın genişliğinde', () => {
-  expect(ARKA_DUVAR).toEqual({ x: 40, y: 5, w: 250, h: 75 });
+  expect(ARKA_DUVAR).toEqual({ x: 70, y: 5, w: 190, h: 75 });
   expect(KACIS_NOKTASI.x).toBe(ARKA_DUVAR.x + ARKA_DUVAR.w / 2); // ortada: iki yan duvar eş
   expect(KACIS_NOKTASI.y).toBeGreaterThan(ARKA_DUVAR.y);
   expect(KACIS_NOKTASI.y).toBeLessThan(ARKA_DUVAR.y + ARKA_DUVAR.h);
@@ -126,7 +126,7 @@ test('pencere duvarı dolunca duvar süsü odaya; kapalı odaya hiç süs konmaz
 test('duvar rafı oda duvarına konabilir ve üstüne süs alır', () => {
   const raf = susBul('duvar-rafi');
   const ek = odaAlanlari(acik().dukkan);
-  expect(yerlesebilirMi(raf, { x: 450, y: 50 }, { ekAlanlar: ek }).tamam).toBe(true);
+  expect(yerlesebilirMi(raf, { x: 480, y: 50 }, { ekAlanlar: ek }).tamam).toBe(true);
 });
 
 test('kutudan çıkan zemin süsü, oda açıksa odaya konur', () => {

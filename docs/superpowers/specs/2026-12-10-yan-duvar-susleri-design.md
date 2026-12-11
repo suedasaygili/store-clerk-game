@@ -15,3 +15,6 @@ Sueda onayladı (ileri fikirlerden): arka odanın ve çatı katının **yan duva
 - `src/dekor/oda.js`: `YAN_DUVARLAR` (sanal dikdörtgen + köşe, kaçış noktası), `odaAlanlari` yan duvarları da verir.
 - `src/dekor/yanDuvar.js` (saf): `sanaldanDunyaya`, `dunyadanSanala`, `yanDuvarNoktasi`, `yanDuvarinda`, `egikBoya`, `susuYerindeBoya`, `ekranKoseleri`.
 - Düzenle ve Tezgâh çizimleri `susuYerindeBoya` ile; kısayol `?ekran=yan-duvar`.
+
+## Düzeltme (2026-12-11)
+Sueda: "Duvarları hafif içe büküp daha uzun mu yapsak". Oda arka duvarı daraldı (x 40 › 70, w 250 › 190); yan duvarlar ekranda 40 › 70 piksel, sanal derinlik 40 › 76. Uzun duvarın bize yakın ucu ekranın üstünden taşmasın diye oda yan duvar alanı y 18-80. Odanın zemini ve tavanı da daraldı (186 piksel).

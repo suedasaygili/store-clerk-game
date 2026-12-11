@@ -17,7 +17,7 @@ export const ZEMIN_ON = 124;
  * Tek kaçış noktalı oda (Sueda 2026-12-09: "perspektif biraz kayık, yanlara da duvar"): arka duvar ortada (odanın kendi
  * koordinatında), iki yanda yan duvarlar; zeminin ve tavanın kenarları göz hizasındaki kaçış noktasına gider.
  */
-export const ARKA_DUVAR = { x: 40, y: 5, w: 250, h: 75 };
+export const ARKA_DUVAR = { x: 70, y: 5, w: 190, h: 75 }; // Sueda 2026-12-11: "duvarları hafif içe büküp daha uzun": yan duvarlar 40 › 70 piksel
 export const KACIS_NOKTASI = { x: ARKA_DUVAR.x + ARKA_DUVAR.w / 2, y: 40 };
 const AX = ODA.x + ARKA_DUVAR.x + 2; // süs alanları arka duvarın içinde (iki köşeden 2 piksel pay)
 const AW = ARKA_DUVAR.w - 4;
@@ -81,9 +81,10 @@ const ODA_V = { x: ODA.x + KACIS_NOKTASI.x, y: ODA.y + KACIS_NOKTASI.y };
 const CATI_V = { x: CATI.x + CATI_KACIS.x, y: CATI.y + CATI_KACIS.y };
 const ODA_DUVAR = ODA_ALANLARI.duvar[0];
 const CATI_DUVAR = CATI_ALANLARI.duvar[0];
+const ODA_YAN_UST = ODA_DUVAR.y + 8; // uzun yan duvarın bize yakın ucu ekranın üstünden taşmasın (2026-12-11)
 export const YAN_DUVARLAR = [
-  yanDuvar('oda-sol', 'oda', 'sol', ODA.x + ARKA_DUVAR.x, ODA.x, ODA_V, ODA_DUVAR.y, ODA_DUVAR.y + ODA_DUVAR.h, 1000),
-  yanDuvar('oda-sag', 'oda', 'sag', ODA.x + ARKA_DUVAR.x + ARKA_DUVAR.w, ODA.x + ODA.w, ODA_V, ODA_DUVAR.y, ODA_DUVAR.y + ODA_DUVAR.h, 1100),
+  yanDuvar('oda-sol', 'oda', 'sol', ODA.x + ARKA_DUVAR.x, ODA.x, ODA_V, ODA_YAN_UST, ODA_DUVAR.y + ODA_DUVAR.h, 1000),
+  yanDuvar('oda-sag', 'oda', 'sag', ODA.x + ARKA_DUVAR.x + ARKA_DUVAR.w, ODA.x + ODA.w, ODA_V, ODA_YAN_UST, ODA_DUVAR.y + ODA_DUVAR.h, 1100),
   yanDuvar('cati-sol', 'cati', 'sol', CATI.x + CATI_ARKA.x, CATI.x, CATI_V, CATI_DUVAR.y, CATI_DUVAR.y + CATI_DUVAR.h, 1200),
   yanDuvar('cati-sag', 'cati', 'sag', CATI.x + CATI_ARKA.x + CATI_ARKA.w, CATI.x + CATI.w, CATI_V, CATI_DUVAR.y, CATI_DUVAR.y + CATI_DUVAR.h, 1300),
 ];

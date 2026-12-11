@@ -111,7 +111,7 @@ export function hazirDurum(ekran, esya) {
   // Yan duvarlar (2026-12-10): oda ve çatı açık; dört yan duvarın her birinde süs (sağ duvarda raf + kuzgun), bakış odada
   if (ekran === 'yan-duvar') {
     let d = baslangicDurumu({ ...yeniDukkan(() => 0), sikke: 9999, genisleme: 2 });
-    const yerler = { 'gitar-simsek': { x: 1016, y: 30 }, 'gitar-akustik': { x: 1112, y: 12 }, 'duvar-rafi': { x: 1100, y: 68 }, kuzgun: { x: 1108, y: 53 }, 'vitray-ay': { x: 1220, y: -84 }, 'gitar-yildiz': { x: 1340, y: -84 } };
+    const yerler = { 'gitar-simsek': { x: 1048, y: 24 }, 'gitar-akustik': { x: 1104, y: 24 }, 'duvar-rafi': { x: 1132, y: 60 }, kuzgun: { x: 1140, y: 45 }, 'vitray-ay': { x: 1220, y: -84 }, 'gitar-yildiz': { x: 1340, y: -84 } };
     for (const id of Object.keys(yerler)) d = satinAl(d, id).durum;
     return { ...baslangicDurumu({ ...d.dukkan, sikke: 200, yerlesim: { ...d.dukkan.yerlesim, ...yerler } }), bakis: 'oda' };
   }

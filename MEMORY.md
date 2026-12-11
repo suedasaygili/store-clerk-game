@@ -105,7 +105,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **TEST EDİLMEDİ** Çatı katı (genişletme 2, Claude'un kararları): odadaki merdiven tabelası 120 sikke; odadan ↑/"Çatı katı ▲" ile çık; duvar/kiriş/derin zemin; Düzenle'de görünüm düğmesi pencere › oda › çatı. `?ekran=cati`, `kontroller/cati-*.png`, `2026-12-09-cati-kati-design.md`.
 - ⏸️ Sonra: plan listesi bitti; yeni iş Sueda'nın denemesinden sonra seçilir.
 - 🧪 **Evcil hayvan** (10 görev bitti, PR 37): yatak alınınca kart; kedi 6 / köpek 4 / kurbağa 4 renk (kristal, ateş parıltılı); kurbağa önden 18×13 zıplar, yatağı nilüfer; kartta isteğe bağlı isim (klavyeyle, 12 harf). `?ekran=sahiplen`, `?ekran=pet`; `kontroller/pet-*.png`. Kedi ✅ ("çok tatlı"), pervaz 1,5 kat ✅; köpek ve kurbağa bekliyor.
-- 🧪 **TEST EDİLMEDİ** Yan duvarlara süs (Oturum 27, Claude'un kararları): oda ve çatının yan duvarlarına duvar süsü/raf, perspektifle çizilir; sol oda duvarında merdiven önde. `?ekran=yan-duvar`, `kontroller/yan-duvar-*.png`, `2026-12-10-yan-duvar-susleri-design.md`.
+- 🧪 **TEST EDİLMEDİ** Yan duvarlara süs (Oturum 27, Claude'un kararları): oda ve çatının yan duvarlarına duvar süsü/raf, perspektifle çizilir; sol oda duvarında merdiven önde. Sueda 2026-12-11 "içe büküp daha uzun": oda arka duvarı 250 › 190, yan duvarlar 40 › 70 piksel (`yan-duvar-once-sonra.png`). `?ekran=yan-duvar`, `kontroller/yan-duvar-*.png`, `2026-12-10-yan-duvar-susleri-design.md`.
 - ⏸️ Depo / sandık, anahtar ("bi noktada hoş olabilir").
 - 🧪 **TEST EDİLMEDİ** Gitar + Cadılar koltukları (Claude'un kararları, gece): gitarlar duvara (arka oda gerekmez, 4 yön gerekmez); `?ekran=gitar-koltuk`; `kontroller/gitar-*.png`, `koltuk-odada*.png`; tasarım `2026-12-09-gitar-koltuk-design.md`.
 - 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10): dik tutunca "Telefonu yan çevir", ilk dokunuşta tam ekran + yatay kilit (Android), iPhone'da Paylaş › Ana Ekrana Ekle; parmakla kamera kaymaz; hayvan ismi ekran klavyesiyle; İncele'de telefonda "Büyüteç / Çevir" düğmeleri.
@@ -170,4 +170,5 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-10 — Oturum 27: Yan duvarlara süs (dal `claude/project-thread-uxj1vo`)
 - Oda ve çatının yan duvarları Düzenle'de süslenir (perspektifli çizim, aynı yerleşim kuralları); Tezgâh'ta da görünür; kısayol `?ekran=yan-duvar`.
-- Sıradaki adım: Sueda `?ekran=yan-duvar` ile dener (sol duvardaki merdiven önde kalsın mı?); sonra önceki bekleyenler.
+- Düzeltme (2026-12-11): Sueda'nın isteğiyle oda yan duvarları uzadı (arka duvar daraldı); merdivenin arkasında da süs yeri açıldı.
+- Sıradaki adım: Sueda `?ekran=yan-duvar` ile dener; sonra önceki bekleyenler.
