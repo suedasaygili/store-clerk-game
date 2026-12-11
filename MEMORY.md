@@ -100,10 +100,10 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
 - 🧪 **Kalan 39 eşya** (Oturum 23, Claude'un kararları): kısayollar `?ekran=kitap`, `kilic`, `asa`, `kum-incele`…; liste `arsiv-11-oturum-23.md`. Hikâyede dalga başına 2-4 yeni eşya.
 - 🧪 **TEST EDİLMEDİ** Arka oda (Oturum 24): `?ekran=oda`; tam satır `arsiv-19-oturum-27-28.md`.
-- 🧪 **TEST EDİLMEDİ** Alet yükseltmesi (Oturum 25, Claude'un kararları): Katalog › Alet; altın kalem / büyük sünger / ipek bez. `?ekran=alet-katalog`, `altin-kalem`, `buyuk-sunger`, `ipek-bez`; `kontroller/yukseltme-*.png`, `2026-12-09-alet-yukseltmesi-design.md`.
+- 🧪 **TEST EDİLMEDİ** Alet yükseltmesi: `?ekran=alet-katalog`; tam satır `arsiv-19-oturum-27-28.md`.
 - 🧪 **TEST EDİLMEDİ** Hediye paketi: `?ekran=paket`; tam satır `arsiv-19-oturum-27-28.md`.
 - ✅ **Mini oyunlar 1-12** (Sueda denedi 2026-12-11: "gayet iyi"): ziyaretçi teklifi + Rün 21 … Yıldız falı; kurallar `docs/mini-oyunlar-listesi.md`, `2026-12-09-mini-oyunlar-design.md`.
-- 🧪 **TEST EDİLMEDİ** Çatı katı (genişletme 2, Claude'un kararları): odadaki merdiven tabelası 120 sikke; odadan ↑/"Çatı katı ▲" ile çık; duvar/kiriş/derin zemin; Düzenle'de görünüm düğmesi pencere › oda › çatı. `?ekran=cati`, `kontroller/cati-*.png`, `2026-12-09-cati-kati-design.md`.
+- 🧪 **TEST EDİLMEDİ** Çatı katı: `?ekran=cati`; tam satır `arsiv-19-oturum-27-28.md`.
 - ⏸️ Sonra: plan listesi bitti; yeni iş Sueda seçer. Oda genişletmesi (arka oda + çatı) yeterli, 3. oda şimdilik gerekmez (Sueda 2026-12-11).
 - ✅ **Evcil hayvan** (PR 37): kedi, köpek, kurbağa Sueda'nın denemesinden geçti (2026-12-11); tam satır `arsiv-19-oturum-27-28.md`.
 - 🧪 **TEST EDİLMEDİ** Yan duvarlara süs (Oturum 27; 2026-12-11 yan duvarlar uzadı): `?ekran=yan-duvar`; tam satır `arsiv-19-oturum-27-28.md`.
