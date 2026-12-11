@@ -5,6 +5,7 @@ import { PIKSEL } from '../aletler/incele/kureCiz.js';
 import { bayer } from '../aletler/incele/pikselSanat.js';
 import { musteriyiBoya, MUSTERI_BOYUT } from '../musteri/musteriCiz.js';
 import { SAYI } from '../ayarlar.js';
+import { sandikBoya, SANDIK_BOYUT } from '../sandik/sandikCiz.js';
 
 export const TEZGAH_RENK = {
   duvar: '#2a2440', harc: '#1c1730', tugla: '#332b4a',
@@ -47,6 +48,7 @@ const IGNE_YASTIGI = { x: 192, y: 196 }; // kâğıt ve kumaş köşesi: iğne y
 const PENSE = { x: 132, y: 234 }; // kuyumcu pensesi: rün köşesinin sağ altı (Taş yuvası)
 const AG_YERI = { x: 56, y: 208 }; // ateşböceği ağı: cam köşesinde huninin sağı (Işık, büyülü fener)
 const PAKET_YERI = { x: 204, y: 146 }; // hediye paketi (yeni alet): hazır tepsisinin sağında, tezgâh üstünde kutu + makara
+const SANDIK_YERI = { x: 272, y: 144 }; // sandık (2026-12-11): tezgâhın üst şeridinin sağ ucu, boş yer
 const SUNGER_YERI = { x: 118, y: 190 }; // sarı sünger: rün köşesinin ortası, kalemin altı (Sil, lanetli kolye)
 const RUN_KAYMA = { kalem: [21, 114], sise: [41, 110], tabla: [28, 116] };
 
@@ -146,8 +148,9 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   if (metalAcik) cekicAletleriniCiz(c);
   if (metalAcik) halkaAnahtariniCiz(c);
   if (metalAcik) bilegiTasiniCiz(c);
-  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [], yerlesim = {}, petTur, paketAleti = false, hazirPaketli = false } = esyalar;
+  const { pencere = null, raf = [], tepsi = null, hazir = null, musteri = null, musteriIfadesi = 'normal', sira = 0, hatiralar = [], susler = [], yerlesim = {}, petTur, paketAleti = false, hazirPaketli = false, sandikAnahtarli = false } = esyalar;
   if (paketAleti) paketAletiniCiz(c);
+  sandikBoya(c, SANDIK_YERI.x, SANDIK_YERI.y, { anahtarli: sandikAnahtarli });
   const fisEsyasi = tepsi ?? hazir;
   if (fisEsyasi) { // fiş kâğıdı (yazıları sahne ekler)
     nokta(c, R.golge, FIS.x + 1, FIS.y + 1, FIS.w, FIS.h);
@@ -257,6 +260,7 @@ export function tezgahCiz(sahne, dunya, koseler, esyalar = {}) {
   api.hazirResmi = resimler.hazir ?? null;
   api.paketKutusu = paketAleti ? oyun({ x: PAKET_YERI.x, y: PAKET_YERI.y, w: 22, h: 12 }, 2) : null;
   api.fisKutusu = fisEsyasi ? oyun(FIS) : null;
+  api.sandikKutusu = oyun({ ...SANDIK_YERI, ...SANDIK_BOYUT }, 1);
   // Elde taşınan hazır eşya: ekrana sabit, fareyi izler (bakış değişince elde kalır); dünyaya eklenmez
   api.elResmi = hazir ? sahne.add.image(0, 0, dokuAnahtari(hazir)).setScale(PIKSEL).setDepth(6).setVisible(false) : null;
   const yuvaSayisi = RAF_SATIRLARI.length * RAF_YUVALARI.length;

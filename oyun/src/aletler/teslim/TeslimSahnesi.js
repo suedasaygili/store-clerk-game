@@ -12,6 +12,7 @@ import { alaniCiz, kureSanati, esyaSecenegi, kusurTuvali, PIKSEL } from '../ince
 import { gorunenKusurlar, surukle, kureUstundeMi } from '../../mekanik/dondurme.js';
 import { buyumusKusurlar } from '../sabitle/sabitleKurallari.js';
 import { musteriTepkisi, teslimSatirlari } from './teslimKurallari.js';
+import { anahtarVerilirMi } from '../../sandik/sandikKurallari.js';
 import { teslimEt, musteriOf, sabirsizMi, ozelSoz, teslimOdemesi, konusanAdi } from '../../tezgah/dukkan.js';
 import { sikkeKoy } from '../../tezgah/sikkeCiz.js';
 import { musteriyiBoya } from '../../musteri/musteriCiz.js';
@@ -214,6 +215,11 @@ export class TeslimSahnesi extends AletEkrani {
       const b = this.add.text(bolge.x, y, 'Bahşiş (paket):', { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu });
       const bs = this.add.text(b.x + b.width + 8, y + 3, `+${this.bahsis}`, { fontFamily: SAYI, fontSize: '14px', color: RENK.vurgu });
       this.panelYazilari.push(b.text, bs.text);
+    }
+    // Sandık (2026-12-11): Orin 2. gelişinde anahtarı bırakır
+    if (anahtarVerilirMi(this.durum)) {
+      y += 32;
+      this.panelYazilari.push(this.add.text(bolge.x, y, 'Hediye: sandık anahtarı', { fontFamily: YAZI, fontSize: '18px', color: RENK.vurgu }).text);
     }
   }
 
