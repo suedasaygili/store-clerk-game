@@ -9,7 +9,7 @@ const ADLAR = {
   incele: 'İncele', sabitle: 'Sabitle', onar: 'Onar', parlat: 'Parlat', ayak: 'Ayak', teslim: 'Teslim', run: 'Rün',
   doldur: 'Doldur', tas: 'Taş yuvası', dikis: 'Dikiş', cekic: 'Çekiç', migfer: 'Miğfer', kolye: 'Kolye', supurge: 'Süpürge', fener: 'Fener', telefon: 'Telefon', halka: 'Halka', bile: 'Bile', musteriler: 'Müşteriler', duzenle: 'Düzenle', oda: 'Arka oda', cati: 'Çatı katı', pet: 'Evcil hayvan', sahiplen: 'Sahiplen',
   'alet-katalog': 'Alet kataloğu', 'altin-kalem': 'Altın kalem', 'buyuk-sunger': 'Büyük sünger', 'ipek-bez': 'İpek bez', paket: 'Paket',
-  run21: 'Rün 21', ziyaretci: 'Ziyaretçi', 'kazi-kazan': 'Kazı kazan', 'kristal-hafiza': 'Hafıza', 'uc-sise': 'Üç şişe', 'buyulu-zar': 'Büyülü zar', 'yuksek-alcak': 'Yüksek-alçak', 'iksir-karistir': 'Karıştır', 'sikke-cevir': 'Sikke çevir', 'run-carki': 'Rün çarkı', 'kedi-kupasi': 'Kedi kupası', 'takas-pazarligi': 'Pazarlık', 'yildiz-fali': 'Yıldız falı', 'gitar-koltuk': 'Gitar + koltuk', 'yan-duvar': 'Yan duvar', 'donen-musteri': 'Dönen müşteri', sandik: 'Sandık', 'sandik-dolu': 'Sandık dolu', 'gun-sonu': 'Gün sonu',
+  run21: 'Rün 21', ziyaretci: 'Ziyaretçi', 'kazi-kazan': 'Kazı kazan', 'kristal-hafiza': 'Hafıza', 'uc-sise': 'Üç şişe', 'buyulu-zar': 'Büyülü zar', 'yuksek-alcak': 'Yüksek-alçak', 'iksir-karistir': 'Karıştır', 'sikke-cevir': 'Sikke çevir', 'run-carki': 'Rün çarkı', 'kedi-kupasi': 'Kedi kupası', 'takas-pazarligi': 'Pazarlık', 'yildiz-fali': 'Yıldız falı', 'gitar-koltuk': 'Gitar + koltuk', 'yan-duvar': 'Yan duvar', 'donen-musteri': 'Dönen müşteri', sandik: 'Sandık', 'sandik-dolu': 'Sandık dolu', 'gun-sonu': 'Gün sonu', rehber: 'İlk gün', 'rehber-hazir': 'İlk gün: hazır',
 };
 const H = 48; // dokunmatik için en az 44 px
 const ARA = 10;
