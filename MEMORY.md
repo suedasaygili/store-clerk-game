@@ -163,7 +163,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - İlk gün rehberi kod haritası (`src/rehber/`, testler `rehber.test.js`, `e2e/rehber.spec.js`): `arsiv-22-oturum-32.md`.
 - Dil: `src/dil/dil.js` saf çevirmen, `etkinDil.js` (`setText` yaması), `dilSecici.js`, `en/*.js` sözlük, `kalip/sigdir.js`; kalıp işaretleri ve `DIL_TARAMA=1` tasarım belgesinde.
 - Hatırlama, telefon, yazılar kod haritası satırları: `arsiv-20-oturum-29-31.md`.
-- Son test sayıları (Oturum 33): Vitest 987/987; e2e 541/543 (Asa ve Büyülü ayna `yeniRun` main'de de zaman aşımı). Öncekiler `arsiv-21-oturum-31.md`.
+- Son test sayıları (Oturum 34): Vitest 1012/1012; e2e 596/596 (4 işçiyle 13 dk). Öncekiler `arsiv-21-oturum-31.md`.
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
