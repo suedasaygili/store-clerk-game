@@ -71,6 +71,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Süs "çevirme"yi yatay ayna yapmak — YANLIŞ | "Tam 90 derece çevirmekti"; ön › sağ yan › arka › sol yan çizimi ✅ |
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 | Steam'de yayınlamak (şimdilik) — KULLANILMAYACAK | 100 dolar giriş ücreti; itch.io ✅ (Sueda 2026-12-12) |
+| Ovma/bileme sesini kısa patlamalarla art arda çalmak — KÖTÜ | Sueda (telefonda): "taramalı gibi"; tek kesintisiz hışırtı, durunca söner ✅ (`SUREKLI_SESLER`) |
 | Şatafatlı/çeviri kokan müşteri sözleri ("Kader beni buraya getirdi", "Takdire şayan", her yerde "…", "Yine ben" tekrarı) — KÖTÜ | "Çok AI hissettiriyor"; `docs/yazim-rehberi.md` ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)

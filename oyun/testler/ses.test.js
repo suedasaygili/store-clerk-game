@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   SES_ANAHTARI, sesAyariniOku, sesAyariniYaz, sesiCevir, SESLER, sesTarifi, calinsinMi,
-  notaFrekansi, MUZIK, muzikNotalari, sikkeArttiMi,
+  notaFrekansi, MUZIK, muzikNotalari, sikkeArttiMi, SUREKLI_SESLER,
 } from '../src/ses/sesKurallari.js';
 
 const sahteDepo = (ilk = {}) => {
@@ -33,9 +33,10 @@ describe('ses ayarı (aç/kapa)', () => {
 });
 
 describe('ses tarifleri', () => {
-  const adlar = ['tik', 'tamam', 'ovma', 'bileme', 'cekic', 'sikke'];
+  const adlar = ['tik', 'tamam', 'cekic', 'sikke'];
   it('istenen sesler tanımlı', () => {
     for (const ad of adlar) expect(SESLER[ad], ad).toBeTruthy();
+    for (const ad of ['ovma', 'bileme']) expect(SESLER[ad], ad).toBeUndefined(); // bunlar SUREKLI_SESLER'de
   });
   it.each(adlar)('%s: kısa, kulak tırmalamayan parçalar', (ad) => {
     const parcalar = sesTarifi(ad);
@@ -58,6 +59,22 @@ describe('ses tarifleri', () => {
   it('güçlü çekiç vuruşu hafif vuruştan daha yüksek sesli', () => {
     const top = (g) => sesTarifi('cekic', { guc: g }).reduce((t, p) => t + p.ses, 0);
     expect(top(1)).toBeGreaterThan(top(0.1));
+  });
+});
+
+describe('sürekli sesler (ovma, bileme)', () => {
+  // Sueda 2026-12-15: "beze basılı tutunca taramalı gibi" — kısa patlamalar art arda dizilince makineli tüfek gibi
+  // titriyordu. Ovma ve bileme tek, kesintisiz bir hışırtıdır: hareket sürdükçe uzar, durunca yumuşakça söner.
+  it.each(['ovma', 'bileme'])('%s sürekli çalar: tutma süresi patlama aralığından uzun', (ad) => {
+    const s = SUREKLI_SESLER[ad];
+    expect(s).toBeTruthy();
+    expect(s.tutma).toBeGreaterThan(0.11); // hareketler arası boşlukta susmaz
+    expect(s.sonme).toBeGreaterThanOrEqual(0.08); // kesik değil, yumuşak söner
+    expect(s.ses).toBeLessThanOrEqual(0.12);
+    expect(s.suzgec).toBeGreaterThan(200);
+  });
+  it('tek seferlik sesler sürekli değil', () => {
+    for (const ad of ['tik', 'tamam', 'cekic', 'sikke']) expect(SUREKLI_SESLER[ad]).toBeUndefined();
   });
 });
 
