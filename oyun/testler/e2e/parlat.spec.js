@@ -267,6 +267,7 @@ test('bez basılı değilken küre üstünde gezdirmek ovmaz', async ({ page }) 
   await aletAl(page, 'bez');
   for (const dx of [-80, 80, -80, 80]) await git(page, { x: merkez.x + dx, y: merkez.y }, 4);
   expect((await parlatD(page)).berraklik['b-15e15']).toBe(0.2);
+  expect(await page.evaluate(() => window.__ses.calinanlar.filter((a) => a === 'ovma').length)).toBe(0); // ovma sesi de yok
 });
 
 test('bezle basılı tutup tozlu yeri ovmak berraklığı ve paneldeki yüzdeyi artırır', async ({ page }) => {
@@ -274,6 +275,7 @@ test('bezle basılı tutup tozlu yeri ovmak berraklığı ve paneldeki yüzdeyi 
   await aletAl(page, 'bez');
   await basiliYol(page, [{ x: merkez.x - 80, y: merkez.y }, { x: merkez.x + 80, y: merkez.y }]);
   expect((await parlatD(page)).berraklik['b-15e15']).toBeGreaterThan(0.5);
+  expect(await page.evaluate(() => window.__ses.calinanlar.filter((a) => a === 'ovma').length)).toBeGreaterThan(0); // bezin hışırtısı (Oturum 34)
   await expect.poll(() => page.evaluate(() => window.__oyun.scene.getScene('Parlat').yuzdeYazisi.text)).not.toBe('%20');
 });
 

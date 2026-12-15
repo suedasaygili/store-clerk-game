@@ -161,6 +161,7 @@ export class DuzenleSahnesi extends Phaser.Scene {
   /** Üst çubukta "Çevir ⇄" (ve R tuşu): seçili süsü 90° döndürür. Süse tıklayınca seçilir, boşluğa tıklayınca bırakılır. */
   cevirDugmesiniKur() {
     const k = { x: GENISLIK - 200, y: 14, w: 180, h: 36 };
+    this.sesDugmesiYeri = { x: k.x - 8 - 44, y: 10 }; // ses düğmesi Çevir'in solunda (Oturum 34)
     this.cevirDugmesiVeri = { kutu: k, g: this.add.graphics() };
     this.cevirDugmesiVeri.yazi = this.add.text(k.x + k.w / 2, k.y + k.h / 2, 'Çevir ⇄', { fontFamily: YAZI, fontSize: '17px', color: RENK.vurgu }).setOrigin(0.5);
     this.add.zone(k.x, k.y, k.w, k.h).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => this.cevir());

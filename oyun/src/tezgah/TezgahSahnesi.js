@@ -21,6 +21,7 @@ import { tezgahCiz, musteriDokusu } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
 import { satinAl, susDurumu, yukseltmeAl, yukseltmeDurumu, musteriOf, sabirsizMi, fisSozu, penceredekiSoz, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi, gunSonuKapat } from './dukkan.js';
 import { GORUS, BAKIS, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas, odaDugmesiHedefi, odaDugmesiYazisi, catiDugmesiHedefi, catiDugmesiYazisi, bakisDugmesiHedefi, bakisDugmesiYazisi } from './bakis.js';
+import { SES_DUGMESI } from '../kalip/duzen.js';
 import { odaCiz } from './odaCiz.js';
 import { petiKur } from '../pet/petSahnede.js';
 import { oyalayabilirMi, oyala, oyalamaIletisi, buluntuAl, sahiplen } from '../pet/petKurallari.js';
@@ -287,7 +288,7 @@ export class TezgahSahnesi extends AletEkrani {
 
   /** Üst çubukta, sikke sayacının solunda: "Arka oda ↻" (odadayken "Pencere ↻"). Yana dönüp arka odaya bakar. */
   odaDugmesiniKur() {
-    const k = { x: GENISLIK - 330, y: 14, w: 150, h: 36 };
+    const k = { x: SES_DUGMESI.x - 10 - 150, y: 14, w: 150, h: 36 }; // sağında ses düğmesi (Oturum 34)
     const g = this.add.graphics().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(k.x, k.y, k.w, k.h, 4);
     const yazi = this.add.text(k.x + k.w / 2, k.y + k.h / 2, odaDugmesiYazisi(this.bakis), { fontFamily: YAZI, fontSize: '16px', color: RENK.vurgu }).setOrigin(0.5);
     this.add.zone(k.x, k.y, k.w, k.h).setOrigin(0).setInteractive({ useHandCursor: true })

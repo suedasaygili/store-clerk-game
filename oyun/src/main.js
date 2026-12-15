@@ -35,6 +35,8 @@ import { SandikSahnesi } from './sandik/SandikSahnesi.js';
 import { ekranSahnesi, ekranVerisi, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
 import { baslangicDurumu } from './tezgah/dukkan.js';
 import { telefonKabugunuKur } from './telefon/telefon.js';
+import { SesSahnesi } from './ses/SesSahnesi.js';
+import { sesiKur } from './ses/sesMotoru.js';
 
 // Yazı tipleri yüklenmeden çizersek Phaser yedek yazı tipini kullanır; önce bekle.
 async function yaziTipleriniBekle() {
@@ -77,8 +79,10 @@ const sahneler = [
   new GaleriSahnesi(),
   new DuzenleSahnesi(),
   new SandikSahnesi(),
+  new SesSahnesi(), // en sonda: her sahnenin üstünde çizilir (ses düğmesi)
 ];
 
+sesiKur(window); // müzik ilk dokunuşta başlar; window.__ses testler için
 telefonKabugunuKur(window); // telefonda: yan çevir uyarısı, tam ekran, kaydırma kapalı
 await yaziTipleriniBekle();
 

@@ -57,6 +57,7 @@ test('hafif vuruş düzeltmez; bantta düzeltir; sert vuruş çekiç izi bırak�
   expect(await sahne(page, 'ileti')).toBe('Hafif kaldı, biraz daha uzun tut');
   await vur(page, 0, 0.5);
   expect((await durum(page)).cekic.duzelenler).toEqual([0]);
+  expect(await page.evaluate(() => window.__ses.calinanlar.filter((a) => a === 'cekic').length)).toBe(2); // her vuruşta çekiç sesi (Oturum 34)
   expect((await durum(page)).hasarlar).toEqual([]);
   await vur(page, 1, 0.85);
   const d = await durum(page);

@@ -2,6 +2,7 @@
 // mor sızıntı mühürlenir. Elde: boş (sürükle = çevir), kavanoz (tıkla = serp), bez (basılı tut = ov).
 // Alet fareyi kendiliğinden işletmez (Onar dersi); keçeye tıklamak eldekini tıklanan yere bırakır.
 import Phaser from 'phaser';
+import { sesCal } from '../../ses/sesMotoru.js';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { parlatGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
@@ -145,6 +146,7 @@ export class ParlatSahnesi extends AletEkrani {
         aci: this.aci, kure: this.kure, onceki: this.onceki, simdiki: a, ayar: this.bezAyari,
       });
       this.onceki = a;
+      sesCal('ovma'); // bezin hışırtısı (aralıklı çalar)
       this.surtunme = s.surtunme;
       if (s.parlat !== this.parlatDurumu) this.parlatiKaydet(s.parlat);
       if (s.tozsuzDokundu) this.ileti = 'Önce buraya biraz toz serp';
