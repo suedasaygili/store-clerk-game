@@ -17,7 +17,7 @@
 
 Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi bekleniyor · ⏸️ İLERİDE / şimdilik seçilmedi · ❌ KÖTÜ / YANLIŞ / KULLANILMAYACAK (bir daha önerme).
 
-**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye), `arsiv-13-oturum-24.md`, `arsiv-12-oturum-22.md`, `arsiv-14-oturum-24b.md`, `arsiv-15…`, `arsiv-16…`, `arsiv-17-oturum-26.md`, `arsiv-18-oturum-25b-27.md`, `arsiv-19-oturum-27-28.md`, `arsiv-20-oturum-29-31.md`, `arsiv-21-oturum-31.md`. Gerekince `grep` ile ara, baştan okuma.
+**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye), `arsiv-13-oturum-24.md`, `arsiv-12-oturum-22.md`, `arsiv-14-oturum-24b.md`, `arsiv-15…`, `arsiv-16…`, `arsiv-17-oturum-26.md`, `arsiv-18-oturum-25b-27.md`, `arsiv-19-oturum-27-28.md`, `arsiv-20-oturum-29-31.md`, `arsiv-21-oturum-31.md`, `arsiv-22-oturum-32.md`. Gerekince `grep` ile ara, baştan okuma.
 
 ---
 
@@ -103,6 +103,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **TEST EDİLMEDİ** Müşteri hatırlaması: `?ekran=donen-musteri`; tam satır `arsiv-20-oturum-29-31.md`.
 - ⏸️ En sona (Sueda 2026-12-11): oyun bitince itch.io'da yayınla (HTML zip, önce Restricted deneme sayfası), depoyu gizli yap, deneme bağlantısını Pages'ten itch.io'ya taşı.
 - ⏸️ Sonra: plan listesi bitti; yeni iş Sueda seçer. Oda genişletmesi (arka oda + çatı) yeterli, 3. oda şimdilik gerekmez (Sueda 2026-12-11).
+- ⏸️ Video fikri (cogsmakesgames, Sueda 2026-12-15): süs koleksiyon defteri (kategori 3/11, set bitince hikâye/ödül açılır) + süse stil/malzeme seçimi; "dünya canlı, süs angarya değil".
+- ⏸️ Video fikri (Job Site: Electrician, 2026-12-15): metal köşesine "Devre" ekranı; parçayı raya tak, tel bağla, kolu kaldırınca yansın.
 - ✅ **Evcil hayvan** (PR 37): kedi, köpek, kurbağa Sueda'nın denemesinden geçti (2026-12-11); tam satır `arsiv-19-oturum-27-28.md`.
 - 🧪 **TEST EDİLMEDİ** Sandık (Sueda 2026-12-11 onayladı; ayrıntılar Claude'un): Orin 2. gelişinde anahtar, 3 yuvada yarım iş, teslimde %30 malzeme, 3 malzeme → tılsım, pencere sağındaki vitrinde satılır (raf yerine süs konmaz, anahtar gelince oradaki süs boş yere taşınır). `?ekran=sandik`, `sandik-dolu`; `kontroller/sandik-*.png`.
 - 🧪 **TEST EDİLMEDİ** (tam satırlar `arsiv-20-oturum-29-31.md` sonunda): arka oda `?ekran=oda`, alet yükseltmesi `alet-katalog`, hediye paketi `paket`, çatı `cati`, yan duvar `yan-duvar`, gitar + koltuk `gitar-koltuk`.
@@ -166,15 +168,16 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Son test sayıları (Oturum 33): Vitest 987/987; e2e 541/543 (Asa ve Büyülü ayna `yeniRun` main'de de zaman aşımı). Öncekiler `arsiv-21-oturum-31.md`.
 
 ## Verimlilik önerileri (Sueda için)
+- Instagram/TikTok bağlantısı Claude'a açılmaz; ekran kaydı (10-30 sn) + "şunu beğendim" satırı gönder, kareler çıkarılıp incelenir.
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
 - **Oturum 1-31**: özet satırı ve PR listesi `arsiv-21-oturum-31.md` sonunda; günlükler `arsiv-7…` … `arsiv-21`.
 
-### 2026-12-11 — Oturum 32: Gün sonu özeti (dal `claude/project-thread-i2097o`, PR 49)
-- Günün son teslimiyle Tezgâh'a dönünce kart: kaçıncı gün, tamir, kazanılan sikke, geri gelenler; kart açıkken tıklama/tuş/teker geçmez. Sandık (PR 48) ile birleştirildi.
-- Sıradaki adım: Sueda PR 49'u birleştirir, `…/deneme/?ekran=gun-sonu` ile dener.
-
 ### 2026-12-11 — Oturum 33: İlk gün rehberi + köşe tabelaları (dal `claude/project-thread-bqvf02`)
 - Orin'in ilk ziyareti rehber: şeritte Orin'in sözü + yanıp sönen çerçeve, 5 alet ekranında Orin kutusu, "Rehberi geç"; dört köşeye ahşap tabela. Kısayollar 8 sütun.
 - Sıradaki adım: PR 50 birleşti (Sueda "güzel olmuş"); sıradaki iş ses ve müzik (2. madde).
+
+### 2026-12-15 — Oturum 34: Instagram video fikirleri (dal `claude/project-thread-j8tzot`)
+- Sueda iki ekran kaydı gönderdi; kareler ffmpeg ile çıkarılıp incelendi (Instagram bağlantısı doğrudan açılmıyor). İki fikir ⏸️ olarak not alındı, kod yok.
+- Sıradaki adım: Oturum 33'teki gibi ses ve müzik; video fikirleri Sueda isteyince.
