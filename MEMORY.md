@@ -17,7 +17,7 @@
 
 Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi bekleniyor · ⏸️ İLERİDE / şimdilik seçilmedi · ❌ KÖTÜ / YANLIŞ / KULLANILMAYACAK (bir daha önerme).
 
-**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye), `arsiv-13-oturum-24.md`, `arsiv-12-oturum-22.md`, `arsiv-14-oturum-24b.md`, `arsiv-15…`, `arsiv-16…`, `arsiv-17-oturum-26.md`, `arsiv-18-oturum-25b-27.md`, `arsiv-19-oturum-27-28.md`, `arsiv-20-oturum-29-31.md`, `arsiv-21-oturum-31.md`. Gerekince `grep` ile ara, baştan okuma.
+**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye), `arsiv-13-oturum-24.md`, `arsiv-12-oturum-22.md`, `arsiv-14-oturum-24b.md`, `arsiv-15…`, `arsiv-16…`, `arsiv-17-oturum-26.md`, `arsiv-18-oturum-25b-27.md`, `arsiv-19-oturum-27-28.md`, `arsiv-20-oturum-29-31.md`, `arsiv-21-oturum-31.md`, `arsiv-22-oturum-32.md`. Gerekince `grep` ile ara, baştan okuma.
 
 ---
 
@@ -88,25 +88,22 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Zemin süsleri 4 yönlü** (PR 36): yeni zemin eşyası ön/sağ/arka/sol çizimiyle gelir (`DONUS_CIZIM` ya da `HER_YANDAN_AYNI`).
 - ✅ Müşteri hatırlaması + pencere balonu (2026-12-11): tam satırlar `arsiv-20-oturum-29-31.md`.
 - **Gün sonu** (Sueda 2026-12-11 "bayıldım"): gün = dalga; kazanılan sikke = teslim + bahşiş + vitrin + mini oyun + pet buluntusu (harcama düşülmez); geri gelen = defterden dönen ya da özel müşterinin 2.+ ziyareti. Tasarım `2026-12-11-gun-sonu-design.md`.
+- **İngilizce** (Sueda 2026-12-12 "kitleyi arttırırız"; KURAL): kaynak Türkçe kalır, Türkçe metin sözlük anahtarı (`src/dil/en/*.js`); her yeni Türkçe yazıya İngilizce satırı eklenir, `dilKapsami.test.js` + `e2e/dil.spec.js` denetler. Tasarım `2026-12-15-ingilizce-design.md`.
 - **Altın sikke** (para 1. adım, Sueda kartta seçti 2026-12-07): ödeme ruh hâlinden mutlu 10 / memnun 6 / üzgün 3 (kayıp yok); Teslim panelinde "Ödeme: +N", Tezgâh'ta sağ üstte sayaç. Tasarım `docs/superpowers/specs/2026-12-07-altin-sikke-design.md`.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
 - ✅ 2026-12-07'ye kadarki her şey Sueda'nın denemesinden geçti (liste `arsiv-6-sabah-kararlari.md` sonunda); kolye, pusula ✅; süsler, raf dolu kilidi satırları `arsiv-13-oturum-24.md`.
-- 🧪 Tuhaf telefon (Yabancı): Sil ekranında ekrandaki kahverengi leke; kısayol `?ekran=telefon`; görüntüler `kontroller/telefon-*.png`.
-- 🧪 Büyülü fener (Mırnav): yeni **Işık** ekranı; ağı al, uçan ateşböceğine tıkla, fenere bırak (5 böcek); kısayol `?ekran=fener`; görüntüler `kontroller/fener-*.png`.
-- 🧪 Uçan süpürge (Morla Teyze): Dikiş ekranında çalı demetinin yarığı zikzak bağlanır; kısayol `?ekran=supurge`; görüntüler `kontroller/supurge-*.png`.
-- 🧪 **TEST EDİLMEDİ** Büyülü hançer + Bile: taşta basılı sürt, yükseklik = açı, dik = çentik. `?ekran=bile`, `kontroller/hancer-*.png`.
+- 🧪 **TEST EDİLMEDİ** telefon (`?ekran=telefon`), fener (`fener`), süpürge (`supurge`), hançer (`bile`), sandık (`sandik`, `sandik-dolu`), altın sikke: tam satırlar `arsiv-22-oturum-32.md` sonunda.
 - ⏸️ Mağaza görünümü B (kesit kule; katlarla büyütme fikri), C izometrik; çizim/boyama tarzı.
-- 🧪 Altın sikke: Teslim'de "Ödeme: +10", Pencereye dön › sonrası sağ üstte sayaç (`kontroller/sikke-teslim.png`, `sikke-sayac.png`).
 - 🧪 **Kalan 39 eşya** (Oturum 23, Claude'un kararları): kısayollar `?ekran=kitap`, `kilic`, `asa`, `kum-incele`…; liste `arsiv-11-oturum-23.md`. Hikâyede dalga başına 2-4 yeni eşya.
 - ✅ **Mini oyunlar 1-12** (Sueda denedi 2026-12-11: "gayet iyi"): ziyaretçi teklifi + Rün 21 … Yıldız falı; kurallar `docs/mini-oyunlar-listesi.md`, `2026-12-09-mini-oyunlar-design.md`.
 - 🧪 **TEST EDİLMEDİ** Müşteri hatırlaması: `?ekran=donen-musteri`; tam satır `arsiv-20-oturum-29-31.md`.
 - ⏸️ En sona (Sueda 2026-12-11): oyun bitince itch.io'da yayınla (HTML zip, önce Restricted deneme sayfası), depoyu gizli yap, deneme bağlantısını Pages'ten itch.io'ya taşı.
 - ⏸️ Sonra: plan listesi bitti; yeni iş Sueda seçer. Oda genişletmesi (arka oda + çatı) yeterli, 3. oda şimdilik gerekmez (Sueda 2026-12-11).
 - ✅ **Evcil hayvan** (PR 37): kedi, köpek, kurbağa Sueda'nın denemesinden geçti (2026-12-11); tam satır `arsiv-19-oturum-27-28.md`.
-- 🧪 **TEST EDİLMEDİ** Sandık (Sueda 2026-12-11 onayladı; ayrıntılar Claude'un): Orin 2. gelişinde anahtar, 3 yuvada yarım iş, teslimde %30 malzeme, 3 malzeme → tılsım, pencere sağındaki vitrinde satılır (raf yerine süs konmaz, anahtar gelince oradaki süs boş yere taşınır). `?ekran=sandik`, `sandik-dolu`; `kontroller/sandik-*.png`.
 - 🧪 **TEST EDİLMEDİ** (tam satırlar `arsiv-20-oturum-29-31.md` sonunda): arka oda `?ekran=oda`, alet yükseltmesi `alet-katalog`, hediye paketi `paket`, çatı `cati`, yan duvar `yan-duvar`, gitar + koltuk `gitar-koltuk`.
-- ✅ İlk gün rehberi + köşe tabelaları (Sueda 2026-12-12 "güzel olmuş", PR 50): yeni oyunda Orin şeritte konuşur, tıklanacak yer altın çerçeveyle yanıp söner, alet ekranlarında üst çubukta Orin kutusu; küre teslim edilince ya da "Rehberi geç" ile kapanır. `?ekran=rehber`, `rehber-hazir`; `kontroller/rehber-*.png`.
+- ✅ İlk gün rehberi + köşe tabelaları (Sueda "güzel olmuş", PR 50): `?ekran=rehber`; tam satır `arsiv-22-oturum-32.md`.
+- 🧪 **TEST EDİLMEDİ** İngilizce (Oturum 34, çeviriler Claude'un): Tezgâh üst çubuğunda "TR | EN", giriş kartında "Türkçe | English"; tarayıcı Türkçe değilse İngilizce açılır. Dene: `…/deneme/?dil=en`; görüntüler `kontroller/ingilizce-*.png`.
 - 🧪 **TEST EDİLMEDİ** Gün sonu kartı (Oturum 32, sözler Claude'un): günün son teslimiyle dönünce "N. gün bitti", tamir, kazanılan sikke, geri gelenler; "Yeni güne başla ›". `?ekran=gun-sonu`, `kontroller/gun-sonu.png`.
 - 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10); tam satır `arsiv-19-oturum-27-28.md`.
 
@@ -135,6 +132,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **MEMORY.md'ye birden çok oturum yazıyor:** yazmadan önce `git pull`/main ile birleştir, yazdıktan sonra `git diff` ile satırların gerçekten eklendiğini kontrol et. Çakışmada iki tarafın girdilerini birlikte tut.
 - Vitest `console.log`'u göstermiyor: saf modüle hızlı bakış için `node --input-type=module -e "import …"`.
 - Sandıktaki iş yeni dalgaya geçince özel müşteri dalgası kayar: işin dalgasını `gelen.dalga`'da sakla (`isinDalgasi`), yoksa Orin'in anahtarı kaybolurdu.
+- Playwright tarayıcısı `en-US` açılır: dil tarayıcıdan seçildiği için `playwright.config.js` `locale: 'tr-TR'`; İngilizce testler `?dil=en` verir.
+- Çeviri kalıbında `{ad}` gibi yer tutucu cümleleri yutabilir: sayı için `{n}`, `{a}`, `{b}` kullan (yalnız rakam yakalar).
 - Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et; yanlış soruya verilen cevap yanlış işe götürür.
 
 - Panel/alan dersleri (`seridiKur`, `calismaAlaniniKur` yeniden giriş, yeni alan türü) ve deneme bağlantısı: `arsiv-15-oturum-25.md`.
@@ -161,20 +160,22 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Yan duvarlar: `oda.js` `YAN_DUVARLAR` (x ≥ 1000 sanal dikdörtgenler, `odaAlanlari`'nda), `dekor/yanDuvar.js` (izdüşüm, `susuYerindeBoya`, `egikTestNoktasi`); merdiven `catiCiz` `onPlan`; testler `yanDuvar.test.js`, `e2e/yanDuvar.spec.js`.
 - Sandık: `src/sandik/` (`sandikKurallari.js` anahtar/saklama/malzeme/birleştir/vitrin, `sandikCiz.js`, `SandikSahnesi.js`); `dukkan.sandik = { anahtar, esyalar, malzemeler, tilsimlar, vitrin }`; testler `sandik.test.js`, `e2e/sandik.spec.js`.
 - Gün sonu: `src/tezgah/gunSonu.js` (yeniGun, gunuIsle, kazancEkle, gunSonuSozu, donenYazisi), `dukkan.gun`/`gunSonu`, `teslimEt` + `gunSonuKapat`, kart `gunSonuKarti.js`; testler `gunSonu.test.js`, `e2e/gunSonu.spec.js`.
-- İlk gün rehberi: `src/rehber/rehberKurallari.js` (`rehberAdimi` durumdan türer, `rehberSahneSozu`, `rehberiKapat`), `dukkan.rehber` (yalnız `baslangicDurumu()` varsayılanı), Tezgâh `rehberiKur`/çerçeve, `AletEkrani.rehberiKur`, köşe tabelaları `koseTabelalariniKur`; testler `rehber.test.js`, `e2e/rehber.spec.js`.
+- İlk gün rehberi kod haritası (`src/rehber/`, testler `rehber.test.js`, `e2e/rehber.spec.js`): `arsiv-22-oturum-32.md`.
+- Dil: `src/dil/dil.js` saf çevirmen, `etkinDil.js` (`setText` yaması), `dilSecici.js`, `en/*.js` sözlük, `kalip/sigdir.js`; kalıp işaretleri ve `DIL_TARAMA=1` tasarım belgesinde.
 - Hatırlama, telefon, yazılar kod haritası satırları: `arsiv-20-oturum-29-31.md`.
-- Son test sayıları (Oturum 33): Vitest 987/987; e2e 541/543 (Asa ve Büyülü ayna `yeniRun` main'de de zaman aşımı). Öncekiler `arsiv-21-oturum-31.md`.
+- Son test sayıları (Oturum 34): Vitest 1012/1012; e2e 596/596 (4 işçiyle 13 dk). Öncekiler `arsiv-21-oturum-31.md`.
 
 ## Verimlilik önerileri (Sueda için)
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- **Oturum 1-31**: özet satırı ve PR listesi `arsiv-21-oturum-31.md` sonunda; günlükler `arsiv-7…` … `arsiv-21`.
+- **Oturum 1-32**: özet satırı ve PR listesi `arsiv-21-oturum-31.md` sonunda; günlükler `arsiv-7…` … `arsiv-22`.
 
-### 2026-12-11 — Oturum 32: Gün sonu özeti (dal `claude/project-thread-i2097o`, PR 49)
-- Günün son teslimiyle Tezgâh'a dönünce kart: kaçıncı gün, tamir, kazanılan sikke, geri gelenler; kart açıkken tıklama/tuş/teker geçmez. Sandık (PR 48) ile birleştirildi.
-- Sıradaki adım: Sueda PR 49'u birleştirir, `…/deneme/?ekran=gun-sonu` ile dener.
 
 ### 2026-12-11 — Oturum 33: İlk gün rehberi + köşe tabelaları (dal `claude/project-thread-bqvf02`)
 - Orin'in ilk ziyareti rehber: şeritte Orin'in sözü + yanıp sönen çerçeve, 5 alet ekranında Orin kutusu, "Rehberi geç"; dört köşeye ahşap tabela. Kısayollar 8 sütun.
 - Sıradaki adım: PR 50 birleşti (Sueda "güzel olmuş"); sıradaki iş ses ve müzik (2. madde).
+
+### 2026-12-15 — Oturum 34: İngilizce dil seçeneği (dal `claude/project-thread-c5xhft`)
+- Bütün oyun İngilizce (~1900 yazı, Claude'un çevirisi): tek noktadan çeviri, Tezgâh'ta "TR | EN", giriş kartında seçim; 50 ekranda ve veri dosyalarında eksik yok, 596 e2e İngilizce taranıp oynanış eksikleri kapatıldı.
+- Sıradaki adım: Sueda PR'ı birleştirir, `…/deneme/?dil=en` ile dener; beğenmediği İngilizce sözleri söyler. Sonra ses ve müzik (paralel iş).
