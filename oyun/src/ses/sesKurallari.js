@@ -32,10 +32,6 @@ export const SESLER = {
     { tur: 'sine', frekans: 784, baslangic: 0, sure: 0.35, ses: 0.16 },
     { tur: 'sine', frekans: 1175, baslangic: 0.09, sure: 0.45, ses: 0.14 },
   ],
-  // Bezle ovma: yumuşak hışırtı
-  ovma: () => [{ tur: 'gurultu', suzgec: 1800, baslangic: 0, sure: 0.12, ses: 0.07 }],
-  // Bileme: taşta çelik, ince ve keskin hışırtı
-  bileme: () => [{ tur: 'gurultu', suzgec: 4200, baslangic: 0, sure: 0.14, ses: 0.06 }],
   // Çekiç: metal "tank" + kısa toz; güç arttıkça sesi yükselir
   cekic: ({ guc = 0.6 } = {}) => {
     const k = 0.4 + 0.6 * Math.min(1, Math.max(0, guc));
@@ -50,6 +46,13 @@ export const SESLER = {
     { tur: 'square', frekans: 1568, baslangic: 0, sure: 0.08, ses: 0.07 },
     { tur: 'square', frekans: 2093, baslangic: 0.07, sure: 0.3, ses: 0.07 },
   ],
+};
+
+// Sürekli sesler (Sueda 2026-12-15: ovma "taramalı" geliyordu): kısa patlama değil, tek kesintisiz hışırtı.
+// Her hareket sesi `tutma` sn uzatır; hareket kesilince `sonme` sn'de yumuşakça söner. suzgec Hz, q genişlik.
+export const SUREKLI_SESLER = {
+  ovma: { suzgec: 1100, q: 0.6, ses: 0.07, tutma: 0.18, sonme: 0.12 }, // bez: yumuşak, boğuk
+  bileme: { suzgec: 3800, q: 1.2, ses: 0.05, tutma: 0.2, sonme: 0.1 }, // taşta çelik: ince, keskin
 };
 
 export const sesTarifi = (ad, secenek) => (SESLER[ad] ? SESLER[ad](secenek) : []);
