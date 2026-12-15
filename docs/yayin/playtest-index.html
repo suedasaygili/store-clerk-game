@@ -41,6 +41,11 @@
     .not { font-size: 13px; margin-bottom: 10px; }
   }
   .surum { margin: 10px 0 0; font-size: 12px; color: #6e6684; }
+  /* Dil seçici (2026-12-15): kartın sağ üstünde; seçim kaydedilir, sayfa o dille yeniden açılır */
+  .ust { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .dil { display: flex; gap: 4px; flex-shrink: 0; }
+  .dil button { font-size: 14px; padding: 6px 10px; min-height: 32px; box-shadow: none; background: transparent; color: #a89fbc; border: 2px solid #3a3450; }
+  .dil button[aria-pressed="true"] { color: #f0b35a; border-color: #f0b35a; }
   button:focus-visible { outline: 3px solid #ece3d0; outline-offset: 3px; }
 </style>
 </head>
@@ -48,7 +53,14 @@
 <div id="oyun"></div>
 <div id="giris" role="dialog" aria-labelledby="baslik">
   <div class="kart">
-    <h1 id="baslik">Büyülü Tamir Dükkânı</h1>
+    <div class="ust">
+      <h1 id="baslik" data-tr="Büyülü Tamir Dükkânı" data-en="Magic Repair Shop">Büyülü Tamir Dükkânı</h1>
+      <div class="dil" role="group" aria-label="Dil / Language">
+        <button type="button" data-dil="tr" aria-pressed="true">Türkçe</button>
+        <button type="button" data-dil="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+    <div data-dil-metni="tr">
     <p class="alt">Küçük bir büyü dükkânın var. Müşteriler kırık eşyalarını pencereden uzatıyor.</p>
     <ol>
       <li>Penceredeki müşterinin uzattığı <b>eşyaya tıkla</b>: eşya rafa gider.</li>
@@ -58,14 +70,41 @@
       <li>Sikkeyle <b>Katalog</b>'dan süs al, <b>Düzenle</b>'de dükkânına diz.</li>
     </ol>
     <p class="not">Ceza yok: bir şey eksikse oyun seni yönlendirir. Oynadıktan sonra neyin kolay, neyin zor ya da kafa karıştırıcı olduğunu yazman çok işe yarar.</p>
-    <button id="basla" type="button">Oyuna başla</button>
-    <p class="surum">Sürüm SURUM_YOK</p>
+    </div>
+    <div data-dil-metni="en" hidden>
+    <p class="alt">You run a little magic shop. Customers hand their broken things through the window.</p>
+    <ol>
+      <li><b>Click the item</b> the customer at the window is holding out. It goes on the shelf.</li>
+      <li>Go down with <b>Look at bench ▼</b> (or the S key / mouse wheel). Pick the item from the shelf, then <b>click a tool</b> on the bench.</li>
+      <li>Every screen shows the steps at the top and the customer's ticket on the right. The line at the bottom always tells you what to do.</li>
+      <li>When the job's done, take the item from the <b>Ready</b> tray, go back to the window and <b>click the customer to hand it over</b>. Happy customers pay more coins.</li>
+      <li>Spend coins on decor in the <b>Catalog</b> and arrange your shop in <b>Decorate</b>.</li>
+    </ol>
+    <p class="not">No penalties: if something's missing, the game points you the right way. After you play, it really helps to tell us what felt easy, hard or confusing.</p>
+    </div>
+    <button id="basla" type="button" data-tr="Oyuna başla" data-en="Start playing">Oyuna başla</button>
+    <p class="surum"><span data-tr="Sürüm" data-en="Version">Sürüm</span> SURUM_YOK</p>
   </div>
 </div>
 <script>
 {
   const giris = document.getElementById('giris');
   document.getElementById('basla').addEventListener('click', () => { giris.hidden = true; });
+  // Kartın dili oyunla aynı kuraldan: kayıtlı seçim, yoksa tarayıcı dili (Türkçe değilse İngilizce)
+  let kayitli = null;
+  try { kayitli = localStorage.getItem('dil'); } catch { /* gizli sekme */ }
+  const dil = ['tr', 'en'].includes(kayitli) ? kayitli : (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+  document.documentElement.lang = dil;
+  document.querySelectorAll('[data-dil-metni]').forEach((b) => { b.hidden = b.dataset.dilMetni !== dil; });
+  document.querySelectorAll('[data-en]').forEach((e) => { e.textContent = e.dataset[dil]; });
+  document.querySelectorAll('.dil button').forEach((d) => {
+    d.setAttribute('aria-pressed', String(d.dataset.dil === dil));
+    d.addEventListener('click', () => {
+      if (d.dataset.dil === dil) return;
+      try { localStorage.setItem('dil', d.dataset.dil); } catch { /* gizli sekme */ }
+      location.reload(); // oyun henüz başlamadı: yeni dille baştan açılır
+    });
+  });
 }
 </script>
 <script type="module" src="./src/main.js"></script>
