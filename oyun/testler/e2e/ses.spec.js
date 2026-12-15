@@ -161,3 +161,22 @@ test('ovma tek, kesintisiz hışırtı: basılı sürtünce tek ses sürer, bır
   await page.waitForTimeout(400);
   expect(await page.evaluate(() => window.__ses.surekliCalanlar())).toEqual([]);
 });
+
+test('kalıcı iz sesleri: çatlak büyüyünce çatlama, taşınca damla; yeni eşyada (liste sıfırlanınca) ses yok', async ({ page }) => {
+  await ac(page, '/?ekran=sabitle');
+  await sahneyeGec(page, 'Sabitle');
+  const say = (ad) => page.evaluate((a) => window.__ses.calinanlar.filter((x) => x === a).length, ad);
+  const ekle = (h) => page.evaluate((x) => {
+    const d = window.__oyun.registry.get('durum');
+    window.__oyun.registry.set('durum', { ...d, hasarlar: [...d.hasarlar, x] });
+  }, h);
+  await ekle('catlak-buyudu');
+  expect(await say('catlama')).toBe(1);
+  await ekle({ tur: 'tasma' });
+  expect(await say('damla')).toBe(1);
+  await page.evaluate(() => {
+    const d = window.__oyun.registry.get('durum');
+    window.__oyun.registry.set('durum', { ...d, hasarlar: [] });
+  });
+  expect(await say('catlama') + await say('damla') + await say('tok')).toBe(2);
+});

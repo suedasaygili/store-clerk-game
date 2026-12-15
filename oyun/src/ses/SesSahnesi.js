@@ -1,11 +1,12 @@
 // Ses düğmesi (Oturum 34): bütün sahnelerin üstünde duran küçük sahne. Hoparlör simgesi; basınca ya da M tuşuyla
+// ses ve müzik aç/kapa. Kalıcı iz (hasar) eklenince de sesini buradan çalar.
 // ses ve müzik aç/kapa. Üst çubuğu dolu bir sahne `sesDugmesiYeri` ile düğmeyi taşır ({x, y}) ya da gizler ('gizli').
 // Sikke artınca şıngırtıyı da buradan çalar (teslim, mini oyun, vitrin, pet: hepsi tek yerden).
 import Phaser from 'phaser';
 import { RENK } from '../ayarlar.js';
 import { SES_DUGMESI } from '../kalip/duzen.js';
 import { sesAcikMi, sesiAcKapa, sesCal, sesDegisinceHaberVer } from './sesMotoru.js';
-import { sikkeArttiMi } from './sesKurallari.js';
+import { sikkeArttiMi, yeniHasarSesleri } from './sesKurallari.js';
 
 const sayiRenk = (hex) => Phaser.Display.Color.HexStringToColor(hex).color;
 
@@ -27,6 +28,7 @@ export class SesSahnesi extends Phaser.Scene {
     const degisti = (_p, anahtar, deger) => {
       if (anahtar !== 'durum') return;
       if (sikkeArttiMi(onceki, deger)) sesCal('sikke');
+      for (const ad of yeniHasarSesleri(onceki, deger)) sesCal(ad); // kalıcı iz: çatlama, çizik, damla, tok
       onceki = deger;
     };
     this.registry.events.on('changedata', degisti);

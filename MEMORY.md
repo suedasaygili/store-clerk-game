@@ -72,6 +72,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 | Steam'de yayınlamak (şimdilik) — KULLANILMAYACAK | 100 dolar giriş ücreti; itch.io ✅ (Sueda 2026-12-12) |
 | Ovma/bileme sesini kısa patlamalarla art arda çalmak — KÖTÜ | Sueda (telefonda): "taramalı gibi"; tek kesintisiz hışırtı, durunca söner ✅ (`SUREKLI_SESLER`) |
+| Yönlendirme uyarılarına ("Önce çekici al" vb.) ses — KULLANILMAYACAK | Sueda 2026-12-15: "uyarılara sese gerek yok"; yalnız kalıcı iz (hasar) ses çıkarır |
 | Şatafatlı/çeviri kokan müşteri sözleri ("Kader beni buraya getirdi", "Takdire şayan", her yerde "…", "Yine ben" tekrarı) — KÖTÜ | "Çok AI hissettiriyor"; `docs/yazim-rehberi.md` ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)
@@ -109,7 +110,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ✅ İlk gün rehberi + köşe tabelaları (Sueda "güzel olmuş", PR 50): `?ekran=rehber`; tam satır `arsiv-22-oturum-32.md`.
 - 🧪 **TEST EDİLMEDİ** İngilizce (Oturum 34, çeviriler Claude'un): Tezgâh üst çubuğunda "TR | EN", giriş kartında "Türkçe | English"; tarayıcı Türkçe değilse İngilizce açılır. Dene: `…/deneme/?dil=en`; görüntüler `kontroller/ingilizce-*.png`.
 - 🧪 **TEST EDİLMEDİ** Gün sonu kartı (Oturum 32, sözler Claude'un): günün son teslimiyle dönünce "N. gün bitti", tamir, kazanılan sikke, geri gelenler; "Yeni güne başla ›". `?ekran=gun-sonu`, `kontroller/gun-sonu.png`.
-- 🧪 **TEST EDİLMEDİ** Ses ve müzik (Oturum 36, sesler/müzik Claude'un): Web Audio ile kodla üretilir (dosya yok); sakin müzik kutusu döngüsü ilk tıklamada başlar; üst çubukta hoparlör düğmesi + M tuşu aç/kapa (seçim saklanır); sesler: ovma (Parlat, Sil), bileme, çekiç, sikke, düğme tıkı, adım bitti çanı.
+- 🧪 **TEST EDİLMEDİ** Ses ve müzik (Oturum 36, sesler/müzik Claude'un): Web Audio ile kodla üretilir (dosya yok); sakin müzik kutusu döngüsü ilk tıklamada başlar; üst çubukta hoparlör düğmesi + M tuşu aç/kapa (seçim saklanır); Sueda 2026-12-15 "gayet iyi"; hata (kalıcı iz) sesleri eklendi: çatlama, çizik, damla, tok. Tam liste `docs/ses-listesi.md`.
 - 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10); tam satır `arsiv-19-oturum-27-28.md`.
 
 ## 🌙 Sabah bakılacak

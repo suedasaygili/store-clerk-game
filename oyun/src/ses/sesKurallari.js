@@ -46,7 +46,39 @@ export const SESLER = {
     { tur: 'square', frekans: 1568, baslangic: 0, sure: 0.08, ses: 0.07 },
     { tur: 'square', frekans: 2093, baslangic: 0.07, sure: 0.3, ses: 0.07 },
   ],
+  // Kalıcı iz sesleri (Sueda 2026-12-15): hamle kötü yapılınca hafifçe duyulur, korkutmaz.
+  // Çatlama: camda ince "çıt çıt" + kısa tını
+  catlama: () => [
+    { tur: 'gurultu', suzgec: 5200, baslangic: 0, sure: 0.025, ses: 0.16 },
+    { tur: 'gurultu', suzgec: 4200, baslangic: 0.045, sure: 0.02, ses: 0.12 },
+    { tur: 'gurultu', suzgec: 6000, baslangic: 0.08, sure: 0.03, ses: 0.1 },
+    { tur: 'sine', frekans: 2600, bitisFrekans: 1900, baslangic: 0, sure: 0.12, ses: 0.04 },
+  ],
+  // Çizik / çentik: kısa, ince sürtünme
+  cizik: () => [
+    { tur: 'gurultu', suzgec: 5500, baslangic: 0, sure: 0.15, ses: 0.07 },
+    { tur: 'triangle', frekans: 2200, bitisFrekans: 2700, baslangic: 0, sure: 0.12, ses: 0.025 },
+  ],
+  // Taşma: "şıp" damla
+  damla: () => [
+    { tur: 'sine', frekans: 900, bitisFrekans: 320, baslangic: 0, sure: 0.12, ses: 0.12 },
+    { tur: 'gurultu', suzgec: 1200, baslangic: 0.02, sure: 0.08, ses: 0.04 },
+  ],
+  // Göçük, eğri, gevşek dikiş, boşa hamle: alçak, tok "tak"
+  tok: () => [{ tur: 'triangle', frekans: 160, bitisFrekans: 90, baslangic: 0, sure: 0.12, ses: 0.16 }],
 };
+
+const HASAR_SESLERI = { 'catlak-buyudu': 'catlama', 'asiri-isi': 'catlama', cizik: 'cizik', 'kasa-cizik': 'cizik', centik: 'cizik', tasma: 'damla' };
+/** Kalıcı iz (hasar: 'catlak-buyudu' ya da { tur }) hangi sesi çalar. */
+export const hasarSesi = (hasar) => HASAR_SESLERI[typeof hasar === 'string' ? hasar : hasar?.tur] ?? 'tok';
+
+/** Durum değişince yeni eklenen hasarların sesleri (liste kısaldıysa yeni eşyadır: ses yok). */
+export function yeniHasarSesleri(onceki, simdiki) {
+  const a = onceki?.hasarlar;
+  const b = simdiki?.hasarlar;
+  if (!a || !b || b.length <= a.length) return [];
+  return b.slice(a.length).map(hasarSesi);
+}
 
 // Sürekli sesler (Sueda 2026-12-15: ovma "taramalı" geliyordu): kısa patlama değil, tek kesintisiz hışırtı.
 // Her hareket sesi `tutma` sn uzatır; hareket kesilince `sonme` sn'de yumuşakça söner. suzgec Hz, q genişlik.
