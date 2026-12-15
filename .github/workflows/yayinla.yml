@@ -46,7 +46,7 @@ jobs:
           sed -e '/OYUN_PLAYTEST/d' -e "s|\./src-$SURUM/main\.js|../src-$SURUM/main.js|" _site/index.html > _site/deneme/index.html
           grep -q "\./src-$SURUM/main.js" _site/index.html && grep -q "OYUN_PLAYTEST" _site/index.html
           grep -q "\.\./src-$SURUM/main.js" _site/deneme/index.html && ! grep -q OYUN_PLAYTEST _site/deneme/index.html
-          grep -q "Sürüm $SURUM" _site/deneme/index.html
+          grep -q "Sürüm</span> $SURUM" _site/deneme/index.html # giriş kartında sürüm (dil seçeneğiyle "Sürüm" bir span içinde)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

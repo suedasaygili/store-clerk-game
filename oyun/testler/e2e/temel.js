@@ -39,7 +39,7 @@ function parmak(page, cdp) {
 export const test = temel.extend({
   ...(DOKUNMATIK ? { hasTouch: true } : {}),
   page: async ({ page }, use) => {
-    await page.addInitScript(() => { window.__fareBakisiKapali = true; });
+    await page.addInitScript(() => { window.__fareBakisiKapali = true; window.__sesMotoruKapali = true; });
     // DIL_TARAMA=1: bütün testler İngilizce koşar, her testte ekrana çıkıp çevrilemeyen yazılar dosyaya eklenir
     // (yazı denetleyen testler bu kipte kırılır; amaç oynanış sırasında çıkan iletileri yakalamak).
     if (DIL_TARAMA) await page.addInitScript(() => { try { localStorage.setItem('dil', 'en'); } catch { /* yok */ } });
