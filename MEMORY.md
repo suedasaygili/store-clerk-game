@@ -168,7 +168,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Dil: `src/dil/dil.js` saf çevirmen, `etkinDil.js` (`setText` yaması), `dilSecici.js`, `en/*.js` sözlük, `kalip/sigdir.js`; kalıp işaretleri ve `DIL_TARAMA=1` tasarım belgesinde.
 - Ses: `src/ses/sesKurallari.js` (saf: ayar, `SESLER` tarifleri, `calinsinMi`, `sikkeArttiMi`, `muzikNotalari`), `sesMotoru.js` (Web Audio, `sesCal(ad)`, `window.__ses`), `SesSahnesi.js` (en üstte, `active: true`; sahne `sesDugmesiYeri` ile taşır/gizler); `duzen.js` `SES_DUGMESI`; testler `ses.test.js`, `e2e/ses.spec.js`.
 - Hatırlama, telefon, yazılar kod haritası satırları: `arsiv-20-oturum-29-31.md`.
-- Son test sayıları (Oturum 36, ses + dil birleşince): bkz. günlük. Öncekiler `arsiv-21-oturum-31.md`.
+- Son test sayıları (Oturum 36, ses + dil birleşince): Vitest 1032/1032; e2e 604/605 (oda.spec Çevir testi tam koşuda bir kez kırıldı, tek başına geçti). Öncekiler `arsiv-21-oturum-31.md`.
 
 ## Verimlilik önerileri (Sueda için)
 - Instagram/TikTok bağlantısı Claude'a açılmaz; ekran kaydı (10-30 sn) + "şunu beğendim" satırı gönder, kareler çıkarılıp incelenir.
@@ -187,4 +187,4 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-15 — Oturum 36: Ses ve müzik (dal `claude/project-thread-5v7c5a`)
 - Web Audio ile dosyasız sesler + sakin müzik döngüsü; hoparlör düğmesi (⌂ Tezgâh 150→124 daraldı, Arka oda sola kaydı) ve M tuşu. itch.io demo planı + Steam ❌ notu eklendi.
-- Sıradaki adım: Sueda PR'ı birleştirir, oyunda sesi dinler (ses seviyesi, müzik sıkıyor mu); sonra müşteri gelince kapı zili gibi ek sesler.
+- PR 53 birleşti ve yayında; yayın PR 54-55 sonrası sürüm denetimi yüzünden kırıktı, bu PR düzeltti. Sıradaki adım: Sueda sesi dinler (ses seviyesi, müzik sıkıyor mu); sonra kapı zili gibi ek sesler.
