@@ -24,3 +24,8 @@
 - Sandık: `src/sandik/` (`sandikKurallari.js` anahtar/saklama/malzeme/birleştir/vitrin, `sandikCiz.js`, `SandikSahnesi.js`); `dukkan.sandik = { anahtar, esyalar, malzemeler, tilsimlar, vitrin }`; testler `sandik.test.js`, `e2e/sandik.spec.js`.
 - Gün sonu: `src/tezgah/gunSonu.js` (yeniGun, gunuIsle, kazancEkle, gunSonuSozu, donenYazisi), `dukkan.gun`/`gunSonu`, `teslimEt` + `gunSonuKapat`, kart `gunSonuKarti.js`; testler `gunSonu.test.js`, `e2e/gunSonu.spec.js`.
 - İlk gün rehberi: `src/rehber/rehberKurallari.js` (`rehberAdimi` durumdan türer, `rehberSahneSozu`, `rehberiKapat`), `dukkan.rehber` (yalnız `baslangicDurumu()` varsayılanı), Tezgâh `rehberiKur`/çerçeve, `AletEkrani.rehberiKur`, köşe tabelaları `koseTabelalariniKur`; testler `rehber.test.js`, `e2e/rehber.spec.js`.
+
+## Oturum 33 günlüğü (MEMORY.md'den taşındı, 2026-12-15)
+### 2026-12-11 — Oturum 33: İlk gün rehberi + köşe tabelaları (dal `claude/project-thread-bqvf02`)
+- Orin'in ilk ziyareti rehber: şeritte Orin'in sözü + yanıp sönen çerçeve, 5 alet ekranında Orin kutusu, "Rehberi geç"; dört köşeye ahşap tabela. Kısayollar 8 sütun.
+- Sıradaki adım: PR 50 birleşti (Sueda "güzel olmuş"); sıradaki iş ses ve müzik (2. madde).
