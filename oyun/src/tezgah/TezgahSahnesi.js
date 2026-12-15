@@ -4,6 +4,8 @@
 // Dünyadaki her şey `dunya` kabında ve ana kamerada; adım çubuğu, şerit ve eldeki eşya ikinci (ui) kamerada.
 // Kutular içeride dünya koordinatında tutulur; dışarıya (testlere) o anki ekrandaki yerleriyle verilir.
 import Phaser from 'phaser';
+import { dilSeciciKur } from '../dil/dilSecici.js';
+import { yaziyiSigdir } from '../kalip/sigdir.js';
 import { AletEkrani } from '../kalip/AletEkrani.js';
 import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI, playtestMi } from '../ayarlar.js';
 import { sikkeKoy, SIKKE } from './sikkeCiz.js';
@@ -137,6 +139,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.seridiKur();
     this.sikkeSayaciniKur();
     this.odaDugmesiniKur();
+    this.dilKutulari = dilSeciciKur(this, { engel: () => this.katalogAcik || this.kayiyor });
     this.katalogKur(Boolean(veri.katalogAcik), veri.katalogSayfa ?? 0, veri.katalogKategori ?? 'A');
     // Sahiplenme kartı (Görev 8): yatak alınmış, hayvan seçilmemişse odaya bakınca açılır
     this.sahiplenme = sahiplenmeKartiKur(this, Boolean(dukkan.petBekliyor && !dukkan.pet), (tur, renk, ad) => {
@@ -757,6 +760,9 @@ export class TezgahSahnesi extends AletEkrani {
     const varsayilan = this.bakis === 'cati' ? catiIletisi() : this.bakis === 'oda' ? odaIletisi(this.durum.dukkan) : tezgahIletisi(this.durum, Boolean(this.eldeki)); // ziyaretçiyi balonu gösterir
     const orin = ['pencere', 'tezgah'].includes(this.bakis) ? this.rehberAdimi() : null; // ilk gün rehberi: Orin konuşur
     this.iletiYazisi.setText(this.ileti ?? (orin ? `Orin: ${orin.soz}` : varsayilan)).setColor(!this.ileti && orin ? RENK.vurgu : '#cfc6dc');
+    // Şeritteki ileti Düzenle düğmesine (rehberde "Rehberi geç"e) kadar sığar; uzun (İngilizce) iletide yazı küçülür
+    const sinir = this.rehber?.gecKutusu?.x ?? (this.kisayolDugmesi.x - 260);
+    yaziyiSigdir(this.iletiYazisi, sinir - 10 - this.iletiYazisi.x);
     const { kutu, g, yazi } = this.bakisDugmesi;
     g.clear().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);
     yazi.setText(bakisDugmesiYazisi(this.bakis));

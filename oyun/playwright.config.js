@@ -8,6 +8,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5180',
     deviceScaleFactor: 1,
+    locale: 'tr-TR', // dil tarayıcıdan seçilir; eski testler Türkçe açılsın (İngilizce testler ?dil=en verir)
     launchOptions: chromium ? { executablePath: chromium } : {},
   },
 });
