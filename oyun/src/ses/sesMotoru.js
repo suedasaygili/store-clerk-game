@@ -17,6 +17,9 @@ const dinleyiciler = new Set();
 
 function baglamiAl() {
   if (baglam) return baglam;
+  // Testler: gerçek ses motoru kapalı (başsız tarayıcıda işlemciyi yiyip yavaş testleri zaman aşımına itiyordu).
+  // Neyin çaldığı yine `calinanlar`a yazılır; e2e/ses.spec.js motoru açar.
+  if (globalThis.__sesMotoruKapali && !globalThis.__sesMotoruAcik) return null;
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AC) return null;
   try { baglam = new AC(); } catch { return null; }
@@ -86,7 +89,7 @@ function donguyuZamanla(t0, hedef) {
 function muzigiBaslat() {
   if (muzik || !ayar.acik) return;
   const b = baglamiAl();
-  if (!b) { muzik = { zamanlayici: null }; return; }
+  if (!b) { muzik = { zamanlayici: null, kazanc: null }; return; }
   if (b.state === 'suspended') b.resume();
   // Her başlatmada yeni kazanç: kapatınca önceden zamanlanmış notalar bununla birlikte susar, açınca üst üste binmez.
   muzikKazanc = b.createGain();

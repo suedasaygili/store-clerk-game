@@ -36,7 +36,7 @@ function parmak(page, cdp) {
 export const test = temel.extend({
   ...(DOKUNMATIK ? { hasTouch: true } : {}),
   page: async ({ page }, use) => {
-    await page.addInitScript(() => { window.__fareBakisiKapali = true; });
+    await page.addInitScript(() => { window.__fareBakisiKapali = true; window.__sesMotoruKapali = true; });
     if (DOKUNMATIK) {
       const cdp = await page.context().newCDPSession(page);
       Object.defineProperty(page, 'mouse', { value: parmak(page, cdp), configurable: true });

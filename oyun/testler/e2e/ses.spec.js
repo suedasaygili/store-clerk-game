@@ -14,6 +14,7 @@ async function dugmeyeBas(page) {
   await page.waitForTimeout(60);
 }
 async function ac(page, adres) {
+  await page.addInitScript(() => { window.__sesMotoruAcik = true; }); // bu dosya gerçek Web Audio ile koşar
   const hatalar = [];
   page.on('pageerror', (e) => hatalar.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') hatalar.push(m.text()); });
