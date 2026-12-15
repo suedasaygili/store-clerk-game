@@ -230,6 +230,7 @@ test('fazla sıkınca çatlak kalıcı büyür (hasar kaydedilir), sıkılmaz; i
   await koluCek(page, 180);
   d = await durum(page);
   expect(d.hasarlar).toEqual(['catlak-buyudu', 'catlak-buyudu']);
+  expect(await page.evaluate(() => window.__ses.calinanlar.filter((x) => x === 'catlama').length)).toBe(2); // her büyümede çatlama sesi
 });
 
 test('kol çekilirken fare çalışma alanından çıkarsa bırakılmış sayılır', async ({ page }) => {
