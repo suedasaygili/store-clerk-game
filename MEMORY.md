@@ -100,6 +100,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **TEST EDİLMEDİ** Müşteri hatırlaması: `?ekran=donen-musteri`; tam satır `arsiv-20-oturum-29-31.md`.
 - ⏸️ En sona (Sueda 2026-12-11): oyun bitince itch.io'da yayınla (HTML zip, önce Restricted deneme sayfası), depoyu gizli yap, deneme bağlantısını Pages'ten itch.io'ya taşı.
 - ⏸️ Sonra: plan listesi bitti; yeni iş Sueda seçer. Oda genişletmesi (arka oda + çatı) yeterli, 3. oda şimdilik gerekmez (Sueda 2026-12-11).
+- ⏸️ Video fikri (cogsmakesgames, Sueda 2026-12-15): süs koleksiyon defteri (kategori 3/11, set bitince hikâye/ödül açılır) + süse stil/malzeme seçimi; "dünya canlı, süs angarya değil".
+- ⏸️ Video fikri (Job Site: Electrician, 2026-12-15): metal köşesine "Devre" ekranı; parçayı raya tak, tel bağla, kolu kaldırınca yansın.
 - ✅ **Evcil hayvan** (PR 37): kedi, köpek, kurbağa Sueda'nın denemesinden geçti (2026-12-11); tam satır `arsiv-19-oturum-27-28.md`.
 - 🧪 **TEST EDİLMEDİ** (tam satırlar `arsiv-20-oturum-29-31.md` sonunda): arka oda `?ekran=oda`, alet yükseltmesi `alet-katalog`, hediye paketi `paket`, çatı `cati`, yan duvar `yan-duvar`, gitar + koltuk `gitar-koltuk`.
 - ✅ İlk gün rehberi + köşe tabelaları (Sueda "güzel olmuş", PR 50): `?ekran=rehber`; tam satır `arsiv-22-oturum-32.md`.
@@ -166,16 +168,16 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Son test sayıları (Oturum 34): Vitest 1012/1012; e2e 596/596 (4 işçiyle 13 dk). Öncekiler `arsiv-21-oturum-31.md`.
 
 ## Verimlilik önerileri (Sueda için)
+- Instagram/TikTok bağlantısı Claude'a açılmaz; ekran kaydı (10-30 sn) + "şunu beğendim" satırı gönder, kareler çıkarılıp incelenir.
 - Denemede `?ekran=…` / `?dalga=N` kısayollarını kullan; her istekte tek mekanik iste; beğenmediğini nedeniyle söyle. Tam liste: `docs/hafiza/arsiv-7-oturum-15-16.md`.
 
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
-- **Oturum 1-32**: özet satırı ve PR listesi `arsiv-21-oturum-31.md` sonunda; günlükler `arsiv-7…` … `arsiv-22`.
-
-
-### 2026-12-11 — Oturum 33: İlk gün rehberi + köşe tabelaları (dal `claude/project-thread-bqvf02`)
-- Orin'in ilk ziyareti rehber: şeritte Orin'in sözü + yanıp sönen çerçeve, 5 alet ekranında Orin kutusu, "Rehberi geç"; dört köşeye ahşap tabela. Kısayollar 8 sütun.
-- Sıradaki adım: PR 50 birleşti (Sueda "güzel olmuş"); sıradaki iş ses ve müzik (2. madde).
+- **Oturum 1-33**: özet satırı ve PR listesi `arsiv-21-oturum-31.md` sonunda; günlükler `arsiv-7…` … `arsiv-22`.
 
 ### 2026-12-15 — Oturum 34: İngilizce dil seçeneği (dal `claude/project-thread-c5xhft`)
 - Bütün oyun İngilizce (~1900 yazı, Claude'un çevirisi): tek noktadan çeviri, Tezgâh'ta "TR | EN", giriş kartında seçim; 50 ekranda ve veri dosyalarında eksik yok, 596 e2e İngilizce taranıp oynanış eksikleri kapatıldı.
 - Sıradaki adım: Sueda PR'ı birleştirir, `…/deneme/?dil=en` ile dener; beğenmediği İngilizce sözleri söyler. Sonra ses ve müzik (paralel iş).
+
+### 2026-12-15 — Oturum 35: Instagram video fikirleri (dal `claude/project-thread-j8tzot`)
+- Sueda iki ekran kaydı gönderdi; kareler ffmpeg ile çıkarılıp incelendi (Instagram bağlantısı doğrudan açılmıyor). İki fikir ⏸️ olarak not alındı, kod yok.
+- Sıradaki adım: Oturum 34'teki gibi (İngilizce denemesi, sonra ses ve müzik); video fikirleri Sueda isteyince.
