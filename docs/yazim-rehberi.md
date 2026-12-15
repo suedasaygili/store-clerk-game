@@ -32,5 +32,14 @@ müşteri konuşmalarını `testler/dilDenetimi.test.js` denetler.
 12. **Bitti iletisi küçük bir sevinç + sıradaki iş:** "Göçük düzeldi! Hazır tepsisine koyabilirsin."
 13. **Beceri hatası sakin anlatılır, suçlamaz:** "Fazla sıktın, çatlak büyüdü." (ne oldu + sonucu, virgülle)
 
+## İngilizce (2026-12-15)
+14. **Aynı kurallar İngilizcede de geçerli.** Kısaltma serbest ("it's", "I'll"), yarım cümle olur; "Kindly", "Please be
+    informed", "It is my pleasure" gibi çeviri kokan kalıp yok.
+15. **Tonlar İngilizcede de ayrı:** neşeli "Hiii!", "Ooh, I love it!"; resmi "Good day. My compliments."; huysuz "Hmph.",
+    "Here. Take it."; gizemli "Don't ask where I found it."; utangaç "Um… I'm not bothering you, am I?"; telaşlı
+    "Sorry, I'm in a rush!".
+16. **İngilizce yazı Türkçeden uzunsa kısalt**, kutuya sığdırmak için anlamı daralt ("Empty back room. Buy furniture in the
+    Catalog, place it with Decorate."). Sözlük ve kurallar: `docs/superpowers/specs/2026-12-15-ingilizce-design.md`.
+
 ## Sıradaki adımlar
 - 3. adım: mini oyunlar, Katalog, Düzenle, evcil hayvan, tezgâh iletileri.

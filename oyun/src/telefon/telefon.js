@@ -25,7 +25,7 @@ const STIL = `
 `;
 
 /** Sayfaya telefon stilini, "yan çevir" uyarısını ve ilk dokunuşta tam ekranı ekler. */
-export function telefonKabugunuKur(pencere = globalThis.window) {
+export function telefonKabugunuKur(pencere = globalThis.window, cevir = (m) => m) {
   if (!pencere?.document) return;
   const belge = pencere.document;
   const stil = belge.createElement('style');
@@ -33,8 +33,8 @@ export function telefonKabugunuKur(pencere = globalThis.window) {
   belge.head.appendChild(stil);
   const uyari = belge.createElement('div');
   uyari.id = 'yanCevir';
-  uyari.innerHTML = '<div class="simge">↻</div><div>Telefonu yan çevir</div>'
-    + '<div class="not">Oyun yatay ekranda oynanır. iPhone\'da tam ekran için: Paylaş › Ana Ekrana Ekle.</div>';
+  uyari.innerHTML = `<div class="simge">↻</div><div>${cevir('Telefonu yan çevir')}</div>`
+    + `<div class="not">${cevir('Oyun yatay ekranda oynanır. iPhone\'da tam ekran için: Paylaş › Ana Ekrana Ekle.')}</div>`;
   belge.body.appendChild(uyari);
   const dokunmatik = pencere.matchMedia?.('(pointer: coarse)').matches;
   if (dokunmatik) {
