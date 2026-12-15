@@ -1,6 +1,7 @@
 // Bile ekranı (Büyülü hançer): hançere tıkla (al), taşın üstünde basılı tutup sağa sola sürt.
 // Açı farenin taştan yüksekliğinden: 15–30° biler; yatık ilerletmez (ileti), dik kalıcı çentik açar.
 import Phaser from 'phaser';
+import { sesCal } from '../../ses/sesMotoru.js';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { bileGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
@@ -94,6 +95,7 @@ export class BileSahnesi extends AletEkrani {
         const dx = p.x >= x0 && p.x <= x1 ? p.x - this.son : 0;
         this.son = p.x;
         if (dx !== 0) {
+          sesCal('bileme'); // taşta çelik sürtünmesi (aralıklı çalar)
           const { bile, hasar, ileti } = surt(this.bile, dx, this.aci);
           let d = bileGuncelle(this.durum, bile);
           if (hasar) d = hasarEkle(d, hasar);

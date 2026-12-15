@@ -1,6 +1,7 @@
 // Sil ekranı (Lanetli kolye): süngere tıkla (al), lanet rününün üstünde basılı tutup ov; rün parça parça solar.
 // Sueda kartta "Sil, sonra çiz" seçti. Ceza yok, kalıcı iz yok. Sünger keçede tıklanan yere bırakılır.
 import Phaser from 'phaser';
+import { sesCal } from '../../ses/sesMotoru.js';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { silGuncelle } from '../../durum/oyunDurumu.js';
@@ -69,6 +70,7 @@ export class SilSahnesi extends AletEkrani {
     const a = alanda(p);
     const yeni = silSur(this.asinma, this.hucreler, this.onceki, a, this.sungerAyari);
     this.onceki = a;
+    sesCal('ovma'); // süngerin hışırtısı (aralıklı çalar)
     if (yeni.every((v, i) => v === (this.asinma[i] ?? 0))) return;
     this.ileti = null;
     this.registry.set('durum', silGuncelle(this.durum, { asinma: yeni }));

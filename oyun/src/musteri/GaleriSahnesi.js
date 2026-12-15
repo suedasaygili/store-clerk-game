@@ -18,6 +18,7 @@ export class GaleriSahnesi extends Phaser.Scene {
   constructor() { super('Galeri'); }
 
   create(veri = {}) {
+    this.sesDugmesiYeri = 'gizli'; // deneme galerisi: üst sıra portrelerle dolu (Oturum 34)
     this.sayfa = veri.sayfa ?? 0;
     this.ifade = veri.ifade ?? 'normal';
     this.varyant = veri.varyant ?? 0;

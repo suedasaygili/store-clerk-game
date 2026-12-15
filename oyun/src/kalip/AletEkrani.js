@@ -4,7 +4,8 @@
 import Phaser from 'phaser';
 import { GENISLIK, ALAN, PANEL, RENK, YAZI, SAYI } from '../ayarlar.js';
 import { ADIMLAR, adimDurumlari, akisAdlari, akisKomsulari } from './adimCubugu.js';
-import { PANEL_IC, dugmeKutulari } from './duzen.js';
+import { PANEL_IC, dugmeKutulari, SES_DUGMESI } from './duzen.js';
+import { sesCal } from '../ses/sesMotoru.js';
 import { adimaGec, gelenGuncelle } from '../durum/oyunDurumu.js';
 import { GORUS } from '../tezgah/bakis.js';
 import { hazirla, fisSozu, bakisaGec } from '../tezgah/dukkan.js';
@@ -33,6 +34,7 @@ export class AletEkrani extends Phaser.Scene {
 
   // --- Ortak kurulum ---
   create() {
+    this.ileriAcik = undefined; // sahne nesnesi yeniden kullanılır; "tamam" sesi yalnız bu girişte biten adımda çalsın
     const { esya } = this.durum;
     const komsu = esya ? akisKomsulari(esya, this.scene.key) : null;
     // Tezgâh'ta iş bitmiş eşya (hazır tepsisinde) varsa çubuk son adımı (Hazır) gösterir.
@@ -80,7 +82,7 @@ export class AletEkrani extends Phaser.Scene {
   rehberiKur() {
     const soz = rehberSahneSozu(this.durum, this.scene.key);
     if (!soz) { this.rehber = null; return; }
-    const sag = (this.dugmeler.tezgah?.kutu.x ?? GENISLIK - 16) - 12;
+    const sag = Math.min(this.dugmeler.tezgah?.kutu.x ?? GENISLIK - 16, SES_DUGMESI.x) - 8; // ses düğmesinin solunda
     const k = { x: Math.max(this.adimCubuguSonu + 20, ALAN.w), y: 8, h: 50 };
     k.w = sag - k.x;
     const g = this.add.graphics();
@@ -169,6 +171,7 @@ export class AletEkrani extends Phaser.Scene {
     const alan = this.add.zone(kutu.x, kutu.y, kutu.w, kutu.h).setOrigin(0).setInteractive({ useHandCursor: true });
     alan.on('pointerup', () => {
       if (hangisi === 'ileri' && !this.ileriAcik) return;
+      sesCal('tik');
       if (ayar.oncesinde) ayar.oncesinde(this); // ör. Teslim: yeni müşteri için durumu sıfırla
       // İşten tezgâha dönüş (⌂ Tezgâh, ‹ Gelen, ‹ Tezgâha dön) tezgâh görünümünde açılır, pencerede değil (Sueda)
       else if (ayar.sahne === 'Tezgah') this.registry.set('durum', bakisaGec(this.durum, 'tezgah'));
@@ -179,7 +182,9 @@ export class AletEkrani extends Phaser.Scene {
 
   /** İleri düğmesini bittiMi()'ye göre açar ya da söndürür. Alt sınıf durum değişince çağırır. */
   ileriyiGuncelle() {
+    const onceki = this.ileriAcik;
     this.ileriAcik = this.bittiMi();
+    if (onceki === false && this.ileriAcik) sesCal('tamam'); // adım şimdi bitti (ekran açılırken bitmişse çalmaz)
     const { geri, ileri, tezgah } = this.dugmeler;
     for (const d of [geri, tezgah]) {
       if (!d) continue;

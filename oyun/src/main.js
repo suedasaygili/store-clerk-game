@@ -35,6 +35,11 @@ import { SandikSahnesi } from './sandik/SandikSahnesi.js';
 import { ekranSahnesi, ekranVerisi, hazirDurum, adrestenEkran, ekranEsyasi, adrestenDalga, dalgaDurumu } from './durum/hazirDurumlar.js';
 import { baslangicDurumu } from './tezgah/dukkan.js';
 import { telefonKabugunuKur } from './telefon/telefon.js';
+import { SesSahnesi } from './ses/SesSahnesi.js';
+import { sesiKur } from './ses/sesMotoru.js';
+import { diliKur, cevir } from './dil/etkinDil.js';
+
+diliKur(window); // ?dil=en, kayıtlı seçim ya da tarayıcı dili; İngilizcede her yazı sözlükten çevrilir
 
 // Yazı tipleri yüklenmeden çizersek Phaser yedek yazı tipini kullanır; önce bekle.
 async function yaziTipleriniBekle() {
@@ -77,9 +82,11 @@ const sahneler = [
   new GaleriSahnesi(),
   new DuzenleSahnesi(),
   new SandikSahnesi(),
+  new SesSahnesi(), // en sonda: her sahnenin üstünde çizilir (ses düğmesi)
 ];
 
-telefonKabugunuKur(window); // telefonda: yan çevir uyarısı, tam ekran, kaydırma kapalı
+sesiKur(window); // müzik ilk dokunuşta başlar; window.__ses testler için
+telefonKabugunuKur(window, cevir); // telefonda: yan çevir uyarısı, tam ekran, kaydırma kapalı
 await yaziTipleriniBekle();
 
 // Deneme kısayolu: adreste ?ekran=parlat (ya da #ekran=parlat) varsa o ekran, önceki adımlar bitmiş hâlde açılır.

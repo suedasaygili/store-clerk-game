@@ -2,6 +2,7 @@
 // Çekici al; bir noktaya basılı tut: güç dolar; yeşil bantta bırak. Hafif vuruş düzeltmez (ceza yok),
 // sert vuruş düzeltir ama kalıcı çekiç izi bırakır. Gerçek süre (rawDelta, en çok 100 ms) kullanılır.
 import Phaser from 'phaser';
+import { sesCal } from '../../ses/sesMotoru.js';
 import { AletEkrani } from '../../kalip/AletEkrani.js';
 import { RENK, YAZI, SAYI, ALAN } from '../../ayarlar.js';
 import { cekicGuncelle, hasarEkle } from '../../durum/oyunDurumu.js';
@@ -109,6 +110,7 @@ export class CekicSahnesi extends AletEkrani {
       this.registry.set('durum', d);
       this.ileti = ileti;
       this.cameras.main.shake(80, 0.004);
+      sesCal('cekic', { guc: this.guc }); // güçlü vuruş daha yüksek sesli
     }
     this.guc = 0;
     this.yenile();

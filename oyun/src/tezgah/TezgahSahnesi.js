@@ -4,6 +4,8 @@
 // Dünyadaki her şey `dunya` kabında ve ana kamerada; adım çubuğu, şerit ve eldeki eşya ikinci (ui) kamerada.
 // Kutular içeride dünya koordinatında tutulur; dışarıya (testlere) o anki ekrandaki yerleriyle verilir.
 import Phaser from 'phaser';
+import { dilSeciciKur } from '../dil/dilSecici.js';
+import { yaziyiSigdir } from '../kalip/sigdir.js';
 import { AletEkrani } from '../kalip/AletEkrani.js';
 import { GENISLIK, YUKSEKLIK, RENK, YAZI, SAYI, playtestMi } from '../ayarlar.js';
 import { sikkeKoy, SIKKE } from './sikkeCiz.js';
@@ -21,6 +23,7 @@ import { tezgahCiz, musteriDokusu } from './tezgahCiz.js';
 import { KOSELER, koseIletisi } from './tezgahKurallari.js';
 import { satinAl, susDurumu, yukseltmeAl, yukseltmeDurumu, musteriOf, sabirsizMi, fisSozu, penceredekiSoz, penceredenAl, raftanSec, tezgahIletisi, koseHedefi, aletHedefi, bakisaGec, musteriIletisi, gunSonuKapat } from './dukkan.js';
 import { GORUS, BAKIS, GECIS_MS, tusBakisi, tekerBakisi, ekranda, bakmaHedefi, yaklas, odaDugmesiHedefi, odaDugmesiYazisi, catiDugmesiHedefi, catiDugmesiYazisi, bakisDugmesiHedefi, bakisDugmesiYazisi } from './bakis.js';
+import { SES_DUGMESI } from '../kalip/duzen.js';
 import { odaCiz } from './odaCiz.js';
 import { petiKur } from '../pet/petSahnede.js';
 import { oyalayabilirMi, oyala, oyalamaIletisi, buluntuAl, sahiplen } from '../pet/petKurallari.js';
@@ -136,6 +139,7 @@ export class TezgahSahnesi extends AletEkrani {
     this.seridiKur();
     this.sikkeSayaciniKur();
     this.odaDugmesiniKur();
+    this.dilKutulari = dilSeciciKur(this, { engel: () => this.katalogAcik || this.kayiyor });
     this.katalogKur(Boolean(veri.katalogAcik), veri.katalogSayfa ?? 0, veri.katalogKategori ?? 'A');
     // Sahiplenme kartı (Görev 8): yatak alınmış, hayvan seçilmemişse odaya bakınca açılır
     this.sahiplenme = sahiplenmeKartiKur(this, Boolean(dukkan.petBekliyor && !dukkan.pet), (tur, renk, ad) => {
@@ -287,7 +291,7 @@ export class TezgahSahnesi extends AletEkrani {
 
   /** Üst çubukta, sikke sayacının solunda: "Arka oda ↻" (odadayken "Pencere ↻"). Yana dönüp arka odaya bakar. */
   odaDugmesiniKur() {
-    const k = { x: GENISLIK - 330, y: 14, w: 150, h: 36 };
+    const k = { x: SES_DUGMESI.x - 10 - 150, y: 14, w: 150, h: 36 }; // sağında ses düğmesi (Oturum 34)
     const g = this.add.graphics().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(k.x, k.y, k.w, k.h, 4);
     const yazi = this.add.text(k.x + k.w / 2, k.y + k.h / 2, odaDugmesiYazisi(this.bakis), { fontFamily: YAZI, fontSize: '16px', color: RENK.vurgu }).setOrigin(0.5);
     this.add.zone(k.x, k.y, k.w, k.h).setOrigin(0).setInteractive({ useHandCursor: true })
@@ -756,6 +760,9 @@ export class TezgahSahnesi extends AletEkrani {
     const varsayilan = this.bakis === 'cati' ? catiIletisi() : this.bakis === 'oda' ? odaIletisi(this.durum.dukkan) : tezgahIletisi(this.durum, Boolean(this.eldeki)); // ziyaretçiyi balonu gösterir
     const orin = ['pencere', 'tezgah'].includes(this.bakis) ? this.rehberAdimi() : null; // ilk gün rehberi: Orin konuşur
     this.iletiYazisi.setText(this.ileti ?? (orin ? `Orin: ${orin.soz}` : varsayilan)).setColor(!this.ileti && orin ? RENK.vurgu : '#cfc6dc');
+    // Şeritteki ileti Düzenle düğmesine (rehberde "Rehberi geç"e) kadar sığar; uzun (İngilizce) iletide yazı küçülür
+    const sinir = this.rehber?.gecKutusu?.x ?? (this.kisayolDugmesi.x - 260);
+    yaziyiSigdir(this.iletiYazisi, sinir - 10 - this.iletiYazisi.x);
     const { kutu, g, yazi } = this.bakisDugmesi;
     g.clear().lineStyle(2, sayiRenk(RENK.vurgu)).strokeRoundedRect(kutu.x, kutu.y, kutu.w, kutu.h, 4);
     yazi.setText(bakisDugmesiYazisi(this.bakis));
