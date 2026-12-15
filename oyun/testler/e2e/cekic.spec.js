@@ -63,6 +63,7 @@ test('hafif vuruş düzeltmez; bantta düzeltir; sert vuruş çekiç izi bırak�
   const d = await durum(page);
   expect(d.cekic.duzelenler).toEqual([0, 1]);
   expect(d.hasarlar).toEqual([{ tur: 'cekic-izi' }]);
+  expect(await page.evaluate(() => window.__ses.calinanlar.filter((a) => a === 'tok').length)).toBe(1); // kalıcı iz: tok "tak" (2026-12-15)
   expect(await sahne(page, 'ileti')).toBe('Fazla sert vurdun, göçük düzeldi ama iz kaldı');
 });
 

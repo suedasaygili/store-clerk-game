@@ -1,6 +1,6 @@
 // Sesleri ve müziği Web Audio ile çalar (dosya yok). Tarayıcılar ilk dokunuştan önce ses çaldırmaz:
 // müzik ilk tıklamada/tuşta başlar. Testler window.__ses ile neyin çaldığına bakar.
-import { sesAyariniOku, sesAyariniYaz, sesiCevir, sesTarifi, calinsinMi, MUZIK, muzikNotalari } from './sesKurallari.js';
+import { sesAyariniOku, sesAyariniYaz, sesiCevir, sesTarifi, calinsinMi, MUZIK, muzikNotalari, SUREKLI_SESLER } from './sesKurallari.js';
 
 const depo = () => { try { return globalThis.localStorage; } catch { return null; } };
 
@@ -12,6 +12,7 @@ let gurultuTamponu = null;
 let muzik = null; // { zamanlayici, sonrakiDongu }
 let dokunuldu = false;
 const son = {};
+const surekliler = {}; // ad → { kaynak, kazanc, zamanlayici }: çalan sürekli sesler
 const calinanlar = [];
 const dinleyiciler = new Set();
 
@@ -26,8 +27,8 @@ function baglamiAl() {
   ana = baglam.createGain();
   ana.gain.value = ayar.acik ? 1 : 0;
   ana.connect(baglam.destination);
-  // 1 sn beyaz gürültü (ovma, çekiç tozu)
-  gurultuTamponu = baglam.createBuffer(1, baglam.sampleRate, baglam.sampleRate);
+  // beyaz gürültü (ovma, bileme, çekiç tozu)
+  gurultuTamponu = baglam.createBuffer(1, baglam.sampleRate * 2, baglam.sampleRate); // 2 sn: döngüde tekrar duyulmasın
   const v = gurultuTamponu.getChannelData(0);
   for (let i = 0; i < v.length; i++) v[i] = Math.random() * 2 - 1;
   return baglam;
@@ -61,9 +62,46 @@ function parcaCal(p, t, hedef) {
   kaynak.stop(bitis + 0.02);
 }
 
+/** Sürekli sesi başlatır ya da uzatır: tek gürültü kaynağı döngüde çalar, ses düzeyi yumuşakça açılıp kapanır. */
+function surekliCal(ad) {
+  const t = SUREKLI_SESLER[ad];
+  const b = baglamiAl();
+  if (!b) return;
+  if (b.state === 'suspended') b.resume();
+  let s = surekliler[ad];
+  if (!s) {
+    const kaynak = b.createBufferSource();
+    kaynak.buffer = gurultuTamponu;
+    kaynak.loop = true;
+    const suzgec = b.createBiquadFilter();
+    suzgec.type = 'bandpass';
+    suzgec.frequency.value = t.suzgec;
+    suzgec.Q.value = t.q;
+    const kazanc = b.createGain();
+    kazanc.gain.value = 0;
+    kaynak.connect(suzgec).connect(kazanc).connect(ana);
+    kaynak.start();
+    s = surekliler[ad] = { kaynak, kazanc, zamanlayici: null };
+    kazanc.gain.setTargetAtTime(t.ses, b.currentTime, 0.03); // yumuşak giriş
+  }
+  clearTimeout(s.zamanlayici);
+  s.zamanlayici = setTimeout(() => surekliSustur(ad), t.tutma * 1000);
+}
+
+function surekliSustur(ad) {
+  const s = surekliler[ad];
+  if (!s) return;
+  delete surekliler[ad];
+  clearTimeout(s.zamanlayici);
+  const t = SUREKLI_SESLER[ad];
+  s.kazanc.gain.setTargetAtTime(0, baglam.currentTime, t.sonme / 3);
+  s.kaynak.stop(baglam.currentTime + t.sonme * 2);
+}
+
 /** Bir alet sesini çalar. Ses kapalıysa ya da az önce çaldıysa (ovma) hiçbir şey yapmaz. */
 export function sesCal(ad, secenek) {
   if (!ayar.acik) return false;
+  if (SUREKLI_SESLER[ad]) { surekliCal(ad); if (son[ad] === undefined || performance.now() - son[ad] > 400) calinanlar.push(ad); son[ad] = performance.now(); return true; }
   const simdi = performance.now();
   if (!calinsinMi(ad, simdi, son[ad])) return false;
   son[ad] = simdi;
@@ -122,7 +160,7 @@ export function sesiAcKapa() {
   ayar = sesiCevir(ayar);
   sesAyariniYaz(depo(), ayar);
   if (ana) ana.gain.setTargetAtTime(ayar.acik ? 1 : 0, baglam.currentTime, 0.05);
-  if (ayar.acik) { if (dokunuldu) muzigiBaslat(); } else muzigiDurdur();
+  if (ayar.acik) { if (dokunuldu) muzigiBaslat(); } else { muzigiDurdur(); Object.keys(surekliler).forEach(surekliSustur); }
   dinleyiciler.forEach((f) => f(ayar.acik));
   return ayar.acik;
 }
@@ -139,5 +177,6 @@ export function sesiKur(pencere) {
   };
   pencere.addEventListener('pointerdown', ilk, true);
   pencere.addEventListener('keydown', ilk, true);
-  pencere.__ses = { calinanlar, acikMi: () => ayar.acik, muzikCaliyor: () => !!muzik, baglamDurumu: () => baglam?.state ?? null };
+  pencere.__ses = { calinanlar, acikMi: () => ayar.acik, muzikCaliyor: () => !!muzik, baglamDurumu: () => baglam?.state ?? null,
+    surekliCalanlar: () => Object.keys(surekliler), cal: (ad, s) => sesCal(ad, s) };
 }

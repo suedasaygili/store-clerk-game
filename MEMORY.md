@@ -71,6 +71,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 | Süs "çevirme"yi yatay ayna yapmak — YANLIŞ | "Tam 90 derece çevirmekti"; ön › sağ yan › arka › sol yan çizimi ✅ |
 | Takılı huniyi şişe boynunun üstünde bütün olarak çizmek — KÖTÜ | Sueda: "huni şişenin içinde gözüksün"; koni ağızda, boru boyun camının ardında ✅ |
 | Steam'de yayınlamak (şimdilik) — KULLANILMAYACAK | 100 dolar giriş ücreti; itch.io ✅ (Sueda 2026-12-12) |
+| Ovma/bileme sesini kısa patlamalarla art arda çalmak — KÖTÜ | Sueda (telefonda): "taramalı gibi"; tek kesintisiz hışırtı, durunca söner ✅ (`SUREKLI_SESLER`) |
+| Yönlendirme uyarılarına ("Önce çekici al" vb.) ses — KULLANILMAYACAK | Sueda 2026-12-15: "uyarılara sese gerek yok"; yalnız kalıcı iz (hasar) ses çıkarır |
 | Şatafatlı/çeviri kokan müşteri sözleri ("Kader beni buraya getirdi", "Takdire şayan", her yerde "…", "Yine ben" tekrarı) — KÖTÜ | "Çok AI hissettiriyor"; `docs/yazim-rehberi.md` ✅ |
 
 ## ✅ Kesinleşen kararlar (kısa)
@@ -109,7 +111,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ✅ İlk gün rehberi + köşe tabelaları (Sueda "güzel olmuş", PR 50): `?ekran=rehber`; tam satır `arsiv-22-oturum-32.md`.
 - 🧪 **TEST EDİLMEDİ** İngilizce (Oturum 34, çeviriler Claude'un): Tezgâh üst çubuğunda "TR | EN", giriş kartında "Türkçe | English"; tarayıcı Türkçe değilse İngilizce açılır. Dene: `…/deneme/?dil=en`; görüntüler `kontroller/ingilizce-*.png`.
 - 🧪 **TEST EDİLMEDİ** Gün sonu kartı (Oturum 32, sözler Claude'un): günün son teslimiyle dönünce "N. gün bitti", tamir, kazanılan sikke, geri gelenler; "Yeni güne başla ›". `?ekran=gun-sonu`, `kontroller/gun-sonu.png`.
-- 🧪 **TEST EDİLMEDİ** Ses ve müzik (Oturum 36, sesler/müzik Claude'un): Web Audio ile kodla üretilir (dosya yok); sakin müzik kutusu döngüsü ilk tıklamada başlar; üst çubukta hoparlör düğmesi + M tuşu aç/kapa (seçim saklanır); sesler: ovma (Parlat, Sil), bileme, çekiç, sikke, düğme tıkı, adım bitti çanı.
+- 🧪 **TEST EDİLMEDİ** Ses ve müzik (Oturum 36, sesler/müzik Claude'un): Web Audio ile kodla üretilir (dosya yok); sakin müzik kutusu döngüsü ilk tıklamada başlar; üst çubukta hoparlör düğmesi + M tuşu aç/kapa (seçim saklanır); Sueda 2026-12-15 "gayet iyi"; hata (kalıcı iz) sesleri eklendi: çatlama, çizik, damla, tok. Tam liste `docs/ses-listesi.md`.
 - 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10); tam satır `arsiv-19-oturum-27-28.md`.
 
 ## 🌙 Sabah bakılacak
@@ -169,7 +171,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Dil: `src/dil/dil.js` saf çevirmen, `etkinDil.js` (`setText` yaması), `dilSecici.js`, `en/*.js` sözlük, `kalip/sigdir.js`; kalıp işaretleri ve `DIL_TARAMA=1` tasarım belgesinde.
 - Ses: `src/ses/sesKurallari.js` (saf: ayar, `SESLER` tarifleri, `calinsinMi`, `sikkeArttiMi`, `muzikNotalari`), `sesMotoru.js` (Web Audio, `sesCal(ad)`, `window.__ses`), `SesSahnesi.js` (en üstte, `active: true`; sahne `sesDugmesiYeri` ile taşır/gizler); `duzen.js` `SES_DUGMESI`; testler `ses.test.js`, `e2e/ses.spec.js`.
 - Hatırlama, telefon, yazılar kod haritası satırları: `arsiv-20-oturum-29-31.md`.
-- Son test sayıları (Oturum 36, ses + dil birleşince): bkz. günlük. Öncekiler `arsiv-21-oturum-31.md`.
+- Son test sayıları (Oturum 36, ses + dil birleşince): Vitest 1032/1032; e2e 604/605 (oda.spec Çevir testi tam koşuda bir kez kırıldı, tek başına geçti). Öncekiler `arsiv-21-oturum-31.md`.
 
 ## Verimlilik önerileri (Sueda için)
 - Instagram/TikTok bağlantısı Claude'a açılmaz; ekran kaydı (10-30 sn) + "şunu beğendim" satırı gönder, kareler çıkarılıp incelenir.
@@ -188,4 +190,4 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-15 — Oturum 36: Ses ve müzik (dal `claude/project-thread-5v7c5a`)
 - Web Audio ile dosyasız sesler + sakin müzik döngüsü; hoparlör düğmesi (⌂ Tezgâh 150→124 daraldı, Arka oda sola kaydı) ve M tuşu. itch.io demo planı + Steam ❌ notu eklendi.
-- Sıradaki adım: Sueda PR'ı birleştirir, oyunda sesi dinler (ses seviyesi, müzik sıkıyor mu); sonra müşteri gelince kapı zili gibi ek sesler.
+- PR 53 birleşti ve yayında; yayın PR 54-55 sonrası sürüm denetimi yüzünden kırıktı, bu PR düzeltti. Sıradaki adım: Sueda sesi dinler (ses seviyesi, müzik sıkıyor mu); sonra kapı zili gibi ek sesler.
