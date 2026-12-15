@@ -58,7 +58,7 @@ export class SesSahnesi extends Phaser.Scene {
     g.fillStyle(sayiRenk(RENK.panel)).fillRoundedRect(k.x, k.y, k.w, k.h, 4);
     g.lineStyle(2, sayiRenk(acik ? RENK.vurgu : RENK.cizgi)).strokeRoundedRect(k.x, k.y, k.w, k.h, 4);
     const r = sayiRenk(acik ? RENK.vurgu : RENK.bekleyenYazi);
-    const x = k.x + 10;
+    const x = k.x + 6; // simge 34 px: 44 px kutuda ortada (çarpı kenara değmesin)
     const y = k.y + k.h / 2;
     g.fillStyle(r);
     g.fillRect(x, y - 4, 6, 8); // hoparlörün gövdesi
