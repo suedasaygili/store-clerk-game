@@ -101,7 +101,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **Kalan 39 eşya** (Oturum 23, Claude'un kararları): kısayollar `?ekran=kitap`, `kilic`, `asa`, `kum-incele`…; liste `arsiv-11-oturum-23.md`. Hikâyede dalga başına 2-4 yeni eşya.
 - ✅ **Mini oyunlar 1-12** (Sueda denedi 2026-12-11: "gayet iyi"): ziyaretçi teklifi + Rün 21 … Yıldız falı; kurallar `docs/mini-oyunlar-listesi.md`, `2026-12-09-mini-oyunlar-design.md`.
 - 🧪 **TEST EDİLMEDİ** Müşteri hatırlaması: `?ekran=donen-musteri`; tam satır `arsiv-20-oturum-29-31.md`.
-- ✅ **Oyunun adı: Mostly Unbroken** (Sueda 2026-12-15), alt başlık "a tiny magic repair shop"; hesap adı @mostlyunbroken (TikTok/Instagram/itch.io 2026-12-15 boştu). ❌ "No Refunds on Curses" KULLANILMAYACAK: itch.io'da "Cursed Outfitters: No Refunds" çok yakın.
+- ✅ **Oyunun adı: Mostly Unbroken** (Sueda 2026-12-15), alt başlık "a tiny magic repair shop"; hesaplar (2026-12-15 açıldı): Instagram @mostlyunbroken, TikTok @mostly_unbroken, Reddit u/mostlyunbroken; itch.io sırada. ❌ "No Refunds on Curses" KULLANILMAYACAK: itch.io'da "Cursed Outfitters: No Refunds" çok yakın.
 - ⏸️ Tanıtım (Sueda 2026-12-15): sosyal medya planı Claude Doc "Sosyal medya tanıtım planı" (TikTok/Reels 8 video, Reddit, itch.io devlog, haftalık takvim); önerilen eklentiler Social Media Skills, Marketing, Marketing Prompt Hub (slop-guard).
 - ⏸️ En sona (Sueda 2026-12-11): oyun bitince itch.io'da yayınla (HTML zip, önce Restricted deneme sayfası), depoyu gizli yap, deneme bağlantısını Pages'ten itch.io'ya taşı. Plan (2026-12-12): ücretsiz demo + aynı sayfada tam sürüm 2-3 dolar.
 - ⏸️ Sonra: plan listesi bitti; yeni iş Sueda seçer. Oda genişletmesi (arka oda + çatı) yeterli, 3. oda şimdilik gerekmez (Sueda 2026-12-11).
