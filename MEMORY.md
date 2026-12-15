@@ -106,7 +106,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - ✅ **Evcil hayvan** (PR 37): kedi, köpek, kurbağa Sueda'nın denemesinden geçti (2026-12-11); tam satır `arsiv-19-oturum-27-28.md`.
 - 🧪 **TEST EDİLMEDİ** Sandık (Sueda 2026-12-11 onayladı; ayrıntılar Claude'un): Orin 2. gelişinde anahtar, 3 yuvada yarım iş, teslimde %30 malzeme, 3 malzeme → tılsım, pencere sağındaki vitrinde satılır (raf yerine süs konmaz, anahtar gelince oradaki süs boş yere taşınır). `?ekran=sandik`, `sandik-dolu`; `kontroller/sandik-*.png`.
 - 🧪 **TEST EDİLMEDİ** (tam satırlar `arsiv-20-oturum-29-31.md` sonunda): arka oda `?ekran=oda`, alet yükseltmesi `alet-katalog`, hediye paketi `paket`, çatı `cati`, yan duvar `yan-duvar`, gitar + koltuk `gitar-koltuk`.
-- 🧪 **TEST EDİLMEDİ** İlk gün rehberi + köşe tabelaları (Oturum 33, sözler Claude'un): yeni oyunda Orin şeritte konuşur, tıklanacak yer altın çerçeveyle yanıp söner, alet ekranlarında üst çubukta Orin kutusu; küre teslim edilince ya da "Rehberi geç" ile kapanır. `?ekran=rehber`, `rehber-hazir`; `kontroller/rehber-*.png`.
+- ✅ İlk gün rehberi + köşe tabelaları (Sueda 2026-12-12 "güzel olmuş", PR 50): yeni oyunda Orin şeritte konuşur, tıklanacak yer altın çerçeveyle yanıp söner, alet ekranlarında üst çubukta Orin kutusu; küre teslim edilince ya da "Rehberi geç" ile kapanır. `?ekran=rehber`, `rehber-hazir`; `kontroller/rehber-*.png`.
 - 🧪 **TEST EDİLMEDİ** Gün sonu kartı (Oturum 32, sözler Claude'un): günün son teslimiyle dönünce "N. gün bitti", tamir, kazanılan sikke, geri gelenler; "Yeni güne başla ›". `?ekran=gun-sonu`, `kontroller/gun-sonu.png`.
 - 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10); tam satır `arsiv-19-oturum-27-28.md`.
 
@@ -177,4 +177,4 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 
 ### 2026-12-11 — Oturum 33: İlk gün rehberi + köşe tabelaları (dal `claude/project-thread-bqvf02`)
 - Orin'in ilk ziyareti rehber: şeritte Orin'in sözü + yanıp sönen çerçeve, 5 alet ekranında Orin kutusu, "Rehberi geç"; dört köşeye ahşap tabela. Kısayollar 8 sütun.
-- Sıradaki adım: Sueda PR'ı birleştirir, oyunu baştan açıp (`…/store-clerk-game/`) ilk tamiri dener; sonra ses ve müzik (2. madde).
+- Sıradaki adım: PR 50 birleşti (Sueda "güzel olmuş"); sıradaki iş ses ve müzik (2. madde).
