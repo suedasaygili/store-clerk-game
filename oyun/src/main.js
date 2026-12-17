@@ -36,6 +36,8 @@ import { ekranSahnesi, ekranVerisi, hazirDurum, adrestenEkran, ekranEsyasi, adre
 import { baslangicDurumu } from './tezgah/dukkan.js';
 import { telefonKabugunuKur } from './telefon/telefon.js';
 import { SesSahnesi } from './ses/SesSahnesi.js';
+import { AcilisSahnesi } from './acilis/AcilisSahnesi.js';
+import { acilisGosterilsinMi } from './acilis/acilisKurallari.js';
 import { sesiKur } from './ses/sesMotoru.js';
 import { diliKur, cevir } from './dil/etkinDil.js';
 
@@ -45,6 +47,7 @@ diliKur(window); // ?dil=en, kayıtlı seçim ya da tarayıcı dili; İngilizced
 async function yaziTipleriniBekle() {
   await Promise.all([
     document.fonts.load(`16px ${YAZI}`),
+    document.fonts.load(`700 16px ${YAZI}`), // açılış logosu tuvale kalın yazılır
     document.fonts.load(`12px ${SAYI}`),
   ]);
 }
@@ -82,6 +85,7 @@ const sahneler = [
   new GaleriSahnesi(),
   new DuzenleSahnesi(),
   new SandikSahnesi(),
+  new AcilisSahnesi(),
   new SesSahnesi(), // en sonda: her sahnenin üstünde çizilir (ses düğmesi)
 ];
 
@@ -105,6 +109,14 @@ const oyun = new Phaser.Game({
   scene: sahneler,
   callbacks: { preBoot: (o) => o.registry.set('durum', ekran ? hazirDurum(ekran, ekranEsyasi(ekran)) : dalga ? dalgaDurumu(dalga) : baslangicDurumu()) },
 });
+
+// Açılış ekranı (2026-12-17): düz adreste önce imza ve ana menü; kısayollar ve e2e testleri (__acilisiAtla) doğrudan açar.
+if (acilisGosterilsinMi({ ekran, dalga, atla: window.__acilisiAtla === true })) {
+  oyun.events.once(Phaser.Core.Events.READY, () => {
+    oyun.scene.stop('Tezgah');
+    oyun.scene.start('Acilis');
+  });
+}
 
 if (ekran) {
   oyun.events.once(Phaser.Core.Events.READY, () => {

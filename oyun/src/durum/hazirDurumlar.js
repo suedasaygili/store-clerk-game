@@ -27,14 +27,14 @@ export const EKRANLAR = {
   'alet-katalog': 'Tezgah',
   'altin-kalem': 'Run', 'buyuk-sunger': 'Sil', 'ipek-bez': 'Parlat', paket: 'Paket',
   run21: 'Run21', ziyaretci: 'Tezgah', 'kazi-kazan': 'KaziKazan', 'kristal-hafiza': 'KristalHafiza', 'uc-sise': 'UcSise', 'buyulu-zar': 'BuyuluZar', 'yuksek-alcak': 'YuksekAlcak', 'iksir-karistir': 'IksirKaristir', 'sikke-cevir': 'SikkeCevir', 'run-carki': 'RunCarki', 'kedi-kupasi': 'KediKupasi', 'takas-pazarligi': 'TakasPazarligi', 'yildiz-fali': 'YildizFali', 'gitar-koltuk': 'Tezgah', 'yan-duvar': 'Tezgah', 'donen-musteri': 'Tezgah', 'gun-sonu': 'Tezgah',
-  sandik: 'Sandik', 'sandik-dolu': 'Sandik', rehber: 'Tezgah', 'rehber-hazir': 'Tezgah',
+  sandik: 'Sandik', 'sandik-dolu': 'Sandik', rehber: 'Tezgah', 'rehber-hazir': 'Tezgah', acilis: 'Acilis',
 };
 
 /** Alet yükseltmesi kısayolları: yükseltme takılı, aletin kendi kısayoluyla aynı ekran ve eşya. */
 const YUKSELTME_KISAYOLU = { 'altin-kalem': 'run', 'buyuk-sunger': 'kolye', 'ipek-bez': 'parlat' };
 
 /** Kısayolun sahneye verdiği açılış verisi (ör. Katalog açık, Alet sekmesinde); çoğu ekranda yok. */
-const EKRAN_VERISI = { 'alet-katalog': { katalogAcik: true, katalogKategori: 'ALET' } };
+const EKRAN_VERISI = { 'alet-katalog': { katalogAcik: true, katalogKategori: 'ALET' }, acilis: { asama: 'menu' } };
 export const ekranVerisi = (ekran) => EKRAN_VERISI[ekran];
 
 /** Kısayolun hangi eşyayla açılacağı: Rün → tılsım, Doldur → iksir şişesi, Taş yuvası → yüzük, Dikiş → pelerin, Çekiç → kalkan, Halka → pusula, Bile → hançer, diğerleri → kristal küre. */
@@ -81,7 +81,7 @@ export function hazirDurum(ekran, esya) {
     return { ...d, dukkan: { ...d.dukkan, yukseltmeler: [ekran] } };
   }
   // İlk gün rehberi (2026-12-11): gerçek yeni oyun; rehber-hazir: Orin'in küresi bitmiş, hazır tepsisinde, tezgâha bakılıyor
-  if (ekran === 'rehber') return baslangicDurumu();
+  if (ekran === 'rehber' || ekran === 'acilis') return baslangicDurumu(); // açılış: ana menü (Yeni oyun yine baştan kurar)
   if (ekran === 'rehber-hazir') {
     const d = raftanSec(penceredenAl(baslangicDurumu()), KRISTAL_KURE.id).durum;
     return hazirla(gelenGuncelle(d, { basladi: true, sonSahne: 'Ayak', enIleri: 'Ayak' }));

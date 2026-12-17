@@ -1,0 +1,21 @@
+// Açılış ekranı (2026-12-17): imza alt yazısı, ana menü, Ayarlar ve Emeği geçenler.
+export const SOZLUK = {
+  'büyülü bir tamir dükkânı': 'a magic repair shop',
+  'Yeni oyun': 'New game',
+  'Devam et': 'Continue',
+  'Ayarlar': 'Settings',
+  'Emeği geçenler': 'Credits',
+  'Henüz kayıtlı oyun yok. Kayıt yakında geliyor.': 'No saved game yet. Saving is coming soon.',
+  'Sürüm': 'Version',
+  'deneme': 'dev',
+  'Ses ve müzik': 'Sound and music',
+  'Açık': 'On',
+  'Kapalı': 'Off',
+  'Oyunda M tuşu ya da üstteki hoparlör de açıp kapatır.': 'In the game, the M key or the speaker at the top does it too.',
+  'Fikir, tasarım ve oyun: Sueda': 'Idea, design and game: Sueda',
+  'Kod ve piksel çizimde yardım: Claude': 'Help with code and pixel art: Claude',
+  'Yazı tipleri: Pixelify Sans, Press Start 2P': 'Fonts: Pixelify Sans, Press Start 2P',
+  'Oyun motoru: Phaser': 'Game engine: Phaser',
+  'Kapat': 'Close',
+  'Açılış': 'Title screen',
+};

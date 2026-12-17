@@ -11,8 +11,9 @@ import * as petSandik from './petSandik.js';
 import * as miniOyunlar from './miniOyunlar.js';
 import * as yeniEsyalarCamDikis from './yeniEsyalarCamDikis.js';
 import * as yeniEsyalarMetalRun from './yeniEsyalarMetalRun.js';
+import * as acilis from './acilis.js';
 
-export const BOLUMLER = { arayuz, kure, esyalar, musteriler, ozelMusteriler, dekor, aletler, petSandik, miniOyunlar, yeniEsyalarCamDikis, yeniEsyalarMetalRun };
+export const BOLUMLER = { arayuz, kure, esyalar, musteriler, ozelMusteriler, dekor, aletler, petSandik, miniOyunlar, yeniEsyalarCamDikis, yeniEsyalarMetalRun, acilis };
 
 export const SOZLUK = Object.assign({}, ...Object.values(BOLUMLER).map((b) => b.SOZLUK));
 export const KALIPLAR = Object.assign({}, ...Object.values(BOLUMLER).map((b) => b.KALIPLAR ?? {}));
