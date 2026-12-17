@@ -1,4 +1,4 @@
-// Bütün tarayıcı testlerinin `test`'i: fareyle etrafa bakma kapalı açılır. Yoksa fare bir kutuya giderken kamera yana
+// Bütün tarayıcı testlerinin `test`'i: açılış ekranı atlanır (acilis.spec.js açar), fareyle etrafa bakma kapalı açılır. Yoksa fare bir kutuya giderken kamera yana
 // kayar ve tıklama ıskalar. Bakmayı sınayan testler `bakmayiAc(page)` ile açar.
 // DOKUNMATIK=1 (Sueda 2026-12-10: "tüm mekanikler telefonda da oluyor mu?"): `page.mouse` parmağa çevrilir; basılı
 // değilken gezinme (hover) olmaz, sağ tık ve teker yoktur. Böylece bütün e2e testleri telefondaki gibi koşar.
@@ -39,7 +39,7 @@ function parmak(page, cdp) {
 export const test = temel.extend({
   ...(DOKUNMATIK ? { hasTouch: true } : {}),
   page: async ({ page }, use) => {
-    await page.addInitScript(() => { window.__fareBakisiKapali = true; window.__sesMotoruKapali = true; });
+    await page.addInitScript(() => { window.__fareBakisiKapali = true; window.__sesMotoruKapali = true; window.__acilisiAtla = true; });
     // DIL_TARAMA=1: bütün testler İngilizce koşar, her testte ekrana çıkıp çevrilemeyen yazılar dosyaya eklenir
     // (yazı denetleyen testler bu kipte kırılır; amaç oynanış sırasında çıkan iletileri yakalamak).
     if (DIL_TARAMA) await page.addInitScript(() => { try { localStorage.setItem('dil', 'en'); } catch { /* yok */ } });

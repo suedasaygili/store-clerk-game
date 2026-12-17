@@ -17,7 +17,7 @@
 
 Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi bekleniyor · ⏸️ İLERİDE / şimdilik seçilmedi · ❌ KÖTÜ / YANLIŞ / KULLANILMAYACAK (bir daha önerme).
 
-**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye), `arsiv-13-oturum-24.md`, `arsiv-12-oturum-22.md`, `arsiv-14-oturum-24b.md`, `arsiv-15…`, `arsiv-16…`, `arsiv-17-oturum-26.md`, `arsiv-18-oturum-25b-27.md`, `arsiv-19-oturum-27-28.md`, `arsiv-20-oturum-29-31.md`, `arsiv-21-oturum-31.md`, `arsiv-22-oturum-32.md`. Gerekince `grep` ile ara, baştan okuma.
+**Arşiv:** `docs/hafiza/arsiv-1-oturum-1-9.md` (2026-12-06'ya kadarki tam dosya), `arsiv-2-…`, `arsiv-3-oturum-9c-12.md`, `arsiv-4-oturum-13.md`, `arsiv-5-oturum-13-14.md`, `arsiv-6-sabah-kararlari.md` (PR 12), `arsiv-7-oturum-15-16.md`, `arsiv-8-oturum-18.md`, `arsiv-9-oturum-20.md`, `arsiv-10-oturum-21.md`, `arsiv-11-oturum-23.md` (kalan 39 eşya, hikâye), `arsiv-13-oturum-24.md`, `arsiv-12-oturum-22.md`, `arsiv-14-oturum-24b.md`, `arsiv-15…`, `arsiv-16…`, `arsiv-17-oturum-26.md`, `arsiv-18-oturum-25b-27.md`, `arsiv-19-oturum-27-28.md`, `arsiv-20-oturum-29-31.md`, `arsiv-21-oturum-31.md`, `arsiv-22-oturum-32.md`, `arsiv-23-oturum-34-37.md`. Gerekince `grep` ile ara, baştan okuma.
 
 ---
 
@@ -90,8 +90,9 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - **Evcil hayvan** (Sueda 2026-12-09): çoğunlukla ortamı canlandırır + arada yardım (sabırsız müşteriyi oyalar, yatağa sikke bırakır); tür kedi/köpek/kurbağa sahiplenirken seçilir; örnekler `pet-ornekler/` yalnız ilham.
 - **Zemin süsleri 4 yönlü** (PR 36): yeni zemin eşyası ön/sağ/arka/sol çizimiyle gelir (`DONUS_CIZIM` ya da `HER_YANDAN_AYNI`).
 - ✅ Müşteri hatırlaması + pencere balonu (2026-12-11): tam satırlar `arsiv-20-oturum-29-31.md`.
-- **Gün sonu** (Sueda 2026-12-11 "bayıldım"): gün = dalga; kazanılan sikke = teslim + bahşiş + vitrin + mini oyun + pet buluntusu (harcama düşülmez); geri gelen = defterden dönen ya da özel müşterinin 2.+ ziyareti. Tasarım `2026-12-11-gun-sonu-design.md`.
-- **İngilizce** (Sueda 2026-12-12 "kitleyi arttırırız"; KURAL): kaynak Türkçe kalır, Türkçe metin sözlük anahtarı (`src/dil/en/*.js`); her yeni Türkçe yazıya İngilizce satırı eklenir, `dilKapsami.test.js` + `e2e/dil.spec.js` denetler. Tasarım `2026-12-15-ingilizce-design.md`.
+- **Gün sonu** (Sueda 2026-12-11 "bayıldım"): gün = dalga; tam satır `arsiv-23-oturum-34-37.md`, tasarım `2026-12-11-gun-sonu-design.md`.
+- **İngilizce** (KURAL): her yeni Türkçe yazıya `src/dil/en/*.js`'de İngilizce satırı; tam satır `arsiv-23-oturum-34-37.md`.
+- ✅ **Açılış ekranı** (Sueda 2026-12-17 "beğendim baya iyi olmuş"; oyunun adı **Mostly Unbroken**): imza ("Unbroken" çatlar, amberle dikilir) → menü (Yeni oyun, kilitli Devam et, Ayarlar, Emeği geçenler, TR | EN, sürüm) + pencerede parlayan çatlak küre. Tasarım `2026-12-17-acilis-ekrani-design.md`.
 - **Altın sikke** (para 1. adım, Sueda kartta seçti 2026-12-07): ödeme ruh hâlinden mutlu 10 / memnun 6 / üzgün 3 (kayıp yok); Teslim panelinde "Ödeme: +N", Tezgâh'ta sağ üstte sayaç. Tasarım `docs/superpowers/specs/2026-12-07-altin-sikke-design.md`.
 
 ## 🧪 Sueda'nın denemesi bekleyenler / ⏸️ ileride
@@ -103,14 +104,13 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - 🧪 **TEST EDİLMEDİ** Müşteri hatırlaması: `?ekran=donen-musteri`; tam satır `arsiv-20-oturum-29-31.md`.
 - ⏸️ En sona (Sueda 2026-12-11): oyun bitince itch.io'da yayınla (HTML zip, önce Restricted deneme sayfası), depoyu gizli yap, deneme bağlantısını Pages'ten itch.io'ya taşı. Plan (2026-12-12): ücretsiz demo + aynı sayfada tam sürüm 2-3 dolar.
 - ⏸️ Sonra: plan listesi bitti; yeni iş Sueda seçer. Oda genişletmesi (arka oda + çatı) yeterli, 3. oda şimdilik gerekmez (Sueda 2026-12-11).
-- ⏸️ Video fikri (cogsmakesgames, Sueda 2026-12-15): süs koleksiyon defteri (kategori 3/11, set bitince hikâye/ödül açılır) + süse stil/malzeme seçimi; "dünya canlı, süs angarya değil".
-- ⏸️ Video fikri (Job Site: Electrician, 2026-12-15): metal köşesine "Devre" ekranı; parçayı raya tak, tel bağla, kolu kaldırınca yansın.
 - ✅ **Evcil hayvan** (PR 37): kedi, köpek, kurbağa Sueda'nın denemesinden geçti (2026-12-11); tam satır `arsiv-19-oturum-27-28.md`.
 - 🧪 **TEST EDİLMEDİ** (tam satırlar `arsiv-20-oturum-29-31.md` sonunda): arka oda `?ekran=oda`, alet yükseltmesi `alet-katalog`, hediye paketi `paket`, çatı `cati`, yan duvar `yan-duvar`, gitar + koltuk `gitar-koltuk`.
 - ✅ İlk gün rehberi + köşe tabelaları (Sueda "güzel olmuş", PR 50): `?ekran=rehber`; tam satır `arsiv-22-oturum-32.md`.
-- 🧪 **TEST EDİLMEDİ** İngilizce (Oturum 34, çeviriler Claude'un): Tezgâh üst çubuğunda "TR | EN", giriş kartında "Türkçe | English"; tarayıcı Türkçe değilse İngilizce açılır. Dene: `…/deneme/?dil=en`; görüntüler `kontroller/ingilizce-*.png`.
+- 🧪 **TEST EDİLMEDİ** İngilizce (Oturum 34): "TR | EN" Tezgâh'ta ve açılış menüsünde; dene `…/deneme/?dil=en`; tam satır `arsiv-23-oturum-34-37.md`.
 - 🧪 **TEST EDİLMEDİ** Gün sonu kartı (Oturum 32, sözler Claude'un): günün son teslimiyle dönünce "N. gün bitti", tamir, kazanılan sikke, geri gelenler; "Yeni güne başla ›". `?ekran=gun-sonu`, `kontroller/gun-sonu.png`.
-- 🧪 **TEST EDİLMEDİ** Ses ve müzik (Oturum 36, sesler/müzik Claude'un): Web Audio ile kodla üretilir (dosya yok); sakin müzik kutusu döngüsü ilk tıklamada başlar; üst çubukta hoparlör düğmesi + M tuşu aç/kapa (seçim saklanır); Sueda 2026-12-15 "gayet iyi"; hata (kalıcı iz) sesleri eklendi: çatlama, çizik, damla, tok. Tam liste `docs/ses-listesi.md`.
+- 🧪 **TEST EDİLMEDİ** Ses ve müzik (Oturum 36): kodla üretilen sesler + müzik, hoparlör/M tuşu; Sueda "gayet iyi"; tam satır `arsiv-23-oturum-34-37.md`, liste `docs/ses-listesi.md`.
+- 🧪 **TEST EDİLMEDİ** Açılış ekranı oyunda (Oturum 37): düz adreste açılır; menü kısayolu `?ekran=acilis`; görüntüler `acilis-ekrani/oyunda-*.png`. Devam et kayıt sistemi gelene kadar kilitli.
 - 🧪 **TEST EDİLMEDİ (gerçek telefonda)** Telefonda oynama (Sueda 2026-12-10); tam satır `arsiv-19-oturum-27-28.md`.
 
 ## 🌙 Sabah bakılacak
@@ -124,6 +124,7 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - Her yeni kuralda "bilerek boz" denemesi yap; bozmadan sonra kodu geri al ve **tüm testleri yeniden çalıştır** (eski ekran görüntüsüyle yanlış alarm yaşandı). Kırılmayan bozma her zaman eksik test demek değil: davranış gerçekten değişti mi bak.
 - Kısa görsel olayı tek tetikleyici hareketle test et. Hareketli kamerada "tıklama boşa gitmeli"yi aynı karede tetikle.
 - e2e süre/sürükleme, Pixelify "fl", Teslim paneli, yeni eşya listesi dersleri: `arsiv-10-oturum-21.md`.
+- Açılış ekranı (2026-12-17): e2e testleri onu `window.__acilisiAtla` ile atlar (temel.js); açılışı sınayan test init script'te `false` yapar.
 - Yeni oyuna şey eklenince (rehber) `oyunuAc(page)` ile düz ileti bekleyen eski testler kırılır: onları `/?dalga=1` ile aç.
 - Başlangıç durumu değişince testleri hazır durumla aç (`oyunuAc(page, '/?ekran=…')`); ekrana kilit eklerken ondan geçen tüm test kurulumlarını ara.
 
@@ -137,11 +138,8 @@ Dil: Türkçe. İşaretler: ✅ İYİ/KULLANILACAK · 🧪 DENENİYOR / denemesi
 - "Found another Vite dev process" → kendi Vite'ını kapat / `pkill -f vite`. Uzun e2e komutlarını böl ya da `timeout` ver. Arka planda `git stash` ile test çalıştırma.
 - **MEMORY.md'ye birden çok oturum yazıyor:** yazmadan önce `git pull`/main ile birleştir, yazdıktan sonra `git diff` ile satırların gerçekten eklendiğini kontrol et. Çakışmada iki tarafın girdilerini birlikte tut.
 - Vitest `console.log`'u göstermiyor: saf modüle hızlı bakış için `node --input-type=module -e "import …"`.
-- Sandıktaki iş yeni dalgaya geçince özel müşteri dalgası kayar: işin dalgasını `gelen.dalga`'da sakla (`isinDalgasi`), yoksa Orin'in anahtarı kaybolurdu.
-- e2e'de gerçek Web Audio kapalı (`temel.js` `__sesMotoruKapali`; yalnız `ses.spec.js` açar): açıkken uzun testler zaman aşımına düştü; çalınanlar yine `__ses.calinanlar`'da.
+- Dil (`en-US` tarayıcı, `{n}` yer tutucu), Web Audio e2e, sandık dalga dersleri: `arsiv-23-oturum-34-37.md`.
 - Phaser sahne nesnesi her girişte yeniden kullanılır: `create()`'te "önceki değer"e bakan alanları (ör. `ileriAcik`) sıfırla.
-- Playwright tarayıcısı `en-US` açılır: dil tarayıcıdan seçildiği için `playwright.config.js` `locale: 'tr-TR'`; İngilizce testler `?dil=en` verir.
-- Çeviri kalıbında `{ad}` gibi yer tutucu cümleleri yutabilir: sayı için `{n}`, `{a}`, `{b}` kullan (yalnız rakam yakalar).
 - Sueda'nın kısa geri bildirimini yorumlarken kartta onun cümlesini tekrar et; yanlış soruya verilen cevap yanlış işe götürür.
 
 
@@ -160,17 +158,14 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 - Özel müşteriler: `veri/ozelMusteriler.js` (OZEL_MUSTERILER), `dukkan.hikaye`, `ozelSoz(durum)`; ayrıntı arşivde.
 - Sikke, Süsler/Katalog, Dekor yerleşimi, yeni eşyalar satırları: `docs/hafiza/arsiv-13-oturum-24.md`.
 - Sil, Işık, Halka, dalga kısayolu, özel eşya/müşteri ekleme, süs taslakları satırları: `docs/hafiza/arsiv-12-oturum-22.md` sonunda.
-- Arka oda (`dekor/oda.js`, `odaCiz.js`, dönüş `donusCiz.js`) satırı: `arsiv-13-oturum-24.md`. Çatı katı: `oda.js` (CATI, `catiyiAc`, `TUM_ODA_ALANLARI`), `tezgah/catiCiz.js`, `BAKIS.cati` (y −520); Düzenle `bolge`.
 - Evcil hayvan kod haritası (`src/pet/`, testler): `arsiv-17-oturum-26.md`.
 - Alet yükseltmesi, hediye paketi (`aletler/paket/`) ve mini oyunlar (`src/miniOyun/`, yeni oyun ekleme yolu) satırları: `arsiv-16-oturum-25b.md` sonunda. Gitar/koltuk çizim betikleri: `arsiv-17-oturum-26.md`.
-- Yan duvarlar: `oda.js` `YAN_DUVARLAR` (x ≥ 1000 sanal dikdörtgenler, `odaAlanlari`'nda), `dekor/yanDuvar.js` (izdüşüm, `susuYerindeBoya`, `egikTestNoktasi`); merdiven `catiCiz` `onPlan`; testler `yanDuvar.test.js`, `e2e/yanDuvar.spec.js`.
-- Sandık: `src/sandik/` (`sandikKurallari.js` anahtar/saklama/malzeme/birleştir/vitrin, `sandikCiz.js`, `SandikSahnesi.js`); `dukkan.sandik = { anahtar, esyalar, malzemeler, tilsimlar, vitrin }`; testler `sandik.test.js`, `e2e/sandik.spec.js`.
-- Gün sonu: `src/tezgah/gunSonu.js` (yeniGun, gunuIsle, kazancEkle, gunSonuSozu, donenYazisi), `dukkan.gun`/`gunSonu`, `teslimEt` + `gunSonuKapat`, kart `gunSonuKarti.js`; testler `gunSonu.test.js`, `e2e/gunSonu.spec.js`.
 - İlk gün rehberi kod haritası (`src/rehber/`, testler `rehber.test.js`, `e2e/rehber.spec.js`): `arsiv-22-oturum-32.md`.
-- Dil: `src/dil/dil.js` saf çevirmen, `etkinDil.js` (`setText` yaması), `dilSecici.js`, `en/*.js` sözlük, `kalip/sigdir.js`; kalıp işaretleri ve `DIL_TARAMA=1` tasarım belgesinde.
-- Ses: `src/ses/sesKurallari.js` (saf: ayar, `SESLER` tarifleri, `calinsinMi`, `sikkeArttiMi`, `muzikNotalari`), `sesMotoru.js` (Web Audio, `sesCal(ad)`, `window.__ses`), `SesSahnesi.js` (en üstte, `active: true`; sahne `sesDugmesiYeri` ile taşır/gizler); `duzen.js` `SES_DUGMESI`; testler `ses.test.js`, `e2e/ses.spec.js`.
+- Ses kod haritası (`src/ses/`, testler `ses.test.js`, `e2e/ses.spec.js`): `arsiv-23-oturum-34-37.md`.
+- Arka oda/çatı, yan duvar, sandık, gün sonu, dil kod haritası satırları ve iki ⏸️ video fikri: `arsiv-23-oturum-34-37.md`.
+- Açılış: `src/acilis/` (`acilisKurallari.js` saf: IMZA, `imzaEvresi`, `catlakYolu`, `logoyuBol`, MENU; `acilisCiz.js`; `AcilisSahnesi.js`), `src/surum.js` (yayın SURUM_YOK'u değiştirir); testler `acilis.test.js`, `e2e/acilis.spec.js`.
 - Hatırlama, telefon, yazılar kod haritası satırları: `arsiv-20-oturum-29-31.md`.
-- Son test sayıları (Oturum 36, ses + dil birleşince): Vitest 1032/1032; e2e 604/605 (oda.spec Çevir testi tam koşuda bir kez kırıldı, tek başına geçti). Öncekiler `arsiv-21-oturum-31.md`.
+- Son test sayıları (Oturum 37, açılış ekranı): Vitest 1050/1050; e2e 618/618 (yeniRun Asa ve Ayna 4 işçide zaman aşımına düştü, tek başına geçti). Öncekiler `arsiv-21-oturum-31.md`.
 
 ## Verimlilik önerileri (Sueda için)
 - Instagram/TikTok bağlantısı Claude'a açılmaz; ekran kaydı (10-30 sn) + "şunu beğendim" satırı gönder, kareler çıkarılıp incelenir.
@@ -179,10 +174,6 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ## Oturum günlüğü (son oturumlar; öncekiler arşivde)
 - **Oturum 1-33**: özet satırı ve PR listesi `arsiv-21-oturum-31.md` sonunda; günlükler `arsiv-7…` … `arsiv-22`.
 
-### 2026-12-15 — Oturum 34: İngilizce dil seçeneği (dal `claude/project-thread-c5xhft`)
-- Bütün oyun İngilizce (~1900 yazı, Claude'un çevirisi): tek noktadan çeviri, Tezgâh'ta "TR | EN", giriş kartında seçim; 50 ekranda ve veri dosyalarında eksik yok, 596 e2e İngilizce taranıp oynanış eksikleri kapatıldı.
-- Sıradaki adım: Sueda PR'ı birleştirir, `…/deneme/?dil=en` ile dener; beğenmediği İngilizce sözleri söyler. Sonra ses ve müzik (paralel iş).
-
 ### 2026-12-15 — Oturum 35: Instagram video fikirleri (dal `claude/project-thread-j8tzot`)
 - Sueda iki ekran kaydı gönderdi; kareler ffmpeg ile çıkarılıp incelendi (Instagram bağlantısı doğrudan açılmıyor). İki fikir ⏸️ olarak not alındı, kod yok.
 - Sıradaki adım: Oturum 34'teki gibi (İngilizce denemesi, sonra ses ve müzik); video fikirleri Sueda isteyince.
@@ -190,3 +181,7 @@ Komutlar `oyun/` içinde: `npm install`, `npm run dev`, `npm test` (Vitest), `np
 ### 2026-12-15 — Oturum 36: Ses ve müzik (dal `claude/project-thread-5v7c5a`)
 - Web Audio ile dosyasız sesler + sakin müzik döngüsü; hoparlör düğmesi (⌂ Tezgâh 150→124 daraldı, Arka oda sola kaydı) ve M tuşu. itch.io demo planı + Steam ❌ notu eklendi.
 - PR 53 birleşti ve yayında; yayın PR 54-55 sonrası sürüm denetimi yüzünden kırıktı, bu PR düzeltti. Sıradaki adım: Sueda sesi dinler (ses seviyesi, müzik sıkıyor mu); sonra kapı zili gibi ek sesler.
+
+### 2026-12-17 — Oturum 37: Açılış ekranı (dal `claude/project-thread-0bsmvw`)
+- "Broken, Repair!"dan ilham (kopya değil): önce çizim taslağı (Sueda beğendi), sonra kod; imza + ana menü + Ayarlar/Emeği geçenler, İngilizcesi dahil.
+- Sıradaki adım: Sueda birleştirip dener (imza süresi, menü yerleri, Emeği geçenler yazısı); sonra Devam et için kayıt sistemi.

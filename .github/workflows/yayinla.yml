@@ -40,6 +40,7 @@ jobs:
           SURUM="${GITHUB_SHA::7}"
           mkdir -p _site
           cp -r oyun/src "_site/src-$SURUM"
+          sed -i "s|SURUM_YOK|$SURUM|" "_site/src-$SURUM/surum.js" # açılış menüsünün altındaki sürüm
           sed -e "s|\./src/main\.js|./src-$SURUM/main.js|" -e "s|SURUM_YOK|$SURUM|" docs/yayin/playtest-index.html > _site/index.html
           # Deneme sürümü (Sueda 2026-12-09: "?ekran=oda'ya nasıl gireceğim"): playtest bayrağı yok, ?ekran= / ?dalga= kısayolları çalışır
           mkdir -p _site/deneme
